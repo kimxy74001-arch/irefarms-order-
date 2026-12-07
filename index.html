@@ -1899,14 +1899,14 @@
   var DEFAULT_CATALOG = {
     parcel: [
       { id: "p1-40", no: 1, name: "동물복지 방사유정란", eggs: 40, sub: "20구×2판 · 무료배송", price: 24900, jefee: 5000 },
-      { id: "p2-40", no: 2, name: "동물복지 유정란 왕란", eggs: 40, sub: "20구×2판 · 무료배송", price: 18900, jefee: 8000 },
-      { id: "p2-20", no: 2, name: "동물복지 유정란 왕란", eggs: 20, sub: "무료배송", price: 12000, jefee: 8000 },
+      { id: "p2-40", no: 2, name: "동물복지 유정란 왕란", eggs: 40, sub: "20구×2판 · 무료배송", price: 18900, jefee: 5000 },
+      { id: "p2-20", no: 2, name: "동물복지 유정란 왕란", eggs: 20, sub: "무료배송", price: 12000, jefee: 5000 },
       { id: "p1-20", no: 1, name: "방사유정란", eggs: 20, sub: "무료배송", price: 14900, jefee: 5000, ref: true },
       { id: "p1-40b", no: 1, name: "방사유정란", eggs: 40, sub: "20구×2판 · 무료배송", price: 24900, jefee: 5000, ref: true },
-      { id: "p2xl-20", no: 2, name: "동물복지유정란 특대란", eggs: 20, sub: "무료배송", price: 12900, jefee: 8000, ref: true },
-      { id: "p2xl-40", no: 2, name: "동물복지유정란 특대란", eggs: 40, sub: "20구×2판 · 무료배송", price: 19900, jefee: 8000, ref: true },
-      { id: "nmxch40oa6xn", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 20, sub: "20구", price: 12900, jefee: 8000 },
-      { id: "nmxch50z6t7o", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 40, sub: "20구×2  무료배송", price: 19800, jefee: 8000 }
+      { id: "p2xl-20", no: 2, name: "동물복지유정란 특대란", eggs: 20, sub: "무료배송", price: 12900, jefee: 5000, ref: true },
+      { id: "p2xl-40", no: 2, name: "동물복지유정란 특대란", eggs: 40, sub: "20구×2판 · 무료배송", price: 19900, jefee: 5000, ref: true },
+      { id: "nmxch40oa6xn", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 20, sub: "20구", price: 12900, jefee: 5000 },
+      { id: "nmxch50z6t7o", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 40, sub: "20구×2  무료배송", price: 19800, jefee: 5000 }
     ],
     pickup: [
       { id: "k1-30", no: 1, name: "동물복지 방사유정란", eggs: 30, sub: "매장에서 직접 받아가세요", price: 12000 },
@@ -1978,7 +1978,7 @@
     var eggs = Math.max(0, parseInt(p && p.eggs, 10) || 0);
     var no = (p && (p.no === 2 || p.no === "2")) ? 2 : 1;
     var jefee = parseInt(p && p.jefee, 10);
-    if (!(jefee >= 0)) jefee = (tab === "parcel") ? (no === 2 ? 8000 : 5000) : 0;
+    if (!(jefee >= 0)) jefee = (tab === "parcel") ? 5000 : 0;
     var q = {
       id: String((p && p.id) || ("n" + Math.random().toString(36).slice(2, 9))),
       no: no,
@@ -2112,7 +2112,7 @@
     for (var i = 0; i < arr.length; i++) {
       if (arr[i].no === want && (!eggs || arr[i].eggs === eggs)) return parseInt(arr[i].jefee, 10) || 0;
     }
-    return want === 2 ? 8000 : 5000;
+    return 5000;
   }
 
   function recomputeOrder(o) {
@@ -2378,7 +2378,7 @@
 
   /* ── 제주·도서산간 추가배송비 ──
      기본은 전국 무료택배이고, 제주·도서산간만 상품별로 정해 둔 추가배송비가 붙습니다.
-     값은 상품마다 다를 수 있어(스마트스토어 1번 5,000원 · 2번 8,000원) 상품에 저장하고,
+     값은 상품마다 저장되지만 기본은 모든 택배 상품 5,000원으로 같습니다.
      한 주문은 한 번 배송이므로 담긴 상품 중 가장 높은 값 한 번만 더합니다. */
   var ISLAND_WORDS = [
     "울릉", "독도", "백령", "대청도", "소청도", "연평", "우도", "추자", "마라도", "가파도",
