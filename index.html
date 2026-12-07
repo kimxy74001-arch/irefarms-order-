@@ -1597,7 +1597,7 @@
 
       <div id="admProducts">
       <div class="panel">
-        <div class="panel-title"><span class="n">1</span>탭별 상품 관리</div>
+        <div class="panel-title"><span class="n">1</span>택배 상품 관리</div>
         <p class="adm-hint">품명·가격·구성설명을 고치고 <b>저장</b>을 누르면 손님 화면에 바로 반영됩니다. ‘참고가’ 표시가 붙은 새 상품은 실제 판매가로 맞춰 주세요.</p>
         <div class="adm-list" id="admList"></div>
       </div>
@@ -2863,7 +2863,7 @@
   function adminListHtml() {
     var items = PRODUCTS.parcel;
     if (!items.length) {
-      return '<p class="adm-empty">이 탭에 상품이 없습니다.<br>아래 ‘새 상품 추가’에서 넣을 수 있어요.</p>';
+      return '<p class="adm-empty">판매할 상품이 없습니다.<br>아래 ‘새 상품 추가’에서 넣을 수 있어요.</p>';
     }
     return items.map(function (p) {
       return '<article class="adm-card" data-id="' + esc(p.id) + '" data-off="' + (p.soldout ? 1 : 0) + '">' +
