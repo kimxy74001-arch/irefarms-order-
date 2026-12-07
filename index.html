@@ -185,71 +185,28 @@
     margin-top: 12px;
   }
 
-  /* ── 주문 방식 탭 ───────────────────────── */
-  .tabs-wrap {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: var(--cream);
-    padding: 12px 16px 8px;
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 5px;
-    box-shadow: var(--shadow);
-  }
-  .tab {
-    min-width: 0;
+  /* ── 전국 택배 안내 (주문 방식은 택배 하나) ── */
+  .mode-head {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    border: 0;
-    background: transparent;
-    border-radius: 10px;
-    padding: 7px 2px 6px;
-    color: var(--ink-soft);
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-  .tab .t-ico { font-size: 15px; line-height: 1.2; }
-  .tab .t-label {
-    font-family: var(--font-display);
-    font-size: 13.5px;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-  .tab[aria-selected="true"] {
-    background: var(--btn-bg);
-    color: var(--btn-text);
-  }
-  .tabs[data-only="1"] { grid-template-columns: 1fr; }
-  .tab:active { transform: translateY(1px); }
-
-  /* ── 탭 안내줄 ──────────────────────────── */
-  .tab-info {
-    margin: 12px 16px 0;
-    display: flex;
-    gap: 9px;
     align-items: flex-start;
+    gap: 9px;
+    margin: 14px 16px 0;
     padding: 11px 13px;
     background: var(--paper);
     border: 1px solid var(--line);
     border-left: 3px solid var(--yolk);
     border-radius: 0 12px 12px 0;
   }
-  .tab-info .ti-main { min-width: 0; }
-  .tab-info .ti-title {
-    font-size: 13.5px;
-    font-weight: 700;
+  .mode-head .mh-ico { flex: none; font-size: 16px; line-height: 1.25; }
+  .mode-head .mh-main { min-width: 0; }
+  .mode-head .mh-title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 14.5px;
     color: var(--ink);
   }
-  .tab-info .ti-desc {
+  .mode-head .mh-desc {
+    display: block;
     font-size: 12.5px;
     color: var(--muted);
     line-height: 1.45;
@@ -329,11 +286,6 @@
     font-variant-numeric: tabular-nums;
   }
   .price .won { font-size: 13px; margin-left: 1px; color: var(--ink-soft); }
-  .price-was {
-    font-size: 12.5px;
-    color: var(--muted);
-    text-decoration: line-through;
-  }
   .chip {
     font-size: 11.5px;
     line-height: 1.4;
@@ -362,7 +314,6 @@
     line-height: 1.35;
     min-width: 0;
   }
-  .bulk-note[data-active="1"] { color: var(--yolk-ink); font-weight: 700; }
   .soldout-tag {
     flex: none;
     font-family: var(--font-display);
@@ -617,25 +568,6 @@
   }
   .err[data-show="1"] { display: block; }
   .row2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .slot {
-    border: 1.5px solid var(--line);
-    background: var(--cream);
-    border-radius: 11px;
-    padding: 9px 4px;
-    font-size: 12px;
-    line-height: 1.35;
-    color: var(--ink-soft);
-    text-align: center;
-    transition: all 0.13s ease;
-  }
-  .slot[aria-pressed="true"] {
-    border-color: var(--green);
-    background: var(--green-soft);
-    color: var(--green);
-    font-weight: 700;
-  }
-  .slot:disabled { opacity: 0.35; }
   .hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
 
   /* 제주·도서산간 추가배송비 안내 */
@@ -907,22 +839,6 @@
     display: grid;
     gap: 12px;
   }
-  .adm-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-  .adm-tab {
-    min-width: 0;
-    border: 1px solid var(--line);
-    background: var(--cream);
-    border-radius: 10px;
-    padding: 8px 4px;
-    font-family: var(--font-display);
-    font-size: 13px;
-    color: var(--ink-soft);
-  }
-  .adm-tab[aria-selected="true"] {
-    border-color: var(--green);
-    background: var(--green-soft);
-    color: var(--green);
-  }
   .adm-hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
   .adm-hint b { color: var(--ink-soft); }
   .adm-hint.after { margin: 9px 0 0; }
@@ -1158,7 +1074,7 @@
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
-  .edit-item .ei-bulk { font-size: 11px; color: var(--yolk-ink); margin-top: 3px; line-height: 1.4; }
+  .edit-item .ei-bulk { display: none; }
 
   .ord-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .ord-fbtn {
@@ -1173,23 +1089,75 @@
   }
   .ord-fbtn[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: var(--green); }
   .ord-fbtn .c { font-weight: 700; opacity: 0.85; margin-left: 2px; }
-  .adm-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .adm-mode { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .adm-mode-tab {
     border: 1px solid var(--line);
     background: var(--paper);
     border-radius: 11px;
-    padding: 9px 4px;
+    padding: 9px 2px;
     font-family: var(--font-display);
-    font-size: 13.5px;
+    font-size: 12.5px;
     color: var(--ink-soft);
     line-height: 1.3;
+    white-space: nowrap;
   }
   .adm-mode-tab[aria-selected="true"] { border-color: var(--green); background: var(--green-soft); color: var(--green); }
   #admProducts { display: grid; gap: 12px; }
   #admOrders { display: grid; gap: 12px; }
+  #admCustomers { display: grid; gap: 12px; }
   .btn-sm[data-cur="1"] { background: var(--green-soft); color: var(--green); border-color: var(--green); }
   .ord-stat { display: flex; gap: 6px; flex-wrap: wrap; }
   .ord-stat .btn-sm { flex: 1 1 0; text-align: center; padding: 7px 4px; font-size: 12.5px; }
+
+  /* ── 고객 명단 (이레팜스 / 알보숑) ───────── */
+  .cust-folders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cust-folder {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    align-items: flex-start;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    border-radius: 13px;
+    padding: 10px 12px 9px;
+    text-align: left;
+  }
+  .cust-folder[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); }
+  .cust-folder .cf-top { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 14px; color: var(--ink-soft); }
+  .cust-folder[aria-pressed="true"] .cf-top { color: var(--green); }
+  .cust-folder .cf-n { font-family: var(--font-display); font-size: 19px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cust-folder .cf-n small { font-family: var(--font-body); font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .cust-search { display: flex; gap: 6px; margin: 10px 0 8px; }
+  .cust-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 10px;
+    outline: none;
+  }
+  .cust-search input:focus { border-color: var(--green); }
+  .cust-form { display: none; gap: 8px; margin: 2px 0 6px; padding: 10px 11px; border: 1px dashed var(--green); border-radius: 12px; background: var(--paper); }
+  .cust-form[data-show="1"] { display: grid; }
+  .cust-list { display: grid; gap: 8px; }
+  .cust-card { border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); padding: 10px 12px; display: grid; gap: 3px; }
+  .cust-card[data-open="1"] { border-color: var(--green); }
+  .cust-card .cc-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .cust-card .cc-name { font-size: 14.5px; font-weight: 700; color: var(--ink); min-width: 0; }
+  .cust-card .cc-when { flex: none; font-size: 10.5px; color: var(--muted); }
+  .cust-card .cc-phone { font-size: 13px; font-weight: 700; color: var(--green); text-decoration: none; font-variant-numeric: tabular-nums; }
+  .cust-card .cc-phone[data-empty="1"] { color: var(--muted); font-weight: 500; }
+  .cust-card .cc-addr { font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
+  .cust-card .cc-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .cust-card .cc-acts { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+  .cust-card .cc-acts .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .cust-edit { display: none; gap: 7px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .cust-edit[data-show="1"] { display: grid; }
+  .cust-edit .adm-field input { font-size: 13.5px; padding: 7px 9px; }
 
   /* ── 주문서 안 수량·삭제·비우기 ─────────── */
   .form-sum-acts { display: flex; gap: 8px; margin-top: 12px; }
@@ -1365,18 +1333,12 @@
       </svg>
     </header>
 
-    <div class="tabs-wrap">
-      <div class="tabs" role="tablist" aria-label="주문 방식">
-        <button class="tab" role="tab" type="button" data-tab="parcel" aria-selected="true">
-          <span class="t-ico" aria-hidden="true">📦</span><span class="t-label">전국 택배</span>
-        </button>
-        <button class="tab" role="tab" type="button" data-tab="pickup" aria-selected="false">
-          <span class="t-ico" aria-hidden="true">🏠</span><span class="t-label">매장 픽업</span>
-        </button>
-        <button class="tab" role="tab" type="button" data-tab="delivery" aria-selected="false">
-          <span class="t-ico" aria-hidden="true">🚚</span><span class="t-label">천안 직배달</span>
-        </button>
-      </div>
+    <div class="mode-head">
+      <span class="mh-ico" aria-hidden="true">📦</span>
+      <span class="mh-main">
+        <span class="mh-title">전국 택배</span>
+        <span class="mh-desc">전국 어디든 기본 배송비 무료 · 제주·도서산간만 추가배송비가 붙습니다.</span>
+      </span>
     </div>
 
     <div class="lookup-wrap">
@@ -1390,7 +1352,6 @@
       </button>
     </div>
 
-    <div class="tab-info" id="tabInfo"></div>
     <main class="list" id="list"></main>
 
     <div class="trust">
@@ -1450,29 +1411,6 @@
         <div class="island-box" id="islandBox" data-on="0">
           <label for="f-island"><input type="checkbox" id="f-island"> 제주·도서산간 지역입니다</label>
           <p class="island-note" id="islandNote">기본 배송비는 무료이고, <b>제주·도서산간만 추가배송비 <span class="island-fee" id="islandFeeTxt">5,000원</span></b>이 붙습니다. 주소에 ‘제주’나 섬 지역이 들어 있으면 자동으로 체크됩니다.</p>
-        </div>
-      </div>
-
-      <div class="panel" id="pickupPanel" hidden>
-        <div class="panel-title"><span class="n">2</span>방문 예정</div>
-        <div class="field">
-          <label for="f-date">방문 날짜 <span class="req">필수</span></label>
-          <input id="f-date" type="date">
-          <div class="err" id="e-date" role="alert"></div>
-          <p class="hint">매장 영업 10:00~19:00 · 일요일·공휴일 휴무</p>
-        </div>
-        <div class="field">
-          <label>방문 시간대 <span class="req">필수</span></label>
-          <div class="slots" id="slots" role="group" aria-label="방문 시간대">
-            <button class="slot" type="button" data-slot="오전 10~12시" aria-pressed="false">오전<br>10~12시</button>
-            <button class="slot" type="button" data-slot="오후 12~3시" aria-pressed="false">오후<br>12~3시</button>
-            <button class="slot" type="button" data-slot="오후 3~7시" aria-pressed="false">오후<br>3~7시</button>
-          </div>
-          <div class="err" id="e-slot" role="alert"></div>
-        </div>
-        <div class="field" style="margin-top:12px">
-          <label for="f-addr-pickup">매장 안내</label>
-          <input id="f-addr-pickup" type="text" value="충남 천안시 서북구 두정역서3길 69 1층" readonly tabindex="-1" style="color:var(--muted)">
         </div>
       </div>
 
@@ -1597,7 +1535,7 @@
           <span class="lb">수정 후 입금 금액</span>
           <span class="vl"><span id="editTotal">0</span><span class="won">원</span></span>
         </div>
-        <p class="hint">수량을 0으로 줄이면 그 상품은 주문에서 빠집니다. 10판 이상 주문 시 판당 할인가가 자동 적용됩니다.</p>
+        <p class="hint">수량을 0으로 줄이면 그 상품은 주문에서 빠집니다.</p>
       </div>
 
       <div class="panel">
@@ -1628,22 +1566,6 @@
             <input id="editDoor" type="text" inputmode="text">
           </div>
         </div>
-        <div id="editPickupFields" hidden>
-          <div class="field">
-            <label for="editDate">방문 날짜 <span class="req">필수</span></label>
-            <input id="editDate" type="date">
-            <div class="err" id="ee-date" role="alert"></div>
-          </div>
-          <div class="field">
-            <label>방문 시간대 <span class="req">필수</span></label>
-            <div class="slots" id="editSlots" role="group" aria-label="방문 시간대">
-              <button class="slot" type="button" data-eslot="오전 10~12시" aria-pressed="false">오전<br>10~12시</button>
-              <button class="slot" type="button" data-eslot="오후 12~3시" aria-pressed="false">오후<br>12~3시</button>
-              <button class="slot" type="button" data-eslot="오후 3~7시" aria-pressed="false">오후<br>3~7시</button>
-            </div>
-            <div class="err" id="ee-slot" role="alert"></div>
-          </div>
-        </div>
         <div class="field" style="margin-top:12px">
           <label for="editMemo">요청사항 <span class="opt">선택</span></label>
           <textarea id="editMemo" placeholder="예) 오전에 받고 싶어요 / 문 앞에 놓아주세요"></textarea>
@@ -1670,16 +1592,12 @@
       <div class="adm-mode" role="tablist" aria-label="관리자 화면">
         <button class="adm-mode-tab" type="button" role="tab" data-admmode="products" aria-selected="true">📦 상품·계좌</button>
         <button class="adm-mode-tab" type="button" role="tab" data-admmode="orders" aria-selected="false">📋 주문 내역</button>
+        <button class="adm-mode-tab" type="button" role="tab" data-admmode="customers" aria-selected="false">👥 고객 명단</button>
       </div>
 
       <div id="admProducts">
       <div class="panel">
         <div class="panel-title"><span class="n">1</span>탭별 상품 관리</div>
-        <div class="adm-tabs" role="tablist" aria-label="관리할 탭">
-          <button class="adm-tab" type="button" role="tab" data-admtab="parcel" aria-selected="true">전국 택배</button>
-          <button class="adm-tab" type="button" role="tab" data-admtab="pickup" aria-selected="false">매장 픽업</button>
-          <button class="adm-tab" type="button" role="tab" data-admtab="delivery" aria-selected="false">천안 직배달</button>
-        </div>
         <p class="adm-hint">품명·가격·구성설명을 고치고 <b>저장</b>을 누르면 손님 화면에 바로 반영됩니다. ‘참고가’ 표시가 붙은 새 상품은 실제 판매가로 맞춰 주세요.</p>
         <div class="adm-list" id="admList"></div>
       </div>
@@ -1687,14 +1605,6 @@
       <div class="panel">
         <div class="panel-title"><span class="n">+</span>새 상품 추가</div>
         <div class="adm-field">
-          <span>넣을 탭</span>
-          <select id="addTab">
-            <option value="parcel">전국 택배</option>
-            <option value="pickup">매장 픽업</option>
-            <option value="delivery">천안 직배달</option>
-          </select>
-        </div>
-        <div class="adm-field" style="margin-top:9px">
           <span>품명</span>
           <input id="addName" type="text" maxlength="40" placeholder="예) 방사유정란">
         </div>
@@ -1806,6 +1716,40 @@
           <div class="adm-list" id="admOrdersList"></div>
         </div>
       </div>
+      <div id="admCustomers" hidden>
+        <div class="panel">
+          <div class="panel-title"><span aria-hidden="true">👥</span>택배 고객 명단</div>
+          <p class="adm-hint"><b>이레팜스</b>·<b>알보숑</b> 폴더를 골라 택배 고객을 확인합니다. 명단은 미니앱 서버에만 보관하고 공개 주문 페이지에는 넣지 않습니다.</p>
+          <div class="cust-folders" id="custFolders" role="group" aria-label="고객 명단 폴더"></div>
+          <div class="cust-search">
+            <input id="custSearch" type="search" inputmode="search" autocomplete="off" placeholder="성함 · 전화번호 · 주소로 찾기">
+            <button class="btn-sm ghost" type="button" id="custSearchClear">지우기</button>
+          </div>
+          <div class="adm-actions" style="margin:0 0 10px">
+            <button class="btn-sm" type="button" id="custCsv">📥 엑셀(CSV) 내보내기</button>
+            <button class="btn-sm ghost" type="button" id="custImportBtn">📂 불러오기(CSV/JSON)</button>
+            <input type="file" id="custImportFile" accept=".csv,.json,.txt,text/csv,application/json" style="display:none">
+          </div>
+          <div class="cust-form" id="custAddForm">
+            <div class="adm-grid2">
+              <div class="adm-field"><span>성함</span><input id="custNewName" type="text" maxlength="40" placeholder="예) 김수연"></div>
+              <div class="adm-field"><span>연락처</span><input id="custNewPhone" type="tel" inputmode="numeric" maxlength="16" placeholder="010-0000-0000"></div>
+            </div>
+            <div class="adm-field"><span>주소</span><input id="custNewAddr" type="text" maxlength="140" placeholder="배송지 주소"></div>
+            <div class="adm-field"><span>메모</span><input id="custNewNote" type="text" maxlength="140" placeholder="예) 40구 단골 · 3건"></div>
+            <div class="adm-actions">
+              <button class="btn-sm" type="button" id="custAddSave">저장</button>
+              <button class="btn-sm ghost" type="button" id="custAddCancel">닫기</button>
+            </div>
+          </div>
+          <div class="adm-actions" style="margin:0 0 8px">
+            <button class="btn-sm ghost" type="button" id="custAddBtn">➕ 고객 추가</button>
+            <button class="btn-sm ghost" type="button" id="custRefresh">↻ 새로고침</button>
+          </div>
+          <p class="adm-hint" id="custStat"></p>
+          <div class="cust-list" id="custList"></div>
+        </div>
+      </div>
       <p class="adm-foot">관리자 모드 · 이레팜스 고객 주문 웹앱</p>
     </div>
   </section>
@@ -1897,7 +1841,7 @@
     url: "https://smartstore.naver.com/eggjireh"
   };
 
-  /* 초기 상품 목록 (관리자 화면에서 언제든 수정·삭제·추가) */
+  /* 초기 상품 목록 (관리자 화면에서 언제든 수정·삭제·추가) — 전국 택배 전용 */
   var DEFAULT_CATALOG = {
     parcel: [
       { id: "p1-40", no: 1, name: "동물복지 방사유정란", eggs: 40, sub: "20구×2판 · 무료배송", price: 24900, jefee: 5000 },
@@ -1909,45 +1853,20 @@
       { id: "p2xl-40", no: 2, name: "동물복지유정란 특대란", eggs: 40, sub: "20구×2판 · 무료배송", price: 19900, jefee: 5000, ref: true },
       { id: "nmxch40oa6xn", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 20, sub: "20구", price: 12900, jefee: 5000 },
       { id: "nmxch50z6t7o", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 40, sub: "20구×2  무료배송", price: 19800, jefee: 5000 }
-    ],
-    pickup: [
-      { id: "k1-30", no: 1, name: "동물복지 방사유정란", eggs: 30, sub: "매장에서 직접 받아가세요", price: 12000 },
-      { id: "k2-30", no: 2, name: "동물복지 유정란 왕란", eggs: 30, sub: "매장에서 직접 받아가세요", price: 10000 }
-    ],
-    delivery: [
-      { id: "d2-30", no: 2, name: "동물복지 유정란 왕란", eggs: 30, sub: "천안 시내 직접 배달", price: 13000, bulk: { min: 10, price: 11000 } },
-      { id: "d1-30", no: 1, name: "동물복지 방사유정란", eggs: 30, sub: "천안 시내 직접 배달", price: 15000 },
-      { id: "nmxchdw3mnrh", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 30, sub: "30구 1판 무료배달", price: 15000 }
     ]
   };
 
-  var TABS = {
-    parcel: {
-      label: "전국 택배",
-      icon: "📦",
-      title: "전국 무료택배",
-      desc: "전국 어디든 기본 배송비는 무료입니다. 제주·도서산간은 상품별 추가배송비가 별도로 붙습니다."
-    },
-    pickup: {
-      label: "매장 픽업",
-      icon: "🏠",
-      title: "매장 픽업",
-      desc: "충남 천안시 서북구 두정역서3길 69 1층 · 영업 10:00~19:00 (일·공휴일 휴무)"
-    },
-    delivery: {
-      label: "천안 직배달",
-      icon: "🚚",
-      title: "천안 시내 직배달",
-      desc: "천안 시내는 당일/익일 직접 배달합니다. 2번 왕란 30구는 10판 이상 주문 시 판당 11,000원으로 자동 할인됩니다."
-    }
+  /* 주문 방식은 전국 택배 하나입니다. */
+  var MODE = {
+    label: "전국 택배",
+    icon: "📦",
+    title: "전국 무료택배",
+    desc: "전국 어디든 기본 배송비는 무료입니다. 제주·도서산간은 상품별 추가배송비가 별도로 붙습니다."
   };
-
-  var SLOTS = ["오전 10~12시", "오후 12~3시", "오후 3~7시"];
 
   var $ = function (id) { return document.getElementById(id); };
   var app = $("app");
   var listEl = $("list");
-  var tabInfoEl = $("tabInfo");
   var toastEl = $("toast");
   var toastTimer = null;
 
@@ -1976,11 +1895,11 @@
     }
   }
 
-  function normalizeProduct(p, tab) {
+  function normalizeProduct(p) {
     var eggs = Math.max(0, parseInt(p && p.eggs, 10) || 0);
     var no = (p && (p.no === 2 || p.no === "2")) ? 2 : 1;
     var jefee = parseInt(p && p.jefee, 10);
-    if (!(jefee >= 0)) jefee = (tab === "parcel") ? 5000 : 0;
+    if (!(jefee >= 0)) jefee = 5000;
     var q = {
       id: String((p && p.id) || ("n" + Math.random().toString(36).slice(2, 9))),
       no: no,
@@ -1992,27 +1911,16 @@
       jefee: Math.max(0, jefee),
       soldout: !!(p && p.soldout)
     };
-    if (p && p.bulk && Number(p.bulk.price) > 0) {
-      var min = parseInt(p.bulk.min, 10) || 10;
-      var bp = parseInt(p.bulk.price, 10) || 0;
-      q.bulk = {
-        min: min,
-        price: bp,
-        label: p.bulk.label || (min + "판 이상 주문 시 판당 " + won(bp) + "원 자동 할인")
-      };
-    }
     if (p && p.ref) q.ref = true;
     return q;
   }
 
   function loadCatalog() {
     var saved = readStore(KEYS.catalog);
-    var useSaved = !!(saved && Array.isArray(saved.parcel) && Array.isArray(saved.pickup) && Array.isArray(saved.delivery));
+    var useSaved = !!(saved && Array.isArray(saved.parcel) && saved.parcel.length);
     var src = useSaved ? saved : DEFAULT_CATALOG;
-    var out = { parcel: [], pickup: [], delivery: [] };
-    ["parcel", "pickup", "delivery"].forEach(function (k) {
-      (src[k] || []).forEach(function (p) { out[k].push(normalizeProduct(p, k)); });
-    });
+    var out = { parcel: [] };
+    (src.parcel || []).forEach(function (p) { out.parcel.push(normalizeProduct(p)); });
     return out;
   }
 
@@ -2057,13 +1965,12 @@
      주문 생성·수정·취소·상태 변경 때만 기록하고, 페이지를 열 때는 읽기만 합니다. */
   function normalizeOrder(o) {
     o = (o && typeof o === "object") ? o : {};
-    var method = ["parcel", "pickup", "delivery"].indexOf(o.method) >= 0 ? o.method : "parcel";
     var items = Array.isArray(o.items) ? o.items : [];
     var q = {
       no: String(o.no || ""),
       at: String(o.at || ""),
-      method: method,
-      methodLabel: String(o.methodLabel || TABS[method].label),
+      method: "parcel",
+      methodLabel: MODE.label,
       items: items.map(function (it) {
         it = (it && typeof it === "object") ? it : {};
         return {
@@ -2075,10 +1982,7 @@
           price: Math.max(0, parseInt(it.price, 10) || parseInt(it.unit, 10) || 0),
           unit: Math.max(0, parseInt(it.unit, 10) || 0),
           total: Math.max(0, parseInt(it.total, 10) || 0),
-          jefee: Math.max(0, parseInt(it.jefee, 10) || 0),
-          bulk: (it.bulk && Number(it.bulk.price) > 0)
-            ? { min: parseInt(it.bulk.min, 10) || 10, price: parseInt(it.bulk.price, 10) || 0 }
-            : null
+          jefee: Math.max(0, parseInt(it.jefee, 10) || 0)
         };
       }),
       name: String(o.name || ""),
@@ -2086,8 +1990,6 @@
       addr1: String(o.addr1 || ""),
       addr2: String(o.addr2 || ""),
       address: String(o.address || ""),
-      pickupDate: String(o.pickupDate || ""),
-      pickupSlot: String(o.pickupSlot || ""),
       door: String(o.door || ""),
       memo: String(o.memo || ""),
       status: STATUS_FROM_SERVER[String(o.status || "")] || ORDER_EDITABLE,
@@ -2096,7 +1998,7 @@
       updatedAt: String(o.updatedAt || ""),
       log: Array.isArray(o.log) ? o.log : []
     };
-    if (method !== "pickup" && !q.addr1 && q.address) q.addr1 = q.address;
+    if (!q.addr1 && q.address) q.addr1 = q.address;
     if (o.ship && typeof o.ship === "object") {
       q.ship = {
         island: !!o.ship.island,
@@ -2124,10 +2026,8 @@
       it.qty = q;
       var base = Math.max(0, parseInt(it.price, 10) || parseInt(it.unit, 10) || 0);
       it.price = base;
-      var unit = base;
-      if (it.bulk && it.bulk.price > 0 && q >= (it.bulk.min || 10)) unit = it.bulk.price;
-      it.unit = unit;
-      it.total = unit * q;
+      it.unit = base;
+      it.total = base * q;
       boxes += q;
       eggs += q * (parseInt(it.eggs, 10) || 0);
       amount += it.total;
@@ -2138,7 +2038,7 @@
     /* 제주·도서산간 추가배송비는 이 기능 이후에 만들어진 주문(o.ship)만 다시 계산합니다. */
     var shipFee = 0;
     if (o.ship) {
-      if (o.ship.island && o.method !== "pickup") {
+      if (o.ship.island) {
         o.items.forEach(function (it) {
           var f = parseInt(it.jefee, 10);
           if (!(f >= 0)) f = defaultIslandFeeForNo(it.no, it.eggs);
@@ -2153,11 +2053,7 @@
       }
     }
     o.amount = amount + shipFee;
-    if (o.method === "pickup") {
-      o.address = "매장 픽업 (충남 천안시 서북구 두정역서3길 69 1층)";
-    } else {
-      o.address = ((o.addr1 || "") + " " + (o.addr2 || "")).trim() || o.address;
-    }
+    o.address = ((o.addr1 || "") + " " + (o.addr2 || "")).trim() || o.address;
     return o;
   }
 
@@ -2239,18 +2135,13 @@
   function orderFromServer(r) {
     var p = r.payload || {};
     var items = Array.isArray(p.items) ? p.items : [];
-    var method = p.method || (/픽업/.test(String(r.kind || "")) ? "pickup" : "parcel");
     var o = normalizeOrder({
       no: String(r.order_no || ""),
       at: r.created_at || "",
-      method: method,
-      methodLabel: p.methodLabel || r.kind || TABS[method].label,
       items: items,
       name: r.name || "",
       phone: r.phone || "",
       address: r.address || "",
-      pickupDate: p.pickupDate || "",
-      pickupSlot: p.pickupSlot || "",
       door: p.door || "",
       memo: r.note || p.memo || "",
       status: r.status || "접수",
@@ -2262,7 +2153,7 @@
       o.items = [{
         no: "", name: String(r.item), spec: "", eggs: 0, qty: 1,
         price: Number(r.amount) || 0, unit: Number(r.amount) || 0,
-        total: Number(r.amount) || 0, bulk: null
+        total: Number(r.amount) || 0
       }];
     }
     return o;
@@ -2305,20 +2196,15 @@
   var state = {
     screen: "shop",
     tab: "parcel",
-    only: false,
-    admTab: "parcel",
     admMode: "products",
     admFilter: "전체",
     admin: "",
-    qty: { parcel: {}, pickup: {}, delivery: {} },
-    slot: "",
-    dateTouched: false,
+    qty: { parcel: {} },
     order: null,
     orders: loadOrders(),
     foundNos: [],
     editingNo: "",
     editItems: [],
-    editSlot: "",
     islandManual: false
   };
 
@@ -2339,34 +2225,28 @@
   function telHref() { return "tel:" + String(telText()).replace(/[^0-9]/g, ""); }
 
   function findProduct(id) {
-    var tabs = ["parcel", "pickup", "delivery"];
-    for (var i = 0; i < tabs.length; i++) {
-      var arr = PRODUCTS[tabs[i]];
-      for (var j = 0; j < arr.length; j++) {
-        if (arr[j].id === id) return { tab: tabs[i], p: arr[j] };
-      }
+    var arr = PRODUCTS.parcel;
+    for (var j = 0; j < arr.length; j++) {
+      if (arr[j].id === id) return { tab: "parcel", p: arr[j] };
     }
     return null;
   }
 
   function qtyOf(id) {
-    var map = state.qty[state.tab];
+    var map = state.qty.parcel;
     return map[id] || 0;
   }
 
-  function unitPrice(p, qty) {
-    if (p.bulk && qty >= p.bulk.min) return p.bulk.price;
-    return p.price;
-  }
+  function unitPrice(p) { return p.price; }
 
-  function lineTotal(p, qty) { return unitPrice(p, qty) * qty; }
+  function lineTotal(p, qty) { return p.price * qty; }
 
   function currentLines() {
     var out = [];
-    PRODUCTS[state.tab].forEach(function (p) {
+    PRODUCTS.parcel.forEach(function (p) {
       if (p.soldout) return;
       var q = qtyOf(p.id);
-      if (q > 0) out.push({ p: p, qty: q, unit: unitPrice(p, q), total: lineTotal(p, q) });
+      if (q > 0) out.push({ p: p, qty: q, unit: p.price, total: p.price * q });
     });
     return out;
   }
@@ -2405,7 +2285,6 @@
 
   /* 지금 주문서 기준 제주·도서산간 구분 (전국 택배일 때만) */
   function islandKindNow() {
-    if (state.tab !== "parcel") return "";
     var box = $("f-island");
     if (!box || !box.checked) return "";
     return islandKindOf(formAddrText()) || "제주·도서산간";
@@ -2430,7 +2309,7 @@
     var el = $("f-island");
     var feeTxt = $("islandFeeTxt");
     if (!box || !el) return;
-    var on = state.tab === "parcel" && !!el.checked;
+    var on = !!el.checked;
     box.setAttribute("data-on", on ? "1" : "0");
     if (feeTxt) feeTxt.textContent = won(on ? islandFeeOfLines(totals().lines) : 0) + "원";
   }
@@ -2438,7 +2317,6 @@
   /* 주소를 칠 때마다 자동으로 체크를 맞춥니다. 손님이 직접 끄면 그 선택을 지키고,
      다시 제주·도서산간 주소를 쓰면 자동으로 다시 켜집니다. */
   function syncIslandCheck() {
-    if (state.tab !== "parcel") return;
     var el = $("f-island");
     if (!el) return;
     var kind = islandKindOf(formAddrText());
@@ -2468,7 +2346,7 @@
   }
 
   function renderList() {
-    var items = PRODUCTS[state.tab];
+    var items = PRODUCTS.parcel;
     if (!items.length) {
       listEl.innerHTML = '<p class="empty-list">지금은 준비된 상품이 없습니다.<br>문의 ' + esc(telText()) + '</p>';
       return;
@@ -2477,25 +2355,16 @@
     items.forEach(function (p) {
       var q = qtyOf(p.id);
       var soldout = !!p.soldout;
-      var unit = unitPrice(p, q);
-      var bulkOn = !!(p.bulk && q >= p.bulk.min);
       var priceHtml;
       var chips = "";
 
       if (soldout) {
         priceHtml = '<span class="price">' + won(p.price) + '<span class="won">원</span></span>';
         chips = '<span class="chip soldout">품절</span>';
-      } else if (bulkOn) {
-        priceHtml = '<span class="price">' + won(unit) + '<span class="won">원</span></span>' +
-          '<span class="price-was">' + won(p.price) + '원</span>';
-        chips = '<span class="chip bulk">' + p.bulk.min + '판↑ 할인 적용</span>';
       } else {
         priceHtml = '<span class="price">' + won(p.price) + '<span class="won">원</span></span>';
-        if (state.tab === "parcel") {
-          chips += '<span class="chip free">무료배송</span>';
-          if (p.jefee > 0) chips += '<span class="chip isle">제주·도서 +' + won(p.jefee) + '</span>';
-        }
-        if (p.bulk) chips += '<span class="chip bulk">' + p.bulk.min + '판↑ ' + won(p.bulk.price) + '원</span>';
+        chips += '<span class="chip free">무료배송</span>';
+        if (p.jefee > 0) chips += '<span class="chip isle">제주·도서 +' + won(p.jefee) + '</span>';
       }
 
       var bot;
@@ -2503,10 +2372,8 @@
         bot = '<div class="bulk-note">일시 품절입니다 · 입고 후 안내드립니다</div>' +
               '<span class="soldout-tag">품절</span>';
       } else {
-        bot = '<div class="bulk-note" data-active="' + (bulkOn ? 1 : 0) + '">' +
-                (p.bulk
-                  ? (bulkOn ? p.bulk.min + "판 이상 적용 · 판당 " + won(unit) + "원" : p.bulk.label)
-                  : (q > 0 ? "주문에 담겼습니다" : "수량을 선택하세요")) +
+        bot = '<div class="bulk-note">' +
+                (q > 0 ? "주문에 담겼습니다" : "수량을 선택하세요") +
               '</div>' +
               '<div class="stepper">' +
                 '<button type="button" data-dec="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' ' + esc(p.spec) + ' 수량 줄이기"' + (q === 0 ? ' disabled' : '') + '>−</button>' +
@@ -2531,46 +2398,7 @@
     listEl.innerHTML = html;
   }
 
-  function renderTabInfo() {
-    var t = TABS[state.tab];
-    tabInfoEl.innerHTML =
-      '<div class="ti-main">' +
-        '<div class="ti-title">' + esc(t.title) + '</div>' +
-        '<div class="ti-desc">' + esc(t.desc) + '</div>' +
-      '</div>';
-  }
-
-  function renderTabs() {
-    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
-      b.setAttribute("aria-selected", b.getAttribute("data-tab") === state.tab ? "true" : "false");
-    });
-  }
-
-  /* ── 주소 파라미터: ?tab=parcel|pickup|delivery|local &only=1 ── */
-  function tabFromQuery() {
-    var t = "";
-    try { t = String(new URLSearchParams(window.location.search).get("tab") || "").toLowerCase(); } catch (e) { t = ""; }
-    var map = { parcel: "parcel", pickup: "pickup", delivery: "delivery", local: "delivery" };
-    return map[t] || "";
-  }
-
-  function onlyFromQuery() {
-    try { return new URLSearchParams(window.location.search).get("only") === "1"; } catch (e) { return false; }
-  }
-
-  function applyOnlyMode(on) {
-    state.only = !!on;
-    var tabsEl = document.querySelector(".tabs");
-    if (tabsEl) tabsEl.setAttribute("data-only", on ? "1" : "0");
-    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
-      b.hidden = !!on && b.getAttribute("data-tab") !== state.tab;
-    });
-    if (!on) {
-      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
-        b.hidden = false;
-      });
-    }
-  }
+  function renderTabInfoPlaceholder() {}
 
   function renderBar() {
     var t = totals();
@@ -2607,7 +2435,7 @@
     var text = String(EXTLINK.text || DEFAULT_EXTLINK.text).replace(/^\s*💳\s*/, "").trim();
     if (!text) text = DEFAULT_EXTLINK.text;
     var url = EXTLINK.url || DEFAULT_EXTLINK.url;
-    var showCard = !!(EXTLINK.on && state.tab === "parcel");
+    var showCard = !!EXTLINK.on;
     [$("payCardShop"), $("payCardForm")].forEach(function (a) {
       if (!a) return;
       a.hidden = !showCard;
@@ -2618,8 +2446,6 @@
   }
 
   function renderShop() {
-    renderTabs();
-    renderTabInfo();
     renderList();
     renderBar();
     renderAccountTexts();
@@ -2630,16 +2456,13 @@
   function changeQty(id, delta) {
     var found = findProduct(id);
     if (!found || found.p.soldout) return;
-    var map = state.qty[state.tab];
+    var map = state.qty.parcel;
     var next = Math.max(0, (map[id] || 0) + delta);
     if (next > 99) next = 99;
     map[id] = next;
     renderList();
     renderBar();
     pulseTotal();
-    if (delta > 0 && found.p.bulk && next === found.p.bulk.min) {
-      toast(found.p.bulk.min + "판 이상 주문으로 판당 " + won(found.p.bulk.price) + "원이 적용되었습니다");
-    }
   }
 
   /* ── 화면 전환 ── */
@@ -2666,41 +2489,13 @@
     return y + "-" + m + "-" + day;
   }
 
-  function defaultPickupDate() {
-    var now = new Date();
-    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (now.getHours() >= 18) d.setDate(d.getDate() + 1);
-    if (d.getDay() === 0) d.setDate(d.getDate() + 1);
-    return d;
-  }
-
-  function updateSlotAvailability() {
-    var val = $("f-date").value;
-    var now = new Date();
-    var isToday = val === isoDate(now);
-    var ends = [12, 15, 19];
-    Array.prototype.forEach.call(document.querySelectorAll(".slot"), function (b, i) {
-      var past = isToday && now.getHours() >= ends[i];
-      b.disabled = past;
-      b.style.opacity = past ? "0.35" : "";
-      if (past && b.getAttribute("aria-pressed") === "true") {
-        b.setAttribute("aria-pressed", "false");
-        state.slot = "";
-      }
-    });
-  }
-
   /* ── 주문서 화면 ── */
-  function formBulkOn(l) { return !!(l.p.bulk && l.qty >= l.p.bulk.min); }
-
   function renderFormSummary() {
     var t = totals();
     var html = t.lines.map(function (l) {
       return '<div class="frm-line" data-id="' + esc(l.p.id) + '">' +
         '<div class="fl-top">' +
-          '<span class="fl-nm">' + l.p.no + '번 ' + esc(l.p.name) + ' ' + esc(l.p.spec) +
-            (formBulkOn(l) ? ' <span class="fl-bulk">' + l.p.bulk.min + '판↑ ' + won(l.p.bulk.price) + '원</span>' : '') +
-          '</span>' +
+          '<span class="fl-nm">' + l.p.no + '번 ' + esc(l.p.name) + ' ' + esc(l.p.spec) + '</span>' +
           '<span class="fl-am">' + won(l.total) + '원</span>' +
         '</div>' +
         '<div class="fl-row">' +
@@ -2720,53 +2515,38 @@
         '<span class="am">+' + won(shipFee) + '원</span></div>';
     }
     $("formTotal").textContent = won(t.amount + shipFee);
-    $("formMethod").textContent = TABS[state.tab].label;
+    $("formMethod").textContent = MODE.label;
     updateIslandUi();
   }
 
   function changeFormQty(id, delta) {
-    var map = state.qty[state.tab];
+    var map = state.qty.parcel;
     var cur = map[id] || 0;
     var next = Math.max(0, cur + (delta === 0 ? -cur : delta));
     if (next > 99) next = 99;
     if (next === cur) return;
     map[id] = next;
-    var found = findProduct(id);
     renderFormSummary();
     renderBar();
     pulseTotal();
-    if (delta > 0 && found && found.p.bulk && next === found.p.bulk.min) {
-      toast(found.p.bulk.min + "판 이상 주문으로 판당 " + won(found.p.bulk.price) + "원이 적용되었습니다");
-    }
   }
 
   function openForm() {
     if (!totals().boxes) { toast("수량을 먼저 선택해 주세요"); return; }
-    var pickup = state.tab === "pickup";
-    $("addrPanel").hidden = pickup;
-    $("pickupPanel").hidden = !pickup;
-    $("doorField").hidden = pickup;
     $("formClearConfirm").removeAttribute("data-show");
     show("form");
     renderFormSummary();
     renderPayCards();
-    if (!pickup) syncIslandCheck();
-    if (pickup) {
-      var d = defaultPickupDate();
-      var inp = $("f-date");
-      if (!inp.value) inp.value = isoDate(d);
-      inp.min = isoDate(new Date());
-      updateSlotAvailability();
-    }
+    syncIslandCheck();
     clearErrors();
   }
 
   function clearErrors() {
-    ["e-name", "e-phone", "e-addr", "e-addr2", "e-date", "e-slot"].forEach(function (id) {
+    ["e-name", "e-phone", "e-addr", "e-addr2"].forEach(function (id) {
       var e = $(id);
       if (e) { e.textContent = ""; e.removeAttribute("data-show"); }
     });
-    ["f-name", "f-phone", "f-addr", "f-addr2", "f-date"].forEach(function (id) {
+    ["f-name", "f-phone", "f-addr", "f-addr2"].forEach(function (id) {
       var el = $(id);
       if (el) el.removeAttribute("aria-invalid");
     });
@@ -2793,31 +2573,13 @@
       ok = false; first = first || $("f-phone");
     }
 
-    if (state.tab !== "pickup") {
-      if ($("f-addr").value.trim().length < 2) {
-        setError("f-addr", "e-addr", "배송 주소를 입력해 주세요.");
-        ok = false; first = first || $("f-addr");
-      }
-      if ($("f-addr2").value.trim().length < 1) {
-        setError("f-addr2", "e-addr2", "상세 주소(동·호수)를 입력해 주세요.");
-        ok = false; first = first || $("f-addr2");
-      }
-    } else {
-      var dv = $("f-date").value;
-      var today = isoDate(new Date());
-      if (!dv) {
-        setError("f-date", "e-date", "방문 날짜를 선택해 주세요.");
-        ok = false; first = first || $("f-date");
-      } else if (dv < today) {
-        setError("f-date", "e-date", "지난 날짜는 선택할 수 없습니다.");
-        ok = false; first = first || $("f-date");
-      } else if (new Date(dv + "T12:00:00").getDay() === 0) {
-        setError("f-date", "e-date", "일요일은 휴무입니다. 다른 날짜를 선택해 주세요.");
-        ok = false; first = first || $("f-date");
-      } else if (!state.slot) {
-        setError("f-date", "e-slot", "방문 시간대를 선택해 주세요.");
-        ok = false; first = first || document.querySelector(".slot");
-      }
+    if ($("f-addr").value.trim().length < 2) {
+      setError("f-addr", "e-addr", "배송 주소를 입력해 주세요.");
+      ok = false; first = first || $("f-addr");
+    }
+    if ($("f-addr2").value.trim().length < 1) {
+      setError("f-addr2", "e-addr2", "상세 주소(동·호수)를 입력해 주세요.");
+      ok = false; first = first || $("f-addr2");
     }
 
     if (!ok && first) {
@@ -2841,15 +2603,15 @@
     var t = totals();
     var at = new Date().toISOString();
     var name = $("f-name").value.trim();
-    var addr1 = state.tab === "pickup" ? "" : $("f-addr").value.trim();
-    var addr2 = state.tab === "pickup" ? "" : $("f-addr2").value.trim();
+    var addr1 = $("f-addr").value.trim();
+    var addr2 = $("f-addr2").value.trim();
     var shipFee = shipFeeNow();
     var shipKind = shipFee > 0 ? islandKindNow() : "";
     return {
       no: makeOrderNo(),
       at: at,
-      method: state.tab,
-      methodLabel: TABS[state.tab].label,
+      method: "parcel",
+      methodLabel: MODE.label,
       items: t.lines.map(function (l) {
         return {
           no: l.p.no,
@@ -2860,8 +2622,7 @@
           price: l.p.price,
           unit: l.unit,
           total: l.total,
-          jefee: parseInt(l.p.jefee, 10) || 0,
-          bulk: l.p.bulk ? { min: l.p.bulk.min, price: l.p.bulk.price } : null
+          jefee: parseInt(l.p.jefee, 10) || 0
         };
       }),
       boxes: t.boxes,
@@ -2872,12 +2633,8 @@
       phone: formatPhone($("f-phone").value),
       addr1: addr1,
       addr2: addr2,
-      address: state.tab === "pickup"
-        ? "매장 픽업 (충남 천안시 서북구 두정역서3길 69 1층)"
-        : (addr1 + " " + addr2).trim(),
-      pickupDate: state.tab === "pickup" ? $("f-date").value : "",
-      pickupSlot: state.tab === "pickup" ? state.slot : "",
-      door: state.tab === "pickup" ? "" : $("f-door").value.trim(),
+      address: (addr1 + " " + addr2).trim(),
+      door: $("f-door").value.trim(),
       memo: $("f-memo").value.trim(),
       status: ORDER_EDITABLE,
       statusAt: at,
@@ -2906,13 +2663,8 @@
     lines.push("");
     lines.push("주문자 : " + o.name);
     lines.push("연락처 : " + o.phone);
-    if (o.method === "pickup") {
-      lines.push("방문 예정 : " + o.pickupDate + " " + o.pickupSlot);
-      lines.push("픽업 장소 : 충남 천안시 서북구 두정역서3길 69 1층");
-    } else {
-      lines.push("배송지 : " + o.address);
-      if (o.door) lines.push("공동현관 : " + o.door);
-    }
+    lines.push("배송지 : " + o.address);
+    if (o.door) lines.push("공동현관 : " + o.door);
     if (o.memo) lines.push("요청사항 : " + o.memo);
     lines.push("");
     lines.push("입금 계좌 : " + accountLine() + " (문의 " + telText() + ")");
@@ -2943,9 +2695,6 @@
         '<span class="nm">' + (it.no ? it.no + '번 ' : '') + esc(it.name) + ' ' + esc(it.spec) + ' <small>× ' + it.qty + '</small></span>' +
         '<span class="am">' + won(it.total) + '원</span></div>';
     });
-    if (o.method === "pickup") {
-      html += '<div class="sum-row"><span class="nm"><small>방문 예정</small></span><span class="am"><small>' + esc(o.pickupDate) + ' ' + esc(o.pickupSlot) + '</small></span></div>';
-    }
     if (o.ship && o.ship.fee > 0) {
       html += '<div class="sum-row"><span class="nm"><small>' + esc(o.ship.kind) + ' 추가배송비</small></span><span class="am"><small>+' + won(o.ship.fee) + '원</small></span></div>';
     }
@@ -2972,8 +2721,6 @@
       address: order.address,
       memo: memoOut,
       note: memoOut,
-      pickupDate: order.pickupDate,
-      pickupSlot: order.pickupSlot,
       door: order.door,
       items: order.items,
       boxes: order.boxes,
@@ -3074,7 +2821,6 @@
     if (PINS[chosenAdmin] !== pin) { pinError("PIN이 맞지 않습니다. 초기 비밀번호는 7974입니다."); return; }
 
     state.admin = chosenAdmin;
-    state.admTab = state.tab;
     state.admMode = "products";
     try { window.sessionStorage.setItem(ADMIN_SESSION_KEY, chosenAdmin); } catch (e) {}
     closeAdminModal();
@@ -3092,14 +2838,13 @@
   function renderAdminIdentity() {
     $("adminWho").textContent = state.admin || "";
     $("pinWho").textContent = state.admin || "";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-admtab]"), function (b) {
-      b.setAttribute("aria-selected", b.getAttribute("data-admtab") === state.admTab ? "true" : "false");
-    });
     Array.prototype.forEach.call(document.querySelectorAll("[data-admmode]"), function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-admmode") === state.admMode ? "true" : "false");
     });
     $("admProducts").hidden = state.admMode !== "products";
     $("admOrders").hidden = state.admMode !== "orders";
+    $("admCustomers").hidden = state.admMode !== "customers";
+    if (state.admMode === "customers") loadCustomers();
   }
 
   function fillAccountForm() {
@@ -3115,8 +2860,8 @@
     $("extUrl").value = EXTLINK.url;
   }
 
-  function adminListHtml(tab) {
-    var items = PRODUCTS[tab];
+  function adminListHtml() {
+    var items = PRODUCTS.parcel;
     if (!items.length) {
       return '<p class="adm-empty">이 탭에 상품이 없습니다.<br>아래 ‘새 상품 추가’에서 넣을 수 있어요.</p>';
     }
@@ -3143,15 +2888,10 @@
           '<div class="adm-field"><span>가격 (원)</span>' +
             '<input type="number" inputmode="numeric" data-f="price" min="0" step="100" value="' + p.price + '">' +
           '</div>' +
-          '<div class="adm-field"><span>10판 할인가 (원)</span>' +
-            '<input type="number" inputmode="numeric" data-f="bulk" min="0" step="100" value="' + (p.bulk ? p.bulk.price : "") + '" placeholder="없음">' +
+          '<div class="adm-field"><span>제주·도서산간 추가배송비 (원)</span>' +
+            '<input type="number" inputmode="numeric" data-f="jefee" min="0" step="500" value="' + (p.jefee || 0) + '">' +
           '</div>' +
         '</div>' +
-        (tab === "parcel"
-          ? '<div class="adm-field"><span>제주·도서산간 추가배송비 (원)</span>' +
-              '<input type="number" inputmode="numeric" data-f="jefee" min="0" step="500" value="' + (p.jefee || 0) + '">' +
-            '</div>'
-          : '') +
         '<div class="adm-field"><span>구성설명</span>' +
           '<input type="text" data-f="sub" maxlength="60" value="' + esc(p.sub) + '" placeholder="예) 20구×2판 · 무료배송">' +
         '</div>' +
@@ -3169,7 +2909,7 @@
   }
 
   function renderAdminList() {
-    $("admList").innerHTML = adminListHtml(state.admTab);
+    $("admList").innerHTML = adminListHtml();
   }
 
   function renderAdmin() {
@@ -3197,7 +2937,6 @@
     var no = card.querySelector('[data-f="no"]').value === "2" ? 2 : 1;
     var eggs = parseInt(card.querySelector('[data-f="eggs"]').value, 10);
     var price = parseInt(card.querySelector('[data-f="price"]').value, 10);
-    var bulkRaw = card.querySelector('[data-f="bulk"]').value.trim();
     var sub = card.querySelector('[data-f="sub"]').value.trim();
     var jefeeEl = card.querySelector('[data-f="jefee"]');
     var jefee = jefeeEl ? parseInt(jefeeEl.value, 10) : (parseInt(p.jefee, 10) || 0);
@@ -3205,8 +2944,6 @@
     if (!name) { toast("품명을 입력해 주세요"); return; }
     if (!(eggs > 0)) { toast("구수를 1 이상 입력해 주세요"); return; }
     if (!(price > 0)) { toast("가격을 1원 이상 입력해 주세요"); return; }
-    var bulkPrice = bulkRaw ? parseInt(bulkRaw, 10) : 0;
-    if (bulkRaw && !(bulkPrice > 0)) { toast("10판 할인가를 숫자로 입력해 주세요"); return; }
     if (jefeeEl && !(jefee >= 0)) { toast("제주·도서산간 추가배송비를 숫자로 입력해 주세요"); return; }
 
     p.name = name;
@@ -3217,11 +2954,7 @@
     p.jefee = Math.max(0, jefee || 0);
     p.sub = sub;
     delete p.ref;
-    if (bulkPrice > 0) {
-      p.bulk = { min: 10, price: bulkPrice, label: "10판 이상 주문 시 판당 " + won(bulkPrice) + "원 자동 할인" };
-    } else {
-      delete p.bulk;
-    }
+    delete p.bulk;
 
     if (writeStore(KEYS.catalog, PRODUCTS)) {
       renderAdminList();
@@ -3259,7 +2992,6 @@
   }
 
   function addProduct() {
-    var tab = ["parcel", "pickup", "delivery"].indexOf($("addTab").value) >= 0 ? $("addTab").value : "parcel";
     var name = $("addName").value.trim();
     var no = $("addNo").value === "2" ? 2 : 1;
     var eggs = parseInt($("addEggs").value, 10);
@@ -3271,7 +3003,7 @@
     if (!(price > 0)) { toast("가격을 1원 이상 입력해 주세요"); $("addPrice").focus(); return; }
 
     var id = "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    PRODUCTS[tab].push({
+    PRODUCTS.parcel.push({
       id: id,
       no: no,
       name: name,
@@ -3283,7 +3015,6 @@
     });
 
     if (writeStore(KEYS.catalog, PRODUCTS)) {
-      state.admTab = tab;
       $("addName").value = "";
       $("addEggs").value = "";
       $("addPrice").value = "";
@@ -3351,8 +3082,7 @@
     ACCOUNT = loadAccount();
     PINS = loadPins();
     EXTLINK = loadExtlink();
-    state.qty = { parcel: {}, pickup: {}, delivery: {} };
-    state.admTab = "parcel";
+    state.qty = { parcel: {} };
     renderAdmin();
     renderShop();
     toast("초기 기본값으로 복구했습니다 (PIN 7974)");
@@ -3362,11 +3092,7 @@
      주문 비우기 도우미
   ══════════════════════════════════════════ */
   function clearCart() {
-    state.qty = { parcel: {}, pickup: {}, delivery: {} };
-    state.slot = "";
-    Array.prototype.forEach.call(document.querySelectorAll(".slot"), function (x) {
-      x.setAttribute("aria-pressed", "false");
-    });
+    state.qty = { parcel: {} };
   }
 
   function showBarConfirm(on) {
@@ -3388,9 +3114,6 @@
   }
 
   function orderAddrText(o) {
-    if (o.method === "pickup") {
-      return "매장 픽업 · " + (o.pickupDate || "날짜 미정") + " " + (o.pickupSlot || "");
-    }
     return o.address || "-";
   }
 
@@ -3419,7 +3142,7 @@
           '<span class="vl">' + won(o.amount) + '<span class="won">원</span></span></div>' +
         '<div class="ord-meta">' +
           '<b>받는 분</b> ' + esc(o.name) + ' · ' + esc(o.phone) + '<br>' +
-          '<b>' + (o.method === "pickup" ? "방문" : "배송지") + '</b> ' + esc(orderAddrText(o)) +
+          '<b>배송지</b> ' + esc(orderAddrText(o)) +
           (o.door ? ' <span style="opacity:.8">(공동현관 ' + esc(o.door) + ')</span>' : '') +
         '</div>' +
         (o.memo ? '<div class="ord-meta"><b>요청사항</b> ' + esc(o.memo) + '</div>' : '');
@@ -3557,9 +3280,7 @@
 
   /* ── 주문 수정 ── */
   function editUnitPrice(it, qty) {
-    var base = parseInt(it.price, 10) || 0;
-    if (it.bulk && it.bulk.price > 0 && qty >= (it.bulk.min || 10)) return it.bulk.price;
-    return base;
+    return parseInt(it.price, 10) || 0;
   }
 
   function recalcEditItems() {
@@ -3593,13 +3314,9 @@
   function renderEditItems() {
     var t = recalcEditItems();
     var html = state.editItems.map(function (it, i) {
-      var bulkOn = !!(it.bulk && it.qty >= (it.bulk.min || 10));
       return '<div class="edit-item" data-i="' + i + '">' +
         '<div class="ei-nm">' + it.no + '번 ' + esc(it.name) + ' ' + esc(it.spec) +
           '<span class="ei-unit">판당 ' + won(it.unit) + '원</span></div>' +
-        (it.bulk ? '<div class="ei-bulk">' + (bulkOn
-            ? (it.bulk.min || 10) + '판 이상 · 판당 ' + won(it.bulk.price) + '원 적용 중'
-            : (it.bulk.min || 10) + '판 이상 주문 시 판당 ' + won(it.bulk.price) + '원') + '</div>' : '') +
         '<div class="ei-row">' +
           '<div class="stepper">' +
             '<button type="button" data-edec="' + i + '" aria-label="수량 줄이기"' + (it.qty === 0 ? ' disabled' : '') + '>−</button>' +
@@ -3619,30 +3336,12 @@
     $("editTotal").textContent = won(t.amount + ship.fee);
   }
 
-  function renderEditSlots() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-eslot]"), function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-eslot") === state.editSlot ? "true" : "false");
-    });
-  }
-
-  function updateEditSlotAvailability() {
-    var val = $("editDate").value;
-    var now = new Date();
-    var isToday = val === isoDate(now);
-    var ends = [12, 15, 19];
-    Array.prototype.forEach.call(document.querySelectorAll("[data-eslot]"), function (b, i) {
-      var past = isToday && now.getHours() >= ends[i];
-      b.disabled = past;
-      b.style.opacity = past ? "0.35" : "";
-    });
-  }
-
   function clearEditErrors() {
-    ["ee-name", "ee-phone", "ee-addr", "ee-addr2", "ee-date", "ee-slot"].forEach(function (id) {
+    ["ee-name", "ee-phone", "ee-addr", "ee-addr2"].forEach(function (id) {
       var e = $(id);
       if (e) { e.textContent = ""; e.removeAttribute("data-show"); }
     });
-    ["editName", "editPhone", "editAddr", "editAddr2", "editDate"].forEach(function (id) {
+    ["editName", "editPhone", "editAddr", "editAddr2"].forEach(function (id) {
       var el = $(id);
       if (el) el.removeAttribute("aria-invalid");
     });
@@ -3660,9 +3359,6 @@
       it.total = it.unit * it.qty;
     });
 
-    var pickup = o.method === "pickup";
-    $("editAddrFields").hidden = pickup;
-    $("editPickupFields").hidden = !pickup;
     $("editNo").textContent = o.no;
     $("editName").value = o.name || "";
     $("editPhone").value = o.phone || "";
@@ -3670,14 +3366,6 @@
     $("editDoor").value = o.door || "";
     $("editAddr").value = o.addr1 || "";
     $("editAddr2").value = o.addr2 || "";
-    if (pickup) {
-      state.editSlot = o.pickupSlot || "";
-      var d = isoDate(new Date());
-      $("editDate").min = d;
-      $("editDate").value = o.pickupDate || d;
-      updateEditSlotAvailability();
-      renderEditSlots();
-    }
     clearEditErrors();
     renderEditItems();
     show("orderEdit");
@@ -3696,25 +3384,12 @@
       setError("editPhone", "ee-phone", "휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)"); ok = false; first = first || $("editPhone");
     }
 
-    if (o.method === "pickup") {
-      var dv = $("editDate").value;
-      if (!dv) {
-        setError("editDate", "ee-date", "방문 날짜를 선택해 주세요."); ok = false; first = first || $("editDate");
-      } else if (dv < isoDate(new Date())) {
-        setError("editDate", "ee-date", "지난 날짜는 선택할 수 없습니다."); ok = false; first = first || $("editDate");
-      } else if (new Date(dv + "T12:00:00").getDay() === 0) {
-        setError("editDate", "ee-date", "일요일은 휴무입니다. 다른 날짜를 선택해 주세요."); ok = false; first = first || $("editDate");
-      } else if (!state.editSlot) {
-        setError("editDate", "ee-slot", "방문 시간대를 선택해 주세요."); ok = false; first = first || document.querySelector("[data-eslot]");
-      }
-    } else {
-      if ($("editAddr").value.trim().length < 2) {
-        setError("editAddr", "ee-addr", "배송 주소를 입력해 주세요."); ok = false; first = first || $("editAddr");
-      }
-      /* 매장(구글 시트)에 접수된 주문은 주소가 한 줄로 저장되어 상세 주소를 따로 받지 않습니다. */
-      if (!isSynced(o.no) && $("editAddr2").value.trim().length < 1) {
-        setError("editAddr2", "ee-addr2", "상세 주소(동·호수)를 입력해 주세요."); ok = false; first = first || $("editAddr2");
-      }
+    if ($("editAddr").value.trim().length < 2) {
+      setError("editAddr", "ee-addr", "배송 주소를 입력해 주세요."); ok = false; first = first || $("editAddr");
+    }
+    /* 매장(구글 시트)에 접수된 주문은 주소가 한 줄로 저장되어 상세 주소를 따로 받지 않습니다. */
+    if (!isSynced(o.no) && $("editAddr2").value.trim().length < 1) {
+      setError("editAddr2", "ee-addr2", "상세 주소(동·호수)를 입력해 주세요."); ok = false; first = first || $("editAddr2");
     }
 
     if (!ok && first) {
@@ -3746,25 +3421,18 @@
         price: it.price,
         unit: it.unit,
         total: it.total,
-        jefee: parseInt(it.jefee, 10) || 0,
-        bulk: it.bulk ? { min: it.bulk.min, price: it.bulk.price } : null
+        jefee: parseInt(it.jefee, 10) || 0
       };
     });
 
     o.name = $("editName").value.trim();
     o.phone = formatPhone($("editPhone").value);
     o.memo = $("editMemo").value.trim();
-    if (o.method === "pickup") {
-      o.pickupDate = $("editDate").value;
-      o.pickupSlot = state.editSlot;
-      o.door = "";
-    } else {
-      o.addr1 = $("editAddr").value.trim();
-      o.addr2 = $("editAddr2").value.trim();
-      o.door = $("editDoor").value.trim();
-      var kindNow = islandKindOf(o.addr1 + " " + o.addr2);
-      o.ship = { island: !!kindNow, kind: kindNow || "", fee: 0 };
-    }
+    o.addr1 = $("editAddr").value.trim();
+    o.addr2 = $("editAddr2").value.trim();
+    o.door = $("editDoor").value.trim();
+    var kindNow = islandKindOf(o.addr1 + " " + o.addr2);
+    o.ship = { island: !!kindNow, kind: kindNow || "", fee: 0 };
     recomputeOrder(o);
     o.updatedAt = now;
     o.log.push({ at: now, action: "update", by: "customer" });
@@ -3780,8 +3448,6 @@
         phone: origPhone,
         address: o.address,
         memo: o.memo,
-        pickupDate: o.pickupDate,
-        pickupSlot: o.pickupSlot,
         items: o.items,
         total: o.amount,
         amount: o.amount
@@ -3880,7 +3546,7 @@
         '<span class="won">원</span></span></div>' +
       '<div class="ord-meta">' +
         '<b>주문자</b> ' + esc(o.name) + ' · ' + esc(o.phone) + '<br>' +
-        '<b>' + (o.method === "pickup" ? "방문" : "배송지") + '</b> ' + esc(orderAddrText(o)) +
+        '<b>배송지</b> ' + esc(orderAddrText(o)) +
         (o.door ? ' (공동현관 ' + esc(o.door) + ')' : '') +
         (o.memo ? '<br><b>요청</b> ' + esc(o.memo) : '') +
         (o.canceledAt && o.status === "취소" ? '<br><b>취소</b> ' + esc(fmtWhen(o.canceledAt)) : '') +
@@ -3980,15 +3646,13 @@
   }
 
   function ordersCsvText(list) {
-    var head = ["주문일시", "주문번호", "상태", "주문방식", "성함", "연락처", "주소_또는_픽업시간", "품목내역", "총판수", "총구수", "총금액", "요청사항"];
+    var head = ["주문일시", "주문번호", "상태", "주문방식", "성함", "연락처", "주소", "품목내역", "총판수", "총구수", "총금액", "요청사항"];
     var rows = [head.map(csvCell).join(",")];
     list.forEach(function (o) {
       var items = (o.items || []).map(function (it) {
         return (it.no ? it.no + "번 " : "") + it.name + " " + it.spec + "×" + it.qty;
       }).join(" / ");
-      var where = o.method === "pickup"
-        ? ("매장 픽업 " + (o.pickupDate || "") + " " + (o.pickupSlot || "")).trim()
-        : (o.address || "");
+      var where = o.address || "";
       rows.push([
         fmtWhen(o.at), o.no, o.status, o.methodLabel, o.name, o.phone,
         where, items, o.boxes, o.eggs, o.amount, o.memo
@@ -4064,7 +3728,7 @@
         return data[k] != null;
       });
       if (!keys.length) { toast("백업 파일 형식이 아닙니다 (상품·주문 정보 없음)"); return; }
-      if (data.catalog && (!data.catalog.parcel || !data.catalog.pickup || !data.catalog.delivery)) {
+      if (data.catalog && !data.catalog.parcel) {
         toast("상품 목록 형식이 맞지 않습니다"); return;
       }
       if (data.orders && !Array.isArray(data.orders)) {
@@ -4101,27 +3765,417 @@
     reader.readAsText(file, "utf-8");
   }
 
+  /* ══════════════════════════════════════════
+     고객 명단 (이레팜스 / 알보숑) — 택배 주문 고객
+     개인정보는 공개 페이지에 넣지 않습니다.
+     미니앱 서버(api/admin/customers)가 보관·제공하고,
+     GitHub Pages·단독 HTML에서는 서버에 닿지 않아 불러오지 않습니다.
+  ══════════════════════════════════════════ */
+  var FOLDERS = [
+    { key: "irefarms", label: "이레팜스", icon: "🥚" },
+    { key: "albosyong", label: "알보숑", icon: "🍯" }
+  ];
+  var CUST = { folder: "irefarms", list: [], counts: {}, loaded: false, loading: false, error: "", query: "", editing: "" };
+
+  function folderLabel(key) {
+    for (var i = 0; i < FOLDERS.length; i++) if (FOLDERS[i].key === key) return FOLDERS[i].label;
+    return "이레팜스";
+  }
+
+  function custErrorText(r) {
+    var err = r && r.error;
+    if (err === "backend_unavailable" || err === "bad_response") {
+      return "고객 명단은 미니앱 화면에서만 불러옵니다. (공개 주소·단독 HTML에는 개인정보를 넣지 않습니다)";
+    }
+    return "고객 명단을 불러오지 못했습니다" + (err ? " · " + err : "");
+  }
+
+  function renderCustFolders() {
+    var box = $("custFolders");
+    if (!box) return;
+    box.innerHTML = FOLDERS.map(function (f) {
+      var n = CUST.counts[f.key];
+      return '<button class="cust-folder" type="button" data-folder="' + f.key + '" aria-pressed="' +
+        (CUST.folder === f.key ? "true" : "false") + '">' +
+        '<span class="cf-top"><span aria-hidden="true">' + f.icon + '</span>' + f.label + '</span>' +
+        '<span class="cf-n">' + (n == null ? "–" : won(n)) + '<small>명</small></span>' +
+      '</button>';
+    }).join("");
+  }
+
+  function custMatches(c, q) {
+    if (!q) return true;
+    var text = (String(c.name || "") + " " + String(c.phone || "") + " " + String(c.addr || "") + " " + String(c.note || "")).toLowerCase();
+    if (text.indexOf(q.toLowerCase()) >= 0) return true;
+    var digits = q.replace(/[^0-9]/g, "");
+    if (digits.length >= 3 && String(c.phone || "").replace(/[^0-9]/g, "").indexOf(digits) >= 0) return true;
+    return false;
+  }
+
+  function custCardHtml(c) {
+    var phone = String(c.phone || "");
+    var tel = phone.replace(/[^0-9]/g, "");
+    var editing = CUST.editing === c.id;
+    return '<article class="cust-card" data-id="' + esc(c.id) + '"' + (editing ? ' data-open="1"' : '') + '>' +
+      '<div class="cc-top"><span class="cc-name">' + esc(c.name || "(이름 없음)") + '</span>' +
+        '<span class="cc-when">' + esc(fmtWhen(c.updated_at || c.created_at)) + '</span></div>' +
+      (phone
+        ? '<a class="cc-phone" href="tel:' + esc(tel) + '">' + esc(phone) + '</a>'
+        : '<span class="cc-phone" data-empty="1">연락처 없음</span>') +
+      '<div class="cc-addr">' + (c.addr ? esc(c.addr) : '<span style="color:var(--muted)">주소 없음</span>') + '</div>' +
+      (c.note ? '<div class="cc-note">' + esc(c.note) + '</div>' : '') +
+      '<div class="cc-acts">' +
+        '<button class="btn-sm ghost" type="button" data-cedit="1">' + (editing ? "닫기" : "수정") + '</button>' +
+        '<button class="btn-sm danger" type="button" data-cdel="1">삭제</button>' +
+      '</div>' +
+      '<div class="inline-confirm" data-cdelconf="1">' +
+        '<span>‘' + esc(c.name || "") + '’ 고객을 명단에서 지울까요?</span>' +
+        '<button class="btn-sm danger" type="button" data-cdelyes="1">삭제</button>' +
+        '<button class="btn-sm ghost" type="button" data-cdelno="1">취소</button>' +
+      '</div>' +
+      '<div class="cust-edit" data-show="' + (editing ? 1 : 0) + '">' +
+        '<div class="adm-grid2">' +
+          '<div class="adm-field"><span>성함</span><input type="text" data-ce="name" maxlength="40" value="' + esc(c.name || "") + '"></div>' +
+          '<div class="adm-field"><span>연락처</span><input type="tel" inputmode="numeric" data-ce="phone" maxlength="16" value="' + esc(phone) + '"></div>' +
+        '</div>' +
+        '<div class="adm-field"><span>주소</span><input type="text" data-ce="addr" maxlength="140" value="' + esc(c.addr || "") + '"></div>' +
+        '<div class="adm-field"><span>메모</span><input type="text" data-ce="note" maxlength="140" value="' + esc(c.note || "") + '"></div>' +
+        '<div class="adm-actions"><button class="btn-sm" type="button" data-csave="1">저장</button></div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderCustomers() {
+    renderCustFolders();
+    var box = $("custList");
+    if (!box) return;
+    var stat = $("custStat");
+    if (CUST.loading) {
+      box.innerHTML = '<p class="adm-empty">고객 명단을 불러오는 중…</p>';
+      if (stat) stat.textContent = "";
+      return;
+    }
+    if (CUST.error) {
+      box.innerHTML = '<p class="adm-empty">' + esc(CUST.error) + '</p>';
+      if (stat) stat.textContent = "";
+      return;
+    }
+    var q = CUST.query.trim();
+    var list = CUST.list.filter(function (c) { return custMatches(c, q); });
+    if (stat) {
+      stat.textContent = folderLabel(CUST.folder) + " 택배 고객 " + won(CUST.list.length) + "명" +
+        (q ? " · 검색 " + won(list.length) + "명" : "");
+    }
+    if (!list.length) {
+      box.innerHTML = '<p class="adm-empty">' +
+        (q ? "검색 결과가 없습니다." : "이 폴더에 저장된 고객이 없습니다.<br>CSV·JSON 파일을 불러오거나 직접 추가해 주세요.") +
+        '</p>';
+      return;
+    }
+    box.innerHTML = list.map(custCardHtml).join("");
+  }
+
+  function fetchCustomerPage(folder, offset, acc, cb) {
+    adminApi("/customers?folder=" + encodeURIComponent(folder) + "&offset=" + offset + "&limit=400").then(function (r) {
+      if (!r || !r.ok) { cb(r); return; }
+      var page = Array.isArray(r.customers) ? r.customers : [];
+      acc = acc.concat(page);
+      if (r.next != null && page.length) { fetchCustomerPage(folder, r.next, acc, cb); return; }
+      cb(null, acc, r.counts || {});
+    });
+  }
+
+  function loadCustomers(force) {
+    if (CUST.loading) return;
+    if (CUST.loaded && !force) { renderCustomers(); return; }
+    CUST.loading = true;
+    CUST.error = "";
+    renderCustomers();
+    var want = CUST.folder;
+    fetchCustomerPage(want, 0, [], function (err, list, counts) {
+      CUST.loading = false;
+      if (err) { CUST.error = custErrorText(err); CUST.loaded = false; renderCustomers(); return; }
+      if (want !== CUST.folder) { CUST.loaded = false; loadCustomers(true); return; }
+      CUST.list = list;
+      CUST.counts = counts || {};
+      CUST.loaded = true;
+      renderCustomers();
+    });
+  }
+
+  function switchFolder(key) {
+    if (CUST.folder === key) return;
+    CUST.folder = key;
+    CUST.list = [];
+    CUST.loaded = false;
+    CUST.editing = "";
+    renderCustomers();
+    loadCustomers(true);
+  }
+
+  function custFormValues(scope) {
+    var get = function (k) {
+      var el = scope.querySelector('[data-ce="' + k + '"]');
+      return el ? el.value.trim() : "";
+    };
+    return { name: get("name"), phone: get("phone"), addr: get("addr"), note: get("note") };
+  }
+
+  function addCustomer() {
+    var c = {
+      name: $("custNewName").value.trim(),
+      phone: $("custNewPhone").value.trim(),
+      addr: $("custNewAddr").value.trim(),
+      note: $("custNewNote").value.trim()
+    };
+    if (!c.name) { toast("성함을 입력해 주세요"); $("custNewName").focus(); return; }
+    adminApi("/customers/add", { folder: CUST.folder, customer: c }).then(function (r) {
+      if (!r || !r.ok) { toast(custErrorText(r)); return; }
+      $("custNewName").value = "";
+      $("custNewPhone").value = "";
+      $("custNewAddr").value = "";
+      $("custNewNote").value = "";
+      $("custAddForm").removeAttribute("data-show");
+      CUST.counts = r.counts || CUST.counts;
+      CUST.loaded = false;
+      loadCustomers(true);
+      toast("‘" + c.name + "’ 고객을 " + folderLabel(CUST.folder) + " 명단에 저장했습니다");
+    });
+  }
+
+  function saveCustomer(card) {
+    var id = card.getAttribute("data-id");
+    var c = custFormValues(card);
+    if (!c.name) { toast("성함을 입력해 주세요"); return; }
+    adminApi("/customers/update", { folder: CUST.folder, id: id, customer: c }).then(function (r) {
+      if (!r || !r.ok) { toast(custErrorText(r)); return; }
+      CUST.editing = "";
+      CUST.loaded = false;
+      loadCustomers(true);
+      toast("고객 정보를 저장했습니다");
+    });
+  }
+
+  function deleteCustomer(card) {
+    var id = card.getAttribute("data-id");
+    adminApi("/customers/delete", { folder: CUST.folder, id: id }).then(function (r) {
+      if (!r || !r.ok) { toast(custErrorText(r)); return; }
+      CUST.counts = r.counts || CUST.counts;
+      CUST.loaded = false;
+      loadCustomers(true);
+      toast("고객을 명단에서 지웠습니다");
+    });
+  }
+
+  /* ── CSV·JSON 불러오기 / 내보내기 ── */
+  var CUST_HEAD = {
+    name: ["성함", "이름", "주문자", "받는분", "받는 사람", "수취인", "고객명", "name"],
+    phone: ["연락처", "휴대폰", "휴대전화", "전화번호", "전화", "핸드폰", "phone", "tel", "mobile"],
+    addr: ["주소", "배송지", "배송 주소", "address", "addr"],
+    note: ["메모", "비고", "상품", "주문내역", "note", "memo"]
+  };
+
+  function parseCsvRows(text) {
+    var rows = [], row = [], cur = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (q) {
+        if (ch === '"') {
+          if (text.charAt(i + 1) === '"') { cur += '"'; i++; } else { q = false; }
+        } else { cur += ch; }
+      } else if (ch === '"') {
+        q = true;
+      } else if (ch === "," || ch === "\t") {
+        row.push(cur); cur = "";
+      } else if (ch === "\n") {
+        row.push(cur); rows.push(row); row = []; cur = "";
+      } else if (ch !== "\r") {
+        cur += ch;
+      }
+    }
+    if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function pickByAlias(value, aliases) {
+    var v = String(value == null ? "" : value).toLowerCase().trim();
+    for (var i = 0; i < aliases.length; i++) if (v === aliases[i].toLowerCase()) return true;
+    return false;
+  }
+
+  function mapCustomerRows(rows) {
+    if (!rows.length) return [];
+    var head = rows[0].map(function (x) { return String(x == null ? "" : x).trim(); });
+    var idx = { name: -1, phone: -1, addr: -1, note: -1 };
+    var keys = Object.keys(CUST_HEAD);
+    for (var i = 0; i < head.length; i++) {
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        if (idx[key] < 0 && pickByAlias(head[i], CUST_HEAD[key])) idx[key] = i;
+      }
+    }
+    var hasHead = idx.name >= 0 || idx.phone >= 0 || idx.addr >= 0;
+    var start = hasHead ? 1 : 0;
+    if (!hasHead) { idx = { name: 0, phone: 1, addr: 2, note: 3 }; }
+    var out = [];
+    for (var r = start; r < rows.length; r++) {
+      var row = rows[r];
+      if (!row || !row.length) continue;
+      var val = function (j) { return j >= 0 && j < row.length ? String(row[j] == null ? "" : row[j]).trim() : ""; };
+      var c = { name: val(idx.name), phone: val(idx.phone), addr: val(idx.addr), note: val(idx.note) };
+      if (!c.name && !c.phone) continue;
+      out.push(c);
+    }
+    return out;
+  }
+
+  function mapCustomerObjects(arr) {
+    if (!Array.isArray(arr)) return null;
+    var out = [];
+    arr.forEach(function (o) {
+      if (!o || typeof o !== "object") return;
+      var objKeys = Object.keys(o);
+      var pick = function (aliases) {
+        for (var i = 0; i < objKeys.length; i++) {
+          if (pickByAlias(objKeys[i], aliases)) {
+            return String(o[objKeys[i]] == null ? "" : o[objKeys[i]]).trim();
+          }
+        }
+        return "";
+      };
+      var c = { name: pick(CUST_HEAD.name), phone: pick(CUST_HEAD.phone), addr: pick(CUST_HEAD.addr), note: pick(CUST_HEAD.note) };
+      if (c.name || c.phone) out.push(c);
+    });
+    return out;
+  }
+
+  function uploadCustomers(list, offset, sum) {
+    var chunk = list.slice(offset, offset + 300);
+    adminApi("/customers/import", { folder: CUST.folder, customers: chunk }).then(function (r) {
+      if (!r || !r.ok) { toast(custErrorText(r)); return; }
+      sum.added += Number(r.added || 0);
+      sum.skipped += Number(r.skipped || 0);
+      var next = offset + chunk.length;
+      if (next < list.length) { uploadCustomers(list, next, sum); return; }
+      CUST.counts = r.counts || CUST.counts;
+      CUST.loaded = false;
+      loadCustomers(true);
+      toast(folderLabel(CUST.folder) + " 명단 · " + sum.added + "명 추가" +
+        (sum.skipped ? " · " + sum.skipped + "명 중복/건너뜀" : "") + " (총 " + sum.total + "명)");
+    });
+  }
+
+  function importCustomerFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || "").replace(/^\uFEFF/, "");
+      var t = text.trim();
+      var list = null;
+      if (t.charAt(0) === "[") {
+        try { list = mapCustomerObjects(JSON.parse(t)); } catch (e) { list = null; }
+      } else if (t.charAt(0) === "{") {
+        try {
+          var j = JSON.parse(t);
+          list = mapCustomerObjects(j.customers || j.data || j.list || []);
+        } catch (e) { list = null; }
+      } else if (t) {
+        list = mapCustomerRows(parseCsvRows(t));
+      }
+      if (!list) { toast("파일을 읽을 수 없습니다 (CSV 또는 JSON)"); return; }
+      if (!list.length) { toast("불러올 고객이 없습니다. 열 이름(성함·연락처·주소·메모)을 확인해 주세요"); return; }
+      uploadCustomers(list, 0, { added: 0, skipped: 0, total: list.length });
+    };
+    reader.onerror = function () { toast("파일을 읽지 못했습니다"); };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function customersCsvText(list) {
+    var head = ["성함", "연락처", "주소", "메모", "등록일"];
+    var rows = [head.map(csvCell).join(",")];
+    list.forEach(function (c) {
+      rows.push([c.name, c.phone, c.addr, c.note, fmtWhen(c.created_at)].map(csvCell).join(","));
+    });
+    return "\uFEFF" + rows.join("\r\n");
+  }
+
+  function saveCustomersCsv() {
+    var q = CUST.query.trim();
+    var list = CUST.list.filter(function (c) { return custMatches(c, q); });
+    if (!list.length) { toast("저장할 고객이 없습니다"); return; }
+    var name = folderLabel(CUST.folder) + "_고객명단_" + todayStamp() + ".csv";
+    downloadBlob(customersCsvText(list), "text/csv;charset=utf-8", name);
+    toast(list.length + "명 · CSV 파일을 저장합니다");
+  }
+
+  /* ── 고객 명단 이벤트 ── */
+  if ($("custFolders")) {
+    $("custFolders").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-folder]");
+      if (b) switchFolder(b.getAttribute("data-folder"));
+    });
+  }
+  if ($("custSearch")) {
+    $("custSearch").addEventListener("input", function () {
+      CUST.query = this.value || "";
+      renderCustomers();
+    });
+    $("custSearch").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); this.blur(); }
+    });
+  }
+  if ($("custSearchClear")) {
+    $("custSearchClear").addEventListener("click", function () {
+      $("custSearch").value = "";
+      CUST.query = "";
+      renderCustomers();
+    });
+  }
+  if ($("custCsv")) $("custCsv").addEventListener("click", saveCustomersCsv);
+  if ($("custImportBtn")) {
+    $("custImportBtn").addEventListener("click", function () { $("custImportFile").click(); });
+    $("custImportFile").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      importCustomerFile(f);
+      this.value = "";
+    });
+  }
+  if ($("custAddBtn")) {
+    $("custAddBtn").addEventListener("click", function () {
+      $("custAddForm").setAttribute("data-show", "1");
+      $("custNewName").focus();
+    });
+  }
+  if ($("custAddCancel")) {
+    $("custAddCancel").addEventListener("click", function () { $("custAddForm").removeAttribute("data-show"); });
+  }
+  if ($("custAddSave")) $("custAddSave").addEventListener("click", addCustomer);
+  if ($("custRefresh")) {
+    $("custRefresh").addEventListener("click", function () {
+      CUST.loaded = false;
+      loadCustomers(true);
+      toast("고객 명단을 불러오는 중…");
+    });
+  }
+  if ($("custList")) {
+    $("custList").addEventListener("click", function (e) {
+      var card = e.target.closest(".cust-card");
+      if (!card) return;
+      var conf = card.querySelector("[data-cdelconf]");
+      if (e.target.closest("[data-csave]")) { saveCustomer(card); return; }
+      if (e.target.closest("[data-cedit]")) {
+        var id = card.getAttribute("data-id");
+        CUST.editing = CUST.editing === id ? "" : id;
+        renderCustomers();
+        return;
+      }
+      if (e.target.closest("[data-cdel]")) { if (conf) conf.setAttribute("data-show", "1"); return; }
+      if (e.target.closest("[data-cdelno]")) { if (conf) conf.removeAttribute("data-show"); return; }
+      if (e.target.closest("[data-cdelyes]")) { deleteCustomer(card); return; }
+    });
+  }
+
   /* ── 이벤트 ── */
-  document.querySelectorAll(".tab").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var k = b.getAttribute("data-tab");
-      if (k === state.tab) return;
-      state.tab = k;
-      resetSlots();
-      renderShop();
-    });
-  });
-
-  Array.prototype.forEach.call(document.querySelectorAll("[data-admtab]"), function (b) {
-    b.addEventListener("click", function () {
-      var k = b.getAttribute("data-admtab");
-      if (k === state.admTab) return;
-      state.admTab = k;
-      renderAdminIdentity();
-      renderAdminList();
-    });
-  });
-
   listEl.addEventListener("click", function (e) {
     var inc = e.target.closest("[data-inc]");
     var dec = e.target.closest("[data-dec]");
@@ -4144,11 +4198,6 @@
     }
   });
 
-  $("f-date").addEventListener("change", function () {
-    state.dateTouched = true;
-    updateSlotAvailability();
-  });
-
   /* 제주·도서산간 — 주소를 치면 자동 감지, 체크박스로 직접 바꿀 수 있음 */
   ["f-addr", "f-addr2"].forEach(function (id) {
     var el = $(id);
@@ -4165,37 +4214,15 @@
     renderFormSummary();
   });
 
-  function resetSlots() {
-    state.slot = "";
-    Array.prototype.forEach.call(document.querySelectorAll(".slot"), function (x) {
-      x.setAttribute("aria-pressed", "false");
-    });
-  }
-
-  $("slots").addEventListener("click", function (e) {
-    var b = e.target.closest(".slot");
-    if (!b || b.disabled) return;
-    Array.prototype.forEach.call(document.querySelectorAll(".slot"), function (x) {
-      x.setAttribute("aria-pressed", "false");
-    });
-    b.setAttribute("aria-pressed", "true");
-    state.slot = b.getAttribute("data-slot");
-    var err = $("e-slot");
-    err.removeAttribute("data-show");
-  });
-
   $("btnCopy").addEventListener("click", copyOrder);
 
   $("btnNew").addEventListener("click", function () {
-    state.qty = { parcel: {}, pickup: {}, delivery: {} };
-    resetSlots();
+    state.qty = { parcel: {} };
     state.order = null;
-    state.tab = "parcel";
     ["f-name", "f-phone", "f-addr", "f-addr2", "f-door", "f-memo"].forEach(function (id) { $(id).value = ""; });
     $("f-island").checked = false;
     state.islandManual = false;
     updateIslandUi();
-    $("f-date").value = "";
     show("shop");
     renderShop();
   });
@@ -4282,9 +4309,6 @@
     if (next === it.qty) return;
     it.qty = next;
     renderEditItems();
-    if (inc && it.bulk && next === (it.bulk.min || 10)) {
-      toast((it.bulk.min || 10) + "판 이상 주문으로 판당 " + won(it.bulk.price) + "원이 적용되었습니다");
-    }
   });
 
   $("editPhone").addEventListener("input", function () {
@@ -4294,18 +4318,10 @@
       try { this.setSelectionRange(this.value.length, this.value.length); } catch (e) {}
     }
   });
-  $("editDate").addEventListener("change", updateEditSlotAvailability);
   ["editAddr", "editAddr2"].forEach(function (id) {
     var el = $(id);
     if (!el) return;
     el.addEventListener("input", function () { renderEditItems(); });
-  });
-  $("editSlots").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-eslot]");
-    if (!b || b.disabled) return;
-    state.editSlot = b.getAttribute("data-eslot");
-    renderEditSlots();
-    $("ee-slot").removeAttribute("data-show");
   });
   $("editSave").addEventListener("click", saveOrderEdit);
 
@@ -4426,16 +4442,11 @@
   });
   $("resetYes").addEventListener("click", resetAll);
 
-  /* 시작 */
-  var qTab = tabFromQuery();
-  if (qTab) state.tab = qTab;
-  applyOnlyMode(!!qTab && onlyFromQuery());
-
+  /* 시작 — 주문 방식은 전국 택배 하나입니다. (?tab=... 주소가 들어와도 그대로 택배 화면) */
   var restored = "";
   try { restored = window.sessionStorage.getItem(ADMIN_SESSION_KEY) || ""; } catch (e) { restored = ""; }
   if (ADMIN_NAMES.indexOf(restored) >= 0) {
     state.admin = restored;
-    state.admTab = state.tab;
     renderAdmin();
     show("admin");
     loadAdminOrders();
