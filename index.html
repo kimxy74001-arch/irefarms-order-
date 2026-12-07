@@ -4711,7 +4711,7 @@
     }
   }
 
-  function parseCsvRows(buf) {
+  function parseImportCsv(buf) {
     var text = decodeCsvText(buf).replace(/^\uFEFF/, "");
     var head = text.split(/\r?\n/).slice(0, 3).join("\n");
     var nComma = (head.match(/,/g) || []).length;
@@ -4892,7 +4892,7 @@
       return;
     }
     var reader = new FileReader();
-    reader.onload = function () { done(parseCsvRows(reader.result)); };
+    reader.onload = function () { done(parseImportCsv(reader.result)); };
     reader.onerror = function () { toast("파일을 읽지 못했습니다"); };
     reader.readAsArrayBuffer(file);
   }
