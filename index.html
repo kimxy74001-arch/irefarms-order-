@@ -2915,7 +2915,7 @@
         var digits = zoneDigits(zipInput.value);
         if (zipInput.value !== digits) zipInput.value = digits;
         zipInput.removeAttribute("data-auto");
-        if (key === "form") syncIslandCheck();
+        if (key === "form") { syncIslandCheck(); renderFormSummary(); }
         else renderEditItems();
       });
     }
@@ -3288,7 +3288,7 @@
     var html = "";
     o.items.forEach(function (it) {
       html += '<div class="sum-row">' +
-        '<span class="nm">' + (it.no ? it.no + '번 ' : '') + esc(it.name) + ' ' + esc(it.spec) + ' <small>× ' + it.qty + '</small></span>' +
+        '<span class="nm">' + esc(itemTitle(it)) + ' ' + esc(it.spec) + ' <small>× ' + it.qty + '</small></span>' +
         '<span class="am">' + won(it.total) + '원</span></div>';
     });
     if (o.ship && o.ship.fee > 0) {
@@ -3715,9 +3715,18 @@
     return o.address || "-";
   }
 
+  /* 상품 이름에 이미 ‘2번’이 들어 있으면 번호를 또 붙이지 않습니다 (공구·위탁 엑셀). */
+  function itemTitle(it) {
+    var nm = String((it && it.name) || "");
+    var no = Number(it && it.no) || 0;
+    if (!no) return nm;
+    if (new RegExp("(^|번호)" + no + "\\s*번").test(nm)) return nm;
+    return no + "번 " + nm;
+  }
+
   function orderItemsHtml(o) {
     return o.items.map(function (it) {
-      return '<div class="ord-line"><span class="nm">' + (it.no ? it.no + '번 ' : '') + esc(it.name) + ' ' + esc(it.spec) +
+      return '<div class="ord-line"><span class="nm">' + esc(itemTitle(it)) + ' ' + esc(it.spec) +
         ' <small>× ' + it.qty + '</small></span><span class="am">' + won(it.total) + '원</span></div>';
     }).join("");
   }
@@ -4130,7 +4139,7 @@
 
   function adminOrderCardHtml(o) {
     var lines = o.items.map(function (it) {
-      return '<div class="ord-line"><span class="nm">' + (it.no ? it.no + '번 ' : '') + esc(it.name) + ' ' + esc(it.spec) +
+      return '<div class="ord-line"><span class="nm">' + esc(itemTitle(it)) + ' ' + esc(it.spec) +
         ' <small>× ' + it.qty + '</small></span><span class="am">' + won(it.total) + '원</span></div>';
     }).join("");
     var btns = ORDER_STATUS.map(function (s) {
