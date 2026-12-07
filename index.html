@@ -2423,6 +2423,16 @@
     return o;
   }
 
+  /* 서버에서 다시 읽어도 이 기기에 남아 있는 우편번호·발송자 정보는 살립니다. */
+  function carryOrderExtras(o, old) {
+    if (!o || !old) return o;
+    if (!o.zone && shipZip(old)) { o.zone = shipZip(old); o.zip = shipZip(old); }
+    ["sender", "senderTel", "courier", "tracking", "source"].forEach(function (k) {
+      if (!o[k] && old[k]) o[k] = old[k];
+    });
+    return o;
+  }
+
   /* 서버 주문을 기준으로 맞추고, 아직 서버에 못 올라간 기기 저장분만 남깁니다. */
   function mergeServerOrders(rows) {
     var out = [];
@@ -2434,13 +2444,7 @@
       if (!o.no || seen[o.no]) return;
       seen[o.no] = true;
       /* 구글 시트 payload에 아직 없는 우편번호·발송자 정보는 이 기기에 저장된 값을 살립니다. */
-      var old = prev[o.no];
-      if (old) {
-        if (!o.zone && shipZip(old)) { o.zone = shipZip(old); o.zip = shipZip(old); }
-        ["sender", "senderTel", "courier", "tracking", "source"].forEach(function (k) {
-          if (!o[k] && old[k]) o[k] = old[k];
-        });
-      }
+      carryOrderExtras(o, prev[o.no]);
       out.push(o);
       markSynced(o.no);
     });
@@ -3838,6 +3842,7 @@
           state.orders.forEach(function (o) { if (o && o.no) byNo[o.no] = o; });
           var list = (r.orders || []).map(function (row) {
             var o = orderFromServer(row);
+            carryOrderExtras(o, byNo[o.no]);
             byNo[o.no] = o;
             markSynced(o.no);
             return o;
