@@ -2790,6 +2790,8 @@
       find.addEventListener("click", function (e) {
         e.preventDefault();
         state.addrManual = false;
+        /* 한 번 실패했어도 다시 눌렀으면 새로 받아 봅니다(전원·인터넷이 돌아온 뒤) */
+        if (pcLoad.state === "failed") { pcLoad.state = "idle"; pcLoad.src = 0; }
         openAddrSearch(key);
       });
     }
