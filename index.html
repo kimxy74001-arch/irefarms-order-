@@ -631,6 +631,30 @@
     -webkit-tap-highlight-color: transparent;
   }
   .addr-find:active { transform: translateY(1px); }
+  .zip-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .zip-line label { font-size: 11.5px; font-weight: 700; color: var(--muted); flex: none; }
+  .zip-line input {
+    width: 94px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-align: center;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .zip-line input:focus { border-color: var(--green); }
+  .zip-line .zip-hint { font-size: 10.5px; color: var(--muted); }
   .zone-chip {
     display: inline-flex;
     align-items: center;
@@ -1177,6 +1201,22 @@
   .ord-chip[data-st="배달중"] { color: var(--yolk-ink); background: var(--paper-2); border-color: var(--yolk); }
   .ord-chip[data-st="완료"] { color: var(--ink-soft); background: var(--paper-2); border-color: var(--ink-soft); }
   .ord-chip[data-st="취소"] { color: var(--red); background: var(--red-soft); border-color: var(--red); }
+  .ord-chip.wt { color: var(--yolk-ink); background: var(--yolk-soft); border-color: var(--yolk); }
+
+  /* ── 송장·발주 엑셀 / 공구·위탁 올리기 ───── */
+  .ship-box {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--paper-2);
+    padding: 10px 11px 9px;
+    margin: 0 0 9px;
+  }
+  .ship-box .sh-t { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .ship-box .sh-c { margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+  .ship-box .sh-n { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green); }
+  .ship-acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .ship-acts .btn-sm { flex: 1 1 0; padding: 8px 6px; font-size: 12.5px; text-align: center; }
+  .ship-acts .ship-csv { flex: 0 0 auto; padding: 8px 9px; font-size: 11.5px; color: var(--muted); }
   .ord-lines { display: grid; gap: 4px; font-size: 13px; color: var(--ink-soft); }
   .ord-line { display: flex; justify-content: space-between; gap: 10px; line-height: 1.45; }
   .ord-line .nm { min-width: 0; }
@@ -1560,7 +1600,11 @@
             <button class="addr-find" type="button" id="f-addr-find">🔍 주소 검색</button>
           </div>
           <input id="f-addr" type="text" inputmode="text" autocomplete="street-address" placeholder="‘주소 검색’을 눌러 찾아 주세요">
-          <span class="zone-chip" id="f-zone" hidden></span>
+          <div class="zip-line">
+            <label for="f-zip">우편번호</label>
+            <input id="f-zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="5자리">
+            <span class="zip-hint">주소 검색하면 자동 입력</span>
+          </div>
           <p class="hint">도로명(예: 부성1길 32-12)이나 지번으로 찾으면 우편번호와 전체 주소가 한 번에 들어갑니다. 검색이 안 되면 직접 입력하셔도 됩니다.</p>
           <div class="err" id="e-addr" role="alert"></div>
         </div>
@@ -1718,7 +1762,11 @@
               <button class="addr-find" type="button" id="edit-addr-find">🔍 주소 검색</button>
             </div>
             <input id="editAddr" type="text" inputmode="text" autocomplete="street-address">
-            <span class="zone-chip" id="edit-zone" hidden></span>
+            <div class="zip-line">
+              <label for="edit-zip">우편번호</label>
+              <input id="edit-zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="5자리">
+              <span class="zip-hint">주소 검색하면 자동 입력</span>
+            </div>
             <div class="err" id="ee-addr" role="alert"></div>
           </div>
           <div class="field">
@@ -1868,6 +1916,28 @@
         <div class="panel">
           <div class="panel-title"><span aria-hidden="true">📋</span>접수된 주문</div>
           <p class="adm-hint">구글 시트와 실시간으로 맞춥니다. 최신순으로 보여드리고, <b>상태 버튼</b>을 누르면 4인 주문·배달판과 손님 화면에도 바로 반영됩니다.</p>
+          <div class="ship-box">
+            <div class="sh-t">🚚 송장·발주 엑셀 <span style="font-weight:500;color:var(--muted)">(취소 건 제외)</span></div>
+            <div class="sh-c" id="shipCount">📮 우체국 <b class="sh-n">0</b>건 · 🚚 로젠 <b class="sh-n">0</b>건</div>
+            <div class="ship-acts">
+              <button class="btn-sm" type="button" id="admShipPost">📮 우체국 발주용</button>
+              <button class="btn-sm ghost ship-csv" type="button" id="admShipPostCsv" title="CSV로 저장">CSV</button>
+            </div>
+            <div class="ship-acts" style="margin-top:6px">
+              <button class="btn-sm" type="button" id="admShipRogen">🚚 로젠택배용</button>
+              <button class="btn-sm ghost ship-csv" type="button" id="admShipRogenCsv" title="CSV로 저장">CSV</button>
+            </div>
+            <div class="sh-c">1번 동물복지는 농장 발주(우체국)로, 나머지 상품은 직접 발송(로젠)으로 나뉩니다. 버튼을 누르면 엑셀(.xlsx) 파일로 저장됩니다.</div>
+          </div>
+          <div class="ship-box">
+            <div class="sh-t">📂 공구·위탁 엑셀 올리기</div>
+            <div class="sh-c">셀러·위탁사에서 받은 주문 엑셀(.xlsx)이나 CSV를 그대로 올리면 한 번에 주문 내역에 들어옵니다. (상품명·수량·받는분·우편번호·주소·전화번호 칸)</div>
+            <div class="ship-acts">
+              <button class="btn-sm" type="button" id="admImportBtn">📂 엑셀/CSV 올리기</button>
+              <input type="file" id="admImportFile" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="display:none">
+            </div>
+            <div class="inline-confirm" id="admImportConfirm"></div>
+          </div>
           <div class="adm-actions" style="margin-bottom:8px">
             <button class="btn-sm" type="button" id="admCsv">📥 고객 주문 엑셀(CSV) 저장</button>
             <button class="btn-sm ghost" type="button" id="admOrdersRefresh">↻ 새로고침</button>
@@ -2170,9 +2240,16 @@
       addr1: String(o.addr1 || ""),
       addr2: String(o.addr2 || ""),
       address: String(o.address || ""),
-      zone: String(o.zone || ""),
+      zone: String(o.zone || o.zip || "").replace(/[^0-9]/g, "").slice(0, 5),
+      zip: String(o.zip || o.zone || "").replace(/[^0-9]/g, "").slice(0, 5),
       door: String(o.door || ""),
       memo: String(o.memo || ""),
+      /* 공구·위탁 엑셀로 들어온 건은 발송자·택배사·송장을 그대로 들고 있습니다. */
+      sender: String(o.sender || ""),
+      senderTel: String(o.senderTel || ""),
+      courier: String(o.courier || ""),
+      tracking: String(o.tracking || ""),
+      source: String(o.source || ""),
       status: STATUS_FROM_SERVER[String(o.status || "")] || ORDER_EDITABLE,
       statusAt: String(o.statusAt || o.at || ""),
       canceledAt: String(o.canceledAt || ""),
@@ -2323,8 +2400,14 @@
       name: r.name || "",
       phone: r.phone || "",
       address: r.address || "",
+      zone: String(p.zip || p.zone || ""),
       door: p.door || "",
       memo: r.note || p.memo || "",
+      sender: p.sender || "",
+      senderTel: p.senderTel || "",
+      courier: p.courier || "",
+      tracking: p.tracking || "",
+      source: p.source === "공구·위탁" ? "공구·위탁" : "",
       status: r.status || "접수",
       updatedAt: r.updated_at || "",
       statusAt: r.updated_at || ""
@@ -2344,10 +2427,20 @@
   function mergeServerOrders(rows) {
     var out = [];
     var seen = {};
+    var prev = {};
+    state.orders.forEach(function (o) { if (o && o.no) prev[o.no] = o; });
     (rows || []).forEach(function (r) {
       var o = orderFromServer(r);
       if (!o.no || seen[o.no]) return;
       seen[o.no] = true;
+      /* 구글 시트 payload에 아직 없는 우편번호·발송자 정보는 이 기기에 저장된 값을 살립니다. */
+      var old = prev[o.no];
+      if (old) {
+        if (!o.zone && shipZip(old)) { o.zone = shipZip(old); o.zip = shipZip(old); }
+        ["sender", "senderTel", "courier", "tracking", "source"].forEach(function (k) {
+          if (!o[k] && old[k]) o[k] = old[k];
+        });
+      }
       out.push(o);
       markSynced(o.no);
     });
@@ -2517,13 +2610,17 @@
     return ((a && a.value) || "") + " " + ((b && b.value) || "");
   }
 
-  /* 주소 칸에 붙은 우편번호 (주소 검색으로 골랐을 때만 생깁니다) */
-  function zoneOf(zoneId) {
-    var el = $(zoneId);
-    return (el && el.getAttribute("data-zone")) || "";
+  /* 우편번호 칸(5자리). 주소 검색으로 고르면 자동으로 채워집니다. */
+  var ZONE_INPUTS = { "f-zone": "f-zip", "edit-zone": "edit-zip" };
+  function zoneInputOf(zoneId) {
+    var id = ZONE_INPUTS[zoneId];
+    return id ? $(id) : null;
   }
-  function formZone() { return zoneOf("f-zone"); }
-  function editZone() { return zoneOf("edit-zone"); }
+  function zoneDigits(v) {
+    return String(v || "").replace(/[^0-9]/g, "").slice(0, 5);
+  }
+  function formZone() { return zoneDigits(zoneInputOf("f-zone") && zoneInputOf("f-zone").value); }
+  function editZone() { return zoneDigits(zoneInputOf("edit-zone") && zoneInputOf("edit-zone").value); }
 
   /* 지금 주문서 기준 제주·도서산간 구분 (전국 택배일 때만) */
   function islandKindNow() {
@@ -2659,19 +2756,19 @@
     box.innerHTML = "";
   }
 
-  /* 주소 칸 밑의 우편번호 표시 — 주소 검색으로 골랐을 때만 붙습니다 */
+  /* 우편번호 칸을 채우거나 지웁니다 (주소 검색 결과·주문 수정 화면) */
   function setAddrZone(zoneId, zone) {
+    zone = zoneDigits(zone);
     var el = zoneId && $(zoneId);
-    if (!el) return;
-    zone = String(zone || "").replace(/[^0-9]/g, "");
+    if (el) { el.hidden = true; el.innerHTML = ""; el.removeAttribute("data-zone"); }
+    var inp = zoneInputOf(zoneId);
+    if (!inp) return;
     if (zone) {
-      el.setAttribute("data-zone", zone);
-      el.innerHTML = '우편번호 <b>' + esc(zone) + '</b>';
-      el.hidden = false;
-    } else {
-      el.removeAttribute("data-zone");
-      el.innerHTML = "";
-      el.hidden = true;
+      inp.value = zone;
+      inp.setAttribute("data-auto", "1");
+    } else if (inp.getAttribute("data-auto")) {
+      inp.value = "";
+      inp.removeAttribute("data-auto");
     }
   }
 
@@ -2810,6 +2907,18 @@
         setAddrZone(cfg.zone, "");
       }
     });
+
+    /* 우편번호를 손으로 넣을 때 — 다섯 자리가 되면 제주·도서산간을 다시 봅니다 */
+    var zipInput = zoneInputOf(cfg.zone);
+    if (zipInput) {
+      zipInput.addEventListener("input", function () {
+        var digits = zoneDigits(zipInput.value);
+        if (zipInput.value !== digits) zipInput.value = digits;
+        zipInput.removeAttribute("data-auto");
+        if (key === "form") syncIslandCheck();
+        else renderEditItems();
+      });
+    }
   }
 
   function sumText(t) {
@@ -3206,6 +3315,8 @@
       name: order.name,
       phone: order.phone,
       address: order.address,
+      zip: order.zone || "",
+      zone: order.zone || "",
       memo: memoOut,
       note: memoOut,
       door: order.door,
@@ -3939,6 +4050,8 @@
         name: origName,
         phone: origPhone,
         address: o.address,
+        zip: o.zone || "",
+        zone: o.zone || "",
         memo: o.memo,
         items: o.items,
         total: o.amount,
@@ -4028,19 +4141,25 @@
     var srvTag = isSynced(o.no)
       ? '<span class="ord-chip" data-st="' + esc(o.status) + '" style="margin-left:6px">구글 시트 연동</span>'
       : '<span class="ord-chip" style="margin-left:6px">이 기기 저장</span>';
+    var wtTag = (o.source === "공구·위탁" || o.source === "위탁" || o.sender)
+      ? '<span class="ord-chip wt" style="margin-left:6px">📂 ' + esc(o.source || "위탁") + (o.sender ? ' · ' + esc(o.sender) : '') + '</span>'
+      : "";
     return '<article class="adm-card" data-no="' + esc(o.no) + '">' +
       '<div class="adm-card-head">' +
         '<span class="pid">' + esc(o.no) + ' · ' + esc(fmtWhen(o.at)) + ' · ' + esc(o.methodLabel) + '</span>' +
-        '<span class="ord-chip" data-st="' + esc(o.status) + '">' + esc(o.status) + '</span>' + srvTag +
+        '<span class="ord-chip" data-st="' + esc(o.status) + '">' + esc(o.status) + '</span>' + srvTag + wtTag +
       '</div>' +
       '<div class="ord-lines">' + (lines || '<div class="ord-line"><span class="nm">상품 없음</span><span class="am">0원</span></div>') + '</div>' +
       '<div class="ord-total"><span class="lb">입금 금액</span><span class="vl">' + won(o.amount) +
         '<span class="won">원</span></span></div>' +
       '<div class="ord-meta">' +
         '<b>주문자</b> ' + esc(o.name) + ' · ' + esc(o.phone) + '<br>' +
-        '<b>배송지</b> ' + esc(orderAddrText(o)) +
+        '<b>배송지</b> ' +
+        (shipZip(o) ? '<span style="color:var(--ink-soft)">[' + esc(shipZip(o)) + ']</span> ' : '') +
+        esc(shipAddr(o)) +
         (o.door ? ' (공동현관 ' + esc(o.door) + ')' : '') +
         (o.memo ? '<br><b>요청</b> ' + esc(o.memo) : '') +
+        ((o.courier || o.tracking) ? '<br><b>택배</b> ' + esc(o.courier || "미지정") + (o.tracking ? ' · ' + esc(o.tracking) : '') : '') +
         (o.canceledAt && o.status === "취소" ? '<br><b>취소</b> ' + esc(fmtWhen(o.canceledAt)) : '') +
       '</div>' +
       '<div class="ord-stat">' + btns + '</div>' +
@@ -4070,6 +4189,7 @@
 
   function renderAdminOrders() {
     renderAdminFilter();
+    renderShipCount();
     var list = filteredOrders();
     if (!list.length) {
       $("admOrdersList").innerHTML = '<p class="adm-empty">' +
@@ -4165,6 +4285,616 @@
     var name = "이레팜스_고객주문내역_" + todayStamp() + ".csv";
     downloadBlob(ordersCsvText(list), "text/csv;charset=utf-8", name);
     toast(list.length + "건 · CSV 파일을 저장합니다");
+  }
+
+  /* ══════════════════════════════════════════
+     송장·발주 엑셀 (📮 우체국 / 🚚 로젠 분리)
+     ─ 우체국 발주용: 2026-12-07 손님이 준 우체국 양식과 똑같은 15칸
+     ─ 로젠택배용: 받는분 기준 10칸 일괄등록 양식
+     ─ 1번 동물복지(농장에서 발송)는 우체국, 나머지는 로젠으로 나뉩니다.
+  ══════════════════════════════════════════ */
+  var SHIP_COLS = {
+    post: ["상품명", "옵션", "수량", "결제금액", "배송비", "도서산간", "발송자", "발송자 전화번호",
+      "받는분", "우편번호", "주소", "전화번호", "배송메세지", "택배사", "송장번호"],
+    rogen: ["받는분", "전화번호", "우편번호", "주소", "수량", "상품명", "배송메세지", "발송자", "발송자전화", "택배사"]
+  };
+  var SHIP_WIDTHS = {
+    post: [26, 10, 6, 10, 8, 8, 12, 15, 10, 9, 42, 14, 24, 8, 14],
+    rogen: [10, 14, 9, 42, 6, 26, 24, 12, 15, 8]
+  };
+  var SHIP_SENDER = "이레팜스";
+  var SHIP_SENDER_TEL = "041-522-7974";
+
+  function shipZip(o) {
+    return String((o && (o.zone || o.zip)) || "").replace(/[^0-9]/g, "").slice(0, 5);
+  }
+
+  function shipAddr(o) {
+    var a1 = String((o && (o.addr1 || o.address)) || "").trim();
+    var a2 = String((o && o.addr2) || "").trim();
+    if (!a2 || a1.indexOf(a2) >= 0) return a1;
+    return (a1 + " " + a2).trim();
+  }
+
+  function shipMemo(o) {
+    var m = String((o && o.memo) || "").trim();
+    var d = String((o && o.door) || "").trim();
+    if (d) m = (m ? m + " / " : "") + "공동현관 " + d;
+    return m;
+  }
+
+  /* 1번 동물복지 = 농장에서 우체국으로 바로 나가는 상품 */
+  function isWelfare1Item(it) {
+    var nm = String((it && it.name) || "");
+    if (/1번\s*동물복지|동물복지\s*1번/.test(nm)) return true;
+    return Number(it && it.no) === 1 && /동물복지/.test(nm);
+  }
+
+  /* 그룹(post|rogen)에 들어갈 줄 — 한 주문에 두 종류가 섮여 있으면 줄단위로 나뉩니다. */
+  function shipRows(group) {
+    var out = [];
+    state.orders.forEach(function (o) {
+      if (!o || o.status === "취소") return;
+      var forcedPost = /우체국/.test(String(o.courier || ""));
+      (o.items || []).forEach(function (it) {
+        if (!(it.qty > 0)) return;
+        var post = forcedPost || isWelfare1Item(it);
+        if (group === "post" ? !post : post) return;
+        out.push(shipRowOf(o, it, group));
+      });
+    });
+    return out;
+  }
+
+  function shipRowOf(o, it, group) {
+    var sender = String(o.sender || SHIP_SENDER);
+    var senderTel = String(o.senderTel || SHIP_SENDER_TEL);
+    var courier = /우체국/.test(String(o.courier || "")) ? "우체국" : (group === "post" ? "우체국" : "로젠");
+    var island = (o.ship && o.ship.island && o.ship.fee > 0) ? Number(o.ship.fee) : "";
+    var cells = {
+      "상품명": String(it.name || ""),
+      "옵션": String(it.spec || ""),
+      "수량": Number(it.qty) || 0,
+      "결제금액": Number(it.total) || 0,
+      "배송비": "",
+      "도서산간": island,
+      "발송자": sender,
+      "발송자 전화번호": senderTel,
+      "발송자전화": senderTel,
+      "받는분": String(o.name || ""),
+      "우편번호": shipZip(o),
+      "주소": shipAddr(o),
+      "전화번호": String(o.phone || ""),
+      "배송메세지": shipMemo(o),
+      "택배사": courier,
+      "송장번호": String(o.tracking || "")
+    };
+    return SHIP_COLS[group].map(function (k) { return cells[k] === undefined ? "" : cells[k]; });
+  }
+
+  function shipCsvText(group) {
+    var rows = shipRows(group);
+    var lines = [SHIP_COLS[group].map(csvCell).join(",")];
+    rows.forEach(function (r) { lines.push(r.map(csvCell).join(",")); });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  /* ── 작은 XLSX 쓰기 (라이브러리 없이: ZIP 무압축 + inline 문자열) ── */
+  var CRC_TABLE = null;
+  function crc32Of(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = [];
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zipStore(files) {
+    var parts = [], central = [], offset = 0, i;
+    function u16(a, v) { a.push(v & 255, (v >>> 8) & 255); }
+    function u32(a, v) { a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); }
+    for (i = 0; i < files.length; i++) {
+      var name = files[i].name, data = files[i].data, crc = crc32Of(data);
+      var lh = [];
+      u32(lh, 0x04034b50); u16(lh, 20); u16(lh, 0x0800); u16(lh, 0);
+      u16(lh, 0); u16(lh, 0x21); u32(lh, crc);
+      u32(lh, data.length); u32(lh, data.length);
+      u16(lh, name.length); u16(lh, 0);
+      parts.push(new Uint8Array(lh), name, data);
+      var cd = [];
+      u32(cd, 0x02014b50); u16(cd, 20); u16(cd, 20); u16(cd, 0x0800); u16(cd, 0);
+      u16(cd, 0); u16(cd, 0x21); u32(cd, crc); u32(cd, data.length); u32(cd, data.length);
+      u16(cd, name.length); u16(cd, 0); u16(cd, 0); u16(cd, 0); u16(cd, 0); u32(cd, 0); u32(cd, offset);
+      central.push(new Uint8Array(cd), name);
+      offset += 30 + name.length + data.length;
+    }
+    var cdSize = 0;
+    central.forEach(function (a) { cdSize += a.length; });
+    var end = [];
+    u32(end, 0x06054b50); u16(end, 0); u16(end, 0);
+    u16(end, files.length); u16(end, files.length);
+    u32(end, cdSize); u32(end, offset); u16(end, 0);
+    var all = parts.concat(central, [new Uint8Array(end)]);
+    var total = 0;
+    all.forEach(function (a) { total += a.length; });
+    var out = new Uint8Array(total), at = 0;
+    all.forEach(function (a) { out.set(a, at); at += a.length; });
+    return out;
+  }
+
+  function xmlText(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function colName(i) {
+    var s = "";
+    i = i + 1;
+    while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+    return s;
+  }
+
+  function sheetRowXml(r, vals) {
+    var cells = "";
+    for (var c = 0; c < vals.length; c++) {
+      var v = vals[c], ref = colName(c) + r;
+      if (v === "" || v == null) { cells += '<c r="' + ref + '"/>'; continue; }
+      if (typeof v === "number" && isFinite(v)) { cells += '<c r="' + ref + '"><v>' + v + '</v></c>'; continue; }
+      cells += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlText(v) + '</t></is></c>';
+    }
+    return '<row r="' + r + '">' + cells + '</row>';
+  }
+
+  function xlsxBytes(head, rows, widths) {
+    var enc = new TextEncoder();
+    var body = sheetRowXml(1, head);
+    rows.forEach(function (r, i) { body += sheetRowXml(i + 2, r); });
+    var cols = "";
+    if (widths && widths.length) {
+      cols = "<cols>" + widths.map(function (w, i) {
+        return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+      }).join("") + "</cols>";
+    }
+    var NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    var R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    var PKG = "http://schemas.openxmlformats.org/package/2006/relationships";
+    var files = [
+      ["[Content_Types].xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        '</Types>'],
+      ["_rels/.rels",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="' + PKG + '"><Relationship Id="rId1" Type="' + R +
+        '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ["xl/workbook.xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="' + NS + '" xmlns:r="' + R + '"><sheets><sheet name="송장" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ["xl/_rels/workbook.xml.rels",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="' + PKG + '"><Relationship Id="rId1" Type="' + R +
+        '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + R +
+        '/styles" Target="styles.xml"/></Relationships>'],
+      ["xl/styles.xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="' + NS + '"><fonts count="1"><font><sz val="10"/><name val="맑은 고딕"/></font></fonts>' +
+        '<fills count="1"><fill><patternFill patternType="none"/></fill></fills>' +
+        '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+      ["xl/worksheets/sheet1.xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="' + NS + '">' + cols + '<sheetData>' + body + '</sheetData></worksheet>']
+    ];
+    return zipStore(files.map(function (f) {
+      return { name: enc.encode(f[0]), data: enc.encode(f[1]) };
+    }));
+  }
+
+  function downloadBytes(bytes, type, name) {
+    var href = "";
+    try { href = URL.createObjectURL(new Blob([bytes], { type: type })); } catch (e) { href = ""; }
+    if (!href) { toast("파일을 만들지 못했습니다. 다시 시도해 주세요"); return; }
+    var a = document.createElement("a");
+    a.href = href;
+    a.download = name;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) {}
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      try { URL.revokeObjectURL(href); } catch (e) {}
+    }, 1500);
+  }
+
+  function stamp6() {
+    var d = new Date();
+    var p = function (n) { return ("0" + n).slice(-2); };
+    return String(d.getFullYear()).slice(-2) + p(d.getMonth() + 1) + p(d.getDate());
+  }
+
+  function exportShipFile(group, asCsv) {
+    var rows = shipRows(group);
+    var where = group === "post" ? "우체국 발주용" : "로젠택배용";
+    if (!rows.length) {
+      toast(group === "post" ? "우체국으로 보낼 1번 동물복지 주문이 없습니다" : "로젠으로 보낼 주문이 없습니다");
+      return;
+    }
+    var name = (group === "post" ? "이레팜스_우체국발주_" : "이레팜스_로젠택배_") + stamp6();
+    if (asCsv) {
+      downloadBlob(shipCsvText(group), "text/csv;charset=utf-8", name + ".csv");
+    } else {
+      downloadBytes(xlsxBytes(SHIP_COLS[group], rows, SHIP_WIDTHS[group]),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name + ".xlsx");
+    }
+    toast(rows.length + "건 · " + where + (asCsv ? " CSV" : " 엑셀") + "을 저장합니다");
+  }
+
+  function renderShipCount() {
+    var el = $("shipCount");
+    if (!el) return;
+    el.innerHTML = "📮 우체국 <b class=\"sh-n\">" + shipRows("post").length +
+      "</b>건 · 🚚 로젠 <b class=\"sh-n\">" + shipRows("rogen").length + "</b>건";
+  }
+
+  /* ══════════════════════════════════════════
+     공구·위탁 주문 엑셀/CSV 한 번에 올리기
+  ══════════════════════════════════════════ */
+  var IMPORT_HEAD = {
+    name: ["상품명", "품명", "상품", "제품명", "품목", "품목명"],
+    option: ["옵션", "규격", "선택옵션", "옵션명"],
+    qty: ["수량", "개수", "주문수량", "박스수량"],
+    amount: ["결제금액", "금액", "판매금액", "결제금액(원)"],
+    ship: ["배송비"],
+    island: ["도서산간", "도서산간비"],
+    sender: ["발송자", "보내는사람", "보낸사람", "발송인", "위탁사", "판매처", "공급처"],
+    senderTel: ["발송자전화번호", "발송자전화", "발송자연락처", "보내는사람전화번호"],
+    receiver: ["받는분", "받는사람", "수령인", "수령자", "이름", "성함", "주문자", "고객명"],
+    zip: ["우편번호", "우편", "zip", "zipcode", "postcode"],
+    addr: ["주소", "배송지", "배송주소", "받는주소", "배송지주소"],
+    tel: ["전화번호", "연락처", "휴대폰", "휴대폰번호", "핸드폰", "핸드폰번호", "전화"],
+    memo: ["배송메세지", "배송메시지", "요청사항", "메모", "배송요청", "배송요청사항", "비고"],
+    courier: ["택배사", "운송사", "택배", "배송사"],
+    tracking: ["송장번호", "운송장번호", "송장", "운송장"]
+  };
+
+  function normHead(s) { return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase(); }
+
+  function importHeaderMap(row) {
+    var norm = (row || []).map(normHead);
+    var map = {};
+    Object.keys(IMPORT_HEAD).forEach(function (k) {
+      var alias = IMPORT_HEAD[k].map(normHead);
+      for (var i = 0; i < norm.length; i++) {
+        if (norm[i] && alias.indexOf(norm[i]) >= 0) { map[k] = i; break; }
+      }
+    });
+    return map;
+  }
+
+  function findImportHeader(rows) {
+    var lim = Math.min(rows.length, 15);
+    for (var i = 0; i < lim; i++) {
+      var m = importHeaderMap(rows[i]);
+      if (m.name != null && m.receiver != null) return { row: i, map: m };
+    }
+    return null;
+  }
+
+  function decodeXmlText(s) {
+    return String(s == null ? "" : s)
+      .replace(/<[^>]*>/g, "")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&#x([0-9a-fA-F]+);/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(parseInt(d, 10)); })
+      .replace(/&amp;/g, "&");
+  }
+
+  function utf8Text(bytes) { return new TextDecoder("utf-8").decode(bytes); }
+
+  function inflateRawBytes(data) {
+    var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+
+  /* ZIP(엑셀) 풀기 — 필요한 XML만 꺼냅니다 */
+  function unzipEntries(bytes) {
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) {
+      if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) { eocd = i; break; }
+    }
+    if (eocd < 0) return Promise.reject(new Error("zip_bad"));
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var count = dv.getUint16(eocd + 10, true);
+    var p = dv.getUint32(eocd + 16, true);
+    var jobs = [], names = [];
+    for (var n = 0; n < count; n++) {
+      if (p + 46 > bytes.length || dv.getUint32(p, true) !== 0x02014b50) break;
+      var method = dv.getUint16(p + 10, true);
+      var csize = dv.getUint32(p + 20, true);
+      var nlen = dv.getUint16(p + 28, true);
+      var elen = dv.getUint16(p + 30, true);
+      var clen = dv.getUint16(p + 32, true);
+      var lho = dv.getUint32(p + 42, true);
+      var name = utf8Text(bytes.subarray(p + 46, p + 46 + nlen));
+      p += 46 + nlen + elen + clen;
+      var lnlen = dv.getUint16(lho + 26, true);
+      var lelen = dv.getUint16(lho + 28, true);
+      var start = lho + 30 + lnlen + lelen;
+      names.push(name);
+      jobs.push({ method: method, data: bytes.subarray(start, start + csize) });
+    }
+    return Promise.all(jobs.map(function (j) {
+      return j.method === 0 ? Promise.resolve(j.data) : inflateRawBytes(j.data);
+    })).then(function (list) {
+      var out = {};
+      list.forEach(function (d, i) { out[names[i]] = d; });
+      return out;
+    });
+  }
+
+  function parseSharedStrings(xml) {
+    var out = [], m;
+    var re = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+    while ((m = re.exec(xml))) {
+      var inner = m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, "");
+      var t = "", tm, tre = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+      while ((tm = tre.exec(inner))) t += tm[1];
+      out.push(decodeXmlText(t));
+    }
+    return out;
+  }
+
+  function colIndexOfLetters(s) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
+    return n - 1;
+  }
+
+  function parseSheetRows(xml, shared) {
+    var rows = [], rm;
+    var rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+    while ((rm = rowRe.exec(xml))) {
+      var cells = [], cm;
+      var cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+      while ((cm = cellRe.exec(rm[1]))) {
+        var attr = cm[1] || "", inner = cm[2] || "";
+        var rm2 = /r="([A-Z]+)\d+"/.exec(attr);
+        var col = rm2 ? colIndexOfLetters(rm2[1]) : cells.length;
+        var t = (/\st="([^"]*)"/.exec(attr) || [])[1] || "";
+        var v = (/<v\b[^>]*>([\s\S]*?)<\/v>/.exec(inner) || [])[1];
+        var val = "";
+        if (t === "s") val = shared[parseInt(v, 10)] || "";
+        else if (t === "inlineStr" || t === "str") {
+          var tt = "", tm2, tre = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+          while ((tm2 = tre.exec(inner))) tt += tm2[1];
+          val = decodeXmlText(tt);
+        } else if (v != null) val = decodeXmlText(v);
+        cells[col] = val;
+      }
+      var dense = [];
+      for (var i2 = 0; i2 < cells.length; i2++) dense.push(cells[i2] == null ? "" : cells[i2]);
+      rows.push(dense);
+    }
+    return rows;
+  }
+
+  function readXlsxRows(file) {
+    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("xlsx_unsupported"));
+    return file.arrayBuffer().then(function (buf) {
+      return unzipEntries(new Uint8Array(buf));
+    }).then(function (entries) {
+      var keys = Object.keys(entries).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); });
+      if (!keys.length) throw new Error("xlsx_no_sheet");
+      keys.sort();
+      var shared = entries["xl/sharedStrings.xml"] ? parseSharedStrings(utf8Text(entries["xl/sharedStrings.xml"])) : [];
+      return parseSheetRows(utf8Text(entries[keys[0]]), shared);
+    });
+  }
+
+  function decodeCsvText(buf) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+    catch (e) {
+      try { return new TextDecoder("euc-kr").decode(buf); } catch (e2) { return new TextDecoder("utf-8").decode(buf); }
+    }
+  }
+
+  function parseCsvRows(buf) {
+    var text = decodeCsvText(buf).replace(/^\uFEFF/, "");
+    var head = text.split(/\r?\n/).slice(0, 3).join("\n");
+    var nComma = (head.match(/,/g) || []).length;
+    var nTab = (head.match(/\t/g) || []).length;
+    var nSemi = (head.match(/;/g) || []).length;
+    var d = (nTab > nComma && nTab >= nSemi) ? "\t" : (nSemi > nComma ? ";" : ",");
+    var rows = [], row = [], cell = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (q) {
+        if (c === '"') {
+          if (text.charAt(i + 1) === '"') { cell += '"'; i++; }
+          else q = false;
+        } else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === d) { row.push(cell); cell = ""; }
+      else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (c === "\r") { /* skip */ }
+      else cell += c;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function digitsOf(v) { return String(v == null ? "" : v).replace(/[^0-9]/g, ""); }
+
+  function guessItemNo(text) {
+    if (/2번|특대|왕란|구운/.test(text)) return 2;
+    return 1;
+  }
+
+  function importOrderNo(seed) {
+    var d = new Date();
+    var p = function (n) { return ("0" + n).slice(-2); };
+    var used = {};
+    state.orders.forEach(function (o) { used[o.no] = 1; });
+    for (var i = 0; i < 40; i++) {
+      var no = "WT-" + String(d.getFullYear()).slice(-2) + p(d.getMonth() + 1) + p(d.getDate()) +
+        "-" + String(1000 + ((seed * 137 + i * 53 + Math.floor(Math.random() * 9000)) % 9000));
+      if (!used[no]) return no;
+    }
+    return "WT-" + Date.now();
+  }
+
+  function importOrdersFromRows(rows) {
+    var hd = findImportHeader(rows);
+    if (!hd) return { error: "header" };
+    var map = hd.map, out = [], skipped = 0;
+    for (var r = hd.row + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var cellOf = function (k) { var i = map[k]; return i == null ? "" : String(row[i] == null ? "" : row[i]).trim(); };
+      var itemName = cellOf("name");
+      var receiver = cellOf("receiver");
+      if (!itemName && !receiver) continue;
+      var addr = cellOf("addr");
+      if (!receiver || !addr) { skipped++; continue; }
+      if (normHead(itemName) === "상품명" || normHead(receiver) === "받는분") continue;
+      var qty = parseInt(digitsOf(cellOf("qty")), 10);
+      if (!(qty > 0)) qty = 1;
+      var amount = parseInt(digitsOf(cellOf("amount")), 10) || 0;
+      var unit = amount > 0 ? Math.round(amount / qty) : 0;
+      var opt = cellOf("option");
+      var lineMemo = cellOf("memo");
+      var at = new Date().toISOString();
+      out.push({
+        no: importOrderNo(r),
+        at: at,
+        items: [{
+          no: guessItemNo(itemName + " " + opt),
+          name: itemName,
+          spec: opt,
+          eggs: parseInt(digitsOf(opt || itemName), 10) || 0,
+          qty: qty,
+          price: unit,
+          unit: unit,
+          total: unit * qty,
+          jefee: 0
+        }],
+        name: receiver,
+        phone: cellOf("tel"),
+        addr1: addr,
+        addr2: "",
+        address: addr,
+        zone: digitsOf(cellOf("zip")).slice(0, 5),
+        door: "",
+        memo: lineMemo,
+        sender: cellOf("sender"),
+        senderTel: cellOf("senderTel"),
+        courier: /우체국|로젠/.test(cellOf("courier")) ? cellOf("courier") : "",
+        tracking: cellOf("tracking"),
+        source: "공구·위탁",
+        status: "접수",
+        statusAt: at,
+        canceledAt: "",
+        updatedAt: "",
+        log: [{ at: at, action: "import", by: state.admin || "관리자" }]
+      });
+    }
+    return { orders: out, skipped: skipped, header: hd };
+  }
+
+  function importKeyOf(o) {
+    var it = (o.items && o.items[0]) || {};
+    return [normHead(o.name), digitsOf(o.phone).slice(-8), normHead(o.addr1 || o.address),
+      normHead(it.name), String(it.qty || "")].join("|");
+  }
+
+  var IMP = { pending: [], dup: 0, name: "" };
+
+  function stageImport(rows, fileName) {
+    var res = importOrdersFromRows(rows);
+    if (res.error) {
+      toast("주문 표를 찾지 못했습니다 · 상품명과 받는분 칸이 있는 파일인지 확인해 주세요");
+      return;
+    }
+    if (!res.orders.length) {
+      toast(res.skipped ? "받는분·주소가 빈 줄 " + res.skipped + "개뿐입니다" : "넣을 주문 줄이 없습니다");
+      return;
+    }
+    var seen = {};
+    state.orders.forEach(function (o) { seen[importKeyOf(o)] = 1; });
+    var pending = [], dup = res.skipped;
+    res.orders.forEach(function (o) {
+      var k = importKeyOf(o);
+      if (seen[k]) { dup++; return; }
+      seen[k] = 1;
+      pending.push(o);
+    });
+    if (!pending.length) { toast("새로 넣을 주문이 없습니다 · 이미 " + dup + "건 들어 있습니다"); return; }
+    IMP.pending = pending; IMP.dup = dup; IMP.name = fileName;
+    var box = $("admImportConfirm");
+    if (!box) return;
+    var sample = pending.slice(0, 3).map(function (o) {
+      return esc(o.name) + " · " + esc(o.items[0].name) + " × " + o.items[0].qty;
+    }).join("<br>");
+    box.innerHTML = '<span><b>' + esc(fileName) + '</b>에서 <b>' + pending.length + '건</b>을 주문 내역에 넣을까요?' +
+      (dup ? '<br>이미 들어 있는 ' + dup + '건은 건너뜁니다.' : '') +
+      '<br><span style="color:var(--muted)">' + sample +
+      (pending.length > 3 ? "<br>… 외 " + (pending.length - 3) + "건" : "") + '</span></span>' +
+      '<button class="btn-sm" type="button" data-impyes="1">넣기</button>' +
+      '<button class="btn-sm ghost" type="button" data-impno="1">취소</button>';
+    box.setAttribute("data-show", "1");
+  }
+
+  function clearImportStage() {
+    IMP.pending = [];
+    var box = $("admImportConfirm");
+    if (box) { box.removeAttribute("data-show"); box.innerHTML = ""; }
+    if ($("admImportFile")) $("admImportFile").value = "";
+  }
+
+  function commitImport() {
+    if (!IMP.pending.length) { clearImportStage(); return; }
+    var list = IMP.pending.map(function (o) { return normalizeOrder(o); });
+    state.orders = list.concat(state.orders);
+    persistOrders();
+    var n = list.length;
+    clearImportStage();
+    renderAdminOrders();
+    toast(n + "건을 주문 내역에 넣었습니다 · 공구·위탁");
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    var name = String(file.name || "");
+    var done = function (rows) { stageImport(rows, name || "엑셀"); };
+    if (/\.xlsx$/i.test(name)) {
+      readXlsxRows(file).then(done).catch(function (e) {
+        var msg = String((e && e.message) || "");
+        toast(msg === "xlsx_unsupported"
+          ? "이 기기에서는 .xlsx를 읽지 못합니다. 엑셀에서 CSV로 저장해 올려 주세요"
+          : "엑셀 파일을 읽지 못했습니다 · 다른 이름으로 저장한 뒤 다시 시도해 주세요");
+      });
+      return;
+    }
+    if (!/\.(csv|txt)$/i.test(name)) {
+      toast("엑셀(.xlsx)이나 CSV 파일을 골라 주세요");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () { done(parseCsvRows(reader.result)); };
+    reader.onerror = function () { toast("파일을 읽지 못했습니다"); };
+    reader.readAsArrayBuffer(file);
   }
 
   /* ── 전체 데이터 백업 / 복원 ── */
@@ -4946,6 +5676,30 @@
   $("pinSaveBtn").addEventListener("click", savePin);
 
   $("admCsv").addEventListener("click", saveOrdersCsv);
+
+  /* 송장·발주 엑셀 (우체국 / 로젠) */
+  if ($("admShipPost")) $("admShipPost").addEventListener("click", function () { exportShipFile("post", false); });
+  if ($("admShipPostCsv")) $("admShipPostCsv").addEventListener("click", function () { exportShipFile("post", true); });
+  if ($("admShipRogen")) $("admShipRogen").addEventListener("click", function () { exportShipFile("rogen", false); });
+  if ($("admShipRogenCsv")) $("admShipRogenCsv").addEventListener("click", function () { exportShipFile("rogen", true); });
+
+  /* 공구·위탁 엑셀 올리기 */
+  if ($("admImportBtn")) {
+    $("admImportBtn").addEventListener("click", function () {
+      clearImportStage();
+      $("admImportFile").click();
+    });
+    $("admImportFile").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      if (f) handleImportFile(f);
+    });
+  }
+  if ($("admImportConfirm")) {
+    $("admImportConfirm").addEventListener("click", function (e) {
+      if (e.target.closest("[data-impyes]")) { commitImport(); return; }
+      if (e.target.closest("[data-impno]")) { clearImportStage(); toast("올리기를 취소했습니다"); }
+    });
+  }
   $("admBackup").addEventListener("click", saveBackup);
   $("admRestoreBtn").addEventListener("click", function () { $("admRestoreFile").click(); });
   $("admRestoreFile").addEventListener("change", function () {
