@@ -603,6 +603,162 @@
     color: var(--muted);
   }
   .island-box .island-fee { font-weight: 700; color: var(--yolk-ink); }
+
+  /* ── 주소 검색 (다음·카카오 우편번호) ─────── */
+  .addr-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .field .addr-label-row > label { margin-bottom: 0; }
+  .addr-find {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    border: 1.5px solid var(--green);
+    background: var(--green-soft);
+    color: var(--green);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .addr-find:active { transform: translateY(1px); }
+  .zone-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--yolk-soft);
+    color: var(--yolk-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .zone-chip b { font-family: var(--font-display); font-size: 13.5px; letter-spacing: 0.04em; }
+  .zone-chip[hidden] { display: none; }
+
+  /* 주소 검색 레이어 — 화면 안에서 열어 팝업 차단을 피합니다 */
+  .addr-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 22, 15, 0.55);
+  }
+  .addr-modal[hidden] { display: none; }
+  .addr-card {
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+  }
+  @media (min-width: 520px) {
+    .addr-modal { padding: 24px; }
+    .addr-card {
+      height: min(760px, 100%);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+    }
+  }
+  .addr-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #E8DFCC;
+    background: #FFFFFF;
+  }
+  .addr-card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: #1E2A22;
+  }
+  .addr-card-x {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid #E8DFCC;
+    background: #FAF6EE;
+    color: #4A574D;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .addr-embed {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .addr-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+  }
+  .addr-spin {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid var(--line);
+    border-top-color: var(--green);
+    animation: addrspin 0.8s linear infinite;
+  }
+  @keyframes addrspin { to { transform: rotate(360deg); } }
+  .addr-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid #F1EADB;
+    background: #FDFAF2;
+    font-size: 11.5px;
+    color: #77806F;
+    line-height: 1.4;
+  }
+  .addr-card-foot button {
+    flex: none;
+    border: 0;
+    background: none;
+    padding: 4px 2px;
+    color: #1F4E3D;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  html[data-addrlock="1"], html[data-addrlock="1"] body { overflow: hidden; }
+
   .frm-ship {
     display: flex;
     justify-content: space-between;
@@ -1399,8 +1555,13 @@
       <div class="panel" id="addrPanel">
         <div class="panel-title"><span class="n">2</span>받으실 곳</div>
         <div class="field">
-          <label for="f-addr">배송 주소 <span class="req">필수</span></label>
-          <input id="f-addr" type="text" inputmode="text" autocomplete="street-address" placeholder="예) 충남 천안시 서북구 두정동 000-0">
+          <div class="addr-label-row">
+            <label for="f-addr">배송 주소 <span class="req">필수</span></label>
+            <button class="addr-find" type="button" id="f-addr-find">🔍 주소 검색</button>
+          </div>
+          <input id="f-addr" type="text" inputmode="text" autocomplete="street-address" placeholder="‘주소 검색’을 눌러 찾아 주세요">
+          <span class="zone-chip" id="f-zone" hidden></span>
+          <p class="hint">도로명(예: 부성1길 32-12)이나 지번으로 찾으면 우편번호와 전체 주소가 한 번에 들어갑니다. 검색이 안 되면 직접 입력하셔도 됩니다.</p>
           <div class="err" id="e-addr" role="alert"></div>
         </div>
         <div class="field">
@@ -1410,7 +1571,7 @@
         </div>
         <div class="island-box" id="islandBox" data-on="0">
           <label for="f-island"><input type="checkbox" id="f-island"> 제주·도서산간 지역입니다</label>
-          <p class="island-note" id="islandNote">기본 배송비는 무료이고, <b>제주·도서산간만 추가배송비 <span class="island-fee" id="islandFeeTxt">5,000원</span></b>이 붙습니다. 주소에 ‘제주’나 섬 지역이 들어 있으면 자동으로 체크됩니다.</p>
+          <p class="island-note" id="islandNote">기본 배송비는 무료이고, <b>제주·도서산간만 추가배송비 <span class="island-fee" id="islandFeeTxt">5,000원</span></b>이 붙습니다. 주소나 우편번호로 제주·도서산간이면 자동으로 체크됩니다.</p>
         </div>
       </div>
 
@@ -1552,8 +1713,12 @@
         </div>
         <div id="editAddrFields">
           <div class="field">
-            <label for="editAddr">배송 주소 <span class="req">필수</span></label>
+            <div class="addr-label-row">
+              <label for="editAddr">배송 주소 <span class="req">필수</span></label>
+              <button class="addr-find" type="button" id="edit-addr-find">🔍 주소 검색</button>
+            </div>
             <input id="editAddr" type="text" inputmode="text" autocomplete="street-address">
+            <span class="zone-chip" id="edit-zone" hidden></span>
             <div class="err" id="ee-addr" role="alert"></div>
           </div>
           <div class="field">
@@ -1799,6 +1964,21 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 주소 검색 레이어 (다음·카카오 우편번호 embed) -->
+<div class="addr-modal" id="addrModal" hidden>
+  <div class="addr-card" role="dialog" aria-modal="true" aria-labelledby="addrModalTitle">
+    <div class="addr-card-head">
+      <h2 class="addr-card-title" id="addrModalTitle">주소 검색</h2>
+      <button class="addr-card-x" type="button" id="addrModalClose" aria-label="주소 검색 닫기">✕</button>
+    </div>
+    <div class="addr-embed" id="addrEmbed"></div>
+    <div class="addr-card-foot">
+      <span>찾는 주소가 없으면 직접 입력하셔도 됩니다.</span>
+      <button type="button" id="addrModalManual">직접 입력</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -1990,6 +2170,7 @@
       addr1: String(o.addr1 || ""),
       addr2: String(o.addr2 || ""),
       address: String(o.address || ""),
+      zone: String(o.zone || ""),
       door: String(o.door || ""),
       memo: String(o.memo || ""),
       status: STATUS_FROM_SERVER[String(o.status || "")] || ORDER_EDITABLE,
@@ -2205,7 +2386,8 @@
     foundNos: [],
     editingNo: "",
     editItems: [],
-    islandManual: false
+    islandManual: false,
+    addrManual: false
   };
 
   function toast(msg) {
@@ -2265,10 +2447,62 @@
   var ISLAND_WORDS = [
     "울릉", "독도", "백령", "대청도", "소청도", "연평", "우도", "추자", "마라도", "가파도",
     "홍도", "흑산", "거문도", "청산도", "보길도", "노화도", "금오도", "사량도", "비금도",
-    "도초도", "증도", "임자도", "장산도", "압해도", "대부도", "제부도", "풍도", "육도"
+    "도초도", "증도", "임자도", "장산도", "압해도", "대부도", "제부도", "풍도", "육도",
+    "옹진군", "울릉군", "완도군", "신안군",
+    "북도면", "자월면", "덕적면", "추자면", "우도면", "욕지면", "사량면", "조도면", "위도면",
+    "옥도면", "안좌면", "비금면", "도초면", "하의면", "신의면", "흑산면"
   ];
 
-  function islandKindOf(text) {
+  /* 우편번호 대역 — 제주와 도서산간. 택배사 기준표(2026-12 확인)를 그대로 옮겼습니다.
+     택배사마다 기준이 조금씩 다르고, 여기 없는 섬은 주소 글자(아래 ISLAND_WORDS)로 걸러냅니다. */
+  var JEJU_ZONE = [63000, 63644];
+  var ISLAND_ZONES = [
+    [22386, 22388],   /* 인천 중구 섬지역 */
+    [23004, 23010],   /* 인천 강화 섬지역 */
+    [23100, 23116],   /* 인천 옹진 섬지역 1 */
+    [23124, 23136],   /* 인천 옹진 섬지역 2 */
+    [31708, 31708],   /* 충남 당진 섬지역 */
+    [32133, 32133],   /* 충남 태안 섬지역 */
+    [33411, 33411],   /* 충남 보령 섬지역 */
+    [40200, 40240],   /* 경북 울릉도 전지역 */
+    [46768, 46771],   /* 부산 강서구 섬지역 */
+    [52570, 52571],   /* 경남 사천 섬지역 */
+    [53031, 53033],   /* 경남 통영 섬지역 1 */
+    [53089, 53104],   /* 경남 통영 섬지역 2 */
+    [54000, 54000],   /* 경남 통영 섬지역 3 */
+    [56347, 56349],   /* 전북 부안 섬지역 */
+    [57068, 57069],   /* 전남 영광 섬지역 */
+    [58760, 58762],   /* 전남 목포 섬지역 */
+    [58800, 58810],   /* 전남 신안 섬지역 1 */
+    [58816, 58818],   /* 전남 신안 섬지역 2 */
+    [58826, 58826],   /* 전남 신안 섬지역 3 */
+    [58828, 58866],   /* 전남 신안 섬지역 4 */
+    [58953, 58958],   /* 전남 진도 섬지역 */
+    [59102, 59103],   /* 전남 완도 섬지역 1 */
+    [59106, 59106],   /* 전남 완도 섬지역 2 */
+    [59127, 59127],   /* 전남 완도 섬지역 3 */
+    [59129, 59129],   /* 전남 완도 섬지역 4 */
+    [59137, 59166],   /* 전남 완도 섬지역 5 */
+    [59650, 59650],   /* 전남 여수 섬지역 1 */
+    [59766, 59766],   /* 전남 여수 섬지역 2 */
+    [59781, 59790]    /* 전남 여수 섬지역 3 */
+  ];
+
+  /* 우편번호 5자리 → "제주" | "도서산간" | "" */
+  function islandKindOfZone(zone) {
+    var z = String(zone || "").replace(/[^0-9]/g, "");
+    if (z.length !== 5) return "";
+    var n = parseInt(z, 10);
+    if (n >= JEJU_ZONE[0] && n <= JEJU_ZONE[1]) return "제주";
+    for (var i = 0; i < ISLAND_ZONES.length; i++) {
+      if (n >= ISLAND_ZONES[i][0] && n <= ISLAND_ZONES[i][1]) return "도서산간";
+    }
+    return "";
+  }
+
+  function islandKindOf(text, zone) {
+    var byZone = islandKindOfZone(zone);
+    if (byZone) return byZone;
     var s = String(text || "").replace(/\s/g, "");
     if (!s) return "";
     if (/제주|서귀포/.test(s)) return "제주";
@@ -2283,11 +2517,19 @@
     return ((a && a.value) || "") + " " + ((b && b.value) || "");
   }
 
+  /* 주소 칸에 붙은 우편번호 (주소 검색으로 골랐을 때만 생깁니다) */
+  function zoneOf(zoneId) {
+    var el = $(zoneId);
+    return (el && el.getAttribute("data-zone")) || "";
+  }
+  function formZone() { return zoneOf("f-zone"); }
+  function editZone() { return zoneOf("edit-zone"); }
+
   /* 지금 주문서 기준 제주·도서산간 구분 (전국 택배일 때만) */
   function islandKindNow() {
     var box = $("f-island");
     if (!box || !box.checked) return "";
-    return islandKindOf(formAddrText()) || "제주·도서산간";
+    return islandKindOf(formAddrText(), formZone()) || "제주·도서산간";
   }
 
   function islandFeeOfLines(lines) {
@@ -2311,7 +2553,7 @@
     if (!box || !el) return;
     var on = !!el.checked;
     box.setAttribute("data-on", on ? "1" : "0");
-    if (feeTxt) feeTxt.textContent = won(on ? islandFeeOfLines(totals().lines) : 0) + "원";
+    if (feeTxt) feeTxt.textContent = won(islandFeeOfLines(totals().lines)) + "원";
   }
 
   /* 주소를 칠 때마다 자동으로 체크를 맞춥니다. 손님이 직접 끄면 그 선택을 지키고,
@@ -2319,7 +2561,7 @@
   function syncIslandCheck() {
     var el = $("f-island");
     if (!el) return;
-    var kind = islandKindOf(formAddrText());
+    var kind = islandKindOf(formAddrText(), formZone());
     if (kind) {
       el.checked = true;
       state.islandManual = false;
@@ -2327,6 +2569,245 @@
       el.checked = false;
     }
     updateIslandUi();
+  }
+
+  /* ── 주소 검색 (다음·카카오 우편번호 서비스) ──
+     손님 대부분이 휴대폰으로 주문해서, 팝업 창 대신 화면 안 레이어(embed)로 띄웁니다.
+     레이어 방식은 크롬·삼성인터넷·카카오톡 인앱 브라우저에서 팝업 차단 없이 열립니다.
+     카카오가 t1.daumcdn.net 주소를 2026-12-20에 닫는다고 공지해(2026-12 확인),
+     새 주소(t1.kakaocdn.net)를 먼저, 옛 주소를 예비로 불러옵니다.
+     둘 다 안 되면(오프라인·피클 앱 안 등) 주소를 직접 입력하도록 안내합니다. */
+  var POSTCODE_SOURCES = [
+    "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js",
+    "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
+  ];
+  var pcLoad = { state: "idle", waiters: [], src: 0 };  /* idle | loading | ready | failed */
+  var addrTarget = null;
+  var addrHistoryPushed = false;
+
+  var ADDR_FIELDS = {
+    form: {
+      input: "f-addr", zone: "f-zone", detail: "f-addr2", find: "f-addr-find", err: "e-addr",
+      after: function () { syncIslandCheck(); renderFormSummary(); }
+    },
+    edit: {
+      input: "editAddr", zone: "edit-zone", detail: "editAddr2", find: "edit-addr-find", err: "ee-addr",
+      after: function () { renderEditItems(); }
+    }
+  };
+
+  function postcodeReady() { return !!(window.daum && window.daum.Postcode); }
+
+  function loadPostcode(done) {
+    if (postcodeReady()) { pcLoad.state = "ready"; done(true); return; }
+    pcLoad.waiters.push(done);
+    if (pcLoad.state === "loading") return;
+    if (pcLoad.state === "failed") { flushPostcode(false); return; }
+    pcLoad.state = "loading";
+    loadPostcodeSrc();
+  }
+
+  function loadPostcodeSrc() {
+    if (pcLoad.src >= POSTCODE_SOURCES.length) {
+      pcLoad.state = "failed";
+      flushPostcode(false);
+      return;
+    }
+    var src = POSTCODE_SOURCES[pcLoad.src++];
+    var s = document.createElement("script");
+    var settled = false;
+    var timer = setTimeout(function () { done(false); }, 6000);
+    function done(ok) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      s.onload = null;
+      s.onerror = null;
+      if (ok && postcodeReady()) { pcLoad.state = "ready"; flushPostcode(true); }
+      else loadPostcodeSrc();
+    }
+    s.onload = function () { done(true); };
+    s.onerror = function () { done(false); };
+    s.async = true;
+    s.src = src;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function flushPostcode(ok) {
+    var list = pcLoad.waiters.slice();
+    pcLoad.waiters = [];
+    list.forEach(function (fn) { try { fn(ok); } catch (e) {} });
+  }
+
+  function addrModalIsOpen() {
+    var m = $("addrModal");
+    return !!(m && !m.hidden);
+  }
+
+  function showAddrLoading() {
+    var box = $("addrEmbed");
+    if (!box) return;
+    clearAddrEmbed();
+    box.innerHTML = '<div class="addr-loading"><span class="addr-spin" aria-hidden="true"></span>' +
+      '<span>주소 검색을 준비하고 있어요...</span></div>';
+  }
+
+  /* 우편번호 레이어가 스스로 닫히는 중에 DOM을 빼면 오류가 나서, 한 박자 뒤에 비웁니다. */
+  function clearAddrEmbed() {
+    var box = $("addrEmbed");
+    if (!box) return;
+    box.innerHTML = "";
+  }
+
+  /* 주소 칸 밑의 우편번호 표시 — 주소 검색으로 골랐을 때만 붙습니다 */
+  function setAddrZone(zoneId, zone) {
+    var el = zoneId && $(zoneId);
+    if (!el) return;
+    zone = String(zone || "").replace(/[^0-9]/g, "");
+    if (zone) {
+      el.setAttribute("data-zone", zone);
+      el.innerHTML = '우편번호 <b>' + esc(zone) + '</b>';
+      el.hidden = false;
+    } else {
+      el.removeAttribute("data-zone");
+      el.innerHTML = "";
+      el.hidden = true;
+    }
+  }
+
+  function openAddrSearch(key) {
+    var cfg = ADDR_FIELDS[key];
+    if (!cfg) return;
+    var modal = $("addrModal");
+    if (!modal) return;
+    addrTarget = cfg;
+    var input = $(cfg.input);
+    if (input && document.activeElement === input) input.blur();
+    $("addrEmbed").innerHTML = "";
+    modal.hidden = false;
+    document.documentElement.setAttribute("data-addrlock", "1");
+    if (!addrHistoryPushed) {
+      try { window.history.pushState({ addrSearch: 1 }, ""); addrHistoryPushed = true; } catch (e) { addrHistoryPushed = false; }
+    }
+    if (navigator.onLine === false) { addrSearchFail(); return; }
+    showAddrLoading();
+    loadPostcode(function (ok) {
+      if (!addrModalIsOpen()) return;
+      if (ok && postcodeReady()) embedPostcode();
+      else addrSearchFail();
+    });
+  }
+
+  function embedPostcode() {
+    var box = $("addrEmbed");
+    box.innerHTML = "";
+    try {
+      new window.daum.Postcode({
+        width: "100%",
+        height: "100%",
+        maxSuggestItems: 8,
+        theme: {
+          bgColor: "#FFFFFF",
+          searchBgColor: "#1F4E3D",
+          queryTextColor: "#FFFDF6",
+          postcodeTextColor: "#8A6100",
+          emphTextColor: "#1F4E3D",
+          outlineColor: "#E8DFCC"
+        },
+        oncomplete: function (data) { applyPostcode(data); },
+        onclose: function () { closeAddrSearch(true); }
+      }).embed(box);
+    } catch (e) {
+      addrSearchFail();
+    }
+  }
+
+  function applyPostcode(data) {
+    var cfg = addrTarget;
+    var input = cfg && $(cfg.input);
+    if (!input) return;
+    var road = String(data.roadAddress || "").trim();
+    var jibun = String(data.jibunAddress || "").trim();
+    var full = data.userSelectedType === "J" ? (jibun || road) : (road || jibun);
+    var bname = String(data.buildingName || "").trim();
+    if (bname && full && full.indexOf(bname) < 0) full += " (" + bname + ")";
+    if (!full) full = String(data.address || "").trim();
+    input.value = full;
+    input.setAttribute("data-auto", full);
+    input.removeAttribute("aria-invalid");
+    setAddrZone(cfg.zone, data.zonecode);
+    var err = cfg.err && $(cfg.err);
+    if (err) { err.textContent = ""; err.removeAttribute("data-show"); }
+    closeAddrSearch(true);
+    if (cfg.after) cfg.after();
+    var detail = cfg.detail && $(cfg.detail);
+    if (detail) {
+      setTimeout(function () {
+        try { detail.focus({ preventScroll: true }); } catch (e) { try { detail.focus(); } catch (e2) {} }
+        if (detail.scrollIntoView) detail.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 130);
+    }
+  }
+
+  function closeAddrSearch(useHistory) {
+    var modal = $("addrModal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.documentElement.removeAttribute("data-addrlock");
+    setTimeout(clearAddrEmbed, 450);
+    if (useHistory && addrHistoryPushed) {
+      addrHistoryPushed = false;
+      try { window.history.back(); } catch (e) {}
+    } else {
+      addrHistoryPushed = false;
+    }
+  }
+
+  /* 주소 검색을 못 불러왔을 때 — 주문이 멈추지 않게 직접 입력으로 넘깁니다 */
+  function addrSearchFail() {
+    var cfg = addrTarget;
+    closeAddrSearch(true);
+    state.addrManual = true;
+    toast(navigator.onLine === false
+      ? "인터넷이 없어 주소 검색을 못 열었어요. 주소 칸에 직접 입력해 주세요"
+      : "주소 검색을 불러오지 못했어요. 주소 칸에 직접 입력해 주세요");
+    var input = cfg && $(cfg.input);
+    if (input) {
+      setTimeout(function () {
+        try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} }
+      }, 150);
+    }
+  }
+
+  /* 주소 칸 + ‘🔍 주소 검색’ 단추 연결 */
+  function bindAddrField(key) {
+    var cfg = ADDR_FIELDS[key];
+    var input = cfg && $(cfg.input);
+    if (!cfg || !input) return;
+
+    var find = $(cfg.find);
+    if (find) {
+      find.addEventListener("click", function (e) {
+        e.preventDefault();
+        state.addrManual = false;
+        openAddrSearch(key);
+      });
+    }
+
+    /* 빈 칸을 누르면 검색 창을 열어 줍니다. (주소가 이미 있으면 직접 고치도록 둡니다) */
+    input.addEventListener("click", function () {
+      if (state.addrManual || input.value.trim()) return;
+      openAddrSearch(key);
+    });
+
+    /* 검색으로 넣은 주소를 손으로 고치면 우편번호 표시는 지웁니다 */
+    input.addEventListener("input", function () {
+      var auto = input.getAttribute("data-auto") || "";
+      if (auto && input.value.trim() !== auto) {
+        input.removeAttribute("data-auto");
+        setAddrZone(cfg.zone, "");
+      }
+    });
   }
 
   function sumText(t) {
@@ -2534,11 +3015,14 @@
   function openForm() {
     if (!totals().boxes) { toast("수량을 먼저 선택해 주세요"); return; }
     $("formClearConfirm").removeAttribute("data-show");
+    state.addrManual = false;
     show("form");
     renderFormSummary();
     renderPayCards();
     syncIslandCheck();
     clearErrors();
+    /* 주소 검색을 미리 받아 두어 손님이 단추를 눌렀을 때 바로 열리게 합니다 */
+    setTimeout(function () { loadPostcode(function () {}); }, 350);
   }
 
   function clearErrors() {
@@ -2634,6 +3118,7 @@
       addr1: addr1,
       addr2: addr2,
       address: (addr1 + " " + addr2).trim(),
+      zone: formZone(),
       door: $("f-door").value.trim(),
       memo: $("f-memo").value.trim(),
       status: ORDER_EDITABLE,
@@ -3299,7 +3784,7 @@
   function editShipInfo(o) {
     if (!o || o.method !== "parcel") return { kind: "", fee: 0 };
     var kind = islandKindOf((($("editAddr") && $("editAddr").value) || "") + " " +
-      (($("editAddr2") && $("editAddr2").value) || ""));
+      (($("editAddr2") && $("editAddr2").value) || ""), editZone());
     if (!kind) return { kind: "", fee: 0 };
     var fee = 0;
     state.editItems.forEach(function (it) {
@@ -3366,9 +3851,13 @@
     $("editDoor").value = o.door || "";
     $("editAddr").value = o.addr1 || "";
     $("editAddr2").value = o.addr2 || "";
+    setAddrZone("edit-zone", o.zone || "");
+    if (o.addr1) $("editAddr").setAttribute("data-auto", o.addr1); else $("editAddr").removeAttribute("data-auto");
+    state.addrManual = false;
     clearEditErrors();
     renderEditItems();
     show("orderEdit");
+    setTimeout(function () { loadPostcode(function () {}); }, 350);
   }
 
   function validateEdit() {
@@ -3430,8 +3919,9 @@
     o.memo = $("editMemo").value.trim();
     o.addr1 = $("editAddr").value.trim();
     o.addr2 = $("editAddr2").value.trim();
+    o.zone = editZone();
     o.door = $("editDoor").value.trim();
-    var kindNow = islandKindOf(o.addr1 + " " + o.addr2);
+    var kindNow = islandKindOf(o.addr1 + " " + o.addr2, o.zone);
     o.ship = { island: !!kindNow, kind: kindNow || "", fee: 0 };
     recomputeOrder(o);
     o.updatedAt = now;
@@ -4218,6 +4708,27 @@
     renderFormSummary();
   });
 
+  /* 🔍 주소 검색 — 주문서 · 주문 수정 양쪽에 붙입니다 */
+  bindAddrField("form");
+  bindAddrField("edit");
+
+  $("addrModalClose").addEventListener("click", function () {
+    closeAddrSearch(true);
+  });
+  $("addrModalManual").addEventListener("click", function () {
+    state.addrManual = true;
+    closeAddrSearch(true);
+    var input = addrTarget && $(addrTarget.input);
+    if (input) setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }, 120);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && addrModalIsOpen()) closeAddrSearch(true);
+  });
+  /* 휴대폰 뒤로가기 버튼으로는 주소 검색만 닫고 주문서는 남깁니다 */
+  window.addEventListener("popstate", function () {
+    if (addrModalIsOpen()) { addrHistoryPushed = false; closeAddrSearch(false); }
+  });
+
   $("btnCopy").addEventListener("click", copyOrder);
 
   $("btnNew").addEventListener("click", function () {
@@ -4225,6 +4736,9 @@
     state.order = null;
     ["f-name", "f-phone", "f-addr", "f-addr2", "f-door", "f-memo"].forEach(function (id) { $(id).value = ""; });
     $("f-island").checked = false;
+    $("f-addr").removeAttribute("data-auto");
+    setAddrZone("f-zone", "");
+    state.addrManual = false;
     state.islandManual = false;
     updateIslandUi();
     show("shop");
