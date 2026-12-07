@@ -3863,7 +3863,9 @@
     var q = CUST.query.trim();
     var list = CUST.list.filter(function (c) { return custMatches(c, q); });
     if (stat) {
+      var withTel = CUST.list.filter(function (c) { return String(c.phone || "").replace(/[^0-9]/g, "").length >= 9; }).length;
       stat.textContent = folderLabel(CUST.folder) + " 택배 고객 " + won(CUST.list.length) + "명" +
+        (CUST.list.length ? " (연락처 " + won(withTel) + "명)" : "") +
         (q ? " · 검색 " + won(list.length) + "명" : "");
     }
     if (!list.length) {
@@ -3909,6 +3911,8 @@
     CUST.list = [];
     CUST.loaded = false;
     CUST.editing = "";
+    CUST.query = "";
+    if ($("custSearch")) $("custSearch").value = "";
     renderCustomers();
     loadCustomers(true);
   }
