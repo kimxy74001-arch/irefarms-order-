@@ -915,73 +915,27 @@
   }
   .toast[data-show="1"] { opacity: 1; transform: translate(-50%, 0); }
 
-  /* ── 관리자 인증 모달 ───────────────────── */
-  .modal {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    background: rgba(16, 22, 15, 0.5);
-  }
-  .modal-card {
-    width: 100%;
-    max-width: 480px;
-    background: var(--paper);
-    border-radius: 22px 22px 0 0;
-    padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
-    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.3);
-    max-height: 92vh;
-    overflow-y: auto;
-  }
-  .modal-handle {
-    width: 40px;
-    height: 4px;
-    border-radius: 999px;
-    background: var(--line);
-    margin: 4px auto 13px;
-  }
-  .modal-title { font-family: var(--font-display); font-size: 20px; color: var(--ink); }
-  .modal-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 5px; }
-  .adm-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 12px; }
-  .adm-who {
-    border: 1.5px solid var(--line);
-    background: var(--cream);
-    border-radius: 12px;
-    padding: 12px 6px;
+  /* ── 관리자 이름 선택 (관리자 화면 안) ─── */
+  .adm-who-row { display: flex; gap: 6px; margin-top: 8px; }
+  .adm-who-sm {
+    flex: 1 1 0;
+    min-width: 0;
     font-family: var(--font-display);
-    font-size: 16px;
-    color: var(--ink-soft);
-  }
-  .adm-who[aria-pressed="true"] {
-    border-color: var(--green);
-    background: var(--green-soft);
-    color: var(--green);
-  }
-  .pin-hint {
-    text-align: center;
     font-size: 13px;
-    font-weight: 800;
-    color: var(--yolk-ink);
-    background: var(--yolk-soft);
-    border: 1.5px solid var(--yolk);
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-top: 10px;
-    line-height: 1.5;
+    line-height: 1.2;
+    color: var(--adm-band-text);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    padding: 6px 2px;
+    white-space: nowrap;
   }
-  .pin-hint b { font-family: var(--font-display); font-size: 21px; letter-spacing: 0.12em; color: #1c1917; }
-  .pin-hint .pin-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
-  .pin-err {
-    display: none;
-    font-size: 12px;
-    color: var(--red);
-    margin-top: 8px;
-    line-height: 1.4;
+  .adm-who-sm[aria-pressed="true"] {
+    color: #1B3A2D;
+    background: var(--adm-band-sub);
+    border-color: var(--adm-band-sub);
   }
-  .pin-err[data-show="1"] { display: block; }
-  .modal-actions { display: grid; gap: 8px; margin-top: 14px; }
+  .adm-who-sm:active { transform: translateY(1px); }
 
   /* ── 관리자 화면 ────────────────────────── */
   .adm-head {
@@ -1802,6 +1756,12 @@
         <button class="adm-exit" type="button" id="adminExit">손님 화면으로 돌아가기</button>
       </div>
       <div class="adm-banner">현재 관리자: <b id="adminWho">김수연</b> (수정 중)</div>
+      <div class="adm-who-row" role="group" aria-label="관리자 이름 선택">
+        <button class="adm-who-sm" type="button" data-adminwho="김수연" aria-pressed="true">김수연</button>
+        <button class="adm-who-sm" type="button" data-adminwho="전영수" aria-pressed="false">전영수</button>
+        <button class="adm-who-sm" type="button" data-adminwho="한주헌" aria-pressed="false">한주헌</button>
+        <button class="adm-who-sm" type="button" data-adminwho="한호헌" aria-pressed="false">한호헌</button>
+      </div>
     </div>
 
     <div class="adm-body">
@@ -1888,27 +1848,11 @@
       </div>
 
       <div class="panel">
-        <div class="panel-title"><span class="n">4</span>관리자 PIN 변경</div>
-        <p class="adm-hint"><b id="pinWho">김수연</b> 님의 새 PIN 4자리를 입력해 주세요. (초기 PIN 7974)</p>
-        <div class="adm-grid2">
-          <div class="adm-field">
-            <span>새 PIN</span>
-            <input id="pinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리">
-          </div>
-          <div class="adm-field">
-            <span>한 번 더</span>
-            <input id="pinNew2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리">
-          </div>
-        </div>
-        <div class="adm-actions"><button class="btn-sm" type="button" id="pinSaveBtn">PIN 바꾸기</button></div>
-      </div>
-
-      <div class="panel">
         <div class="panel-title"><span class="n">!</span>초기화</div>
-        <p class="adm-hint">상품 목록·계좌 정보·PIN이 모두 처음 상태로 돌아갑니다. 저장해 둔 수정 내용은 되돌릴 수 없습니다.</p>
+        <p class="adm-hint">상품 목록·계좌 정보·카드결제 버튼이 모두 처음 상태로 돌아갑니다. 저장해 둔 수정 내용은 되돌릴 수 없습니다.</p>
         <div class="adm-actions"><button class="btn-sm danger" type="button" id="resetBtn">초기 기본값으로 복구</button></div>
         <div class="inline-confirm" id="resetConfirm">
-          <span>정말 초기 기본값으로 복구할까요? 수정한 상품·계좌·PIN이 모두 처음 상태가 됩니다.</span>
+          <span>정말 초기 기본값으로 복구할까요? 수정한 상품·계좌·카드결제 설정이 모두 처음 상태가 됩니다.</span>
           <button class="btn-sm danger" type="button" id="resetYes">복구</button>
           <button class="btn-sm ghost" type="button" id="resetNo">취소</button>
         </div>
@@ -2010,31 +1954,6 @@
   </div>
 </div>
 
-<!-- 관리자 인증 -->
-<div class="modal" id="adminModal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="admModalTitle">
-    <div class="modal-handle"></div>
-    <h2 class="modal-title" id="admModalTitle">관리자 확인</h2>
-    <p class="modal-sub">관리자 모드에서는 상품·가격·계좌를 직접 고칠 수 있습니다.</p>
-    <div class="adm-choice">
-      <button class="adm-who" type="button" data-adminpick="김수연" aria-pressed="true">김수연</button>
-      <button class="adm-who" type="button" data-adminpick="전영수" aria-pressed="false">전영수</button>
-      <button class="adm-who" type="button" data-adminpick="한주헌" aria-pressed="false">한주헌</button>
-      <button class="adm-who" type="button" data-adminpick="한호헌" aria-pressed="false">한호헌</button>
-    </div>
-    <div class="adm-field">
-      <span>PIN 4자리</span>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
-    </div>
-    <p class="pin-hint">🔑 입장 비밀번호 <b>7974</b><span class="pin-sub">초기 비밀번호입니다 · 관리자 화면 안에서 바꿀 수 있어요</span></p>
-    <div class="pin-err" id="pinErr" role="alert"></div>
-    <div class="modal-actions">
-      <button class="btn wide" type="button" id="pinGo">들어가기</button>
-      <button class="btn ghost wide" type="button" id="pinCancel">취소</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 주소 검색 레이어 (다음·카카오 우편번호 embed) -->
@@ -2071,7 +1990,6 @@
   var KEYS = {
     catalog: "irefarms_catalog_v1",
     account: "irefarms_account_v1",
-    pin: "irefarms_admin_pin_v1",
     orders: "irefarms_orders_v1",
     extlink: "irefarms_extlink_v1"
   };
@@ -2086,7 +2004,6 @@
   };
   var ADMIN_SESSION_KEY = "irefarms_admin_session_v1";
   var ADMIN_NAMES = ["김수연", "전영수", "한주헌", "한호헌"];
-  var DEFAULT_PINS = { "김수연": "7974", "전영수": "7974", "한주헌": "7974", "한호헌": "7974" };
   var DEFAULT_ACCOUNT = { bank: "카카오뱅크", number: "3333-29-3199485", holder: "전영수", tel: "041-522-7974" };
   var DEFAULT_EXTLINK = {
     on: true,
@@ -2188,17 +2105,6 @@
     };
   }
 
-  function loadPins() {
-    var s = readStore(KEYS.pin);
-    var out = deepClone(DEFAULT_PINS);
-    if (s && typeof s === "object") {
-      ADMIN_NAMES.forEach(function (n) {
-        if (s[n] && /^\d{4}$/.test(String(s[n]))) out[n] = String(s[n]);
-      });
-    }
-    return out;
-  }
-
   function loadExtlink() {
     var s = readStore(KEYS.extlink);
     if (!s || typeof s !== "object") return deepClone(DEFAULT_EXTLINK);
@@ -2211,7 +2117,6 @@
 
   var PRODUCTS = loadCatalog();
   var ACCOUNT = loadAccount();
-  var PINS = loadPins();
   var EXTLINK = loadExtlink();
 
   /* ── 주문 저장소 (localStorage: irefarms_orders_v1) ──
@@ -3394,47 +3299,22 @@
   var chosenAdmin = ADMIN_NAMES[0];
 
   function setAdminChoice(n) {
+    if (ADMIN_NAMES.indexOf(n) < 0) n = ADMIN_NAMES[0];
     chosenAdmin = n;
-    Array.prototype.forEach.call(document.querySelectorAll("[data-adminpick]"), function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-adminpick") === n ? "true" : "false");
-    });
+    state.admin = n;
+    try { window.sessionStorage.setItem(ADMIN_SESSION_KEY, n); } catch (e) {}
+    renderAdminIdentity();
   }
 
-  function openAdminModal() {
-    $("adminModal").hidden = false;
-    $("pinInput").value = "";
-    $("pinErr").removeAttribute("data-show");
-    setAdminChoice(state.admin || ADMIN_NAMES[0]);
-  }
-
-  function closeAdminModal() {
-    $("adminModal").hidden = true;
-    $("pinInput").value = "";
-    $("pinErr").removeAttribute("data-show");
-  }
-
-  function pinError(msg) {
-    var e = $("pinErr");
-    e.textContent = msg;
-    e.setAttribute("data-show", "1");
-    $("pinInput").focus();
-  }
-
-  function tryAdminLogin() {
-    var pin = $("pinInput").value.replace(/[^0-9]/g, "");
-    if (pin.length !== 4) { pinError("PIN 4자리를 입력해 주세요."); return; }
-    if (PINS[chosenAdmin] !== pin) { pinError("PIN이 맞지 않습니다. 초기 비밀번호는 7974입니다."); return; }
-
-    state.admin = chosenAdmin;
-    state.admMode = "products";
-    try { window.sessionStorage.setItem(ADMIN_SESSION_KEY, chosenAdmin); } catch (e) {}
-    closeAdminModal();
+  /* ⚙️ 관리자 버튼 → 비밀번호 없이 바로 관리자 화면 */
+  function openAdmin() {
+    setAdminChoice(state.admin || chosenAdmin || ADMIN_NAMES[0]);
+    if (!state.admMode) state.admMode = "products";
     renderAdmin();
     show("admin");
-    toast(chosenAdmin + " 님, 관리자 모드입니다");
     loadAdminOrders(function (n) {
       if (n >= 0) toast("구글 시트 주문 " + n + "건을 불러왔습니다");
-      else toast("구글 시트는 미니앱 화면에서만 불러옵니다 (이 기기 저장 주문만 보입니다)");
+      else toast("이 기기에 저장된 주문만 보입니다");
     });
   }
 
@@ -3442,7 +3322,9 @@
 
   function renderAdminIdentity() {
     $("adminWho").textContent = state.admin || "";
-    $("pinWho").textContent = state.admin || "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-adminwho]"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-adminwho") === state.admin ? "true" : "false");
+    });
     Array.prototype.forEach.call(document.querySelectorAll("[data-admmode]"), function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-admmode") === state.admMode ? "true" : "false");
     });
@@ -3662,35 +3544,19 @@
     }
   }
 
-  function savePin() {
-    if (!isAdmin()) return;
-    var a = $("pinNew").value.replace(/[^0-9]/g, "");
-    var b = $("pinNew2").value.replace(/[^0-9]/g, "");
-    if (!/^\d{4}$/.test(a)) { toast("새 PIN은 숫자 4자리로 정해 주세요"); $("pinNew").focus(); return; }
-    if (a !== b) { toast("두 번 입력한 PIN이 다릅니다"); $("pinNew2").focus(); return; }
-    PINS[state.admin] = a;
-    if (writeStore(KEYS.pin, PINS)) {
-      $("pinNew").value = "";
-      $("pinNew2").value = "";
-      toast(state.admin + " 님의 PIN을 바꿨습니다");
-    }
-  }
-
   function resetAll() {
     try {
       window.localStorage.removeItem(KEYS.catalog);
       window.localStorage.removeItem(KEYS.account);
-      window.localStorage.removeItem(KEYS.pin);
       window.localStorage.removeItem(KEYS.extlink);
     } catch (e) {}
     PRODUCTS = loadCatalog();
     ACCOUNT = loadAccount();
-    PINS = loadPins();
     EXTLINK = loadExtlink();
     state.qty = { parcel: {} };
     renderAdmin();
     renderShop();
-    toast("초기 기본값으로 복구했습니다 (PIN 7974)");
+    toast("초기 기본값으로 복구했습니다");
   }
 
   /* ══════════════════════════════════════════
@@ -4941,7 +4807,6 @@
       catalog: PRODUCTS,
       account: ACCOUNT,
       extlink: EXTLINK,
-      pins: PINS,
       orders: state.orders
     };
   }
@@ -4963,7 +4828,7 @@
       if (!data || typeof data !== "object" || Array.isArray(data)) {
         toast("백업 파일 형식이 아닙니다"); return;
       }
-      var keys = ["catalog", "account", "extlink", "pins", "orders"].filter(function (k) {
+      var keys = ["catalog", "account", "extlink", "orders"].filter(function (k) {
         return data[k] != null;
       });
       if (!keys.length) { toast("백업 파일 형식이 아닙니다 (상품·주문 정보 없음)"); return; }
@@ -4979,21 +4844,16 @@
       if (data.extlink && typeof data.extlink !== "object") {
         toast("카드결제 설정 형식이 맞지 않습니다"); return;
       }
-      if (data.pins && typeof data.pins !== "object") {
-        toast("관리자 PIN 형식이 맞지 않습니다"); return;
-      }
 
       var okAll = true;
       if (data.catalog) okAll = writeStore(KEYS.catalog, data.catalog) && okAll;
       if (data.account) okAll = writeStore(KEYS.account, data.account) && okAll;
       if (data.extlink) okAll = writeStore(KEYS.extlink, data.extlink) && okAll;
-      if (data.pins) okAll = writeStore(KEYS.pin, data.pins) && okAll;
       if (data.orders) okAll = writeStore(KEYS.orders, data.orders) && okAll;
       if (!okAll) return;
 
       PRODUCTS = loadCatalog();
       ACCOUNT = loadAccount();
-      PINS = loadPins();
       EXTLINK = loadExtlink();
       state.orders = loadOrders();
       renderAdmin();
@@ -5636,28 +5496,14 @@
     setOrderStatus(no, status);
   });
 
-  /* 관리자 인증 */
-  $("btnAdmin").addEventListener("click", openAdminModal);
-  $("pinCancel").addEventListener("click", closeAdminModal);
-  $("pinGo").addEventListener("click", tryAdminLogin);
+  /* 관리자 입장 — 비밀번호 없이 바로 관리자 화면 */
+  $("btnAdmin").addEventListener("click", openAdmin);
 
-  $("adminModal").addEventListener("click", function (e) {
-    if (e.target === $("adminModal")) closeAdminModal();
-  });
-
-  $("pinInput").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); tryAdminLogin(); }
-  });
-
-  $("pinInput").addEventListener("input", function () {
-    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 4);
-    $("pinErr").removeAttribute("data-show");
-  });
-
-  Array.prototype.forEach.call(document.querySelectorAll("[data-adminpick]"), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-adminwho]"), function (b) {
     b.addEventListener("click", function () {
-      setAdminChoice(b.getAttribute("data-adminpick"));
-      $("pinErr").removeAttribute("data-show");
+      var who = b.getAttribute("data-adminwho");
+      setAdminChoice(who);
+      toast(who + " 님으로 바꿨습니다");
     });
   });
 
@@ -5690,7 +5536,6 @@
   $("addBtn").addEventListener("click", addProduct);
   $("accSaveBtn").addEventListener("click", saveAccount);
   $("extSaveBtn").addEventListener("click", saveExtlink);
-  $("pinSaveBtn").addEventListener("click", savePin);
 
   $("admCsv").addEventListener("click", saveOrdersCsv);
 
