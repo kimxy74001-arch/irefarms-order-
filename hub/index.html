@@ -612,9 +612,14 @@
     c.addEventListener("click", function () { selectTab(c.getAttribute("data-tab")); });
   });
 
-  q.addEventListener("input", apply);
-  q.addEventListener("search", apply);
+  function onSearch() {
+    // 검색어를 넣으면 구역 상관없이 전체에서 찾도록 '전체' 탭으로 돌아갑니다.
+    if (q.value.trim() && tab !== "all") { selectTab("all"); } else { apply(); }
+  }
+  q.addEventListener("input", onSearch);
+  q.addEventListener("search", onSearch);
   clearQ.addEventListener("click", function () { q.value = ""; apply(); q.focus(); });
+  q.addEventListener("keydown", function (e) { if (e.key === "Escape") { q.value = ""; apply(); } });
 
   function showToast(msg, isErr) {
     toast.textContent = msg;
