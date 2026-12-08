@@ -3523,8 +3523,8 @@
   }
 
   function fillExtlinkForm() {
-    /* 택배 관리자에서 받은 값이 있으면 이 화면은 보기 전용입니다. */
-    var ro = !!LIVE_PAY;
+    /* 카드결제 배너의 진실은 택배 관리자(시트) 하나뿐이라, 이 화면은 늘 보기 전용입니다. */
+    var ro = true;
     var text = ro ? LIVE_PAY.text : EXTLINK.text;
     var url = ro ? LIVE_PAY.url : EXTLINK.url;
     $("extOn").checked = ro ? !!String(LIVE_PAY.url || "").trim() : !!EXTLINK.on;
