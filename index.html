@@ -979,6 +979,15 @@
   .adm-hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
   .adm-hint b { color: var(--ink-soft); }
   .adm-hint.after { margin: 9px 0 0; }
+  .adm-hint.note {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 9px 11px;
+    color: var(--ink-soft);
+  }
+  .adm-hint.note b { color: var(--green); }
+  .adm-hint a { color: var(--green); font-weight: 700; text-decoration: underline; }
   .adm-list { display: grid; gap: 10px; }
   .adm-empty { font-size: 12.5px; color: var(--muted); padding: 14px 4px; text-align: center; line-height: 1.5; }
   .adm-card {
@@ -1513,10 +1522,10 @@
       <div><b>문의</b> · <span id="trustTel">041-522-7974</span> (평일 10:00~16:00)</div>
     </div>
 
-    <a class="pay-card" id="payCardShop" href="https://smartstore.naver.com/eggjireh" target="_blank" rel="noopener">
+    <a class="pay-card" id="payCardShop" href="https://smartstore.naver.com/eggjireh" hidden>
       <span class="pc-ico" aria-hidden="true">💳</span>
       <span class="pc-main">
-        <span class="pc-t">카드결제(네이버페이)는 이레팜스 스마트스토어에서 주문하기</span>
+        <span class="pc-t">카드결제(네이버페이)는 스마트스토어에서</span>
         <span class="pc-d">전국택배 카드결제·간편결제는 스마트스토어에서 바로 가능합니다</span>
       </span>
       <span class="pc-go" aria-hidden="true">↗</span>
@@ -1607,10 +1616,10 @@
       </div>
       <p class="hint" style="text-align:center;padding:0 8px 6px">주문 후 입금 확인이 되면 포장을 시작합니다.</p>
 
-      <a class="pay-card in-body" id="payCardForm" href="https://smartstore.naver.com/eggjireh" target="_blank" rel="noopener">
+      <a class="pay-card in-body" id="payCardForm" href="https://smartstore.naver.com/eggjireh" hidden>
         <span class="pc-ico" aria-hidden="true">💳</span>
         <span class="pc-main">
-          <span class="pc-t">카드결제(네이버페이)는 이레팜스 스마트스토어에서 주문하기</span>
+          <span class="pc-t">카드결제(네이버페이)는 스마트스토어에서</span>
           <span class="pc-d">전국택배 카드결제·간편결제는 스마트스토어에서 바로 가능합니다</span>
         </span>
         <span class="pc-go" aria-hidden="true">↗</span>
@@ -1844,8 +1853,9 @@
 
       <div class="panel">
         <div class="panel-title"><span class="n">3</span>카드결제 이동 버튼</div>
-        <p class="adm-hint">손님 화면 위쪽과 주문서에 보이는 <b>카드결제(네이버페이)</b> 이동 버튼입니다.</p>
-        <p class="adm-hint" id="extNotice" hidden>이제 <b>관리자 택배 관리 → ⚙️ 설정 → 💳 카드결제 / 외부 주문 링크</b>에서 바꿉니다. 이 화면에서는 보기만 됩니다(연결 링크를 비우면 배너가 숨겨집니다).</p>
+        <p class="adm-hint">손님 화면 아래와 주문서에 보이는 <b>카드결제(네이버페이)</b> 이동 버튼입니다.</p>
+        <p class="adm-hint note" id="extNotice" hidden>이 버튼의 문구·주소는 <b>관리자 택배 관리 → ⚙️ 설정 → 💳 카드결제 / 외부 주문 링크</b> 한 곳에서 바꿉니다. 바꾸면 손님 화면(짧은 주소·미니앱)에 바로 반영되고, 연결 링크를 비우면 배너가 숨겨집니다. 이 화면에서는 보기만 됩니다.</p>
+        <p class="adm-hint" id="extAsk" hidden><a href="prompt:이레팜스 택배 관리자 ⚙️ 설정 링크를 채팅으로 보내줘">🔑 관리자 택배 관리 링크 채팅으로 받기</a></p>
         <label class="switch green" style="margin-bottom:10px">
           <input type="checkbox" id="extOn" checked>
           <span class="knob"></span><span>손님 화면에 보이기</span>
@@ -2027,13 +2037,17 @@
   var DEFAULT_ACCOUNT = { bank: "카카오뱅크", number: "3333-29-3199485", holder: "전영수", tel: "041-522-7974" };
   var DEFAULT_EXTLINK = {
     on: true,
-    text: "💳 카드결제(네이버페이)는 이레팜스 스마트스토어에서 주문하기",
+    text: "카드결제(네이버페이)는 스마트스토어에서",
     url: "https://smartstore.naver.com/eggjireh"
   };
   /* 택배 관리자(⚙️ 설정 → 💳 카드결제 / 외부 주문 링크)에서 받아 온 값.
      받아 오면 이 값이 가장 세고, pay_url이 비어 있으면 배너를 숨깁니다.
      null이면(아직 못 받았거나 예전 서버) 이 기기 저장값(EXTLINK)을 씁니다. */
   var LIVE_PAY = null;
+
+  /* 이 화면이 어디서 열렸는지 — 짧은 주소(GitHub Pages, 브라우저)인지, 앱 안 화면(미니앱 웹뷰)인지.
+     앱 안 웹뷰는 새 창(target="_blank")을 열지 못해서 링크 클릭이 먹통이 됩니다. */
+  var APP_IN_APP = !/github\.io$/i.test(String(location.hostname || ""));
 
   /* 상품 목록의 기본값은 두지 않습니다. (2026-12-08 밤)
      여기에 상품을 하드코딩해 두면, 시트 응답이 늦거나 실패할 때 옛 상품이 손님 화면에
@@ -3089,21 +3103,27 @@
   /* ── 카드결제 이동 버튼 (택배 관리자 ⚙️ 설정 → 이레팜스/다팔어유통 손님 화면) ──
      택배 관리자에서 받은 pay_url이 있으면 그 주소·문구로 그리고, 비어 있으면 숨깁니다. */
   function renderPayCards() {
-    var text, url, showCard;
+    var url = "", text = "";
     if (LIVE_PAY) {
       url = String(LIVE_PAY.url || "").trim();
-      showCard = !!url;
       text = String(LIVE_PAY.text || "").replace(/^\s*💳\s*/, "").trim();
-    } else {
-      url = EXTLINK.url || DEFAULT_EXTLINK.url;
-      showCard = !!EXTLINK.on;
-      text = String(EXTLINK.text || DEFAULT_EXTLINK.text).replace(/^\s*💳\s*/, "").trim();
     }
+    /* 주소는 택배 관리자(시트) ⚙️ 설정에서 받은 값만 씁니다.
+       받기 전에는 배너를 숨겨, 엉뚱한 스토어로 나가는 일이 없게 합니다. */
+    var showCard = !!url;
     if (!text) text = DEFAULT_EXTLINK.text.replace(/^\s*💳\s*/, "").trim();
     [$("payCardShop"), $("payCardForm")].forEach(function (a) {
       if (!a) return;
       a.hidden = !showCard;
       a.setAttribute("href", showCard ? url : "#");
+      /* 브라우저(짧은 주소)에서만 새 탭, 앱 안 화면에서는 같은 창 링크로 둡니다. */
+      if (showCard && !APP_IN_APP) {
+        a.setAttribute("target", "_blank");
+        a.setAttribute("rel", "noopener");
+      } else {
+        a.removeAttribute("target");
+        a.removeAttribute("rel");
+      }
       var t = a.querySelector(".pc-t");
       if (t) t.textContent = text;
     });
@@ -3515,6 +3535,8 @@
     $("extUrl").readOnly = ro;
     if ($("extSaveBtn")) $("extSaveBtn").hidden = ro;
     if ($("extNotice")) $("extNotice").hidden = !ro;
+    /* 앱 안 화면에서만: 관리자 택배 관리(⚙️ 설정) 링크를 채팅으로 받아 갈 수 있게 */
+    if ($("extAsk")) $("extAsk").hidden = !(ro && APP_IN_APP);
   }
 
   function adminListHtml() {
