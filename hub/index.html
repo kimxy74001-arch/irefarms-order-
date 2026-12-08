@@ -162,6 +162,12 @@
   @media (max-width: 430px) {
     .chip { padding: 7px 11px; font-size: 13px; gap: 4px; }
     .chip .n { font-size: 10.5px; padding: 1px 5px; }
+    /* 좁은 폰에서는 탭 5개가 한눈에 다 보이도록 두 줄로 접어 보여 줍니다 */
+    .chips { flex-wrap: wrap; overflow: visible; scroll-snap-type: none; }
+    .chips.fade-end {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
   }
   .chip {
     flex: 0 0 auto;
