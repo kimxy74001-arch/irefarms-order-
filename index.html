@@ -1772,13 +1772,26 @@
       </div>
 
       <div id="admProducts">
-      <div class="panel">
+      <div class="panel" id="admSheetNotice" hidden>
+        <div class="panel-title"><span class="n">✓</span>상품·계좌는 택배 관리자에서</div>
+        <p class="adm-hint">지금 판매 중인 상품과 입금 계좌를 <b>택배 관리자(구글 시트)</b>에서 그대로 받아 보여 줍니다.
+          상품 추가·수정·<b>품절</b>·삭제는 통합 링크판의 <b>관리자 택배 관리</b> → <b>📦 상품 관리·⚙️ 설정</b>에서 하세요.
+          그곳에서 바꾸면 이 손님 화면에 바로 반영되고, 품절로 바꾼 상품은 손님 화면에서 사라집니다(관리자 목록에는 남아 다시 켤 수 있습니다).</p>
+        <p class="adm-hint after">아래 목록은 지금 손님에게 보이는 상품입니다. 손님 화면을 새로 고치면 최신 상태로 다시 맞춰집니다.</p>
+      </div>
+
+      <div class="panel" id="prodAddPanel">
         <div class="panel-title"><span class="n">1</span>택배 상품 관리</div>
         <p class="adm-hint">품명·가격·구성설명을 고치고 <b>저장</b>을 누르면 손님 화면에 바로 반영됩니다. ‘참고가’ 표시가 붙은 새 상품은 실제 판매가로 맞춰 주세요.</p>
         <div class="adm-list" id="admList"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="prodSheetListPanel" hidden>
+        <div class="panel-title"><span class="n">1</span>지금 손님에게 보이는 상품</div>
+        <div class="adm-list" id="admListLive"></div>
+      </div>
+
+      <div class="panel" id="prodAddFormPanel">
         <div class="panel-title"><span class="n">+</span>새 상품 추가</div>
         <div class="adm-field">
           <span>품명</span>
@@ -1805,7 +1818,7 @@
         <div class="adm-actions"><button class="btn-sm" type="button" id="addBtn">새 상품 추가</button></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="accPanel">
         <div class="panel-title"><span class="n">2</span>입금 계좌 정보</div>
         <div class="adm-grid2">
           <div class="adm-field">
@@ -1847,7 +1860,7 @@
         <div class="adm-actions"><button class="btn-sm" type="button" id="extSaveBtn">카드결제 버튼 저장</button></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="resetPanel">
         <div class="panel-title"><span class="n">!</span>초기화</div>
         <p class="adm-hint">상품 목록·계좌 정보·카드결제 버튼이 모두 처음 상태로 돌아갑니다. 저장해 둔 수정 내용은 되돌릴 수 없습니다.</p>
         <div class="adm-actions"><button class="btn-sm danger" type="button" id="resetBtn">초기 기본값으로 복구</button></div>
@@ -1985,6 +1998,12 @@
   var WEBHOOK_URL = API_URL;
   var ADMIN_API = "api/admin";
 
+  /* 상품·입금 계좌의 유일한 진실은 택배 관리자(구글 시트)입니다.
+     손님 화면과 이 관리자 화면 모두 아래 주소에서 지금 판매 중인 상품만 받아 그립니다.
+     택배 관리자에서 추가·수정·품절·삭제하면 새로고침 즉시 반영되고,
+     품절(숨김) 상품은 여기 목록에도 오지 않습니다. */
+  var SHOP_API = "https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec?api=shop";
+
   /* 저장 키 — 관리자 화면에서 저장할 때만 기록합니다.
      페이지를 열 때는 읽기만 하고 덮어쓰지 않습니다. */
   var KEYS = {
@@ -2118,6 +2137,52 @@
   var PRODUCTS = loadCatalog();
   var ACCOUNT = loadAccount();
   var EXTLINK = loadExtlink();
+  var CATALOG_LIVE = false;   /* 택배 관리자(시트)에서 상품을 받아 왔으면 true */
+
+  /* ── 택배 관리자(구글 시트)의 상품·계좌 받아오기 ── */
+  function applySheetShop(d) {
+    var list = [];
+    (d.products || []).forEach(function (p) {
+      if (!p) return;
+      var eggs = Math.max(0, parseInt(p.eggs, 10) || parseInt(String(p.spec || "").replace(/[^0-9]/g, ""), 10) || 0);
+      var q = {
+        id: String(p.id || ""),
+        no: (Number(p.no) === 2 ? 2 : 1),
+        name: String(p.name || "상품"),
+        eggs: eggs,
+        spec: String(p.spec || (eggs ? eggs + "구" : "")),
+        sub: String(p.sub || ""),
+        price: Math.max(0, parseInt(p.price, 10) || 0),
+        jefee: Math.max(0, parseInt(p.jefee, 10) || 0)
+      };
+      if (!q.id || !(q.price > 0)) return;
+      list.push(q);
+    });
+    CATALOG_LIVE = true;
+    PRODUCTS = { parcel: list };
+    if (d.account) {
+      ACCOUNT = {
+        bank: String(d.account.bank || ""),
+        number: String(d.account.number || ""),
+        holder: String(d.account.holder || ""),
+        tel: ACCOUNT.tel || DEFAULT_ACCOUNT.tel
+      };
+    }
+    var keep = {};
+    list.forEach(function (p) { keep[p.id] = 1; });
+    Object.keys(state.qty.parcel || {}).forEach(function (id) { if (!keep[id]) delete state.qty.parcel[id]; });
+    if (typeof renderAccountTexts === "function") renderAccountTexts();
+    renderShop();
+    if (state.admin) { renderAdminList(); fillAccountForm(); }
+  }
+
+  function syncSheetShop() {
+    if (!window.fetch) return;
+    fetch(SHOP_API + "&_=" + Date.now(), { cache: "no-store", credentials: "omit" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok === true && Array.isArray(d.products)) applySheetShop(d); })
+      .catch(function () { /* 못 받아 오면 기존에 그려 둔 목록을 그대로 둡니다 */ });
+  }
 
   /* ── 주문 저장소 (localStorage: irefarms_orders_v1) ──
      주문 생성·수정·취소·상태 변경 때만 기록하고, 페이지를 열 때는 읽기만 합니다. */
@@ -2973,6 +3038,7 @@
   function show(screen) {
     state.screen = screen;
     if (screen === "form" || screen === "shop") renderPayCards();
+    if (screen === "shop") syncSheetShop();
     $("view-shop").hidden = screen !== "shop";
     $("view-form").hidden = screen !== "form";
     $("view-done").hidden = screen !== "done";
@@ -3348,6 +3414,7 @@
   }
 
   function adminListHtml() {
+    if (CATALOG_LIVE) return liveAdminListHtml();
     var items = PRODUCTS.parcel;
     if (!items.length) {
       return '<p class="adm-empty">판매할 상품이 없습니다.<br>아래 ‘새 상품 추가’에서 넣을 수 있어요.</p>';
@@ -3395,8 +3462,39 @@
     }).join("");
   }
 
+  /* 택배 관리자(시트)에서 받아 온 목록은 보기 전용입니다. 고치려면 택배 관리자에서. */
+  function liveAdminListHtml() {
+    var items = PRODUCTS.parcel;
+    if (!items.length) {
+      return '<p class="adm-empty">지금 판매 중인 상품이 없습니다.<br>상품은 <b>관리자 택배 관리 → 📦 상품 관리</b>에서 추가해 주세요.</p>';
+    }
+    return items.map(function (p) {
+      return '<article class="adm-card" data-id="' + esc(p.id) + '">' +
+        '<div class="adm-card-head">' +
+          '<span class="pid">' + p.no + '번 · ' + p.eggs + '구 · 판매중</span>' +
+        '</div>' +
+        '<div class="adm-field"><span>품명</span><b>' + esc(p.name) + ' ' + esc(p.spec) + '</b></div>' +
+        '<div class="adm-grid2">' +
+          '<div class="adm-field"><span>가격</span><b>' + won(p.price) + '원</b></div>' +
+          '<div class="adm-field"><span>제주·도서산간</span><b>+' + won(p.jefee || 0) + '원</b></div>' +
+        '</div>' +
+        (p.sub ? '<div class="adm-field"><span>구성설명</span><b>' + esc(p.sub) + '</b></div>' : '') +
+      '</article>';
+    }).join("");
+  }
+
   function renderAdminList() {
-    $("admList").innerHTML = adminListHtml();
+    if (CATALOG_LIVE) {
+      $("admListLive").innerHTML = liveAdminListHtml();
+    } else {
+      $("admList").innerHTML = adminListHtml();
+    }
+    $("admSheetNotice").hidden = !CATALOG_LIVE;
+    $("prodAddPanel").hidden = CATALOG_LIVE;
+    $("prodSheetListPanel").hidden = !CATALOG_LIVE;
+    $("prodAddFormPanel").hidden = CATALOG_LIVE;
+    $("accPanel").hidden = CATALOG_LIVE;
+    $("resetPanel").hidden = CATALOG_LIVE;
   }
 
   function renderAdmin() {
@@ -3553,10 +3651,12 @@
     PRODUCTS = loadCatalog();
     ACCOUNT = loadAccount();
     EXTLINK = loadExtlink();
+    CATALOG_LIVE = false;
     state.qty = { parcel: {} };
     renderAdmin();
     renderShop();
     toast("초기 기본값으로 복구했습니다");
+    syncSheetShop();
   }
 
   /* ══════════════════════════════════════════
@@ -5590,6 +5690,11 @@
     renderShop();
     show("shop");
   }
+  /* 택배 관리자(시트)의 상품·계좌로 맞춥니다. (실패하면 위에서 그린 목록 그대로) */
+  syncSheetShop();
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state.screen === "shop") syncSheetShop();
+  });
 })();
 </script>
 </body>
