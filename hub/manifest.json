@@ -1,0 +1,17 @@
+{
+  "name": "이레팜스 4인 통합 링크판",
+  "short_name": "이레팜스 링크판",
+  "description": "이레팜스·다팔어유통 주문·배달·공동구매·장부 링크를 한 화면에서 열고 복사하는 4인 통합 링크판",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1F4E3D",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
