@@ -2176,12 +2176,31 @@
     if (state.admin) { renderAdminList(); fillAccountForm(); }
   }
 
+  function applySheetShopIfOk(d) {
+    if (d && d.ok === true && Array.isArray(d.products)) applySheetShop(d);
+  }
+
   function syncSheetShop() {
     if (!window.fetch) return;
-    fetch(SHOP_API + "&_=" + Date.now(), { cache: "no-store", credentials: "omit" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.ok === true && Array.isArray(d.products)) applySheetShop(d); })
-      .catch(function () { /* 못 받아 오면 기존에 그려 둔 목록을 그대로 둡니다 */ });
+    var stamp = "?_=" + Date.now();
+    /* 1) 미니앱(앱 안 화면)에서는 이 서버를 거쳐 구글 시트를 읽습니다. */
+    fetch("api/shop" + stamp, { cache: "no-store", credentials: "same-origin" })
+      .then(function (r) {
+        var ct = String((r.headers && r.headers.get("content-type")) || "");
+        if (!r.ok || ct.indexOf("json") < 0) throw new Error("no-backend");
+        return r.json();
+      })
+      .then(function (d) {
+        if (d && d.ok === true && Array.isArray(d.products)) applySheetShop(d);
+        else throw new Error("bad-payload");
+      })
+      .catch(function () {
+        /* 2) 짯은 주소(GitHub Pages)에서는 구글 시트를 직접 읽습니다. */
+        return fetch(SHOP_API + "&_=" + Date.now(), { cache: "no-store", credentials: "omit" })
+          .then(function (r) { return r.json(); })
+          .then(applySheetShopIfOk)
+          .catch(function () { /* 못 받아 오면 기존에 그려 둔 목록을 그대로 둡니다 */ });
+      });
   }
 
   /* ── 주문 저장소 (localStorage: irefarms_orders_v1) ──
