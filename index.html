@@ -2030,20 +2030,11 @@
     url: "https://smartstore.naver.com/eggjireh"
   };
 
-  /* 초기 상품 목록 (관리자 화면에서 언제든 수정·삭제·추가) — 전국 택배 전용 */
-  var DEFAULT_CATALOG = {
-    parcel: [
-      { id: "p1-40", no: 1, name: "동물복지 방사유정란", eggs: 40, sub: "20구×2판 · 무료배송", price: 24900, jefee: 5000 },
-      { id: "p2-40", no: 2, name: "동물복지 유정란 왕란", eggs: 40, sub: "20구×2판 · 무료배송", price: 18900, jefee: 5000 },
-      { id: "p2-20", no: 2, name: "동물복지 유정란 왕란", eggs: 20, sub: "무료배송", price: 12000, jefee: 5000 },
-      { id: "p1-20", no: 1, name: "방사유정란", eggs: 20, sub: "무료배송", price: 14900, jefee: 5000, ref: true },
-      { id: "p1-40b", no: 1, name: "방사유정란", eggs: 40, sub: "20구×2판 · 무료배송", price: 24900, jefee: 5000, ref: true },
-      { id: "p2xl-20", no: 2, name: "동물복지유정란 특대란", eggs: 20, sub: "무료배송", price: 12900, jefee: 5000, ref: true },
-      { id: "p2xl-40", no: 2, name: "동물복지유정란 특대란", eggs: 40, sub: "20구×2판 · 무료배송", price: 19900, jefee: 5000, ref: true },
-      { id: "nmxch40oa6xn", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 20, sub: "20구", price: 12900, jefee: 5000 },
-      { id: "nmxch50z6t7o", no: 2, name: "2번 동물복지유정란 구운계란", eggs: 40, sub: "20구×2  무료배송", price: 19800, jefee: 5000 }
-    ]
-  };
+  /* 상품 목록의 기본값은 두지 않습니다. (2026-12-08 밤)
+     여기에 상품을 하드코딩해 두면, 시트 응답이 늦거나 실패할 때 옛 상품이 손님 화면에
+     그대로 떠서 품절한 상품도 주문할 수 있었습니다. 이제 손님 화면의 상품은
+     오직 택배 관리자(구글 시트)의 지금 판매중 상품뿐입니다. */
+  var EMPTY_CATALOG = { parcel: [] };
 
   /* 주문 방식은 전국 택배 하나입니다. */
   var MODE = {
@@ -2104,13 +2095,10 @@
     return q;
   }
 
+  /* 이 기기에 저장해 둔 옛 상품 목록은 더 이상 읽지 않습니다.
+     (관리자에서 품절한 상품이 기기 저장값 때문에 잠깐 보이던 원인) */
   function loadCatalog() {
-    var saved = readStore(KEYS.catalog);
-    var useSaved = !!(saved && Array.isArray(saved.parcel) && saved.parcel.length);
-    var src = useSaved ? saved : DEFAULT_CATALOG;
-    var out = { parcel: [] };
-    (src.parcel || []).forEach(function (p) { out.parcel.push(normalizeProduct(p)); });
-    return out;
+    return { parcel: [] };
   }
 
   function loadAccount() {
@@ -2134,10 +2122,12 @@
     };
   }
 
-  var PRODUCTS = loadCatalog();
+  var PRODUCTS = { parcel: [] };
   var ACCOUNT = loadAccount();
   var EXTLINK = loadExtlink();
   var CATALOG_LIVE = false;   /* 택배 관리자(시트)에서 상품을 받아 왔으면 true */
+  /* loading: 아직 시트에서 못 받음 · live: 판매중 상품 있음 · empty: 전부 품절 · error: 못 받아 옴 */
+  var CATALOG_STATE = "loading";
 
   /* ── 택배 관리자(구글 시트)의 상품·계좌 받아오기 ── */
   function applySheetShop(d) {
@@ -2160,6 +2150,7 @@
     });
     CATALOG_LIVE = true;
     PRODUCTS = { parcel: list };
+    CATALOG_STATE = list.length ? "live" : "empty";
     if (d.account) {
       ACCOUNT = {
         bank: String(d.account.bank || ""),
@@ -2180,28 +2171,78 @@
     if (d && d.ok === true && Array.isArray(d.products)) applySheetShop(d);
   }
 
-  function syncSheetShop() {
-    if (!window.fetch) return;
-    function fromSheet() {
-      /* 짧은 주소(GitHub Pages)처럼 서버 없이 열리는 곳에서는 구글 시트를 직접 읽습니다. */
-      return fetch(SHOP_API + "&_=" + Date.now(), { cache: "no-store", credentials: "omit" })
-        .then(function (r) { return r.json(); })
-        .then(applySheetShopIfOk)
-        .catch(function () { /* 못 받아 오면 기존에 그려 둔 목록을 그대로 둡니다 */ });
+  /* ── 택배 관리자(구글 시트)에서 지금 판매중 상품·계좌 받아오기 ──
+     · 캐시를 절대 쓰지 않습니다 (cache: no-store + 매번 다른 _= 시각).
+     · 응답이 0개면 0개 그대로 반영합니다. 옛 기본 상품으로 되돌리지 않습니다.
+     · fetch가 막힌 브라우저를 위해 같은 주소를 JSONP로 한 번 더 시도합니다. */
+  var SHOP_SYNC_SEQ = 0;
+
+  function fetchShopJson(url, opts, cb) {
+    var done = false, ctrl = null, timer = null;
+    function fin(err, data) {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      cb(err || null, data);
     }
-    if (/github\.io$/i.test(location.hostname)) { fromSheet(); return; }
+    try { if (typeof AbortController !== "undefined") ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+    var o = opts || {};
+    o.cache = "no-store";
+    if (ctrl) o.signal = ctrl.signal;
+    try {
+      fetch(url, o)
+        .then(function (r) {
+          if (!r.ok) throw new Error("http-" + r.status);
+          return r.json();
+        })
+        .then(function (d) { fin(null, d); })
+        .catch(function (e) { fin(e || new Error("fetch")); });
+    } catch (e) { fin(e || new Error("fetch")); }
+  }
+
+  function fetchShopJsonp(cb) {
+    var name = "__irefarmsShopCb" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    var s = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function () { fin(new Error("jsonp-timeout")); }, 12000);
+    function cleanup() {
+      try { delete window[name]; } catch (e) { window[name] = null; }
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    function fin(err, data) { if (done) return; done = true; clearTimeout(timer); cleanup(); cb(err || null, data); }
+    window[name] = function (d) { fin(null, d); };
+    s.onerror = function () { fin(new Error("jsonp-error")); };
+    s.src = SHOP_API + "&_=" + Date.now() + "&callback=" + name;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function syncSheetShop() {
+    var my = ++SHOP_SYNC_SEQ;
+    function finish(err, d) {
+      if (my !== SHOP_SYNC_SEQ) return;   /* 더 새로운 요청이 이미 답을 냈습니다 */
+      if (!err && d && d.ok === true && Array.isArray(d.products)) { applySheetShop(d); return; }
+      /* 이미 시트에서 받아 둔 목록(전부 품절 포함)이 있으면 그것을 그대로 둡니다. */
+      if (CATALOG_STATE === "live" || CATALOG_STATE === "empty") return;
+      CATALOG_STATE = "error";
+      renderShop();
+    }
+    function stepDirect() {
+      fetchShopJson(SHOP_API + "&_=" + Date.now(), { credentials: "omit" }, function (err, d) {
+        if (err || !d || d.ok !== true) {
+          fetchShopJsonp(function (e2, d2) { finish(e2, d2); });
+          return;
+        }
+        finish(null, d);
+      });
+    }
+    /* 짧은 주소(GitHub Pages)처럼 서버 없이 열리는 곳에서는 구글 시트를 직접 읽습니다. */
+    if (/github\.io$/i.test(location.hostname)) { stepDirect(); return; }
     /* 앱 안 화면(미니앱)에서는 이 서버를 거쳐 시트를 읽습니다. */
-    fetch("api/shop?_=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
-      .then(function (r) {
-        var ct = String((r.headers && r.headers.get("content-type")) || "");
-        if (!r.ok || ct.indexOf("json") < 0) throw new Error("no-backend");
-        return r.json();
-      })
-      .then(function (d) {
-        if (d && d.ok === true && Array.isArray(d.products)) applySheetShop(d);
-        else throw new Error("bad-payload");
-      })
-      .catch(fromSheet);
+    fetchShopJson("api/shop?_=" + Date.now(), { credentials: "same-origin" }, function (err, d) {
+      if (err || !d || d.ok !== true) { stepDirect(); return; }
+      finish(null, d);
+    });
   }
 
   /* ── 주문 저장소 (localStorage: irefarms_orders_v1) ──
@@ -2935,9 +2976,24 @@
   }
 
   function renderList() {
+    if (CATALOG_STATE === "loading") {
+      listEl.innerHTML = '<p class="empty-list">지금 판매 중인 상품을 불러오는 중입니다…</p>';
+      return;
+    }
+    if (CATALOG_STATE === "error") {
+      listEl.innerHTML = '<p class="empty-list">상품 정보를 불러오지 못했습니다.<br>잠시 뒤 다시 불러와 주세요.<br>문의 ' + esc(telText()) +
+        '</p><p style="text-align:center;margin:10px 0 0"><button class="btn-sm" type="button" id="listRetry">다시 불러오기</button></p>';
+      var rb = $("listRetry");
+      if (rb) rb.addEventListener("click", function () {
+        CATALOG_STATE = "loading";
+        renderShop();
+        syncSheetShop();
+      });
+      return;
+    }
     var items = PRODUCTS.parcel;
     if (!items.length) {
-      listEl.innerHTML = '<p class="empty-list">지금은 준비된 상품이 없습니다.<br>문의 ' + esc(telText()) + '</p>';
+      listEl.innerHTML = '<p class="empty-list">지금은 주문할 수 있는 상품이 없습니다.<br>모든 상품이 품절이라 입고 후 다시 열립니다.<br>문의 ' + esc(telText()) + '</p>';
       return;
     }
     var html = "";
@@ -3486,7 +3542,13 @@
   function liveAdminListHtml() {
     var items = PRODUCTS.parcel;
     if (!items.length) {
-      return '<p class="adm-empty">지금 판매 중인 상품이 없습니다.<br>상품은 <b>관리자 택배 관리 → 📦 상품 관리</b>에서 추가해 주세요.</p>';
+      if (CATALOG_STATE === "loading") {
+        return '<p class="adm-empty">택배 관리자에서 상품을 불러오는 중입니다…</p>';
+      }
+      if (CATALOG_STATE === "error") {
+        return '<p class="adm-empty">택배 관리자에서 상품을 불러오지 못했습니다.<br>잠시 뒤 다시 열어 주세요.</p>';
+      }
+      return '<p class="adm-empty">지금 판매 중인 상품이 없습니다.(전상품 품절)<br>상품은 <b>관리자 택배 관리 → 📦 상품 관리</b>에서 다시 켜 주세요.</p>';
     }
     return items.map(function (p) {
       return '<article class="adm-card" data-id="' + esc(p.id) + '">' +
@@ -3504,17 +3566,22 @@
   }
 
   function renderAdminList() {
-    if (CATALOG_LIVE) {
-      $("admListLive").innerHTML = liveAdminListHtml();
-    } else {
-      $("admList").innerHTML = adminListHtml();
-    }
-    $("admSheetNotice").hidden = !CATALOG_LIVE;
-    $("prodAddPanel").hidden = CATALOG_LIVE;
-    $("prodSheetListPanel").hidden = !CATALOG_LIVE;
-    $("prodAddFormPanel").hidden = CATALOG_LIVE;
-    $("accPanel").hidden = CATALOG_LIVE;
-    $("resetPanel").hidden = CATALOG_LIVE;
+    /* 📦 상품·계좌 탭은 항상 보기 전용입니다. (2026-12-08 밤)
+       예전에는 시트 목록을 못 받아 왔을 때 이 화면에 품절 스위치가 다시 나타나,
+       누르면 이 기기 저장값만 바뀌고 진짜 상품(시트)은 그대로여서 손님 화면과 어긋났습니다. */
+    $("admListLive").innerHTML = liveAdminListHtml();
+    $("admSheetNotice").hidden = false;
+    $("prodSheetListPanel").hidden = false;
+    $("prodAddPanel").hidden = true;
+    $("prodAddFormPanel").hidden = true;
+    $("accPanel").hidden = true;
+    $("resetPanel").hidden = true;
+  }
+
+  /* 이 화면에서 상품을 바꾸려는 모든 길을 막습니다. 진짜 상품은 택배 관리자(구글 시트)뿐입니다. */
+  function localEditBlocked() {
+    toast("상품은 ‘관리자 택배 관리 → 📦 상품 관리’에서 바꿔 주세요. 이 화면에서는 바뀌지 않습니다.");
+    return true;
   }
 
   function renderAdmin() {
@@ -3534,6 +3601,7 @@
   }
 
   function saveProductCard(card) {
+    if (localEditBlocked()) return;
     var found = findProduct(card.getAttribute("data-id"));
     if (!found) return;
     var p = found.p;
@@ -3569,6 +3637,7 @@
   }
 
   function toggleSoldout(card, on) {
+    if (localEditBlocked()) return;
     var found = findProduct(card.getAttribute("data-id"));
     if (!found) return;
     found.p.soldout = !!on;
@@ -3583,6 +3652,7 @@
   }
 
   function deleteProduct(id) {
+    if (localEditBlocked()) return;
     var found = findProduct(id);
     if (!found) return;
     var tab = found.tab;
@@ -3597,6 +3667,7 @@
   }
 
   function addProduct() {
+    if (localEditBlocked()) return;
     var name = $("addName").value.trim();
     var no = $("addNo").value === "2" ? 2 : 1;
     var eggs = parseInt($("addEggs").value, 10);
@@ -3668,14 +3739,14 @@
       window.localStorage.removeItem(KEYS.account);
       window.localStorage.removeItem(KEYS.extlink);
     } catch (e) {}
-    PRODUCTS = loadCatalog();
+    PRODUCTS = { parcel: [] };
     ACCOUNT = loadAccount();
     EXTLINK = loadExtlink();
     CATALOG_LIVE = false;
+    CATALOG_STATE = "loading";
     state.qty = { parcel: {} };
     renderAdmin();
     renderShop();
-    toast("초기 기본값으로 복구했습니다");
     syncSheetShop();
   }
 
@@ -4966,18 +5037,18 @@
       }
 
       var okAll = true;
-      if (data.catalog) okAll = writeStore(KEYS.catalog, data.catalog) && okAll;
+      /* 상품은 시트가 유일한 진실이므로 백업의 상품 목록은 복원하지 않습니다. */
       if (data.account) okAll = writeStore(KEYS.account, data.account) && okAll;
       if (data.extlink) okAll = writeStore(KEYS.extlink, data.extlink) && okAll;
       if (data.orders) okAll = writeStore(KEYS.orders, data.orders) && okAll;
       if (!okAll) return;
 
-      PRODUCTS = loadCatalog();
       ACCOUNT = loadAccount();
       EXTLINK = loadExtlink();
       state.orders = loadOrders();
       renderAdmin();
       renderShop();
+      syncSheetShop();
       toast("백업을 복원했습니다 · 주문 " + state.orders.length + "건");
     };
     reader.onerror = function () { toast("파일을 읽지 못했습니다"); };
@@ -5710,11 +5781,20 @@
     renderShop();
     show("shop");
   }
-  /* 택배 관리자(시트)의 상품·계좌로 맞춥니다. (실패하면 위에서 그린 목록 그대로) */
+  /* 택배 관리자(시트)의 상품·계좌로 맞춥니다.
+     받아 오기 전에는 ‘불러오는 중’만 보이고, 옛 상품 목록은 그리지 않습니다. */
   syncSheetShop();
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && state.screen === "shop") syncSheetShop();
   });
+  /* 뒤로 가기로 돌아온 화면(bfcache)도 다시 맞춥니다. */
+  window.addEventListener("pageshow", function (e) {
+    if (e && e.persisted) syncSheetShop();
+  });
+  /* 손님 화면을 띄워 둔 동안에도 품절·가격이 따라오도록 90초마다 확인합니다. */
+  setInterval(function () {
+    if (!document.hidden && state.screen === "shop") syncSheetShop();
+  }, 90000);
 })();
 </script>
 </body>
