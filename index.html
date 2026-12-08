@@ -1844,7 +1844,8 @@
 
       <div class="panel">
         <div class="panel-title"><span class="n">3</span>카드결제 이동 버튼</div>
-        <p class="adm-hint">손님 화면 나주와 주문서에 보이는 <b>카드결제(네이버페이)</b> 이동 버튼입니다. 주소를 바꾸거나 잠시 숨길 수 있습니다.</p>
+        <p class="adm-hint">손님 화면 위쪽과 주문서에 보이는 <b>카드결제(네이버페이)</b> 이동 버튼입니다.</p>
+        <p class="adm-hint" id="extNotice" hidden>이제 <b>관리자 택배 관리 → ⚙️ 설정 → 💳 카드결제 / 외부 주문 링크</b>에서 바꿉니다. 이 화면에서는 보기만 됩니다(연결 링크를 비우면 배너가 숨겨집니다).</p>
         <label class="switch green" style="margin-bottom:10px">
           <input type="checkbox" id="extOn" checked>
           <span class="knob"></span><span>손님 화면에 보이기</span>
@@ -2029,6 +2030,10 @@
     text: "💳 카드결제(네이버페이)는 이레팜스 스마트스토어에서 주문하기",
     url: "https://smartstore.naver.com/eggjireh"
   };
+  /* 택배 관리자(⚙️ 설정 → 💳 카드결제 / 외부 주문 링크)에서 받아 온 값.
+     받아 오면 이 값이 가장 세고, pay_url이 비어 있으면 배너를 숨깁니다.
+     null이면(아직 못 받았거나 예전 서버) 이 기기 저장값(EXTLINK)을 씁니다. */
+  var LIVE_PAY = null;
 
   /* 상품 목록의 기본값은 두지 않습니다. (2026-12-08 밤)
      여기에 상품을 하드코딩해 두면, 시트 응답이 늦거나 실패할 때 옛 상품이 손님 화면에
@@ -2159,12 +2164,18 @@
         tel: ACCOUNT.tel || DEFAULT_ACCOUNT.tel
       };
     }
+    /* 카드결제 배너: 택배 관리자 ⚙️ 설정 값(pay_text / pay_url)이 오면 그 값으로 바꿉니다. */
+    if (d.pay && typeof d.pay === "object") {
+      LIVE_PAY = { text: String(d.pay.text || ""), url: String(d.pay.url || "") };
+    } else if (typeof d.pay_url !== "undefined" || typeof d.pay_text !== "undefined") {
+      LIVE_PAY = { text: String(d.pay_text || ""), url: String(d.pay_url || "") };
+    }
     var keep = {};
     list.forEach(function (p) { keep[p.id] = 1; });
     Object.keys(state.qty.parcel || {}).forEach(function (id) { if (!keep[id]) delete state.qty.parcel[id]; });
     if (typeof renderAccountTexts === "function") renderAccountTexts();
     renderShop();
-    if (state.admin) { renderAdminList(); fillAccountForm(); }
+    if (state.admin) { renderAdminList(); fillAccountForm(); fillExtlinkForm(); }
   }
 
   function applySheetShopIfOk(d) {
@@ -3075,16 +3086,24 @@
     $("trustTel").textContent = telText();
   }
 
-  /* ── 카드결제 이동 버튼 (관리자 설정 반영) ── */
+  /* ── 카드결제 이동 버튼 (택배 관리자 ⚙️ 설정 → 이레팜스/다팔어유통 손님 화면) ──
+     택배 관리자에서 받은 pay_url이 있으면 그 주소·문구로 그리고, 비어 있으면 숨깁니다. */
   function renderPayCards() {
-    var text = String(EXTLINK.text || DEFAULT_EXTLINK.text).replace(/^\s*💳\s*/, "").trim();
-    if (!text) text = DEFAULT_EXTLINK.text;
-    var url = EXTLINK.url || DEFAULT_EXTLINK.url;
-    var showCard = !!EXTLINK.on;
+    var text, url, showCard;
+    if (LIVE_PAY) {
+      url = String(LIVE_PAY.url || "").trim();
+      showCard = !!url;
+      text = String(LIVE_PAY.text || "").replace(/^\s*💳\s*/, "").trim();
+    } else {
+      url = EXTLINK.url || DEFAULT_EXTLINK.url;
+      showCard = !!EXTLINK.on;
+      text = String(EXTLINK.text || DEFAULT_EXTLINK.text).replace(/^\s*💳\s*/, "").trim();
+    }
+    if (!text) text = DEFAULT_EXTLINK.text.replace(/^\s*💳\s*/, "").trim();
     [$("payCardShop"), $("payCardForm")].forEach(function (a) {
       if (!a) return;
       a.hidden = !showCard;
-      a.setAttribute("href", url);
+      a.setAttribute("href", showCard ? url : "#");
       var t = a.querySelector(".pc-t");
       if (t) t.textContent = text;
     });
@@ -3484,9 +3503,18 @@
   }
 
   function fillExtlinkForm() {
-    $("extOn").checked = !!EXTLINK.on;
-    $("extText").value = EXTLINK.text;
-    $("extUrl").value = EXTLINK.url;
+    /* 택배 관리자에서 받은 값이 있으면 이 화면은 보기 전용입니다. */
+    var ro = !!LIVE_PAY;
+    var text = ro ? LIVE_PAY.text : EXTLINK.text;
+    var url = ro ? LIVE_PAY.url : EXTLINK.url;
+    $("extOn").checked = ro ? !!String(LIVE_PAY.url || "").trim() : !!EXTLINK.on;
+    $("extText").value = text || "";
+    $("extUrl").value = url || "";
+    $("extOn").disabled = ro;
+    $("extText").readOnly = ro;
+    $("extUrl").readOnly = ro;
+    if ($("extSaveBtn")) $("extSaveBtn").hidden = ro;
+    if ($("extNotice")) $("extNotice").hidden = !ro;
   }
 
   function adminListHtml() {
@@ -3720,6 +3748,7 @@
   }
 
   function saveExtlink() {
+    if (LIVE_PAY) { toast("카드결제 배너는 ‘관리자 택배 관리 → ⚙️ 설정 → 💳 카드결제 / 외부 주문 링크’에서 바꿔 주세요."); return; }
     var text = $("extText").value.trim();
     var url = $("extUrl").value.trim();
     if (!text) { toast("버튼 문구를 입력해 주세요"); $("extText").focus(); return; }
