@@ -1459,9 +1459,18 @@ window.APP_CONFIG = {
     $("admPane").innerHTML = '<div class="adm-empty">주문을 불러오는 중…</div>';
     api("adminList", admKey(), function (err, res) {
       if (err || !res || !res.ok) { $("admPane").innerHTML = '<div class="adm-empty">주문을 불러오지 못했습니다.<br>' + esc((res && res.message) || "") + '</div>'; return; }
-      state.admOrders = res.orders || [];
+      state.admOrders = (res.orders || []).map(withMode);
       renderAdminOrders();
     });
+  }
+
+  /* 서버(시트)는 구분을 픽업/배달/택배 글자로 주므로 화면용 mode로 맞춘다 */
+  function withMode(o) {
+    if (o && !o.mode) {
+      var k = String(o.kind || "");
+      o.mode = k.indexOf("픽업") >= 0 ? "pickup" : (k.indexOf("배달") >= 0 ? "delivery" : "parcel");
+    }
+    return o;
   }
 
   function modeChip(mode) {
