@@ -225,9 +225,9 @@
   }
   .item.share { border-left-color: var(--blue-fill); }
   .item.admin { border-left-color: var(--red-fill); }
-  .itop { display: flex; align-items: flex-start; gap: 8px; }
+  .itop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 6px; }
   .ititle {
-    flex: 1 1 auto; min-width: 0;
+    flex: 1 1 100%;
     margin: 0; font-size: 17.5px; font-weight: 800;
     letter-spacing: -0.02em; line-height: 1.28; color: var(--ink);
     word-break: keep-all;
@@ -235,6 +235,7 @@
   .badge {
     flex: 0 0 auto;
     display: inline-flex; align-items: center;
+    vertical-align: middle;
     font-size: 11px; font-weight: 800; letter-spacing: -0.01em;
     padding: 4px 8px; border-radius: 999px; white-space: nowrap;
     border: 1px solid transparent;
@@ -247,7 +248,7 @@
     .badge.admin { color: #2A120C; background: #F09A88; border-color: #F09A88; }
   }
   .isub {
-    margin: 6px 0 0; font-size: 12.5px; line-height: 1.45;
+    margin: 8px 0 0; font-size: 12.5px; line-height: 1.45;
     color: var(--muted); font-weight: 600; word-break: keep-all;
   }
   .iurl {
@@ -374,7 +375,7 @@
         <span class="fico" aria-hidden="true">🌐</span>
         <span class="fbody">
           <span class="fname">홈페이지·스토어</span>
-          <span class="fdesc">공식 홈페이지 · 스마트스토어 · 링크트리</span>
+          <span class="fdesc">홈페이지 · 스마트스토어 · 링크트리</span>
         </span>
         <span class="fnum">4</span>
         <span class="chev" aria-hidden="true">›</span>
@@ -399,10 +400,11 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">이레팜스 손님용 택배 주문</h3>
             <span class="badge share">손님 공유용</span>
+            <span class="badge pick">추천</span>
+            <h3 class="ititle">이레팜스 손님용 택배 주문</h3>
           </div>
-          <p class="isub"><span class="badge pick">추천</span> 짧은 주소 — 손님에게 카톡으로 보내기 가장 편해요.</p>
+          <p class="isub">짧은 주소 — 손님에게 카톡으로 보내기 가장 편해요.</p>
           <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/</p>
           <div class="acts">
             <button class="btn copy" type="button" data-copy="https://kimxy74001-arch.github.io/irefarms-order-/">📋 주소 복사</button>
@@ -412,8 +414,8 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">이레팜스 손님용 택배 주문 (원본 주소)</h3>
             <span class="badge share">손님 공유용</span>
+            <h3 class="ititle">이레팜스 손님용 택배 주문 (원본 주소)</h3>
           </div>
           <p class="isub">짧은 주소가 안 열릴 때 쓰는 구글 웹앱 주소예요.</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec</p>
@@ -425,8 +427,8 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">다팔어유통 손님용 택배 주문</h3>
             <span class="badge share">손님 공유용</span>
+            <h3 class="ititle">다팔어유통 손님용 택배 주문</h3>
           </div>
           <p class="isub">다팔어유통 이름으로 나가는 손님 주문서예요.</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbykol6fka8i05cJqAOxIsOOTcJ7yeC5N9sIzrluai4P8IZGZBtfta9-Jkxk-OwDRO67FQ/exec</p>
@@ -440,8 +442,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">이레팜스 관리자 택배 관리</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">이레팜스 관리자 택배 관리</h3>
           </div>
           <p class="isub">송장 입력 · 상품 관리 · 주문 확인 (관리자 화면).</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec?admin=ir7974k7q2</p>
@@ -452,8 +454,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">다팔어유통 관리자 택배 관리</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">다팔어유통 관리자 택배 관리</h3>
           </div>
           <p class="isub">다팔어유통 송장 · 상품 관리 (관리자 화면).</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbykol6fka8i05cJqAOxIsOOTcJ7yeC5N9sIzrluai4P8IZGZBtfta9-Jkxk-OwDRO67FQ/exec?admin=dp7974m3v8</p>
@@ -469,8 +471,8 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">우리동네주문서 (손님 주문서)</h3>
             <span class="badge share">손님 공유용</span>
+            <h3 class="ititle">우리동네주문서 (손님 주문서)</h3>
           </div>
           <p class="isub">천안 직배달·매장픽업 손님 주문서예요. 손님은 카카오·전화번호로 들어갑니다.</p>
           <p class="iurl">https://woori09.kr/m/ere/c</p>
@@ -484,8 +486,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">4인 주문·배달판</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">4인 주문·배달판</h3>
           </div>
           <p class="isub">직배달·픽업·재고·거래처 — 크롬에서 여세요.</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec</p>
@@ -496,8 +498,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">우리동네주문서 판매자센터</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">우리동네주문서 판매자센터</h3>
           </div>
           <p class="isub">행사·상품·주문·재고 관리 — 로그인이 필요해요.</p>
           <p class="iurl">https://woori09.kr/merchant</p>
@@ -513,8 +515,8 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">이레팜스 손님용 공동구매</h3>
             <span class="badge share">손님 공유용</span>
+            <h3 class="ititle">이레팜스 손님용 공동구매</h3>
           </div>
           <p class="isub">계좌이체 전용 공구 주문서예요.</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbxo0zYeCzypf8wp4vs6BHQhdY5XbaxVzQCQ27EukfX2DEGpxXIC3IuY1okvC_IHgpwzmw/exec</p>
@@ -528,8 +530,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">이레팜스 관리자 공동구매</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">이레팜스 관리자 공동구매</h3>
           </div>
           <p class="isub">공구 상품 추가·삭제 · 주문 관리 (관리자 화면).</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbxo0zYeCzypf8wp4vs6BHQhdY5XbaxVzQCQ27EukfX2DEGpxXIC3IuY1okvC_IHgpwzmw/exec?admin=gg7974p9c3</p>
@@ -545,8 +547,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">매입·매출 자동 장부</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">매입·매출 자동 장부</h3>
           </div>
           <p class="isub">매입·매출 정산 장부 — 크롬에서 여세요.</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec</p>
@@ -557,8 +559,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">이레팜스 자료·문자 보관함</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">이레팜스 자료·문자 보관함</h3>
           </div>
           <p class="isub">고객 문자·사진·자료 보관함 — 크롬에서 여세요.</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec</p>
@@ -569,8 +571,8 @@
 
         <article class="item admin">
           <div class="itop">
-            <h3 class="ititle">이레팜스 고객주문 구글 시트</h3>
             <span class="badge admin">관리자</span>
+            <h3 class="ititle">이레팜스 고객주문 구글 시트</h3>
           </div>
           <p class="isub">주문·고객 명단 원본 시트예요. 개인정보가 있어 구글 로그인한 사람만 열립니다.</p>
           <p class="iurl">https://docs.google.com/spreadsheets/d/1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw/edit</p>
@@ -586,10 +588,11 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">이레팜스 공식 홈페이지</h3>
             <span class="badge share">손님 공유용</span>
+            <span class="badge pick">새로 만듦</span>
+            <h3 class="ititle">이레팜스 공식 홈페이지</h3>
           </div>
-          <p class="isub"><span class="badge pick">새로 만듦</span> 상품·매장·도매 문의까지 한 번에 보이는 홈페이지예요.</p>
+          <p class="isub">상품·매장·도매 문의까지 한 번에 보이는 홈페이지예요.</p>
           <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/</p>
           <div class="acts">
             <button class="btn copy" type="button" data-copy="https://kimxy74001-arch.github.io/irefarms-order-/site/">📋 주소 복사</button>
@@ -599,8 +602,8 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">이레팜스 스마트스토어</h3>
             <span class="badge share">손님 공유용</span>
+            <h3 class="ititle">이레팜스 스마트스토어</h3>
           </div>
           <p class="isub">유정란할인판매 — 1번 동물복지 방사유정란 40구 주력.</p>
           <p class="iurl">https://smartstore.naver.com/eggjireh</p>
@@ -612,8 +615,8 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">알보숑 스마트스토어</h3>
             <span class="badge share">손님 공유용</span>
+            <h3 class="ititle">알보숑 스마트스토어</h3>
           </div>
           <p class="isub">2번 동물복지 유정란 왕란 주력 매장이에요.</p>
           <p class="iurl">https://smartstore.naver.com/albosyong74</p>
@@ -625,8 +628,8 @@
 
         <article class="item share">
           <div class="itop">
-            <h3 class="ititle">링크트리 (주문 링크 모음)</h3>
             <span class="badge share">손님 공유용</span>
+            <h3 class="ititle">링크트리 (주문 링크 모음)</h3>
           </div>
           <p class="isub">버튼 6개짜리 주문 링크 모음 — 손님 주문 동선이에요.</p>
           <p class="iurl">https://litt.ly/ire_farms</p>
