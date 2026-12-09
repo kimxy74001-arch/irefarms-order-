@@ -121,15 +121,15 @@
   .hsub { margin: 3px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
 
   .folders {
-    display: flex; flex-direction: column; gap: 11px;
+    display: flex; flex-direction: column; gap: 9px;
     flex: 1 1 auto; min-height: 0;
   }
   .folder {
     flex: 1 1 0;
-    min-height: 84px;
-    display: flex; align-items: center; gap: 13px;
+    min-height: 76px;
+    display: flex; align-items: center; gap: 12px;
     width: 100%;
-    padding: 13px 14px;
+    padding: 11px 13px;
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 20px;
@@ -141,18 +141,18 @@
   .folder:active { transform: scale(.978); box-shadow: var(--shadow); background: var(--paper-2); }
   .fico {
     flex: 0 0 auto;
-    width: 54px; height: 54px; border-radius: 16px;
+    width: 50px; height: 50px; border-radius: 15px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 29px; line-height: 1;
+    font-size: 27px; line-height: 1;
     background: var(--green-soft);
   }
   .fbody { flex: 1 1 auto; min-width: 0; }
   .fname {
-    display: block; font-size: 21px; font-weight: 800;
+    display: block; font-size: 20px; font-weight: 800;
     letter-spacing: -0.03em; line-height: 1.2; color: var(--ink);
   }
   .fdesc {
-    display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600;
+    display: block; margin-top: 2px; font-size: 12px; font-weight: 600;
     color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .fnum {
@@ -163,6 +163,7 @@
   .chev { flex: 0 0 auto; font-size: 24px; line-height: 1; color: var(--muted); opacity: .75; margin-left: -2px; }
   .folder[data-folder="parcel"]   .fico { background: var(--yolk-soft); }
   .folder[data-folder="delivery"] .fico { background: var(--green-soft); }
+  .folder[data-folder="stock"]    .fico { background: var(--yolk-soft); }
   .folder[data-folder="groupbuy"] .fico { background: var(--blue-soft); }
   .folder[data-folder="docs"]     .fico { background: var(--red-soft); }
   .folder[data-folder="store"]    .fico { background: var(--line-soft); }
@@ -308,19 +309,22 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
   }
-  @media (max-height: 700px) {
-    .folder { min-height: 74px; padding: 10px 12px; }
-    .fico { width: 46px; height: 46px; font-size: 25px; border-radius: 14px; }
-    .fname { font-size: 19.5px; }
+  @media (max-height: 760px) {
+    .folders { gap: 7px; }
+    .folder { min-height: 66px; padding: 9px 12px; }
+    .fico { width: 44px; height: 44px; font-size: 23px; border-radius: 13px; }
+    .fname { font-size: 18.5px; }
+    .fdesc { font-size: 11.5px; }
     h1 { font-size: 22px; }
-    .home-top { margin-bottom: 11px; }
+    .home-top { margin-bottom: 10px; }
+    .hint { margin-top: 9px; }
   }
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- ══════════ 첫 화면: 폴더 5개 ══════════ -->
+  <!-- ══════════ 첫 화면: 폴더 6개 ══════════ -->
   <section class="view" id="viewHome">
     <header class="home-top">
       <img class="logo" src="icon-180.png" alt="이레팜스 링크판 아이콘" width="46" height="46">
@@ -351,6 +355,16 @@
         <span class="chev" aria-hidden="true">›</span>
       </button>
 
+      <button class="folder" type="button" data-folder="stock" aria-controls="viewFolder">
+        <span class="fico" aria-hidden="true">🥚</span>
+        <span class="fbody">
+          <span class="fname">재고·납품</span>
+          <span class="fdesc">창고·매장 재고 · 거래처 납품 · 장부</span>
+        </span>
+        <span class="fnum">3</span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+
       <button class="folder" type="button" data-folder="groupbuy" aria-controls="viewFolder">
         <span class="fico" aria-hidden="true">🤝</span>
         <span class="fbody">
@@ -365,9 +379,9 @@
         <span class="fico" aria-hidden="true">📊</span>
         <span class="fbody">
           <span class="fname">장부·자료보관함</span>
-          <span class="fdesc">매입·매출 장부 · 시트 · 자료 보관함</span>
+          <span class="fdesc">자료·문자 보관함 · 주문 시트</span>
         </span>
-        <span class="fnum">3</span>
+        <span class="fnum">2</span>
         <span class="chev" aria-hidden="true">›</span>
       </button>
 
@@ -472,13 +486,14 @@
         <article class="item share">
           <div class="itop">
             <span class="badge share">손님 공유용</span>
+            <span class="badge pick">고정 주소</span>
             <h3 class="ititle">우리동네주문서 (손님 주문서)</h3>
           </div>
-          <p class="isub">천안 직배달·매장픽업 손님 주문서예요. 손님은 카카오·전화번호로 들어갑니다.</p>
-          <p class="iurl">https://woori09.kr/m/ere/c</p>
+          <p class="isub">천안 직배달·매장픽업 손님 주문서예요. 손님이 카카오·전화번호로 로그인하면 주문서가 바로 나옵니다. 이 주소는 행사가 바뀌어도 그대로 쓰는 고정 주소예요.</p>
+          <p class="iurl">https://woori09.kr/m/ere/b</p>
           <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://woori09.kr/m/ere/c">📋 주소 복사</button>
-            <a class="btn open" href="https://woori09.kr/m/ere/c" target="_blank" rel="noopener">🔗 열기</a>
+            <button class="btn copy" type="button" data-copy="https://woori09.kr/m/ere/b">📋 주소 복사</button>
+            <a class="btn open" href="https://woori09.kr/m/ere/b" target="_blank" rel="noopener">🔗 열기</a>
           </div>
         </article>
 
@@ -489,7 +504,7 @@
             <span class="badge admin">관리자</span>
             <h3 class="ititle">4인 주문·배달판</h3>
           </div>
-          <p class="isub">직배달·픽업·재고·거래처 — 크롬에서 여세요.</p>
+          <p class="isub">직배달·픽업 주문·배달 — 크롬에서 여세요. 재고·거래처는 첫 화면 <b>재고·납품</b> 폴더에 있어요.</p>
           <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec</p>
           <div class="acts">
             <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec" target="_blank" rel="noopener">🔓 관리자 열기</a>
@@ -505,6 +520,49 @@
           <p class="iurl">https://woori09.kr/merchant</p>
           <div class="acts">
             <a class="btn open" href="https://woori09.kr/merchant" target="_blank" rel="noopener">🔓 관리자 열기</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- ── 🥚 재고·납품 ── -->
+      <div class="panel" data-panel="stock" hidden>
+        <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
+
+        <article class="item admin">
+          <div class="itop">
+            <span class="badge admin">관리자</span>
+            <span class="badge pick">재고</span>
+            <h3 class="ititle">4인 주문·배달판 — 재고</h3>
+          </div>
+          <p class="isub">창고 재고 · 매장 재고 · 출고 예약 · 농장 입고. 화면이 열리면 위쪽 <b>🥚 재고</b>를 한 번 누르세요.</p>
+          <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec</p>
+          <div class="acts">
+            <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec" target="_blank" rel="noopener">🔓 재고 열기</a>
+          </div>
+        </article>
+
+        <article class="item admin">
+          <div class="itop">
+            <span class="badge admin">관리자</span>
+            <span class="badge pick">납품</span>
+            <h3 class="ititle">4인 주문·배달판 — 거래처·납품</h3>
+          </div>
+          <p class="isub">납품처 15곳 · 바로 납품 · 출고 예약. 화면이 열리면 위쪽 <b>🏪 거래처</b>를 한 번 누르세요.</p>
+          <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec</p>
+          <div class="acts">
+            <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec" target="_blank" rel="noopener">🔓 거래처 열기</a>
+          </div>
+        </article>
+
+        <article class="item admin">
+          <div class="itop">
+            <span class="badge admin">관리자</span>
+            <h3 class="ititle">매입·매출 자동 장부</h3>
+          </div>
+          <p class="isub">매입·매출 정산 장부 — 크롬에서 여세요.</p>
+          <p class="iurl">https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec</p>
+          <div class="acts">
+            <a class="btn open" href="https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec" target="_blank" rel="noopener">🔓 장부 열기</a>
           </div>
         </article>
       </div>
@@ -544,18 +602,6 @@
       <!-- ── 📊 장부·자료보관함 ── -->
       <div class="panel" data-panel="docs" hidden>
         <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">매입·매출 자동 장부</h3>
-          </div>
-          <p class="isub">매입·매출 정산 장부 — 크롬에서 여세요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
 
         <article class="item admin">
           <div class="itop">
@@ -658,6 +704,7 @@
   var FOLDERS = {
     parcel:   { emoji: "📦", name: "택배" },
     delivery: { emoji: "🚚", name: "직배달·픽업" },
+    stock:    { emoji: "🥚", name: "재고·납품" },
     groupbuy: { emoji: "🤝", name: "공동구매" },
     docs:     { emoji: "📊", name: "장부·자료보관함" },
     store:    { emoji: "🌐", name: "홈페이지·스토어" }
@@ -760,6 +807,19 @@
     }
     return Promise.resolve(legacyCopy(text));
   }
+
+  /* ── 열기 버튼: 앱 안 화면(웹뷰)에서 새 창이 안 열리면 같은 창으로 엽니다 ── */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a.btn.open") : null;
+    if (!a || a.getAttribute("target") !== "_blank") { return; }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+    var href = a.getAttribute("href") || "";
+    if (!/^https?:/i.test(href)) { return; }
+    e.preventDefault();
+    var w = null;
+    try { w = window.open(href, "_blank"); } catch (err) { w = null; }
+    if (w) { try { w.opener = null; } catch (err) {} } else { location.href = href; }
+  });
 
   document.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest(".btn.copy") : null;
