@@ -1607,15 +1607,24 @@ window.APP_CONFIG = {
     var names = ADMIN_NAMES.map(function (n) {
       return '<button type="button" data-admname="' + esc(n) + '" aria-pressed="false">' + esc(n) + '</button>';
     }).join("");
+    /* 폰 브라우저가 관리자 비밀번호를 저장하도록 form + username/password 쌍을 둡니다.
+       (비밀번호 값은 코드에 넣지 않고, 브라우저 저장/자동완성에만 맡깁니다.) */
     body.innerHTML = '<div class="gate">' +
       '<h4>관리자 확인</h4>' +
       '<p>이름을 고르고 관리자 비밀번호를 넣어 주세요.<br>상품·주문·설정을 바꿀 수 있습니다.</p>' +
+      '<form id="gateForm" autocomplete="on" action="javascript:void(0)">' +
+      '<input type="text" name="username" id="gateUser" autocomplete="username" value="' + esc(state.gateName || "이레팜스 관리자") + '" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" tabindex="-1" aria-hidden="true">' +
       '<div class="names" id="gateNames">' + names + '</div>' +
-      '<input id="gatePin" type="password" inputmode="numeric" placeholder="관리자 비밀번호" autocomplete="off">' +
-      '<button type="button" class="go" id="gateGo">들어가기</button>' +
+      '<input id="gatePin" name="password" type="password" inputmode="numeric" placeholder="관리자 비밀번호" autocomplete="current-password">' +
+      '<button type="submit" class="go" id="gateGo">들어가기</button>' +
       '<div class="err" id="gateErr">' + esc(msg || "") + '</div>' +
+      '</form>' +
       '</div>';
-    var picked = "";
+    var form = $("gateForm");
+    if (form && form.addEventListener) form.addEventListener("submit", function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      gateSubmit();
+    });
   }
 
   function gateSubmit() {
@@ -1856,9 +1865,10 @@ window.APP_CONFIG = {
     if ((b = t.closest("#gateNames button[data-admname]"))) {
       state.gateName = b.getAttribute("data-admname");
       document.querySelectorAll("#gateNames button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      if ($("gateUser")) $("gateUser").value = state.gateName || "이레팜스 관리자";
       return;
     }
-    if (t.closest("#gateGo")) { gateSubmit(); return; }
+    /* #gateGo 는 type=submit 이라 form submit 핸들러에서 한 번만 처리합니다. */
     if ((b = t.closest("#admTabs button[data-tab]"))) { state.admTab = b.getAttribute("data-tab"); state.editing = null; renderAdminAll(); return; }
     if ((b = t.closest("#admFilters button[data-f]"))) { state.admFilter = b.getAttribute("data-f"); renderAdminOrders(); return; }
     if (t.closest("#admReload")) { state.admOrders = null; loadOrders(); return; }
@@ -1902,6 +1912,7 @@ window.APP_CONFIG = {
   }
 
   function onAdminKeydown(e) {
+    /* 엔터는 form submit 으로 한 번만 들어가게 합니다(중복 요청 방지). */
     if (e.key === "Enter" && e.target && e.target.id === "gatePin") { e.preventDefault(); gateSubmit(); }
   }
 
