@@ -2128,7 +2128,7 @@ window.APP_CONFIG = {
       var s = document.createElement("script");
       s.src = src; s.onload = done; s.onerror = next; document.head.appendChild(s);
     }
-    load("https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js", function () {
+    load("https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js", function () {
       load("//postcode.pages.dev/", function () { if (!tried) { tried = true; toast("주소를 직접 넣어 주세요"); } });
     });
   }
