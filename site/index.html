@@ -492,11 +492,11 @@
   /* ── 그리기 ── */
   function render() {
     var grid = $("grid"); if (!grid) return;
-    if (!state.loaded) { grid.innerHTML = ""; return; }
+    var pending = !state.loaded;
     var list = CATALOG.filter(function (c) { return state.tab === "all" || c.tab === state.tab; });
     if (!list.length) { grid.innerHTML = '<div class="empty">준비된 상품이 없습니다.</div>'; return; }
     grid.innerHTML = list.map(function (c) {
-      var p = matchOf(c);
+      var p = pending ? null : matchOf(c);
       var modes = cardModes(c, p);
       var orderable = !!p && (c.phoneOnly ? false : modes.length > 0);
       var badge = c.no === 2 ? '<i class="n2">2번</i>' : (c.no === 1 ? '<i>1번</i>' : '');
@@ -504,11 +504,11 @@
       var thumb = c.img
         ? '<div class="thumb"><img src="' + c.img + '" width="1000" height="1000" alt="' + esc(c.title + " " + c.unit) + '" loading="lazy" decoding="async"></div>'
         : '<div class="thumb"><div class="thumb-txt"><span class="no">' + (c.kicker || (c.no === 2 ? "2번 동물복지" : "1번 방사유정란")) + '</span><span class="mk">' + esc(c.unit) + '</span><span class="unit">' + esc(c.pack) + '</span></div></div>';
-      var priceHtml = orderable
-        ? '<div class="pr"><b>' + won(p.price) + '</b><small>원</small></div>'
+      var priceHtml = pending
+        ? '<div class="pr"><span class="soon">· · ·</span></div>'
         : (p ? '<div class="pr"><b>' + won(p.price) + '</b><small>원</small></div>' : '<div class="pr"><span class="soon">' + (c.phoneOnly ? "매장 문의" : "품절") + '</span></div>');
-      var ribbon = (!orderable && !c.phoneOnly && p) ? '<span class="ribbon">품절</span>' : (!p && !c.phoneOnly ? '<span class="ribbon">품절</span>' : '');
-      return '<button type="button" class="card" data-key="' + esc(c.key) + '" data-sold="' + (orderable ? 0 : 1) + '" aria-label="' + esc(c.title + " " + c.unit + (orderable ? " 주문하기" : " 문의하기")) + '">' +
+      var ribbon = pending ? '' : ((!orderable && !c.phoneOnly && p) ? '<span class="ribbon">품절</span>' : (!p && !c.phoneOnly ? '<span class="ribbon">품절</span>' : ''));
+      return '<button type="button" class="card" data-key="' + esc(c.key) + '" data-sold="' + (pending ? 0 : (orderable ? 0 : 1)) + '" aria-label="' + esc(c.title + " " + c.unit + (orderable ? " 주문하기" : " 문의하기")) + '">' +
         thumb + ribbon +
         '<div class="bd">' +
           '<div class="bs">' + badge + (modeTxt ? '<i class="md' + (c.tab === "local" ? " dl" : "") + '">' + esc(modeTxt) + '</i>' : '') + '</div>' +
