@@ -359,6 +359,7 @@
         <button type="button" data-pay="transfer" aria-pressed="false">계좌이체</button>
         <button type="button" data-pay="visit" aria-pressed="false">현장 결제</button>
       </div>
+      <p class="hint" id="shPayNote" hidden></p>
     </div>
 
     <div class="sh-ft" id="shFt">
@@ -479,6 +480,7 @@
       state.byId = {};
       state.products.forEach(function (p) { state.byId[String(p.id)] = p; });
       if (d.account && d.account.number) CFG.account = d.account;
+      if (d.pay && d.pay.url) CFG.pay = { text: d.pay.text || "카드결제", url: d.pay.url };
       state.loaded = true;
       render();
     });
@@ -622,6 +624,13 @@
     $("btnSubmit").disabled = false;
     $("btnSubmit").textContent = "주문하기";
 
+    var pn = $("shPayNote");
+    if (pn) {
+      if (CFG.pay && CFG.pay.url) {
+        pn.hidden = false;
+        pn.innerHTML = esc(CFG.pay.text || "카드결제") + ' <a href="' + esc(CFG.pay.url) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">바로가기 →</a>';
+      } else { pn.hidden = true; pn.innerHTML = ""; }
+    }
     syncMode();
     openSheetUI();
   }
@@ -796,6 +805,7 @@
       accHtml = '<div class="acc"><div class="lb">입금 계좌 · 계좌이체</div><div class="no2">' + esc((acc.bank || "") + " " + (acc.number || "") + (acc.holder ? " (" + acc.holder + ")" : "")) + '</div>' +
         '<div class="nt">입금자명이 다르면 041-522-7974로 알려 주세요. 금액 ' + won(o.amount) + '원' +
         (o.ship ? " (상품 " + won(o.subtotal || (o.amount - o.ship)) + "원 + 도서산간 " + won(o.ship) + "원)" : "") + '</div>' +
+        (CFG.pay && CFG.pay.url ? '<div class="nt" style="margin-top:7px">카드를 쓰시려면 <a href="' + esc(CFG.pay.url) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">' + esc(CFG.pay.text || "카드결제") + '</a></div>' : '') +
         '<button type="button" class="cp" id="btnCopyAcc">계좌와 금액 복사</button></div>';
     }
     $("shBody").hidden = true;
