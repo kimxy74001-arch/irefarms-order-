@@ -60,10 +60,9 @@
   .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:var(--radius);background:var(--paper)}
   .slides::-webkit-scrollbar{display:none}
   .slide{flex:0 0 100%;scroll-snap-align:center;position:relative}
-  .slide img{width:100%;aspect-ratio:1500/520;object-fit:cover;object-position:left center}
+  .slide img{width:100%;height:auto}
   .slide .cap{display:none}
   @media (max-width:759px){
-    .slide img{aspect-ratio:4/3;object-position:left center}
     .slide .cap{display:block;background:var(--ivory);padding:12px 2px 2px;font-size:14px;font-weight:700;letter-spacing:-.03em;color:var(--green-800)}
     .slide .cap span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
   }
@@ -230,11 +229,17 @@
       <div class="slider">
         <div class="slides" id="slides">
           <div class="slide">
-            <img src="assets/banner1.jpg" width="1500" height="520" alt="1번 동물복지 방사유정란 40구 · 20구×2판 · 전국 택배">
+            <picture>
+              <source media="(max-width:759px)" srcset="assets/banner1_m.jpg">
+              <img src="assets/banner1.jpg" width="1500" height="520" alt="1번 동물복지 방사유정란 40구 · 20구×2판 · 전국 택배">
+            </picture>
             <div class="cap">1번 동물복지 방사유정란 40구<span>20구×2판 · 전국 택배</span></div>
           </div>
           <div class="slide">
-            <img src="assets/banner2.jpg" width="1500" height="520" alt="매장 픽업·천안 배달 · 선물세트는 매장에서 · 평일 10시~19시 토 10시~15시">
+            <picture>
+              <source media="(max-width:759px)" srcset="assets/banner2_m.jpg">
+              <img src="assets/banner2.jpg" width="1500" height="520" alt="매장 픽업·천안 배달 · 선물세트는 매장에서 · 평일 10시~19시 토 10시~15시">
+            </picture>
             <div class="cap">매장 픽업 · 천안 배달<span>평일 10:00~19:00 / 토 10:00~15:00 · 041-522-7974</span></div>
           </div>
         </div>
