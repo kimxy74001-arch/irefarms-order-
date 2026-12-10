@@ -588,17 +588,22 @@ body[data-detail="1"]{overflow:hidden}
 .acard .card-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;min-width:0}
 @media (min-width:560px){.acard .card-modes{display:flex;flex-wrap:wrap;width:auto}}
 .acard .card-mode{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:38px;box-sizing:border-box;
   border:1px solid var(--line);background:#fff;border-radius:999px;font-family:inherit;
-  font-size:12px;font-weight:800;letter-spacing:-.02em;color:#8d8272;padding:8px 6px;line-height:1.15;
-  white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s,color .12s;
+  font-size:12px;font-weight:800;letter-spacing:-.02em;color:#8d8272;padding:9px 6px;line-height:1.15;
+  white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s,color .12s;
 }
 .acard .card-mode .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid #cfc6b6;background:#fff;flex:none;box-sizing:border-box}
 .acard .card-mode[aria-pressed="true"]{background:#e7efe6;border-color:#b6cfb9;color:#17452f}
 .acard .card-mode[aria-pressed="true"] .dot{background:#2f7d55;border-color:#2f7d55}
 .acard .card-mode:focus-visible{outline:2px solid rgba(185,138,62,.45);outline-offset:2px}
 .acard .card-mode:disabled{opacity:.6;cursor:default}
-.acard[data-saving="1"] .card-mode{pointer-events:none}
+/* 저장 중에도 버튼은 계속 눌립니다 — 누른 값을 대기시켜 앞 저장이 끝나면 이어서 저장합니다. */
+.acard{transition:border-color .15s,box-shadow .15s}
+.acard[data-saving="1"]{border-color:#e0c68f;box-shadow:0 0 0 2px rgba(185,138,62,.16)}
+.acard[data-saving="1"] .card-mode{opacity:.72}
+.acard .save-now{display:none;font-size:10.5px;font-weight:800;color:#8a6100;background:#fdf1ce;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.acard[data-saving="1"] .save-now{display:inline-block}
 @media (max-width:380px){.acard .card-mode{font-size:11px;padding:7px 4px;gap:4px}}
 @media (max-width:340px){.acard .card-mode .dot{display:none}}
 .acard .ln{font-size:13.5px;color:var(--ink);margin-top:6px;line-height:1.6;overflow-wrap:anywhere}

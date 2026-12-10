@@ -115,6 +115,7 @@
   .card .pr b{font-size:16px;font-weight:800;color:var(--green-900);letter-spacing:-.03em}
   .card .pr small{font-size:11.5px;font-weight:700;color:#5c6b62}
   .card .pr .soon{font-size:12px;font-weight:800;color:#b0a48c}
+  .card .tier{display:block;margin-top:1px;font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:-.02em;line-height:1.4}
   .card[data-sold="1"] .thumb img{filter:grayscale(.55) brightness(.97)}
   .card .ribbon{position:absolute;top:10px;right:10px;background:rgba(34,48,42,.78);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px;letter-spacing:.02em}
   .card .call-note{display:block;margin-top:2px;font-size:11px;font-weight:800;color:var(--gold)}
@@ -337,6 +338,7 @@
       <div class="step"><button type="button" id="qMinus" aria-label="줄이기">−</button><span id="qNum">1</span><button type="button" id="qPlus" aria-label="늘리기">+</button></div>
       <div class="line-amt" id="shLine">0원</div>
     </div>
+    <p class="hint warn" id="shTier" hidden></p>
 
     <div class="fld">
       <label>결제</label>
@@ -401,7 +403,7 @@
       copy:"매일 식탁에 쓰는 한 판, 매장에서 바로.", ids:["p1-30p"], modes:["pickup"], img:"assets/thumb2.jpg" },
     { key:"p1-30d", tab:"local", no:1, title:"방사유정란", unit:"30구", pack:"한 판",
       copy:"오늘 쓰실 한 판, 천안까지 바로.", ids:["p1-30"], modes:["delivery"],
-      maxQty:1, note:"2판부터는 판당 14,000원이에요. 2판 이상은 전화·문자(041-522-7974)로 주문해 주세요." },
+      tier:{ from:2, price:14000 } },
     { key:"p1-20", tab:"parcel", no:1, title:"방사유정란", unit:"20구", pack:"한 판",
       copy:"같은 신선도, 전국 어디로든.", ids:["p1-20"], modes:["parcel"] },
     { key:"p1-40", tab:"parcel", no:1, title:"방사유정란", unit:"40구", pack:"20구×2판",
@@ -519,6 +521,7 @@
       var priceHtml = pending
         ? '<div class="pr"><span class="soon">· · ·</span></div>'
         : (p ? '<div class="pr"><b>' + won(p.price) + '</b><small>원</small></div>' : '<div class="pr"><span class="soon">' + (c.phoneOnly ? "매장 문의" : "품절") + '</span></div>');
+      if (c.tier && p) priceHtml += '<span class="tier">' + c.tier.from + '판부터 판당 ' + won(c.tier.price) + '원</span>';
       var ribbon = pending ? '' : ((!orderable && !c.phoneOnly && p) ? '<span class="ribbon">품절</span>' : (!p && !c.phoneOnly ? '<span class="ribbon">품절</span>' : ''));
       return '<button type="button" class="card" data-key="' + esc(c.key) + '" data-sold="' + (pending ? 0 : (orderable ? 0 : 1)) + '" aria-label="' + esc(c.title + " " + c.unit + (orderable ? " 주문하기" : " 문의하기")) + '">' +
         thumb + ribbon +
@@ -623,6 +626,7 @@
     $("shFt").hidden = false;
     $("btnSubmit").disabled = false;
     $("btnSubmit").textContent = "주문하기";
+    if ($("shTier")) $("shTier").hidden = true;
 
     var pn = $("shPayNote");
     if (pn) {
@@ -654,8 +658,10 @@
     for (var i = 0; i < modes.length; i++) modes[i].setAttribute("aria-pressed", modes[i].getAttribute("data-mode") === state.mode ? "true" : "false");
     var note = $("shModeNote");
     note.textContent = MODE_NOTE[state.mode] || "";
-    if (state.card && state.card.note && state.mode === "delivery") { note.textContent += " " + state.card.note; note.className = "hint warn"; }
-    else note.className = "hint";
+    if (state.card && state.card.tier && state.mode === "delivery" && state.product) {
+      note.textContent += " 1판 " + won(num(state.product.price)) + "원 · " + state.card.tier.from + "판부터 판당 " + won(state.card.tier.price) + "원";
+      note.className = "hint warn";
+    } else note.className = "hint";
     /* 매장 픽업이면 주소 칸을 통째로 숨깁니다 */
     $("shAddr").hidden = (state.mode === "pickup");
     syncPay();
@@ -667,7 +673,21 @@
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-pay") === state.pay ? "true" : "false");
   }
 
-  function unitPrice() { return state.product ? num(state.product.price) : 0; }
+  /* 천안 배달 다판 할인 — 상품 카드의 tier(또는 서버가 내려준 deliveryTierFrom/Price)를 씁니다. */
+  function tierOf(card, p) {
+    if (p && num(p.deliveryTierFrom) > 0 && num(p.deliveryTierPrice) > 0) return { from: num(p.deliveryTierFrom), price: num(p.deliveryTierPrice) };
+    if (card && card.tier && card.tier.from > 0 && card.tier.price > 0) return card.tier;
+    return null;
+  }
+  function unitPrice() {
+    var p = state.product;
+    if (!p) return 0;
+    if (state.mode === "delivery") {
+      var t = tierOf(state.card, p);
+      if (t && state.qty >= t.from) return t.price;
+    }
+    return num(p.price);
+  }
   function islandKind() {
     var zip = digits(($("fZip") || {}).value || "");
     var txt = (($("fAddr") || {}).value || "") + " " + (($("fAddr2") || {}).value || "");
@@ -699,6 +719,16 @@
     $("qPlus").disabled = state.qty >= max;
     $("shLine").textContent = won(unitPrice() * state.qty) + "원";
     $("shTotal").textContent = won(total()) + "원";
+    var tierEl = $("shTier");
+    if (tierEl) {
+      var t = (state.mode === "delivery" && state.card) ? tierOf(state.card, state.product) : null;
+      if (t && state.product) {
+        tierEl.hidden = false;
+        tierEl.textContent = (state.qty >= t.from)
+          ? t.from + "판부터 판당 " + won(t.price) + "원이 적용됐어요 · " + won(t.price) + "원 × " + state.qty + "판 = " + won(t.price * state.qty) + "원"
+          : "1판 " + won(num(state.product.price)) + "원 · " + t.from + "판부터 판당 " + won(t.price) + "원 (2판을 담으면 " + won(t.price * 2) + "원)";
+      } else tierEl.hidden = true;
+    }
     var n = islandKind();
     var bar = $("shIsland");
     if (state.mode === "parcel" && n) { bar.hidden = false; bar.textContent = n + "은 배송비 " + won(shipFee()) + "원이 더해집니다."; }

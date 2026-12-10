@@ -1396,8 +1396,18 @@ window.APP_CONFIG = {
     if (!p) { st.busy = false; return; }
     st.busy = true;
     if (card) card.setAttribute("data-saving", "1");
+    /* 서버가 오래 응답하지 않아도 버튼이 묶여 있지 않게 합니다. */
+    clearTimeout(st.watch);
+    st.watch = setTimeout(function () {
+      if (!st.busy) return;
+      st.busy = false;
+      var b2 = cardEl(key) || card;
+      if (b2) b2.removeAttribute("data-saving");
+      toast("저장이 늦어지고 있어요. 잠시 후 다시 확인해 주세요");
+    }, 20000);
     var want = st.current.slice();
     api("adminProductSave", Object.assign(admKey(), { product: cardModePayload(p, want) }), function (err, res) {
+      clearTimeout(st.watch);
       if (err || !res || !res.ok) {
         st.busy = false;
         st.queued = null;
@@ -1502,7 +1512,8 @@ window.APP_CONFIG = {
       return '<div class="acard">' +
         '<div class="hd"><span class="nm">' + esc(p.name) + ' ' + esc(p.spec || "") + '</span>' +
         '<span class="chip' + (on ? "" : " cancel") + '">' + (on ? "판매중" : "품절·숨김") + '</span>' +
-        (Number(p.no) ? '<span class="chip">' + (Number(p.no) === 2 ? "2번" : "1번") + '</span>' : '') + '</div>' +
+        (Number(p.no) ? '<span class="chip">' + (Number(p.no) === 2 ? "2번" : "1번") + '</span>' : '') +
+        '<span class="save-now">저장 중…</span></div>' +
         '<div class="ln"><b>' + won(pr) + '원</b> · ' + esc(p.courier || "로젠") + '</div>' +
         '<div class="mode-badges">' + cardModePillsHtml(p) + '</div>' +
         '<div class="ln mut">' + esc(p.id) + (p.sub || p.desc ? ' · ' + esc(p.sub || p.desc) : '') + '</div>' +
@@ -1642,12 +1653,39 @@ window.APP_CONFIG = {
   }
 
   var TOGGLING = {};
+  /* 상품 카드 하나를 지금 상태로 바로 칠합니다(응답을 기다리지 않고). */
+  function paintVisibility(id, on) {
+    var btns = document.querySelectorAll('button[data-toggle]');
+    var sw = null;
+    for (var i = 0; i < btns.length; i++) if (btns[i].getAttribute("data-toggle") === String(id)) sw = btns[i];
+    if (!sw) return;
+    var card = sw.closest ? sw.closest(".acard") : null;
+    sw.setAttribute("data-on", on ? 1 : 0);
+    sw.innerHTML = '<span class="knob"></span>' + (on ? "판매중" : "품절");
+    if (card) {
+      var chip = card.querySelector(".hd .chip");
+      if (chip) { chip.className = "chip" + (on ? "" : " cancel"); chip.textContent = on ? "판매중" : "품절·숨김"; }
+      card.setAttribute("data-saving", "1");
+    }
+  }
   function toggleProduct(id) {
     if (TOGGLING[id]) return;
+    var now = null;
+    (state.admProducts || []).forEach(function (x) { if (String(x.id) === String(id)) now = x; });
+    if (!now) return;
+    var want = !isVisible(now);
     TOGGLING[id] = true;
+    /* 누르는 즉시 화면부터 바꿔서 한 번만 눌러도 바뀐 것이 보이게 합니다. */
+    paintVisibility(id, want);
     api("adminProductToggle", Object.assign(admKey(), { id: id }), function (err, res) {
       TOGGLING[id] = false;
-      if (err || !res || !res.ok) { toast("판매 상태를 바꾸지 못했습니다"); return; }
+      if (err || !res || !res.ok) {
+        paintVisibility(id, !want);
+        var c0 = document.querySelector('button[data-toggle="' + String(id).replace(/"/g, '') + '"]');
+        if (c0 && c0.closest) { var cc = c0.closest(".acard"); if (cc) cc.removeAttribute("data-saving"); }
+        toast("판매 상태를 바꾸지 못했습니다");
+        return;
+      }
       state.admProducts = res.products || [];
       if (res.shop) applyShop(res.shop);
       renderAdminProducts();
