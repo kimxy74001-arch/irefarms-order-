@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이레팜스 관리자</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2312352a'/%3E%3Cellipse cx='50' cy='54' rx='26' ry='32' fill='%23f3e3bd'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  body{background:var(--cream)}
+  .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:1120px;margin:0 auto}
+  .topbar b{font-size:16px;color:var(--green-900);letter-spacing:-.03em;margin-right:auto}
+  .topbar a,.topbar button{border:1px solid rgba(18,53,42,.18);background:#fff;color:var(--green-800);border-radius:999px;padding:9px 15px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none}
+  .topbar .back{background:var(--green-800);color:#fff;border-color:var(--green-800)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <b>이레팜스 · 관리자</b>
+  <a class="back" href="./">손님 화면</a>
+  <button type="button" id="reopen">관리자 열기</button>
+</div>
+
+<div class="admin-wrap" id="adminWrap" data-open="1">
+  <div class="admin-box">
+    <div class="admin-top">
+      <b>🥚 이레팜스 관리자</b>
+      <span class="who" id="adminWho"></span>
+      <button type="button" id="adminClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="admin-body" id="adminBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+
+/* ============================================================
+   이레팜스 · 알보숑 — 자체 주문서 + 관리자 (공통 스크립트)
+   - window.APP_CONFIG 로 브랜드·가격·주소를 바꿔 두 페이지에서 같이 씁니다.
+   - 서버는 구글시트(Code.gs). Apps Script 안에서 열면 google.script.run,
+     GitHub Pages 처럼 밖에서 열면 /exec HTTP 주소로 보냅니다.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var CFG = window.APP_CONFIG || {};
+  /* 이 파일은 이레팜스·알보숑 두 페이지가 같이 씁니다.
+     관리자 화면은 지금 열려 있는 페이지(CH)의 가격·수령 방식만 다루고,
+     다른 채널 값은 화면에 보이지도, 저장할 때 덮어쓰지도 않습니다. */
+  var IS_ALBO = CFG.channel === "albosyong";
+  var CH = IS_ALBO ? "albosyong" : "irefarms";
+  var TEL = CFG.tel || "041-522-7974";
+  var TEL_HREF = "tel:" + TEL.replace(/[^0-9]/g, "");
+  var ADMIN_NAMES = CFG.adminNames || ["김수연", "전영수", "한주헌", "한호헌"];
+  /* 수령 방식 — 관리자 → 설정에서 켜 둔 것만 손님 화면에 보입니다. */
+  var MODE_ORDER = ["pickup", "delivery", "parcel"];
+  var DEFAULT_MODES = (CFG.defaultModes && CFG.defaultModes.length ? CFG.defaultModes : MODE_ORDER).slice();
+  /* 처음 열었을 때 고른 채로 보일 방법 (페이지별 기본값, 없으면 첫 탭) */
+  var DEFAULT_MODE = (CFG.defaultMode && DEFAULT_MODES.indexOf(CFG.defaultMode) >= 0)
+    ? CFG.defaultMode : (DEFAULT_MODES[0] || "pickup");
+  /* 상품별 상세페이지(이미지·핵심정보)는 build.py 가 window.APP_DETAIL 로 넣어 줍니다. */
+  var DETAIL = window.APP_DETAIL || { map: {}, sets: {} };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function won(n) {
+    var v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function digits(v) { return String(v == null ? "" : v).replace(/[^0-9]/g, ""); }
+  function num(v) { var n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtPhone(v) {
+    var d = digits(v).slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 8) return d.slice(0, 3) + "-" + d.slice(3);
+    if (d.length < 11) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.setAttribute("data-show", "1");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.removeAttribute("data-show"); }, 2600);
+  }
+
+  function copyText(text, okMsg) {
+    var done = function () { toast(okMsg || "복사했습니다"); };
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { toast("복사가 안 되면 화면의 내용을 길게 눌러 복사해 주세요"); }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  /* ── 서버 연결 ─────────────────────────────────────────────
+     shopData·lookupOrders 는 GET(?api=shop), 나머지는 POST(JSON) 로 보냅니다.
+     주소가 비어 있으면(로컬 미리보기) 내장 기본값으로 화면만 그립니다. */
+  var GET_ACTIONS = { shopData: "shop", lookupOrders: "lookup" };
+
+  function api(fn, arg, cb) {
+    cb = cb || function () {};
+    var gs = window.google && window.google.script && window.google.script.run;
+    if (gs) {
+      try {
+        gs.withSuccessHandler(function (r) { cb(null, r); })
+          .withFailureHandler(function (e) { cb(e || new Error("server")); })
+          [fn](arg);
+        return;
+      } catch (e) { cb(e || new Error("server")); return; }
+    }
+    var base = CFG.apiUrl || "";
+    if (!base) { cb(new Error("offline")); return; }
+    if (GET_ACTIONS[fn]) { httpGet(base, GET_ACTIONS[fn], arg || {}, cb); }
+    else { httpPost(base, fn, arg || {}, cb); }
+  }
+
+  function httpGet(base, action, arg, cb) {
+    var q = ["api=" + encodeURIComponent(action)];
+    q.push("channel=" + encodeURIComponent(CFG.channel || ""));
+    Object.keys(arg || {}).forEach(function (k) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(arg[k] == null ? "" : arg[k])); });
+    var url = base + (base.indexOf("?") >= 0 ? "&" : "?") + q.join("&") + "&_=" + Date.now();
+    fetch(url, { credentials: "omit" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { cb(null, d); })
+      .catch(function () { jsonp(base, q, cb); });
+  }
+
+  function jsonp(base, q, cb) {
+    var name = "__cb" + Math.random().toString(36).slice(2);
+    var s = document.createElement("script");
+    var timer = setTimeout(function () { fin(new Error("jsonp-timeout")); }, 12000);
+    function cleanup() { clearTimeout(timer); try { delete window[name]; } catch (e) { window[name] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    function fin(err, data) { cleanup(); cb(err, data); }
+    window[name] = function (d) { fin(null, d); };
+    s.onerror = function () { fin(new Error("jsonp-error")); };
+    s.src = base + (base.indexOf("?") >= 0 ? "&" : "?") + q.join("&") + "&callback=" + name + "&_=" + Date.now();
+    document.body.appendChild(s);
+  }
+
+  function httpPost(base, action, arg, cb) {
+    var body = { action: action };
+    Object.keys(arg || {}).forEach(function (k) { body[k] = arg[k]; });
+    fetch(base, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body),
+      credentials: "omit",
+      redirect: "follow"
+    }).then(function (r) { return r.json(); })
+      .then(function (d) { cb(null, d); })
+      .catch(function () { cb(new Error("network")); });
+  }
+
+  /* ── 상태 ── */
+  var state = {
+    mode: DEFAULT_MODE,
+    modes: DEFAULT_MODES.slice(),
+    gateName: "",
+    qty: {},
+    products: null,
+    source: "",
+    acc: CFG.defaultAccount || { bank: "카카오뱅크", number: "3333-29-3199485", holder: "전영수" },
+    pay: CFG.defaultPay || { text: "", url: "" },
+    islandFee: 5000,
+    lastOrder: null,
+    admin: { name: "", key: "" },
+    admTab: "orders",
+    admFilter: "전체",
+    admOrders: null,
+    admProducts: null,
+    admSettings: null,
+    admBrand: CFG.channel === "albosyong" ? "albosyong" : "irefarms",
+    editing: null,
+    otPick: {}
+  };
+
+  function fallbackProducts() {
+    var list = CFG.fallbackProducts || [];
+    var isAlbo = CFG.channel === "albosyong";
+    return list.map(function (p) {
+      var ire = normModes(p.ireModes && p.ireModes.length ? p.ireModes : MODE_ORDER);
+      var albo = normModes(p.alboModes && p.alboModes.length ? p.alboModes : MODE_ORDER);
+      if (!ire.length) ire = MODE_ORDER.slice();
+      if (!albo.length) albo = MODE_ORDER.slice();
+      var ch = normModes(p.modes && p.modes.length ? p.modes : (isAlbo ? albo : ire));
+      if (!ch.length) ch = (isAlbo ? albo : ire).slice();
+      return {
+        id: p.id, no: p.no, name: p.name, spec: p.spec, eggs: p.eggs || 0,
+        price: p.price, listPrice: p.listPrice || 0, sub: p.sub || "",
+        courier: p.courier || "로젠", jefee: p.jefee == null ? 5000 : p.jefee,
+        visible: p.visible || "노출 ON", desc: p.desc || "",
+        albosyongPrice: p.albosyongPrice || 0,
+        ireModes: ire, alboModes: albo, modes: ch
+      };
+    });
+  }
+
+  function products() { return state.products || fallbackProducts(); }
+  function findProduct(id) {
+    var list = products();
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return list[i];
+    return null;
+  }
+  function isVisible(p) { return String(p.visible || "노출 ON").indexOf("숨") < 0; }
+  function priceOf(p) { return num(p.price); }
+
+  /* 상품에 적힌 수령 방식. 없으면 빈 배열 — ‘정보 없음’은 지금처럼 다 보여 준다. */
+  function productModes(p) {
+    if (!p) return [];
+    if (Object.prototype.toString.call(p.modes) === "[object Array]" && p.modes.length) return normModes(p.modes);
+    var alt = CFG.channel === "albosyong" ? p.alboModes : p.ireModes;
+    if (Object.prototype.toString.call(alt) === "[object Array]" && alt.length) return normModes(alt);
+    return [];
+  }
+
+  /* 지금 고른 수령 방식에서 이 상품을 파는지 */
+  function isProductInMode(p, mode) {
+    var m = productModes(p);
+    if (!m.length) return true;
+    return m.indexOf(mode || state.mode) >= 0;
+  }
+
+  var MODE_SHORT = { pickup: "픽업", delivery: "배달", parcel: "택배" };
+  function modeShort(arr) {
+    var m = normModes(arr);
+    return m.length ? m.map(function (x) { return MODE_SHORT[x]; }).join("·") : "없음";
+  }
+
+  function lines() {
+    var out = [];
+    products().forEach(function (p) {
+      var q = state.qty[p.id] || 0;
+      if (q > 0 && isVisible(p) && isProductInMode(p, state.mode)) {
+        out.push({
+          id: p.id, no: p.no, name: p.name, spec: p.spec, eggs: p.eggs || 0,
+          qty: q, price: priceOf(p), total: priceOf(p) * q,
+          courier: p.courier || "", jefee: p.jefee == null ? state.islandFee : p.jefee
+        });
+      }
+    });
+    return out;
+  }
+  function subtotal() { var s = 0; lines().forEach(function (l) { s += l.total; }); return s; }
+
+  /* ── 제주·도서산간 (기존 택배 주문서와 같은 기준) ── */
+  var JEJU_ZONE = [63000, 63644];
+  var ISLAND_ZONES = [
+    [22386, 22388], [23004, 23010], [23100, 23116], [23124, 23136],
+    [31708, 31708], [32133, 32133], [33411, 33411], [40200, 40240],
+    [46768, 46771], [52570, 52571], [53031, 53033], [53089, 53104],
+    [54000, 54000], [56347, 56349], [57068, 57069], [58760, 58762],
+    [58800, 58810], [58816, 58818], [58826, 58826], [58828, 58866],
+    [58953, 58958], [59102, 59103], [59106, 59106], [59127, 59127],
+    [59129, 59129], [59137, 59166], [59650, 59650], [59766, 59766], [59781, 59790]
+  ];
+  var ISLAND_WORDS = ["울릉", "독도", "백령", "대청도", "소청도", "연평", "우도", "추자", "마라도", "가파도",
+    "홍도", "흑산", "거문도", "청산도", "보길도", "노화도", "금오도", "사량도", "비금도", "도초도", "증도",
+    "임자도", "장산도", "압해도", "대부도", "제부도", "풍도", "육도", "옹진군", "울릉군", "완도군", "신안군",
+    "북도면", "자월면", "덕적면", "추자면", "우도면", "욕지면", "사량면", "조도면", "위도면", "옥도면",
+    "안좌면", "비금면", "도초면", "하의면", "신의면", "흑산면"];
+
+  function islandKindOf(zone, text) {
+    var z = digits(zone);
+    if (z.length === 5) {
+      var n = parseInt(z, 10);
+      if (n >= JEJU_ZONE[0] && n <= JEJU_ZONE[1]) return "제주";
+      for (var i = 0; i < ISLAND_ZONES.length; i++) {
+        if (n >= ISLAND_ZONES[i][0] && n <= ISLAND_ZONES[i][1]) return "도서산간";
+      }
+    }
+    var s = String(text || "").replace(/\s/g, "");
+    if (!s) return "";
+    if (/제주|서귀포/.test(s)) return "제주";
+    for (var j = 0; j < ISLAND_WORDS.length; j++) if (s.indexOf(ISLAND_WORDS[j]) >= 0) return "도서산간";
+    return "";
+  }
+
+  function islandOn() { var el = $("f-island"); return !!(el && el.checked); }
+  function islandFeeNow() {
+    if (state.mode !== "parcel" || !islandOn()) return 0;
+    var f = 0;
+    lines().forEach(function (l) { var v = num(l.jefee); if (v > f) f = v; });
+    return f || state.islandFee;
+  }
+  function totalNow() { return subtotal() + islandFeeNow(); }
+
+  /* ── 배송 방식 ── */
+  var MODE_INFO = {
+    pickup: {
+      label: "매장 픽업",
+      note: function () { return "<b>천안 두정동 매장</b>에서 직접 받으시는 주문입니다. " + esc(CFG.storeName || "이레팜스") + " · " + esc(CFG.storeAddr || "") + " / 포장이 끝나면 문자로 알려드립니다."; }
+    },
+    delivery: {
+      label: "천안 배달",
+      note: function () { return "<b>천안 시내</b>는 직접 배달해 드립니다(두정·성정·백석·신방). 배달비는 없고, 천안 밖이면 <b>전국 택배</b>로 골라 주세요."; }
+    },
+    parcel: {
+      label: "전국 택배",
+      note: function () { return "<b>전국 택배</b>로 보내드립니다. 기본 배송비 무료, 제주·도서산간은 주소를 넣으면 자동으로 확인해 더해집니다."; }
+    }
+  };
+
+  /* 값(배열·"pickup,parcel" 글자)에서 아는 수령 방식만 뽑아 정해진 순서로 돌려준다. */
+  function normModes(list) {
+    var out = [];
+    for (var i = 0; i < MODE_ORDER.length; i++) {
+      if (list && list.indexOf(MODE_ORDER[i]) >= 0) out.push(MODE_ORDER[i]);
+    }
+    return out;
+  }
+  function modesFromText(v, dflt) {
+    var raw = String(v == null ? "" : v).toLowerCase();
+    var out = raw ? normModes(raw.split(/[,\s\/]+/)) : [];
+    return out.length ? out : normModes(dflt || DEFAULT_MODES);
+  }
+
+  /* 탭 줄에서 state.modes 에 없는 방법은 통째로 숨긴다(칸도 없앤다). */
+  function renderModeTabs() {
+    var tabs = document.querySelectorAll(".mode-tabs button[data-mode]");
+    var shown = 0;
+    for (var i = 0; i < tabs.length; i++) {
+      var m = tabs[i].getAttribute("data-mode");
+      var on = state.modes.indexOf(m) >= 0;
+      tabs[i].hidden = !on;
+      if (tabs[i].style) tabs[i].style.display = on ? "" : "none";
+      tabs[i].setAttribute("aria-hidden", on ? "false" : "true");
+      if (!on) tabs[i].setAttribute("aria-selected", "false");
+      else shown++;
+    }
+    /* 남은 탭 수만큼 칸을 만들어 하나만 남았을 때 그 탭이 가운데 넓게 놓이게 한다. */
+    var wrap = document.querySelector(".mode-tabs");
+    if (wrap && wrap.style && shown) wrap.style.gridTemplateColumns = "repeat(" + shown + ",1fr)";
+    return shown;
+  }
+
+  /* 서버가 준 목록을 반영하고, 지금 고른 방법이 빠졌으면 남은 첫 방법으로 넘긴다. */
+  function applyModes(list) {
+    var next = normModes(list);
+    if (!next.length) next = modesFromText("", DEFAULT_MODES);
+    if (!next.length) next = MODE_ORDER.slice();
+    state.modes = next;
+    renderModeTabs();
+    setMode(next.indexOf(state.mode) >= 0 ? state.mode : next[0]);
+  }
+
+  function setMode(mode) {
+    if (!MODE_INFO[mode] || state.modes.indexOf(mode) < 0) mode = state.modes[0] || "pickup";
+    state.mode = mode;
+    /* 새 수령 방식에서 팔지 않는 상품은 장바구니에서 뺀다 */
+    var dropped = [];
+    Object.keys(state.qty).forEach(function (id) {
+      var p = findProduct(id);
+      if (!p) return;
+      if (!isProductInMode(p, mode)) {
+        dropped.push((p.no ? p.no + "번 " : "") + p.name + " " + (p.spec || ""));
+        delete state.qty[id];
+      }
+    });
+    var tabs = document.querySelectorAll(".mode-tabs button");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-mode") === mode ? "true" : "false");
+    }
+    var note = $("modeNote");
+    if (note) note.innerHTML = MODE_INFO[mode].note();
+    document.body.setAttribute("data-ordermode", mode);
+    document.querySelectorAll("[data-for-mode]").forEach(function (el) {
+      el.hidden = el.getAttribute("data-for-mode").indexOf(mode) < 0;
+    });
+    var payCash = $("payVisit");
+    if (payCash) {
+      var wrap = payCash.closest(".pay-opt");
+      if (wrap) wrap.hidden = false;
+    }
+    renderList();
+    renderCart();
+    if (dropped.length) {
+      toast("받으실 방법을 바꾸면서 " + dropped.length + "개 상품을 주문에서 뺐습니다 (" +
+        dropped[0] + (dropped.length > 1 ? " 외 " + (dropped.length - 1) + "개" : "") + ")");
+    }
+  }
+
+  /* ── 상품 그리기 ── */
+  function renderList() {
+    var box = $("ordList");
+    if (!box) return;
+    var base = products().filter(isVisible);
+    /* 지금 고른 수령 방식에서 파는 상품만 보여 준다 */
+    var list = base.filter(function (p) { return isProductInMode(p, state.mode); });
+    if (!list.length) {
+      var lb = (MODE_INFO[state.mode] || MODE_INFO.parcel).label;
+      box.innerHTML = base.length
+        ? '<div class="ord-empty">지금은 <b>' + esc(lb) + '</b> 주문으로 살 수 있는 상품이 없습니다.<br>위에서 받으실 방법을 바꾸거나 전화로 문의해 주세요 ' + esc(TEL) + '</div>'
+        : '<div class="ord-empty">지금은 판매 중인 상품이 없습니다.<br>필요하시면 전화로 문의해 주세요 ' + esc(TEL) + '</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (p) {
+      var q = state.qty[p.id] || 0;
+      var pr = priceOf(p);
+      var lp = num(p.listPrice);
+      var sale = lp > pr;
+      return '<article class="prow" data-id="' + esc(p.id) + '" data-on="' + (q > 0 ? 1 : 0) + '" data-sold="0">' +
+        '<span class="badge-no' + (Number(p.no) === 2 ? " two" : "") + '">' + (Number(p.no) === 2 ? "2번" : (Number(p.no) === 1 ? "1번" : "계란")) + '</span>' +
+        '<button type="button" class="pinfo" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name + " " + (p.spec || "") + " 상세페이지 보기") + '">' +
+        '<span class="nm">' + esc(p.name) + ' ' + esc(p.spec || "") + '</span>' +
+        '<span class="sp">' + esc(p.sub || (p.courier ? p.courier + " 발송" : "")) + '</span>' +
+        '<span class="det">상세보기 ›</span></button>' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+        '<div class="pr">' + won(pr) + '원' + (sale ? '<span class="sale">SALE</span>' : '') + (sale ? '<del>' + won(lp) + '원</del>' : '') + '</div>' +
+        '<div class="qty"><button type="button" data-dec="' + esc(p.id) + '" aria-label="줄이기"' + (q ? "" : " disabled") + '>−</button>' +
+        '<span data-qty="' + esc(p.id) + '">' + q + '</span>' +
+        '<button type="button" data-inc="' + esc(p.id) + '" aria-label="늘리기">+</button></div>' +
+        '</div></article>';
+    }).join("");
+    if (state.source === "sheet" && base.length < fallbackProducts().length) {
+      box.innerHTML += '<div class="ord-empty" style="padding:14px 8px;font-size:12.5px">지금은 판매 중인 상품이 ' + base.length + '종입니다.<br>품절인 상품은 판매를 다시 켜면 보입니다.</div>';
+    }
+  }
+
+  function renderCart() {
+    renderDetailChips();
+    var box = $("ordCart");
+    if (!box) return;
+    var list = lines();
+    if (!list.length) {
+      box.innerHTML = '<div class="sum-card"><div class="lb">주문 내역</div><div class="amt" style="font-size:17px;margin:6px 0 2px">아직 고른 상품이 없어요</div>' +
+        '<p class="lines-note">위에서 수량을 고르면 여기에 합계가 나옵니다.</p></div>';
+      return;
+    }
+    var rows = list.map(function (l) {
+      return '<div><span>' + esc((l.no ? l.no + "번 " : "") + l.name + " " + (l.spec || "")) + ' × ' + l.qty + '</span><b>' + won(l.total) + '원</b></div>';
+    }).join("");
+    box.innerHTML = '<div class="sum-card">' +
+      '<div class="lb">' + esc(MODE_INFO[state.mode].label) + ' 주문</div>' +
+      '<div class="amt">' + won(totalNow()) + '<small>원</small></div>' +
+      '<dl>' + rows +
+      '<div style="border-top:1px solid rgba(255,255,255,.16);padding-top:6px;margin-top:2px"><span>상품 금액</span><b>' + won(subtotal()) + '원</b></div>' +
+      (islandFeeNow() ? '<div><span>제주·도서산간</span><b>' + won(islandFeeNow()) + '원</b></div>' : '<div><span>배송비</span><b>무료</b></div>') +
+      '</dl>' +
+      '<button type="button" class="go" id="btnGoForm">주문서 작성 →</button>' +
+      '<p class="lines-note">계좌이체 · 현장결제로 바로 주문할 수 있습니다.</p>' +
+      '</div>';
+  }
+
+  function step(id, delta) {
+    var p = findProduct(id);
+    if (!p || !isVisible(p)) return;
+    if (!isProductInMode(p, state.mode)) {
+      toast("지금 고르신 받으실 방법으로는 이 상품을 팔지 않습니다");
+      return;
+    }
+    var q = (state.qty[id] || 0) + delta;
+    if (q < 0) q = 0;
+    if (q > 99) q = 99;
+    if (q) state.qty[id] = q; else delete state.qty[id];
+    renderList(); renderCart();
+    if (DETAIL_OPEN_ID) renderDetailBar();
+    if (state.formOpen) renderFormSummary();
+  }
+
+  /* ── 상품 상세페이지 ─────────────────────────────────────────
+     상품 9종은 저마다 맞는 상세페이지 이미지 세트를 씁니다(APP_DETAIL.map).
+     모달 위쪽에는 지금 보고 있는 페이지(이레팜스/알보숑)의 실제 판매가와
+     규격·할인가·핵심정보(난각번호·사육환경·포장단위·택배사·보관안내)를,
+     아래쪽에는 그 상품의 상세페이지 이미지를 세로로 이어서 보여 줍니다. */
+  var DETAIL_OPEN_ID = "";
+
+  function detailSet(id) {
+    var map = DETAIL.map || {};
+    var sets = DETAIL.sets || {};
+    var key = map[String(id)];
+    if (!key) {
+      var p = findProduct(id);
+      key = p && Number(p.no) === 1 ? "p1" : "p2";
+    }
+    return sets[key] || null;
+  }
+
+  function openDetail(id) {
+    var p = findProduct(id);
+    if (!p) return;
+    var set = detailSet(id);
+    DETAIL_OPEN_ID = String(id);
+    if ($("dmBrand")) $("dmBrand").textContent = (CFG.brand || CFG.storeName || "이레팜스");
+    if ($("dmTitle")) $("dmTitle").textContent = p.name + " " + (p.spec || "");
+    renderDetailHead(p, set);
+    renderDetailBody(p, set);
+    renderDetailBar();
+    var modal = $("detailModal");
+    if (modal) modal.setAttribute("data-open", "1");
+    document.body.setAttribute("data-detail", "1");
+    if ($("dmClose") && $("dmClose").focus) $("dmClose").focus();
+  }
+
+  function closeDetail() {
+    var modal = $("detailModal");
+    if (modal) modal.removeAttribute("data-open");
+    document.body.removeAttribute("data-detail");
+    DETAIL_OPEN_ID = "";
+  }
+
+  function renderDetailHead(p, set) {
+    var box = $("dmPrice");
+    if (!box) return;
+    var pr = priceOf(p);
+    var lp = num(p.listPrice);
+    var off = lp > pr ? Math.round((lp - pr) / lp * 100) : 0;
+    var how = state.mode === "parcel" ? "전국 택배 · 무료배송" : (MODE_INFO[state.mode] || MODE_INFO.parcel).label;
+    box.innerHTML = '<b>' + won(pr) + '원</b>' +
+      (off ? '<del>' + won(lp) + '원</del><span class="dc">' + off + '% SALE</span>' : '') +
+      '<span class="sp">' + esc(how) + '</span>';
+    var info = $("dmInfo");
+    if (!info) return;
+    var rows = (set && set.info) ? set.info.slice() : [];
+    if (p.courier && p.courier !== "매장") rows.push({ k: "택배사", v: p.courier + " 택배 · 무료배송" });
+    info.innerHTML = rows.map(function (r) {
+      return '<div><span>' + esc(r.k) + '</span><b>' + esc(r.v) + '</b></div>';
+    }).join("");
+  }
+
+  function renderDetailBody(p, set) {
+    var box = $("dmBody");
+    if (!box) return;
+    var imgs = (set && set.imgs) || [];
+    if (!imgs.length) {
+      box.innerHTML = '<div class="dm-none">' + esc(p.name + " " + (p.spec || "")) + ' 상세페이지를 준비하고 있습니다.<br>궁금하신 점은 ' + esc(TEL) + ' 로 문의해 주세요.</div>';
+      return;
+    }
+    var alt = p.name + " " + (p.spec || "") + " 상세페이지";
+    box.innerHTML = imgs.map(function (im, i) {
+      return '<img class="dm-img" src="' + im.src + '" width="' + (im.w || 720) + '" height="' + im.h + '" alt="' + esc(alt + " " + (i + 1)) + '" loading="lazy" decoding="async">';
+    }).join("");
+    box.scrollTop = 0;
+  }
+
+  function renderDetailBar() {
+    var bar = $("dmBar");
+    var id = DETAIL_OPEN_ID;
+    if (!bar || !id) return;
+    var q = state.qty[id] || 0;
+    bar.innerHTML = '<div class="dm-qty"><button type="button" data-dm-dec="' + esc(id) + '"' + (q ? "" : " disabled") + ' aria-label="수량 줄이기">−</button>' +
+      '<span>' + q + '</span>' +
+      '<button type="button" data-dm-inc="' + esc(id) + '" aria-label="수량 늘리기">+</button></div>' +
+      '<button type="button" class="dm-add" data-dm-add="' + esc(id) + '">이 상품 담기 (+)</button>' +
+      (q ? '<button type="button" class="dm-go" data-dm-go="1">주문서 →</button>' : '');
+  }
+
+  function renderDetailChips() {
+    var box = $("ordDetailChips");
+    if (!box) return;
+    var list = lines();
+    if (!list.length) { box.innerHTML = ""; box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="ck-lb">담은 상품 상세보기</span>' + list.map(function (l) {
+      return '<button type="button" class="ck" data-detail="' + esc(l.id) + '">' +
+        esc((l.no ? l.no + "번 " : "") + l.name + " " + (l.spec || "")) + ' <b>' + l.qty + '</b></button>';
+    }).join("");
+  }
+
+  function onDetailClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b;
+    if ((b = t.closest("[data-dm-dec]"))) { step(b.getAttribute("data-dm-dec"), -1); return; }
+    if ((b = t.closest("[data-dm-inc]"))) { step(b.getAttribute("data-dm-inc"), 1); return; }
+    if ((b = t.closest("[data-dm-add]"))) {
+      step(b.getAttribute("data-dm-add"), 1);
+      toast("상품을 담았습니다 · 주문서에서 확인하세요");
+      return;
+    }
+    if (t.closest("[data-dm-go]")) { closeDetail(); openForm(); return; }
+    if (t === $("detailModal")) closeDetail();
+  }
+
+  /* ── 주문서 ── */
+  var state2 = { formOpen: false };
+  state.formOpen = false;
+
+  function fillDates() {
+    var d1 = $("f-date");
+    if (!d1 || d1.value) return;
+    var t = new Date();
+    var iso = t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate());
+    d1.value = iso;
+    d1.min = iso;
+    var max = new Date(t.getTime() + 14 * 86400000);
+    d1.max = max.getFullYear() + "-" + pad2(max.getMonth() + 1) + "-" + pad2(max.getDate());
+  }
+
+  function whenText() {
+    var d = $("f-date") ? $("f-date").value : "";
+    var t = $("f-time") ? $("f-time").value : "";
+    return [d, t].filter(Boolean).join(" ");
+  }
+
+  function openForm() {
+    if (!lines().length) { toast("상품을 1개 이상 골라 주세요"); return; }
+    state.formOpen = true;
+    var f = $("ordForm");
+    if (f) f.setAttribute("data-open", "1");
+    fillDates();
+    renderFormSummary();
+    var target = $("ordForm");
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderFormSummary() {
+    var box = $("ofSum");
+    if (!box) return;
+    var list = lines();
+    box.innerHTML = '<div><b>주문 내역</b></div>' + list.map(function (l) {
+      return '<div>' + esc((l.no ? l.no + "번 " : "") + l.name + " " + (l.spec || "")) + ' × ' + l.qty + ' — ' + won(l.total) + '원</div>';
+    }).join("") +
+      '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><b>합계 ' + won(totalNow()) + '원</b>' + (islandFeeNow() ? ' (도서산간 ' + won(islandFeeNow()) + '원 포함)' : '') + '</div>';
+    var accEl = $("ofAcc");
+    if (accEl) accEl.textContent = accountLine(state.acc);
+  }
+
+  function accountLine(a) {
+    a = a || state.acc || {};
+    if (!a.number) return "";
+    return (a.bank || "") + " " + a.number + (a.holder ? " (" + a.holder + ")" : "");
+  }
+  function accountText(amount) {
+    var a = state.acc || {};
+    return [a.bank, a.number, a.holder ? "(" + a.holder + ")" : "", amount ? won(amount) + "원" : ""].filter(Boolean).join(" ");
+  }
+
+  function payMethod() {
+    var el = document.querySelector('input[name="payMethod"]:checked');
+    return el ? el.value : "transfer";
+  }
+
+  function syncIslandBox() {
+    var box = $("islandBox"), txt = $("islandFeeTxt");
+    if (!box) return;
+    var addr = (($("f-addr") && $("f-addr").value) || "") + " " + (($("f-addr2") && $("f-addr2").value) || "");
+    var kind = islandKindOf($("f-zip") ? $("f-zip").value : "", addr);
+    if (kind) box.checked = true;
+    box.parentNode.setAttribute("data-on", box.checked ? "1" : "0");
+    if (txt) txt.textContent = won(islandFeeNow());
+    renderCart();
+    if (state.formOpen) renderFormSummary();
+  }
+
+  function setErr(id, msg) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    if (msg) el.setAttribute("data-show", "1"); else el.removeAttribute("data-show");
+  }
+
+  function validate() {
+    setErr("e-name", ""); setErr("e-phone", ""); setErr("e-addr", "");
+    var ok = true;
+    if ((($("f-name") || {}).value || "").trim().length < 2) { setErr("e-name", "성함을 넣어 주세요"); ok = false; }
+    if (digits((($("f-phone") || {}).value)).length < 9) { setErr("e-phone", "휴대폰 번호를 넣어 주세요"); ok = false; }
+    if (state.mode !== "pickup") {
+      if (!(($("f-addr") || {}).value || "").trim()) { setErr("e-addr", "주소를 넣어 주세요"); ok = false; }
+    }
+    if (!lines().length) { toast("상품을 1개 이상 골라 주세요"); ok = false; }
+    return ok;
+  }
+
+  function submitOrder() {
+    if (!validate()) { toast("입력하지 않은 칸을 확인해 주세요"); return; }
+    var btn = $("btnSubmit");
+    if (btn) { btn.disabled = true; btn.textContent = "보내는 중…"; }
+    var payload = {
+      channel: CFG.channel || "irefarms",
+      mode: state.mode,
+      name: (($("f-name") || {}).value || "").trim(),
+      phone: fmtPhone((($("f-phone") || {}).value)),
+      zip: digits((($("f-zip") || {}).value)).slice(0, 5),
+      addr1: state.mode === "pickup" ? (CFG.storeAddr || "") : (($("f-addr") || {}).value || "").trim(),
+      addr2: state.mode === "pickup" ? "매장 픽업" : (($("f-addr2") || {}).value || "").trim(),
+      when: whenText(),
+      memo: (($("f-memo") || {}).value || "").trim(),
+      pay: payMethod(),
+      island: islandOn() && state.mode === "parcel" ? (islandKindOf((($("f-zip") || {}).value), (($("f-addr") || {}).value)) || "제주·도서산간") : "",
+      ship: islandFeeNow(),
+      items: lines().map(function (l) { return { id: l.id, qty: l.qty }; })
+    };
+    api("submitOrder", payload, function (err, res) {
+      if (btn) { btn.disabled = false; btn.textContent = "주문 완료"; }
+      if (err || !res || !res.ok) {
+        var msg = (res && res.message) || "";
+        if (err && String(err.message || err).indexOf("offline") >= 0) msg = "지금은 주문서 연결 전입니다. 전화(" + TEL + ")로 주문해 주세요.";
+        toast(msg || "주문을 보내지 못했습니다. 잠시 후 다시 시도해 주세요");
+        return;
+      }
+      state.lastOrder = res.order;
+      state.qty = {};
+      renderList(); renderCart();
+      renderDone(res.order);
+      if (res.shop) applyShop(res.shop);
+    });
+  }
+
+  function orderTitle(o) {
+    return (o.items || []).map(function (it) {
+      return (it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "") + " × " + it.qty;
+    }).join(", ");
+  }
+
+  function renderDone(o) {
+    var box = $("ordDone");
+    if (!box) return;
+    box.setAttribute("data-open", "1");
+    $("doneNo").textContent = o.id;
+    $("doneAmt").textContent = won(o.amount) + "원";
+    var isPickup = o.mode === "pickup";
+    $("doneMsg").innerHTML = isPickup
+      ? "매장에서 받으실 상품을 준비하겠습니다.<br>포장이 끝나면 문자로 알려드립니다."
+      : (o.mode === "delivery" ? "천안 배달 주문으로 접수했습니다.<br>배달 전에 문자로 연락드립니다."
+        : "택배로 보내드릴 상품을 준비하겠습니다.<br>발송하면 송장을 문자로 알려드립니다.");
+    var pay = o.pay || "transfer";
+    var accBox = $("doneAcctBox");
+    if (pay === "visit") {
+      accBox.innerHTML = '<div class="lb">결제</div><div class="acc">현장 결제</div>' +
+        '<div class="note">' + (isPickup ? "매장에서 받으실 때 결제하시면 됩니다." : "받으실 때 기사님께 결제하시면 됩니다.") + '</div>';
+    } else {
+      accBox.innerHTML = '<div class="lb">입금 계좌 · 계좌이체</div>' +
+        '<div class="acc">' + esc(accountLine(state.acc)) + '</div>' +
+        '<div class="note">입금자명이 다르면 ' + esc(TEL) + '로 알려 주세요. 금액 ' + won(o.amount) + '원' +
+        (o.ship ? ' (상품 ' + won(o.subtotal || (o.amount - o.ship)) + '원 + 도서산간 ' + won(o.ship) + '원)' : '') + '</div>' +
+        '<button type="button" class="copy-btn" id="btnCopyAmount">금액까지 한 번에 복사</button>' +
+        '<button type="button" class="copy-btn ghost" id="btnCopyAcct">계좌번호만 복사</button>';
+    }
+    $("doneFine").innerHTML = '주문번호를 저장해 두시면 확인이 빠릅니다.<br>문의 ' + esc(TEL) +
+      ' · ' + esc(CFG.storeName || "이레팜스") + ' ' + esc(CFG.hours || "");
+    if ($("btnCopyAmount")) $("btnCopyAmount").onclick = function () { copyText(accountText(o.amount), "계좌와 금액을 복사했습니다"); };
+    if ($("btnCopyAcct")) $("btnCopyAcct").onclick = function () { copyText(accountText(0).replace(/\(\s*\)/, "").trim(), "계좌번호를 복사했습니다"); };
+    if ($("btnCopyOrder")) $("btnCopyOrder").onclick = function () { copyText(orderPlainText(o), "주문 내역을 복사했습니다"); };
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function orderPlainText(o) {
+    var L = [];
+    L.push("🥚 " + (CFG.brand || "이레팜스") + " 주문서");
+    L.push("주문번호 : " + o.id);
+    L.push("");
+    (o.items || []).forEach(function (it) {
+      L.push((it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "") + " × " + it.qty + "  " + won(it.total) + "원");
+    });
+    L.push("");
+    if (o.ship) L.push("도서산간 : " + won(o.ship) + "원");
+    L.push("합계 : " + won(o.amount) + "원");
+    if ((o.pay || "") !== "visit") L.push("입금 계좌 : " + accountLine(state.acc));
+    L.push("");
+    L.push("받는분 : " + o.name + " (" + o.phone + ")");
+    if (o.mode !== "pickup") L.push("주소 : " + [o.zip, o.addr1, o.addr2].filter(Boolean).join(" "));
+    L.push("받는 방법 : " + (MODE_INFO[o.mode] || MODE_INFO.parcel).label + (o.when ? " · " + o.when : ""));
+    if (o.memo) L.push("요청 : " + o.memo);
+    return L.join("\n");
+  }
+
+  function applyShop(d) {
+    if (!d || !d.ok) return;
+    if (Object.prototype.toString.call(d.products) === "[object Array]") {
+      state.products = d.products;
+      state.source = "sheet";
+    }
+    if (d.account && d.account.number) state.acc = d.account;
+    if (d.islandFee) state.islandFee = num(d.islandFee);
+    if (d.pay) state.pay = { text: d.pay.text || "", url: d.pay.url || "" };
+    /* 수령 방식: 서버(시트 설정)가 준 값이 있으면 그것만, 없으면 페이지 기본값 */
+    applyModes(Object.prototype.toString.call(d.modes) === "[object Array]" ? d.modes : null);
+    renderList(); renderCart();
+    if (state.admin.key) renderAdminAll();
+  }
+
+  function loadShop() {
+    api("shopData", { channel: CFG.channel || "irefarms" }, function (err, res) {
+      if (!err && res && res.ok) applyShop(res);
+    });
+  }
+
+  /* ── 관리자 ── */
+  var SESSION_KEY = "irefarms_admin_session_v2";
+
+  function openAdmin() {
+    var wrap = $("adminWrap");
+    if (!wrap) return;
+    wrap.setAttribute("data-open", "1");
+    var saved = readSession();
+    if (saved && saved.name && saved.key) {
+      state.admin = saved;
+      verifySession();
+    } else {
+      renderGate();
+    }
+  }
+  function closeAdmin() {
+    var wrap = $("adminWrap");
+    if (wrap) wrap.removeAttribute("data-open");
+  }
+  function readSession() {
+    try { var s = sessionStorage.getItem(SESSION_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function writeSession(v) {
+    try { if (v) sessionStorage.setItem(SESSION_KEY, JSON.stringify(v)); else sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function renderGate(msg) {
+    var body = $("adminBody");
+    var names = ADMIN_NAMES.map(function (n) {
+      return '<button type="button" data-admname="' + esc(n) + '" aria-pressed="false">' + esc(n) + '</button>';
+    }).join("");
+    /* 폰 브라우저가 관리자 비밀번호를 저장하도록 form + username/password 쌍을 둡니다.
+       (비밀번호 값은 코드에 넣지 않고, 브라우저 저장/자동완성에만 맡깁니다.) */
+    body.innerHTML = '<div class="gate">' +
+      '<h4>관리자 확인</h4>' +
+      '<p>이름을 고르고 관리자 비밀번호를 넣어 주세요.<br>상품·주문·설정을 바꿀 수 있습니다.</p>' +
+      '<form id="gateForm" autocomplete="on" action="javascript:void(0)">' +
+      '<input type="text" name="username" id="gateUser" autocomplete="username" value="' + esc(state.gateName || "이레팜스 관리자") + '" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" tabindex="-1" aria-hidden="true">' +
+      '<div class="names" id="gateNames">' + names + '</div>' +
+      '<input id="gatePin" name="password" type="password" inputmode="numeric" placeholder="관리자 비밀번호" autocomplete="current-password">' +
+      '<button type="submit" class="go" id="gateGo">들어가기</button>' +
+      '<div class="err" id="gateErr">' + esc(msg || "") + '</div>' +
+      '</form>' +
+      '</div>';
+    var form = $("gateForm");
+    if (form && form.addEventListener) form.addEventListener("submit", function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      gateSubmit();
+    });
+  }
+
+  function gateSubmit() {
+    var picked = state.gateName || "";
+    var pin = (($("gatePin") || {}).value || "").trim();
+    if (!picked) { if ($("gateErr")) $("gateErr").textContent = "이름을 먼저 골라 주세요"; return; }
+    if (!pin) { if ($("gateErr")) $("gateErr").textContent = "비밀번호를 넣어 주세요"; return; }
+    var btn = $("gateGo");
+    if (btn) { btn.disabled = true; btn.textContent = "확인 중…"; }
+    if ($("gateErr")) $("gateErr").textContent = "";
+    api("adminLogin", { key: pin, name: picked }, function (err, res) {
+      if (btn) { btn.disabled = false; btn.textContent = "들어가기"; }
+      if (err || !res || !res.ok) {
+        var off = err && String(err.message || err).indexOf("offline") >= 0;
+        if ($("gateErr")) $("gateErr").textContent = off ? "지금은 서버에 연결되지 않습니다. 배포 후 사용해 주세요."
+          : ((res && res.message) || "비밀번호가 맞지 않습니다");
+        return;
+      }
+      state.admin = { name: picked, key: pin };
+      writeSession(state.admin);
+      renderAdminShell();
+    });
+  }
+
+  function verifySession() {
+    api("adminLogin", { key: state.admin.key, name: state.admin.name }, function (err, res) {
+      if (err || !res || !res.ok) {
+        state.admin = { name: "", key: "" };
+        writeSession(null);
+        renderGate("다시 로그인해 주세요");
+        return;
+      }
+      renderAdminShell();
+    });
+  }
+
+  function renderAdminShell() {
+    var body = $("adminBody");
+    var who = $("adminWho");
+    if (who) who.textContent = state.admin.name + " 님";
+    body.innerHTML = '<div class="adm-tabs" id="admTabs">' +
+      ['orders:주문', 'products:상품', 'settings:설정', 'opentalk:오픈톡 문구'].map(function (x) {
+        var k = x.split(":")[0], t = x.split(":")[1];
+        return '<button type="button" data-tab="' + k + '" aria-selected="' + (state.admTab === k) + '">' + t + '</button>';
+      }).join("") + '</div><div id="admPane"></div>';
+    renderAdminAll();
+  }
+
+  function renderAdminAll() {
+    if (!state.admin.key || !$("admPane")) return;
+    var tabs = document.querySelectorAll("#admTabs button");
+    for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-tab") === state.admTab ? "true" : "false");
+    if (state.admTab === "orders") renderAdminOrders();
+    else if (state.admTab === "products") renderAdminProducts();
+    else if (state.admTab === "settings") renderAdminSettings();
+    else renderOpenTalk();
+  }
+
+  /* 관리자 호출에는 지금 페이지 채널도 함께 보냅니다 — 서버가 같은 채널의 shop(가격·수령 방식)을
+     돌려줘서 저장 직후 손님 화면이 다른 채널 값으로 바뀌지 않게 합니다. */
+  function admKey() { return { key: state.admin.key, name: state.admin.name, channel: CH }; }
+
+  function loadOrders(force) {
+    if (state.admOrders && !force) { renderAdminOrders(); return; }
+    $("admPane").innerHTML = '<div class="adm-empty">주문을 불러오는 중…</div>';
+    api("adminList", admKey(), function (err, res) {
+      if (err || !res || !res.ok) { $("admPane").innerHTML = '<div class="adm-empty">주문을 불러오지 못했습니다.<br>' + esc((res && res.message) || "") + '</div>'; return; }
+      state.admOrders = (res.orders || []).map(withMode);
+      renderAdminOrders();
+    });
+  }
+
+  /* 서버(시트)는 구분을 픽업/배달/택배 글자로 주므로 화면용 mode로 맞춘다 */
+  function withMode(o) {
+    if (o && !o.mode) {
+      var k = String(o.kind || "");
+      o.mode = k.indexOf("픽업") >= 0 ? "pickup" : (k.indexOf("배달") >= 0 ? "delivery" : "parcel");
+    }
+    return o;
+  }
+
+  function modeChip(mode) {
+    var m = mode || "parcel";
+    var cls = m === "parcel" ? "parcel" : (m === "delivery" ? "delivery" : "");
+    return '<span class="chip ' + cls + '">' + esc((MODE_INFO[m] || MODE_INFO.parcel).label) + '</span>';
+  }
+
+  function renderAdminOrders() {
+    if (!state.admOrders) { loadOrders(); return; }
+    var counts = { "전체": 0, "접수": 0, "준비": 0, "완료": 0, "취소": 0 };
+    state.admOrders.forEach(function (o) { counts["전체"]++; if (counts[o.status] != null) counts[o.status]++; });
+    var list = state.admOrders.filter(function (o) { return state.admFilter === "전체" || o.status === state.admFilter; });
+    var html = '<div class="adm-filters" id="admFilters">' +
+      ["전체", "접수", "준비", "완료", "취소"].map(function (k) {
+        return '<button type="button" data-f="' + k + '" aria-pressed="' + (state.admFilter === k) + '">' + k + ' ' + counts[k] + '</button>';
+      }).join("") +
+      '</div><div style="display:flex;gap:6px;margin-bottom:9px"><button type="button" class="btn-line" id="admReload" style="font-size:12px;padding:8px 12px">새로고침</button>' +
+      '<span style="font-size:11.5px;color:var(--muted);align-self:center">' + esc(state.admin.name) + ' 님으로 열람 중 · 최근 300건</span></div>';
+    html += list.length ? '<div class="adm-cards">' + list.map(orderCardHtml).join("") + '</div>' : '<div class="adm-empty">' + (state.admOrders.length ? "이 상태의 주문이 없습니다." : "아직 들어온 주문이 없습니다.") + '</div>';
+    $("admPane").innerHTML = html;
+  }
+
+  function deleteOrder(id) {
+    if (!confirm(id + " 주문을 지울까요? 되돌릴 수 없습니다.")) return;
+    api("adminDelete", Object.assign(admKey(), { id: id }), function (err, res) {
+      if (err || !res || !res.ok) { toast("지우지 못했습니다"); return; }
+      state.admOrders = (state.admOrders || []).filter(function (x) { return x.id !== id; });
+      renderAdminOrders(); toast("주문을 지웠습니다");
+    });
+  }
+
+  function findOrder(id) {
+    var out = null;
+    (state.admOrders || []).forEach(function (o) { if (o.id === id) out = o; });
+    return out;
+  }
+
+  function orderCardHtml(o) {
+    var items = (o.items || []).map(function (it) {
+      return esc((it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "")) + " × " + it.qty;
+    }).join(" / ");
+    var stCls = o.status === "취소" ? " cancel" : "";
+    return '<div class="acard">' +
+      '<div class="hd"><span class="nm">' + esc(o.name) + '</span><span class="ph"><a href="' + "tel:" + digits(o.phone) + '" style="color:inherit">' + esc(o.phone) + '</a></span>' +
+      modeChip(o.mode) + '<span class="chip' + stCls + '">' + esc(o.status) + '</span>' +
+      (o.channel && String(o.channel).indexOf("알보숑") >= 0 ? '<span class="chip delivery">알보숑</span>' : '') + '</div>' +
+      '<div class="ln mut">' + esc(o.id) + ' · ' + esc(o.at || '') + (o.when ? ' · 희망 ' + esc(o.when) : '') + '</div>' +
+      '<div class="ln">' + items + '</div>' +
+      (o.mode === "pickup" ? '' : '<div class="ln mut">' + esc([o.zip, o.addr1, o.addr2].filter(Boolean).join(" ")) + '</div>') +
+      (o.memo ? '<div class="ln mut">📝 ' + esc(o.memo) + '</div>' : '') +
+      '<div class="amt">' + won(o.amount) + '원' + (o.ship ? ' <span style="font-size:11px;color:var(--muted)">(도서산간 ' + won(o.ship) + ' 포함)</span>' : '') +
+      ' · ' + esc(o.pay === "visit" ? "현장결제" : "계좌이체") + '</div>' +
+      '<div class="btns">' +
+      ["접수", "준비", "완료", "취소"].map(function (s) {
+        return '<button type="button" data-st="' + s + '" data-oid="' + esc(o.id) + '" aria-pressed="' + (o.status === s) + '">' + s + '</button>';
+      }).join("") +
+      '<button type="button" data-copyorder="' + esc(o.id) + '">확인문 복사</button>' +
+      '<button type="button" class="del" data-del="' + esc(o.id) + '">삭제</button></div></div>';
+  }
+
+  function confirmText(o) {
+    var L = [];
+    L.push(o.name + "님, 주문 확인했습니다 🥚");
+    L.push("주문번호 " + o.id);
+    (o.items || []).forEach(function (it) {
+      L.push("· " + (it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "") + " × " + it.qty + " — " + won(it.total) + "원");
+    });
+    L.push("합계 " + won(o.amount) + "원");
+    if ((o.pay || "") !== "visit") L.push("입금 " + accountLine(state.acc));
+    L.push((MODE_INFO[o.mode] || MODE_INFO.parcel).label + " 주문으로 받았습니다." + (o.when ? " (" + o.when + ")" : ""));
+    L.push("문의 " + TEL);
+    return L.join("\n");
+  }
+
+  function setStatus(id, status) {
+    api("adminSetStatus", Object.assign(admKey(), { id: id, status: status }), function (err, res) {
+      if (err || !res || !res.ok) { toast("상태를 바꾸지 못했습니다"); return; }
+      var o = findOrder(id); if (o) o.status = status;
+      renderAdminOrders(); toast(id + " · " + status);
+    });
+  }
+
+  /* ── 관리자: 상품 ── */
+  function loadAdminProducts(force) {
+    if (state.admProducts && !force) { renderAdminProducts(); return; }
+    $("admPane").innerHTML = '<div class="adm-empty">상품을 불러오는 중…</div>';
+    api("adminProducts", admKey(), function (err, res) {
+      if (err || !res || !res.ok) { $("admPane").innerHTML = '<div class="adm-empty">상품을 불러오지 못했습니다.<br>' + esc((res && res.message) || "") + '</div>'; return; }
+      state.admProducts = res.products || [];
+      renderAdminProducts();
+    });
+  }
+
+  function priceFor(p, brand) {
+    if (brand === "albosyong") return num(p.albosyongPrice) || num(p.price);
+    return num(p.price);
+  }
+
+  /* ── 상품별 수령 방식 (상품 폼 체크박스 · 목록 배지) ── */
+  function productModeChecks(ch, on) {
+    return MODE_ORDER.map(function (m) {
+      return '<label><input type="checkbox" data-pmodech="' + ch + '" value="' + m + '"' +
+        (on.indexOf(m) >= 0 ? " checked" : "") + '> ' + esc(MODE_INFO[m].label) + '</label>';
+    }).join("");
+  }
+
+  /* 상품 폼에 채울 체크 상태 — 수정이면 저장된 값, 새 상품이면 기본값 */
+  function editingModes(p, ch) {
+    var def = MODE_ORDER.slice();
+    if (!p) return def.slice();
+    var src = ch === "albosyong" ? (p.alboModes) : (p.ireModes);
+    var out = normModes(src && src.length ? src : def);
+    return out.length ? out : def.slice();
+  }
+
+  function checkedProductModes(ch) {
+    var boxes = document.querySelectorAll('input[data-pmodech="' + ch + '"]');
+    var out = [];
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) out.push(boxes[i].value);
+    return normModes(out);
+  }
+
+  /* 카드 안 수령 방식 — 지금 페이지 채널 값만 다룹니다(다른 채널 값은 숨김). */
+  function cardModeArr(p) {
+    if (!p) return MODE_ORDER.slice();
+    var mine = IS_ALBO ? p.alboModes : p.ireModes;
+    var out = normModes(mine);
+    return out.length ? out : MODE_ORDER.slice();
+  }
+
+  /* 상품 카드 안 토글 필 3개 — 누르면 그 자리에서 시트에 저장됩니다. */
+  function cardModePillsHtml(p) {
+    var on = cardModeArr(p);
+    return '<div class="card-modes" role="group" aria-label="수령 방식 바로 바꾸기">' +
+      MODE_ORDER.map(function (m) {
+        var pressed = on.indexOf(m) >= 0;
+        return '<button type="button" class="card-mode" data-card-mode="' + m + '" data-pid="' + esc(p.id) + '"' +
+          ' aria-pressed="' + (pressed ? "true" : "false") + '"' +
+          ' aria-label="' + esc((p.name || "") + " " + (p.spec || "") + " · " + MODE_INFO[m].label) + '">' +
+          '<span class="dot" aria-hidden="true"></span>' + esc(MODE_INFO[m].label) + '</button>';
+      }).join("") + '</div>';
+  }
+
+  /* 카드의 토글 필 글자를 지금 상태로 맞춥니다(카드 하나만). */
+  function paintCardModes(card, modes) {
+    if (!card || !card.querySelectorAll) return;
+    var btns = card.querySelectorAll("button[data-card-mode]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = modes.indexOf(btns[i].getAttribute("data-card-mode")) >= 0;
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  /* 다른 필드·반대 채널 값은 저장된 값 그대로 실어 보냅니다(수령 방식만 바꿈). */
+  function cardModePayload(p, modes) {
+    var other = IS_ALBO ? normModes(p.ireModes) : normModes(p.alboModes);
+    return {
+      id: p.id, name: p.name, spec: p.spec || "", no: num(p.no), eggs: num(p.eggs),
+      price: num(p.price), albosyongPrice: num(p.albosyongPrice),
+      jefee: (p.jefee === undefined || p.jefee === null || p.jefee === "") ? 5000 : num(p.jefee),
+      courier: p.courier || "로젠",
+      sub: p.sub || p.desc || "", desc: p.desc || p.sub || "",
+      visible: isVisible(p) ? "노출 ON" : "숨김",
+      ireModes: IS_ALBO ? other : modes,
+      alboModes: IS_ALBO ? modes : other,
+      modes: modes
+    };
+  }
+
+  /* 위 폼의 체크박스 3개를 지금 상태에 맞춥니다. */
+  function syncFormModeChecks(modes) {
+    var boxes = document.querySelectorAll('input[data-pmodech="' + CH + '"]');
+    for (var i = 0; i < boxes.length; i++) boxes[i].checked = modes.indexOf(boxes[i].value) >= 0;
+  }
+
+  /* 카드에서 바로 켜고 끄기 — 0개가 되면 막고, 저장되면 그 자리에서 알려 줍니다.
+     서버(Apps Script) 응답이 느려도 연달아 누르는 변경이 사라지지 않게,
+     상품마다 마지막 상태를 기억해 두고 앞 요청이 끝나면 이어서 저장합니다. */
+  var CARDMODE_RUN = {};
+
+  function cardEl(pid) {
+    var btns = document.querySelectorAll("button[data-card-mode]");
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute("data-pid") === String(pid) && btns[i].closest) return btns[i].closest(".acard");
+    }
+    return null;
+  }
+
+  function saveCardModes(key, st, card) {
+    var p = null;
+    (state.admProducts || []).forEach(function (x) { if (String(x.id) === key) p = x; });
+    if (!p) { st.busy = false; return; }
+    st.busy = true;
+    if (card) card.setAttribute("data-saving", "1");
+    var want = st.current.slice();
+    api("adminProductSave", Object.assign(admKey(), { product: cardModePayload(p, want) }), function (err, res) {
+      if (err || !res || !res.ok) {
+        st.busy = false;
+        st.queued = null;
+        st.current = st.saved.slice();
+        var back = cardEl(key) || card;
+        if (back) back.removeAttribute("data-saving");
+        paintCardModes(back, st.current);
+        toast((res && res.message) || "저장하지 못했습니다");
+        return;
+      }
+      st.saved = want.slice();
+      /* 위 폼에 입력 중인 값은 건드리지 않게 이 카드만 다시 칠합니다. */
+      var saved = null;
+      if (Object.prototype.toString.call(res.products) === "[object Array]") {
+        state.admProducts = res.products;
+        (state.admProducts || []).forEach(function (x) { if (String(x.id) === key) saved = x; });
+      } else {
+        if (IS_ALBO) p.alboModes = want.slice(); else p.ireModes = want.slice();
+        p.modes = want.slice();
+        saved = p;
+      }
+      /* 이 상품을 수정하는 중이었다면 위 폼 체크도 같이 맞춥니다(그대로 저장해 덮어쓰지 않게). */
+      if (state.editing && String(state.editing.id) === key) {
+        if (saved) state.editing = Object.assign({}, state.editing, {
+          ireModes: (saved.ireModes || []).slice(), alboModes: (saved.alboModes || []).slice()
+        });
+        syncFormModeChecks(cardModeArr(state.editing));
+      }
+      if (res.shop && res.shop.ok && Object.prototype.toString.call(res.shop.products) === "[object Array]") {
+        state.products = res.shop.products;
+        state.source = "sheet";
+        renderList(); renderCart();
+      }
+      var el = cardEl(key) || card;
+      if (st.queued) {
+        /* 누르고 있는 사이에 또 바꿨으면 그 값으로 이어서 저장합니다. */
+        st.current = st.queued.slice();
+        st.queued = null;
+        saveCardModes(key, st, el);
+        return;
+      }
+      st.busy = false;
+      if (el) el.removeAttribute("data-saving");
+      paintCardModes(el, cardModeArr(saved || p));
+      toast("저장됐어요");
+    });
+  }
+
+  function toggleCardMode(pid, mode, btn) {
+    var p = null;
+    (state.admProducts || []).forEach(function (x) { if (String(x.id) === String(pid)) p = x; });
+    if (!p || !MODE_INFO[mode]) return;
+    var key = String(p.id);
+    var st = CARDMODE_RUN[key];
+    if (!st) {
+      st = CARDMODE_RUN[key] = { busy: false, queued: null, saved: cardModeArr(p), current: cardModeArr(p) };
+    }
+    var next = st.current.slice();
+    var at = next.indexOf(mode);
+    if (at >= 0) next.splice(at, 1); else next.push(mode);
+    if (!next.length) { toast("수령 방식을 1개 이상 남겨 주세요"); return; }
+    st.current = normModes(next);
+    var card = (btn && btn.closest) ? btn.closest(".acard") : cardEl(key);
+    /* 누르는 즉시 화면부터 바뀌게 하고, 실패하면 마지막 저장 상태로 되돌립니다. */
+    paintCardModes(card, st.current);
+    if (st.busy) { st.queued = st.current.slice(); return; }
+    saveCardModes(key, st, card);
+  }
+  function renderAdminProducts() {
+    if (!state.admProducts) { loadAdminProducts(); return; }
+    /* 목록을 새로 그릴 때는 카드 토글의 기억도 서버 값으로 다시 시작합니다(저장 중인 것은 놀둔다). */
+    Object.keys(CARDMODE_RUN).forEach(function (k) { if (!CARDMODE_RUN[k].busy) delete CARDMODE_RUN[k]; });
+    var list = state.admProducts;
+    /* 이 페이지 채널의 가격칸 하나만 둡니다. */
+    var priceField = IS_ALBO
+      ? '<div><label>알보숑 판매가(원)</label><input id="p-albo" type="tel" inputmode="numeric" placeholder="22000" value="' +
+        esc(state.editing ? (state.editing.albosyongPrice || "") : "") + '"></div>'
+      : '<div><label>이레팜스 가격(원)</label><input id="p-price" type="tel" inputmode="numeric" placeholder="24900" value="' +
+        esc(state.editing ? (state.editing.price || "") : "") + '"></div>';
+    var html = '<div class="adm-tools">' +
+      '<button type="button" id="admProdReload">새로고침</button></div>';
+    html += '<div class="pform" id="prodForm">' +
+      '<h4>' + (state.editing ? "✏️ 상품 수정 — " + esc(state.editing.name || "") : "➕ 새 상품 추가") + '</h4>' +
+      '<div class="g">' +
+      '<div><label>상품명</label><input id="p-name" type="text" placeholder="예) 방사유정란" value="' + esc(state.editing ? state.editing.name : "") + '"></div>' +
+      '<div><label>규격</label><input id="p-spec" type="text" placeholder="예) 40구" value="' + esc(state.editing ? state.editing.spec : "") + '"></div>' +
+      '<div><label>번호(1번/2번)</label><select id="p-no"><option value="1"' + (state.editing && Number(state.editing.no) === 2 ? "" : " selected") + '>1번</option><option value="2"' + (state.editing && Number(state.editing.no) === 2 ? " selected" : "") + '>2번</option><option value="0"' + (state.editing && !Number(state.editing.no) ? " selected" : "") + '>구분없음</option></select></div>' +
+      '<div><label>알(구)</label><input id="p-eggs" type="tel" inputmode="numeric" placeholder="40" value="' + esc(state.editing ? (state.editing.eggs || "") : "") + '"></div>' +
+      priceField +
+      '<div><label>제주·도서 추가비(원)</label><input id="p-fee" type="tel" inputmode="numeric" placeholder="5000" value="' + esc(state.editing ? (state.editing.jefee == null ? 5000 : state.editing.jefee) : 5000) + '"></div>' +
+      '<div><label>택배사</label><select id="p-courier"><option value="로젠"' + (state.editing && /로젠/.test(state.editing.courier || "") ? " selected" : "") + '>로젠</option><option value="우체국"' + (state.editing && /우체국/.test(state.editing.courier || "") ? " selected" : "") + '>우체국</option><option value="매장"' + (state.editing && /매장/.test(state.editing.courier || "") ? " selected" : "") + '>매장(택배 없음)</option></select></div>' +
+      '<div class="full"><label>짧은 설명</label><input id="p-desc" type="text" placeholder="예) 20구×2판 · 무료배송" value="' + esc(state.editing ? (state.editing.sub || state.editing.desc || "") : "") + '"></div>' +
+      '<div class="full"><label>수령 방식 — ' + (IS_ALBO ? "알보숑 (albosyong.html)" : "이레팜스 (index.html)") + '</label><div class="mode-chk">' +
+        productModeChecks(CH, editingModes(state.editing, CH)) + '</div></div>' +
+      '</div>' +
+      '<div class="row"><button type="button" class="save" id="btnProdSave">' + (state.editing ? "수정 저장" : "추가하기") + '</button>' +
+      (state.editing ? '<button type="button" class="cancel" id="btnProdCancel">수정 취소</button>' : '') + '</div></div>';
+
+    html += list.length ? list.map(function (p) {
+      var on = isVisible(p);
+      var pr = priceFor(p, CH);
+      return '<div class="acard">' +
+        '<div class="hd"><span class="nm">' + esc(p.name) + ' ' + esc(p.spec || "") + '</span>' +
+        '<span class="chip' + (on ? "" : " cancel") + '">' + (on ? "판매중" : "품절·숨김") + '</span>' +
+        (Number(p.no) ? '<span class="chip">' + (Number(p.no) === 2 ? "2번" : "1번") + '</span>' : '') + '</div>' +
+        '<div class="ln"><b>' + won(pr) + '원</b> · ' + esc(p.courier || "로젠") + '</div>' +
+        '<div class="mode-badges">' + cardModePillsHtml(p) + '</div>' +
+        '<div class="ln mut">' + esc(p.id) + (p.sub || p.desc ? ' · ' + esc(p.sub || p.desc) : '') + '</div>' +
+        '<div class="btns">' +
+        '<button type="button" class="psw" data-toggle="' + esc(p.id) + '" data-on="' + (on ? 1 : 0) + '"><span class="knob"></span>' + (on ? "판매중" : "품절") + '</button>' +
+        '<button type="button" data-edit="' + esc(p.id) + '">수정</button>' +
+        '<button type="button" class="del" data-pdel="' + esc(p.id) + '">삭제</button></div></div>';
+    }).join("") : '<div class="adm-empty">등록된 상품이 없습니다.</div>';
+
+    $("admPane").innerHTML = html;
+  }
+
+  function deleteProduct(pid) {
+    var p2 = null;
+    (state.admProducts || []).forEach(function (p) { if (String(p.id) === String(pid)) p2 = p; });
+    if (!confirm("'" + (p2 ? p2.name + " " + (p2.spec || "") : pid) + "' 상품을 지울까요?\n되돌릴 수 없습니다.")) return;
+    api("adminProductDelete", Object.assign(admKey(), { id: pid }), function (err, res) {
+      if (err || !res || !res.ok) { toast("지우지 못했습니다"); return; }
+      state.admProducts = res.products || [];
+      if (state.editing && String(state.editing.id) === String(pid)) state.editing = null;
+      if (res.shop) applyShop(res.shop);
+      renderAdminProducts(); toast("상품을 지웠습니다");
+    });
+  }
+
+  /* 관리자 화면 클릭은 여기서 한 번에 받습니다(다시 그릴 때마다 리스너가 쌓이지 않게). */
+  function onAdminClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b;
+    if ((b = t.closest("#gateNames button[data-admname]"))) {
+      state.gateName = b.getAttribute("data-admname");
+      document.querySelectorAll("#gateNames button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      if ($("gateUser")) $("gateUser").value = state.gateName || "이레팜스 관리자";
+      return;
+    }
+    /* #gateGo 는 type=submit 이라 form submit 핸들러에서 한 번만 처리합니다. */
+    if ((b = t.closest("#admTabs button[data-tab]"))) { state.admTab = b.getAttribute("data-tab"); state.editing = null; renderAdminAll(); return; }
+    if ((b = t.closest("#admFilters button[data-f]"))) { state.admFilter = b.getAttribute("data-f"); renderAdminOrders(); return; }
+    if (t.closest("#admReload")) { state.admOrders = null; loadOrders(); return; }
+    if ((b = t.closest("button[data-st]"))) { setStatus(b.getAttribute("data-oid"), b.getAttribute("data-st")); return; }
+    if ((b = t.closest("button[data-copyorder]"))) {
+      var o = findOrder(b.getAttribute("data-copyorder"));
+      if (o) copyText(confirmText(o), "주문 확인 문구를 복사했습니다");
+      return;
+    }
+    if ((b = t.closest("button[data-del]"))) { deleteOrder(b.getAttribute("data-del")); return; }
+    if (t.closest("#admProdReload")) { state.admProducts = null; loadAdminProducts(); return; }
+    if ((b = t.closest("button[data-card-mode]"))) {
+      toggleCardMode(b.getAttribute("data-pid"), b.getAttribute("data-card-mode"), b);
+      return;
+    }
+    if ((b = t.closest("button[data-toggle]"))) { toggleProduct(b.getAttribute("data-toggle")); return; }
+    if ((b = t.closest("button[data-edit]"))) {
+      var id = b.getAttribute("data-edit");
+      (state.admProducts || []).forEach(function (p) { if (String(p.id) === String(id)) state.editing = p; });
+      renderAdminProducts(); return;
+    }
+    if ((b = t.closest("button[data-pdel]"))) { deleteProduct(b.getAttribute("data-pdel")); return; }
+    if (t.closest("#btnProdSave")) { saveProduct(); return; }
+    if (t.closest("#btnProdCancel")) { state.editing = null; renderAdminProducts(); return; }
+    if (t.closest("#btnSetSave")) { saveSettings(); return; }
+    if (t.closest("#otMake")) { if ($("otText")) $("otText").value = openTalkText(); return; }
+    if (t.closest("#otCopy")) {
+      var ta = $("otText"); if (!ta) return;
+      if (!ta.value) ta.value = openTalkText();
+      if (!ta.value) { toast("상품을 먼저 골라 주세요"); return; }
+      copyText(ta.value, "판매문구를 복사했습니다");
+      return;
+    }
+  }
+
+  function onAdminChange(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.closest("#otPick")) {
+      state.otPick = {};
+      document.querySelectorAll("#otPick input:checked").forEach(function (i) { state.otPick[i.value] = 1; });
+      if ($("otText")) $("otText").value = "";
+    }
+  }
+
+  function onAdminKeydown(e) {
+    /* 엔터는 form submit 으로 한 번만 들어가게 합니다(중복 요청 방지). */
+    if (e.key === "Enter" && e.target && e.target.id === "gatePin") { e.preventDefault(); gateSubmit(); }
+  }
+
+  function saveProduct() {
+    var name = (($("p-name").value || "")).trim();
+    if (name.length < 2) { toast("상품명을 넣어 주세요"); $("p-name").focus(); return; }
+    /* 이 페이지 채널의 가격·수령 방식만 고칩니다.
+       다른 채널의 가격(alboPrice/price)과 수령 방식은 기존 값 그대로 보냅니다. */
+    var priceEl = $(IS_ALBO ? "p-albo" : "p-price");
+    var price = num(priceEl ? priceEl.value : 0);
+    if (!(price > 0)) {
+      toast(IS_ALBO ? "알보숑 판매가를 숫자로 넣어 주세요" : "이레팜스 가격을 숫자로 넣어 주세요");
+      if (priceEl) priceEl.focus();
+      return;
+    }
+    var myModes = checkedProductModes(CH);
+    if (!myModes.length) {
+      toast((IS_ALBO ? "알보숑" : "이레팜스") + " 수령 방식을 1개 이상 체크해 주세요");
+      return;
+    }
+    var editing = state.editing;
+    var keepIre = editing ? normModes(editing.ireModes) : MODE_ORDER.slice();
+    var keepAlbo = editing ? normModes(editing.alboModes) : MODE_ORDER.slice();
+    var product = {
+      id: editing ? editing.id : "",
+      name: name,
+      spec: (($("p-spec").value || "")).trim(),
+      no: num($("p-no").value),
+      eggs: num($("p-eggs").value),
+      /* 안 보이는 채널 가격은 수정이면 그대로, 새 상품이면 이 가격으로 채워 둔다 */
+      price: IS_ALBO ? (editing ? num(editing.price) : price) : price,
+      albosyongPrice: IS_ALBO ? price : (editing ? num(editing.albosyongPrice) : price),
+      jefee: num($("p-fee").value),
+      courier: $("p-courier").value,
+      sub: (($("p-desc").value || "")).trim(),
+      desc: (($("p-desc").value || "")).trim(),
+      ireModes: IS_ALBO ? keepIre : myModes,
+      alboModes: IS_ALBO ? myModes : keepAlbo,
+      modes: myModes,
+      visible: editing ? (isVisible(editing) ? "노출 ON" : "숨김") : "노출 ON"
+    };
+    var btn = $("btnProdSave");
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
+    api("adminProductSave", Object.assign(admKey(), { product: product }), function (err, res) {
+      if (btn) { btn.disabled = false; btn.textContent = "저장"; }
+      if (err || !res || !res.ok) { toast((res && res.message) || "상품을 저장하지 못했습니다"); return; }
+      state.admProducts = res.products || [];
+      state.editing = null;
+      if (res.shop) applyShop(res.shop);
+      renderAdminProducts();
+      toast("상품을 저장했습니다 · 손님 화면에 반영");
+    });
+  }
+
+  var TOGGLING = {};
+  function toggleProduct(id) {
+    if (TOGGLING[id]) return;
+    TOGGLING[id] = true;
+    api("adminProductToggle", Object.assign(admKey(), { id: id }), function (err, res) {
+      TOGGLING[id] = false;
+      if (err || !res || !res.ok) { toast("판매 상태를 바꾸지 못했습니다"); return; }
+      state.admProducts = res.products || [];
+      if (res.shop) applyShop(res.shop);
+      renderAdminProducts();
+      var p = null;
+      (state.admProducts || []).forEach(function (x) { if (String(x.id) === String(id)) p = x; });
+      toast(p ? (isVisible(p) ? "판매중으로 바꿨습니다" : "품절로 숨겼습니다") : "바꿨습니다");
+    });
+  }
+
+  /* ── 관리자: 설정 ── */
+  function loadAdminSettings(force) {
+    if (state.admSettings && !force) { renderAdminSettings(); return; }
+    $("admPane").innerHTML = '<div class="adm-empty">설정을 불러오는 중…</div>';
+    api("adminSettings", admKey(), function (err, res) {
+      if (err || !res || !res.ok) { $("admPane").innerHTML = '<div class="adm-empty">설정을 불러오지 못했습니다.<br>' + esc((res && res.message) || "") + '</div>'; return; }
+      state.admSettings = res.settings || {};
+      renderAdminSettings();
+    });
+  }
+
+  /* 수령 방식 체크박스 한 벌 (관리자 설정용) */
+  function modeChecks(ch, on) {
+    return MODE_ORDER.map(function (m) {
+      return '<label><input type="checkbox" data-modech="' + ch + '" value="' + m + '"' +
+        (on.indexOf(m) >= 0 ? ' checked' : '') + '> ' + esc(MODE_INFO[m].label) + '</label>';
+    }).join("");
+  }
+
+  /* 관리자 화면에서 채널별로 지금 체크된 수령 방식 */
+  function checkedModes(ch) {
+    var boxes = document.querySelectorAll('input[data-modech="' + ch + '"]');
+    var out = [];
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) out.push(boxes[i].value);
+    return normModes(out);
+  }
+
+  function renderAdminSettings() {
+    if (!state.admSettings) { loadAdminSettings(); return; }
+    var s = state.admSettings;
+    /* 이 페이지 채널의 수령 방식만 보여 주고, 저장할 때도 이 채널 값만 보냅니다. */
+    var myModes = modesFromText(s[IS_ALBO ? "알보숑_수령방식" : "이레팜스_수령방식"], ["pickup", "delivery", "parcel"]);
+    $("admPane").innerHTML = '<div class="pform"><h4>🚚 수령 방식 — 손님 화면에 보일 방법</h4>' +
+      '<div class="g">' +
+      '<div class="full"><label>' + (IS_ALBO ? "알보숑 (albosyong.html)" : "이레팜스 (index.html)") + '</label><div class="mode-chk">' + modeChecks(CH, myModes) + '</div></div>' +
+      '</div>' +
+      '<p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:10px">체크한 방법만 주문서 위 탭에 보입니다. 체크를 풀면 손님 화면에서 숨겨지고, 그 방법으로 골라 둔 손님은 남은 방법으로 자동 전환됩니다.<br>이 페이지 채널은 <b>1개 이상</b>은 체크해야 하며, 아래 <b>설정 저장</b> 버튼으로 한 번에 저장됩니다.</p></div>' +
+      '<div class="pform"><h4>💰 입금 계좌 (손님 안내)</h4><div class="g">' +
+      '<div><label>은행</label><input id="s-bank" type="text" value="' + esc(s["입금은행"] || "") + '" placeholder="카카오뱅크"></div>' +
+      '<div><label>예금주</label><input id="s-holder" type="text" value="' + esc(s["예금주"] || "") + '" placeholder="전영수"></div>' +
+      '<div class="full"><label>계좌번호</label><input id="s-number" type="text" value="' + esc(s["입금계좌"] || "") + '" placeholder="3333-29-3199485"></div>' +
+      '<div><label>기본 제주·도서 추가비</label><input id="s-fee" type="tel" value="' + esc(s["기본추가배송비"] || "5000") + '"></div>' +
+      '<div><label>관리자 비밀번호 변경</label><input id="s-pin" type="text" value="" placeholder="바꿀 때만 입력"></div>' +
+      '<div class="full"><label>카드결제 배너 문구</label><input id="s-pay-text" type="text" value="' + esc(s["pay_text"] || "") + '"></div>' +
+      '<div class="full"><label>카드결제 링크(비우면 배너 숨김)</label><input id="s-pay-url" type="url" value="' + esc(s["pay_url"] || "") + '"></div>' +
+      '</div><div class="row"><button type="button" class="save" id="btnSetSave">설정 저장</button></div></div>' +
+      '<p style="font-size:11.5px;color:var(--muted);line-height:1.7">계좌·배송비·수령 방식·카드결제 링크를 바꾸면 손님 화면에 바로 반영됩니다.<br>토스페이먼츠 계약이 끝나면 카드결제 링크에 결제 페이지 주소를 넣어 주세요.</p>';
+    $("btnSetSave").onclick = null;
+  }
+
+  function saveSettings() {
+    var myModes = checkedModes(CH);
+    if (!myModes.length) {
+      toast((IS_ALBO ? "알보숑" : "이레팜스") + " 수령 방식을 1개 이상 체크해 주세요");
+      return;
+    }
+    var payload = {
+      "입금은행": ($("s-bank").value || "").trim(),
+      "입금계좌": ($("s-number").value || "").trim(),
+      "예금주": ($("s-holder").value || "").trim(),
+      "기본추가배송비": digits($("s-fee").value),
+      "pay_text": ($("s-pay-text").value || "").trim(),
+      "pay_url": ($("s-pay-url").value || "").trim()
+    };
+    /* 다른 채널의 수령 방식 키는 아예 보내지 않습니다 → 서버가 기존 값을 그대로 둡니다. */
+    payload[IS_ALBO ? "알보숑_수령방식" : "이레팜스_수령방식"] = myModes.join(",");
+    var pin = (($("s-pin") || {}).value || "").trim();
+    if (pin) payload["관리자키"] = pin;
+    var btn = $("btnSetSave");
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
+    api("adminSaveSettings", Object.assign(admKey(), { settings: payload }), function (err, res) {
+      if (btn) { btn.disabled = false; btn.textContent = "설정 저장"; }
+      if (err || !res || !res.ok) { toast((res && res.message) || "저장하지 못했습니다"); return; }
+      state.admSettings = res.settings || {};
+      if (pin && res.key) { state.admin.key = String(res.key); writeSession(state.admin); }
+      if (res.shop) applyShop(res.shop);
+      renderModeTabs();
+      renderAdminSettings();
+      toast("설정을 저장했습니다 · 손님 화면에 반영");
+    });
+  }
+
+  /* ── 관리자: 오픈톡 판매문구 ── */
+  function renderOpenTalk() {
+    var list = state.admProducts || [];
+    if (!list.length) {
+      $("admPane").innerHTML = '<div class="adm-empty">상품을 먼저 불러와 주세요.</div>';
+      api("adminProducts", admKey(), function (err, res) {
+        if (!err && res && res.ok) { state.admProducts = res.products || []; renderOpenTalk(); }
+      });
+      return;
+    }
+    var brand = state.admBrand;
+    $("admPane").innerHTML = '<div class="opentalk">' +
+      '<p class="hint">홍보할 상품을 고르면 오픈카톡에 바로 붙일 수 있는 판매문구를 만듭니다. 가격은 저장된 시트 값을 씁니다.</p>' +
+      '<div class="pick" id="otPick">' + list.map(function (p) {
+        var pr = priceFor(p, brand);
+        return '<label><input type="checkbox" value="' + esc(p.id) + '"' + (state.otPick[p.id] ? " checked" : "") + '> ' +
+          esc(p.name + " " + (p.spec || "")) + ' <b>' + won(pr) + '원</b></label>';
+      }).join("") + '</div>' +
+      '<textarea id="otText" readonly></textarea>' +
+      '<div class="row"><button type="button" class="re" id="otMake">문구 만들기</button><button type="button" class="cp" id="otCopy">복사하기</button></div>' +
+      '</div>';
+    document.querySelectorAll("#otPick input:checked").forEach(function (i) { state.otPick[i.value] = 1; });
+  }
+
+  function openTalkText() {
+    var brand = state.admBrand;
+    var picked = (state.admProducts || []).filter(function (p) { return state.otPick[p.id] && isVisible(p); });
+    if (!picked.length) return "";
+    var title = brand === "albosyong" ? "🥚 알보숑 세일" : "🥚 이레팜스 유정란";
+    var L = [];
+    L.push(title);
+    L.push("");
+    picked.forEach(function (p) {
+      var pr = priceFor(p, brand);
+      var lp = num(p.listPrice);
+      if (!lp && brand === "albosyong" && num(p.price) > pr) lp = num(p.price);
+      L.push("· " + (p.name || "") + " " + (p.spec || "") + " — " + won(pr) + "원" + (lp > pr ? " (정가 " + won(lp) + "원)" : ""));
+    });
+    L.push("");
+    L.push("🚚 전국 택배 무료배송 / 천안은 매장 픽업·직배달");
+    L.push("💳 계좌이체 " + accountLine(state.acc));
+    if (state.pay && state.pay.url) L.push("💳 카드결제 " + state.pay.url);
+    L.push("📞 " + TEL);
+    L.push("👉 주문 " + (location.origin + location.pathname).replace(/index\.html$/, ""));
+    return L.join("\n");
+  }
+
+  /* ── 시작 ── */
+  function bind() {
+    var tabs = document.querySelectorAll(".mode-tabs button");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function () { setMode(this.getAttribute("data-mode")); });
+    }
+    var list = $("ordList");
+    if (list) list.addEventListener("click", function (e) {
+      var det = e.target.closest("[data-detail]");
+      if (det) { openDetail(det.getAttribute("data-detail")); return; }
+      var inc = e.target.closest("button[data-inc]");
+      if (inc) { step(inc.getAttribute("data-inc"), 1); return; }
+      var dec = e.target.closest("button[data-dec]");
+      if (dec) { step(dec.getAttribute("data-dec"), -1); }
+    });
+    var chips = $("ordDetailChips");
+    if (chips) chips.addEventListener("click", function (e) {
+      var det = e.target.closest("[data-detail]");
+      if (det) openDetail(det.getAttribute("data-detail"));
+    });
+    if ($("detailModal")) $("detailModal").addEventListener("click", onDetailClick);
+    if ($("dmClose")) $("dmClose").onclick = closeDetail;
+    var cart = $("ordCart");
+    if (cart) cart.addEventListener("click", function (e) {
+      if (e.target.closest("#btnGoForm")) openForm();
+    });
+    var form = $("ordForm");
+    if (form) {
+      form.addEventListener("input", function () { renderFormSummary(); });
+      form.addEventListener("change", function (e) {
+        if (e.target && e.target.id === "f-island") { syncIslandBox(); }
+        if (e.target && e.target.name === "payMethod") {
+          document.querySelectorAll(".pay-opt").forEach(function (el) {
+            var inp = el.querySelector("input");
+            el.setAttribute("data-on", inp && inp.checked ? "1" : "0");
+          });
+          renderFormSummary();
+        }
+        renderFormSummary();
+      });
+    }
+    if ($("btnSubmit")) $("btnSubmit").onclick = submitOrder;
+    if ($("btnFormBack")) $("btnFormBack").onclick = function () {
+      var f = $("ordForm"); if (f) f.removeAttribute("data-open");
+      state.formOpen = false;
+      var sec = $("order"); if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    /* 관리자 진입: 상단 헤더 버튼(#adminTop) + 옛 하단 버튼(#adminFab) + #admin 해시 */
+    ["adminTop", "adminFab"].forEach(function (id) {
+      var b = $(id);
+      if (b) b.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); openAdmin(); };
+    });
+    if (location.hash === "#admin") openAdmin();
+    if (window.addEventListener) window.addEventListener("hashchange", function () {
+      if (location.hash === "#admin") openAdmin();
+    });
+    if ($("adminClose")) $("adminClose").onclick = closeAdmin;
+    if ($("adminWrap")) $("adminWrap").addEventListener("click", function (e) { if (e.target === $("adminWrap")) closeAdmin(); });
+    if ($("adminBody")) {
+      $("adminBody").addEventListener("click", onAdminClick);
+      $("adminBody").addEventListener("change", onAdminChange);
+      $("adminBody").addEventListener("keydown", onAdminKeydown);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (DETAIL_OPEN_ID) { closeDetail(); return; }
+      closeAdmin();
+    });
+    var addrBtn = $("f-addr-find");
+    if (addrBtn) addrBtn.onclick = openPostcode;
+    if ($("addrClose")) $("addrClose").onclick = closePostcode;
+    if ($("addrModal")) $("addrModal").addEventListener("click", function (e) { if (e.target === $("addrModal")) closePostcode(); });
+    renderModeTabs();
+    setMode(state.mode);
+    renderList();
+    loadShop();
+  }
+
+  function closePostcode() {
+    var modal = $("addrModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  /* 주소 검색: 카카오(다음) 우편번호를 불러오고, 안 되면 직접 입력 */
+  function openPostcode() {
+    var done = function () {
+      try {
+        new window.daum.Postcode({
+          oncomplete: function (d) {
+            if ($("f-zip")) $("f-zip").value = d.zonecode || "";
+            if ($("f-addr")) $("f-addr").value = d.roadAddress || d.jibunAddress || "";
+            if ($("f-addr2")) $("f-addr2").focus();
+            syncIslandBox();
+          },
+          width: "100%", height: "100%",
+          maxSuggestItems: 5
+        }).embed($("addrEmbed") || document.body);
+        var modal = $("addrModal"); if (modal) modal.style.display = "block";
+      } catch (e) { if ($("f-addr")) $("f-addr").focus(); toast("주소를 직접 넣어 주세요"); }
+    };
+    if (window.daum && window.daum.Postcode) { done(); return; }
+    var tried = false;
+    function load(src, next) {
+      var s = document.createElement("script");
+      s.src = src; s.onload = done; s.onerror = next; document.head.appendChild(s);
+    }
+    load("https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js", function () {
+      load("//postcode.pages.dev/", function () { if (!tried) { tried = true; toast("주소를 직접 넣어 주세요"); } });
+    });
+  }
+
+  window.__pickleOrderApp = {
+    setMode: setMode,
+    renderModeTabs: renderModeTabs,
+    applyModes: applyModes,
+    modesFromText: modesFromText,
+    detailSet: detailSet,
+    openDetail: openDetail,
+    closeDetail: closeDetail,
+    islandKindOf: islandKindOf,
+    accountText: accountText,
+    fallbackProducts: fallbackProducts,
+    priceFor: priceFor,
+    isProductInMode: isProductInMode,
+    productModes: productModes,
+    modeShort: modeShort,
+    checkedProductModes: checkedProductModes,
+    render: { list: renderList, cart: renderCart, step: step, openForm: openForm, formSummary: renderFormSummary },
+    openTalkText: function (products, pick, brand, acc) {
+      state.admProducts = products; state.otPick = pick; state.admBrand = brand; state.acc = acc || state.acc;
+      return openTalkText();
+    },
+    confirmText: function (o, acc) { state.acc = acc || state.acc; return confirmText(o); },
+    state: state
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
+
+</script>
+
+<script>
+/* 관리자 창은 늘 열린 채로 시작합니다. 닫았을 때 다시 열 수 있게 해 둡니다. */
+function openAdminWindow() {
+  if (location.hash === "#admin") {
+    location.hash = "";
+    setTimeout(function () { location.hash = "#admin"; }, 0);
+  } else {
+    location.hash = "#admin";
+  }
+}
+document.getElementById("reopen").addEventListener("click", openAdminWindow);
+if (location.hash !== "#admin") location.hash = "#admin";
+</script>
+</body>
+</html>
