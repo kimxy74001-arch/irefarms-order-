@@ -141,8 +141,8 @@
   /* ---------- 주문서 (하단 시트) ---------- */
   .dim{position:fixed;inset:0;background:rgba(9,26,21,.5);opacity:0;pointer-events:none;transition:opacity .22s;z-index:90}
   .dim[data-open="1"]{opacity:1;pointer-events:auto}
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:100;background:var(--ivory);border-radius:22px 22px 0 0;box-shadow:0 -20px 60px -20px rgba(0,0,0,.45);transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.9,.24,1);max-height:92vh;display:flex;flex-direction:column}
-  .sheet[data-open="1"]{transform:translateY(0)}
+  .sheet{visibility:hidden;position:fixed;left:0;right:0;bottom:0;z-index:100;background:var(--ivory);border-radius:22px 22px 0 0;box-shadow:0 -20px 60px -20px rgba(0,0,0,.45);transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.9,.24,1);max-height:92vh;display:flex;flex-direction:column}
+  .sheet[data-open="1"]{transform:translateY(0);visibility:visible}
   @media (min-width:700px){.sheet{left:50%;right:auto;width:520px;transform:translate(-50%,102%);border-radius:22px;bottom:2vh;max-height:96vh}.sheet[data-open="1"]{transform:translate(-50%,0)}}
   .sh-hd{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
   .sh-hd h2{font-size:16px;color:var(--green-900);margin-right:auto}
@@ -494,7 +494,7 @@
       var modeTxt = c.phoneOnly ? "매장에서" : modes.map(function (m) { return MODE_LABEL[m]; }).join("·") || (c.modes.map(function (m) { return MODE_LABEL[m]; }).join("·") || "매장에서");
       var thumb = c.img
         ? '<div class="thumb"><img src="' + c.img + '" width="1000" height="1000" alt="' + esc(c.title + " " + c.unit) + '" loading="lazy" decoding="async"></div>'
-        : '<div class="thumb"><div class="thumb-txt"><span class="no">' + (c.kicker || (c.no === 2 ? "2번 동물복지" : "1번 동물복지")) + '</span><span class="mk">' + esc(c.unit) + '</span><span class="unit">' + esc(c.pack) + '</span></div></div>';
+        : '<div class="thumb"><div class="thumb-txt"><span class="no">' + (c.kicker || (c.no === 2 ? "2번 동물복지" : "1번 방사유정란")) + '</span><span class="mk">' + esc(c.unit) + '</span><span class="unit">' + esc(c.pack) + '</span></div></div>';
       var priceHtml = orderable
         ? '<div class="pr"><b>' + won(p.price) + '</b><small>원</small></div>'
         : (p ? '<div class="pr"><b>' + won(p.price) + '</b><small>원</small></div>' : '<div class="pr"><span class="soon">' + (c.phoneOnly ? "매장 문의" : "품절") + '</span></div>');
