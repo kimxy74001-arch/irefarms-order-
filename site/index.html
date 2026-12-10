@@ -338,6 +338,15 @@
       <div class="line-amt" id="shLine">0원</div>
     </div>
 
+    <div class="fld">
+      <label>결제</label>
+      <div class="opts" id="shPay">
+        <button type="button" data-pay="transfer" aria-pressed="false">계좌이체</button>
+        <button type="button" data-pay="visit" aria-pressed="false">현장 결제</button>
+      </div>
+      <p class="hint" id="shPayNote" hidden></p>
+    </div>
+
     <div class="fld"><label>받으시는 분</label><input id="fName" type="text" autocomplete="name" placeholder="성함"></div>
     <div class="fld"><label>연락처</label><input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></div>
 
@@ -352,15 +361,6 @@
     </div>
 
     <div class="fld"><label>요청사항 <span>(선택)</span></label><input id="fMemo" type="text" placeholder="예) 문 앞에 놓아 주세요"></div>
-
-    <div class="fld">
-      <label>결제</label>
-      <div class="opts" id="shPay">
-        <button type="button" data-pay="transfer" aria-pressed="false">계좌이체</button>
-        <button type="button" data-pay="visit" aria-pressed="false">현장 결제</button>
-      </div>
-      <p class="hint" id="shPayNote" hidden></p>
-    </div>
 
     <div class="sh-ft" id="shFt">
       <div class="sum"><span>합계</span><b id="shTotal">0원</b></div>
