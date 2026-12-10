@@ -104,7 +104,7 @@
   .thumb-txt .unit{font-size:12px;font-weight:700;color:#7c6a4b;margin-top:4px}
   .card .bd{padding:11px 12px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
   .card .bs{display:flex;flex-wrap:wrap;gap:4px}
-  .card .bs i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;background:#eef3ea;color:var(--green-700);letter-spacing:-.01em}
+  .card .bs i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;background:#eef3ea;color:var(--green-700);letter-spacing:-.01em;white-space:nowrap}
   .card .bs i.n2{background:#f6e9e3;color:#9b4b2c}
   .card .bs i.md{background:#eef0f7;color:#3d4f83}
   .card .bs i.md.dl{background:#fbf1d8;color:#8a6100}
@@ -260,6 +260,7 @@
     </div>
   </section>
 
+  <div class="shopwrap">
   <div class="tabbar">
     <div class="tabs" id="tabs" role="tablist" aria-label="상품 분류">
       <button type="button" role="tab" data-tab="all" aria-selected="true">전체</button>
@@ -274,6 +275,7 @@
       <div class="grid" id="grid" aria-live="polite"></div>
     </div>
   </section>
+  </div>
 
   <section class="store">
     <div class="wrap">
@@ -503,7 +505,9 @@
       var modes = cardModes(c, p);
       var orderable = !!p && (c.phoneOnly ? false : modes.length > 0);
       var badge = c.no === 2 ? '<i class="n2">2번</i>' : (c.no === 1 ? '<i>1번</i>' : '');
-      var modeTxt = c.phoneOnly ? "매장에서" : modes.map(function (m) { return MODE_LABEL[m]; }).join("·") || (c.modes.map(function (m) { return MODE_LABEL[m]; }).join("·") || "매장에서");
+      var SHORT = { pickup:"픽업", delivery:"배달", parcel:"택배" };
+      var mm = modes.length ? modes : c.modes;
+      var modeTxt = c.phoneOnly ? "매장에서" : (mm.length ? (mm.length > 1 ? mm.map(function (m) { return SHORT[m]; }).join("·") : MODE_LABEL[mm[0]]) : "매장에서");
       var thumb = c.img
         ? '<div class="thumb"><img src="' + c.img + '" width="1000" height="1000" alt="' + esc(c.title + " " + c.unit) + '" loading="lazy" decoding="async"></div>'
         : '<div class="thumb"><div class="thumb-txt"><span class="no">' + (c.kicker || (c.no === 2 ? "2번 동물복지" : "1번 방사유정란")) + '</span><span class="mk">' + esc(c.unit) + '</span><span class="unit">' + esc(c.pack) + '</span></div></div>';
