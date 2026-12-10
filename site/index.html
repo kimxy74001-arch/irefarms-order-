@@ -736,7 +736,7 @@
   /* ── 보내기 ── */
   function validate() {
     if (!state.product) return false;
-    if (digits($("fName").value).length < 1 || $("fName").value.trim().length < 2) { toast("성함을 넣어 주세요"); $("fName").focus(); return false; }
+    if ($("fName").value.trim().length < 1) { toast("성함을 넣어 주세요"); $("fName").focus(); return false; }
     if (digits($("fPhone").value).length < 9) { toast("연락처를 넣어 주세요"); $("fPhone").focus(); return false; }
     if (state.mode !== "pickup") {
       if (!$("fAddr").value.trim()) { toast("주소를 넣어 주세요"); $("fAddr").focus(); return false; }
