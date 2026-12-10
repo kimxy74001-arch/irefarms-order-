@@ -393,37 +393,52 @@
     account: { bank: "카카오뱅크", number: "3333-29-3199485", holder: "전영수" }
   };
 
+  /* ── 카드결제(네이버페이)는 스마트스토어 상품 페이지로 ─────────────
+     고른 상품 계열에 맞는 실제 이레팜스 스마트스토어 상품 상세 주소입니다.
+     (1번 계열 → 1번 40구 상품, 2번 계열 → 2번 왕란 상품, 구운란·선물세트는 스토어 홈) */
+  var STORE = {
+    home: "https://smartstore.naver.com/eggjireh",
+    p1: "https://smartstore.naver.com/eggjireh/products/11206528904",
+    p2: "https://smartstore.naver.com/eggjireh/products/13771546078"
+  };
+  function storeUrlFor(card) {
+    var k = card ? String(card.key || "") : "";
+    if (/^p1/.test(k)) return STORE.p1;
+    if (/^p2/.test(k)) return STORE.p2;
+    return STORE.home;
+  }
+
   /* ── 라인업 ─────────────────────────────────────────────
      카드 하나 = 한 상품(규격). ids 는 시트의 상품ID 후보이고,
      그중 지금 '노출 ON' 인 상품이 있으면 주문을 받습니다. */
   var CATALOG = [
-    { key:"p1w40", tab:"parcel", no:1, title:"동물복지 방사유정란", unit:"40구", pack:"20구×2판",
+    { key:"p1w40", tab:"parcel", no:1, title:"1번 동물복지 방사유정란", unit:"40구", pack:"20구×2판",
       copy:"산지에서 선별한 그대로, 20구 두 판.", ids:["p1-40"], modes:["parcel"], img:"assets/thumb4.jpg" },
-    { key:"p1-30p", tab:"local", no:1, title:"방사유정란", unit:"30구", pack:"한 판",
+    { key:"p1-30p", tab:"local", no:1, title:"1번 방사유정란", unit:"30구", pack:"한 판",
       copy:"매일 식탁에 쓰는 한 판, 매장에서 바로.", ids:["p1-30p"], modes:["pickup"], img:"assets/thumb2.jpg" },
-    { key:"p1-30d", tab:"local", no:1, title:"방사유정란", unit:"30구", pack:"한 판",
+    { key:"p1-30d", tab:"local", no:1, title:"1번 방사유정란", unit:"30구", pack:"한 판",
       copy:"오늘 쓰실 한 판, 천안까지 바로.", ids:["p1-30"], modes:["delivery"],
       tier:{ from:2, price:14000 } },
-    { key:"p1-20", tab:"parcel", no:1, title:"방사유정란", unit:"20구", pack:"한 판",
+    { key:"p1-20", tab:"parcel", no:1, title:"1번 방사유정란", unit:"20구", pack:"한 판",
       copy:"같은 신선도, 전국 어디로든.", ids:["p1-20"], modes:["parcel"] },
-    { key:"p1-40", tab:"parcel", no:1, title:"방사유정란", unit:"40구", pack:"20구×2판",
+    { key:"p1-40", tab:"parcel", no:1, title:"1번 방사유정란", unit:"40구", pack:"20구×2판",
       copy:"같은 신선도, 전국 어디로든.", ids:["p1-40b"], modes:["parcel"] },
 
-    { key:"p2-30", tab:"local", no:2, title:"동물복지유정란 왕란", unit:"30구", pack:"한 판",
+    { key:"p2-30", tab:"local", no:2, title:"2번 동물복지유정란 왕란", unit:"30구", pack:"한 판",
       copy:"크고 두툼한 한 알, 부침에 든든하게.", ids:["p2-30"], modes:["pickup","delivery"] },
-    { key:"p2-20", tab:"parcel", no:2, title:"동물복지유정란 왕란", unit:"20구", pack:"한 판",
+    { key:"p2-20", tab:"parcel", no:2, title:"2번 동물복지유정란 왕란", unit:"20구", pack:"한 판",
       copy:"크고 두툼한 한 알, 부침에 든든하게.", ids:["p2-20"], modes:["parcel"] },
-    { key:"p2-40", tab:"parcel", no:2, title:"동물복지유정란 왕란", unit:"40구", pack:"20구×2판",
+    { key:"p2-40", tab:"parcel", no:2, title:"2번 동물복지유정란 왕란", unit:"40구", pack:"20구×2판",
       copy:"크고 두툼한 한 알, 부침에 든든하게.", ids:["p2-40"], modes:["parcel"] },
 
-    { key:"gb-30", tab:"local", no:2, title:"동물복지유정란 구운계란", unit:"30구", pack:"한 판",
+    { key:"gb-30", tab:"local", no:2, title:"2번 동물복지유정란 구운계란", unit:"30구", pack:"한 판",
       copy:"껍질째 익혀, 꺼내 먹기만 하면.", ids:["gb-30"], modes:["pickup","delivery"] },
-    { key:"gb-20", tab:"parcel", no:2, title:"동물복지유정란 구운계란", unit:"20구", pack:"한 판",
+    { key:"gb-20", tab:"parcel", no:2, title:"2번 동물복지유정란 구운계란", unit:"20구", pack:"한 판",
       copy:"껍질째 익혀, 꺼내 먹기만 하면.", ids:["gb-20"], modes:["parcel"] },
-    { key:"gb-40", tab:"parcel", no:2, title:"동물복지유정란 구운계란", unit:"40구", pack:"20구×2",
+    { key:"gb-40", tab:"parcel", no:2, title:"2번 동물복지유정란 구운계란", unit:"40구", pack:"20구×2",
       copy:"껍질째 익혀, 꺼내 먹기만 하면.", ids:["gb-40"], modes:["parcel"] },
 
-    { key:"gift40", tab:"gift", no:1, title:"방사유정란 선물세트", unit:"40구", pack:"10구×4개", kicker:"1번 방사유정란",
+    { key:"gift40", tab:"gift", no:1, title:"1번 방사유정란 선물세트", unit:"40구", pack:"10구×4개", kicker:"1번 방사유정란",
       copy:"10구씩 네 개, 매일 아침 쓰이는 선물.", ids:["gift-40"], modes:[],
       phoneOnly:"매장 방문 구매 · 배달은 매장 문의 (택배 불가)" }
   ];
@@ -630,9 +645,10 @@
 
     var pn = $("shPayNote");
     if (pn) {
-      if (CFG.pay && CFG.pay.url) {
+      var payUrl = storeUrlFor(state.card) || (CFG.pay && CFG.pay.url) || "";
+      if (payUrl) {
         pn.hidden = false;
-        pn.innerHTML = esc(CFG.pay.text || "카드결제") + ' <a href="' + esc(CFG.pay.url) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">바로가기 →</a>';
+        pn.innerHTML = esc((CFG.pay && CFG.pay.text) || "카드결제(네이버페이)는 스마트스토어에서") + ' <a href="' + esc(payUrl) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">이 상품 카드결제 바로가기 →</a>';
       } else { pn.hidden = true; pn.innerHTML = ""; }
     }
     syncMode();
@@ -835,7 +851,7 @@
       accHtml = '<div class="acc"><div class="lb">입금 계좌 · 계좌이체</div><div class="no2">' + esc((acc.bank || "") + " " + (acc.number || "") + (acc.holder ? " (" + acc.holder + ")" : "")) + '</div>' +
         '<div class="nt">입금자명이 다르면 041-522-7974로 알려 주세요. 금액 ' + won(o.amount) + '원' +
         (o.ship ? " (상품 " + won(o.subtotal || (o.amount - o.ship)) + "원 + 도서산간 " + won(o.ship) + "원)" : "") + '</div>' +
-        (CFG.pay && CFG.pay.url ? '<div class="nt" style="margin-top:7px">카드를 쓰시려면 <a href="' + esc(CFG.pay.url) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">' + esc(CFG.pay.text || "카드결제") + '</a></div>' : '') +
+        (storeUrlFor(state.card) ? '<div class="nt" style="margin-top:7px">카드를 쓰시려면 <a href="' + esc(storeUrlFor(state.card)) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">이 상품 카드결제 바로가기 →</a></div>' : '') +
         '<button type="button" class="cp" id="btnCopyAcc">계좌와 금액 복사</button></div>';
     }
     $("shBody").hidden = true;

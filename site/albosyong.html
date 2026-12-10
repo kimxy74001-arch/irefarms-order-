@@ -874,6 +874,7 @@ body[data-detail="1"]{overflow:hidden}
             </label>
           </div>
           <div class="fld-toss">카드 결제(PG) 연동 자리입니다 — 토스페이먼츠 키를 넣으면 이 화면에서 바로 결제창이 열리도록 만들어 두었습니다.</div>
+          <p class="fld-toss" id="payStoreNote" style="margin-top:8px"></p>
         </div>
       </div>
 
@@ -1342,6 +1343,37 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
   var IS_ALBO = CFG.channel === "albosyong";
   var CH = IS_ALBO ? "albosyong" : "irefarms";
   var TEL = CFG.tel || "041-522-7974";
+
+  /* ── 카드결제(네이버페이)는 스마트스토어 상품 페이지로 ─────────────
+     알보숑 스마트스토어(albosyong74)에서 직접 확인한 상품 상세 주소입니다.
+     1번 계열 → 1번 40구 / 2번 왕란 계열 → 2번 왕란 / 구운란은 20구·40구 각각. */
+  var STORE_HOME = "https://smartstore.naver.com/albosyong74";
+  var STORE_BY_ID = {
+    "p1-40": STORE_HOME + "/products/12997118390",
+    "p1-40b": STORE_HOME + "/products/12997118390",
+    "p1-30": STORE_HOME + "/products/12997118390",
+    "p1-30p": STORE_HOME + "/products/12997118390",
+    "p1-20": STORE_HOME + "/products/12997118390",
+    "p2-40": STORE_HOME + "/products/13771525527",
+    "p2-20": STORE_HOME + "/products/13771525527",
+    "p2xl-40": STORE_HOME + "/products/13771525527",
+    "p2xl-20": STORE_HOME + "/products/13771525527",
+    "gb-20": STORE_HOME + "/products/12823919875",
+    "gb-40": STORE_HOME + "/products/11502278409"
+  };
+  function storeUrlFor(p) { return STORE_BY_ID[String(p && p.id)] || STORE_HOME; }
+  function storeUrlNow() {
+    var l = lines();
+    return storeUrlFor(l.length ? findProduct(l[0].id) : null);
+  }
+
+  /* 페이지에 보이는 상품명 앞에는 1번/2번을 늘 붙입니다(시트 이름에 이미 있으면 그대로). */
+  function pName(p) {
+    var n = String((p && p.name) || "");
+    if (/^\s*[12]\s*번/.test(n)) return n;
+    var no = Number(p && p.no);
+    return (no === 2 ? "2번 " : (no === 1 ? "1번 " : "")) + n;
+  }
   var TEL_HREF = "tel:" + TEL.replace(/[^0-9]/g, "");
   var ADMIN_NAMES = CFG.adminNames || ["김수연", "전영수", "한주헌", "한호헌"];
   /* 수령 방식 — 관리자 → 설정에서 켜 둔 것만 손님 화면에 보입니다. */
@@ -1568,7 +1600,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
       var q = state.qty[p.id] || 0;
       if (q > 0 && isVisible(p) && isProductInMode(p, state.mode)) {
         out.push({
-          id: p.id, no: p.no, name: p.name, spec: p.spec, eggs: p.eggs || 0,
+          id: p.id, no: p.no, name: pName(p), spec: p.spec, eggs: p.eggs || 0,
           qty: q, price: unitPriceOf(p, q), total: unitPriceOf(p, q) * q, tier: tierOn(p, q),
           courier: p.courier || "", jefee: p.jefee == null ? state.islandFee : p.jefee
         });
@@ -1739,7 +1771,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
       return '<article class="prow" data-id="' + esc(p.id) + '" data-on="' + (q > 0 ? 1 : 0) + '" data-sold="0">' +
         '<span class="badge-no' + (Number(p.no) === 2 ? " two" : "") + '">' + (Number(p.no) === 2 ? "2번" : (Number(p.no) === 1 ? "1번" : "계란")) + '</span>' +
         '<button type="button" class="pinfo" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name + " " + (p.spec || "") + " 상세페이지 보기") + '">' +
-        '<span class="nm">' + esc(p.name) + ' ' + esc(p.spec || "") + '</span>' +
+        '<span class="nm">' + esc(pName(p)) + ' ' + esc(p.spec || "") + '</span>' +
         '<span class="sp">' + esc(subTxt) + '</span>' +
         '<span class="det">상세보기 ›</span></button>' +
         '<div style="display:flex;align-items:center;gap:10px">' +
@@ -1819,7 +1851,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
     var set = detailSet(id);
     DETAIL_OPEN_ID = String(id);
     if ($("dmBrand")) $("dmBrand").textContent = (CFG.brand || CFG.storeName || "이레팜스");
-    if ($("dmTitle")) $("dmTitle").textContent = p.name + " " + (p.spec || "");
+    if ($("dmTitle")) $("dmTitle").textContent = pName(p) + " " + (p.spec || "");
     renderDetailHead(p, set);
     renderDetailBody(p, set);
     renderDetailBar();
@@ -1952,6 +1984,12 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
       '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><b>합계 ' + won(totalNow()) + '원</b>' + (islandFeeNow() ? ' (도서산간 ' + won(islandFeeNow()) + '원 포함)' : '') + '</div>';
     var accEl = $("ofAcc");
     if (accEl) accEl.textContent = accountLine(state.acc);
+    var psn = $("payStoreNote");
+    if (psn) {
+      if (list.length) {
+        psn.innerHTML = '💳 카드결제(네이버페이)는 스마트스토어에서 — <a href="' + esc(storeUrlNow()) + '" target="_blank" rel="noopener" style="color:var(--green-800);font-weight:800;text-decoration:underline">이 상품 카드결제 바로가기 ↗</a>';
+      } else psn.innerHTML = '';
+    }
   }
 
   function accountLine(a) {
@@ -2551,7 +2589,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
       var on = isVisible(p);
       var pr = priceFor(p, CH);
       return '<div class="acard">' +
-        '<div class="hd"><span class="nm">' + esc(p.name) + ' ' + esc(p.spec || "") + '</span>' +
+        '<div class="hd"><span class="nm">' + esc(pName(p)) + ' ' + esc(p.spec || "") + '</span>' +
         '<span class="chip' + (on ? "" : " cancel") + '">' + (on ? "판매중" : "품절·숨김") + '</span>' +
         (Number(p.no) ? '<span class="chip">' + (Number(p.no) === 2 ? "2번" : "1번") + '</span>' : '') +
         '<span class="save-now">저장 중…</span></div>' +
