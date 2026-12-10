@@ -37,6 +37,281 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* ============================================================
+   ★ 배포 후 고칠 곳은 아래 apiUrl 한 줄입니다.
+   Apps Script [배포] → [웹 앱] 에서 나온 /exec 주소를 넣어 주세요.
+   (예: "https://script.google.com/macros/s/AKfy..../exec")
+   ============================================================ */
+window.APP_CONFIG = {
+  "tel": "041-522-7974",
+  "storeName": "이레팜스",
+  "storeAddr": "충남 천안시 서북구 두정역서3길 69, 1층 101호",
+  "hours": "평일 10:00–19:00 · 토 10:00–15:00",
+  "adminNames": [
+    "김수연",
+    "전영수",
+    "한주헌",
+    "한호헌"
+  ],
+  "defaultAccount": {
+    "bank": "카카오뱅크",
+    "number": "3333-29-3199485",
+    "holder": "전영수"
+  },
+  "defaultPay": {
+    "text": "카드결제(네이버페이)는 스마트스토어에서",
+    "url": "https://naver.me/GUT049SB"
+  },
+  "apiUrl": "https://script.google.com/macros/s/AKfycbzneoHRdqeA51ST1QOwuG0BnZ57znNGqEuCEXZjNuJr4WknUN5GQhdIKbW-x-FRBtAzdw/exec",
+  "channel": "irefarms",
+  "brand": "이레팜스",
+  "brandSub": "IREFARMS",
+  "orderPrefix": "IR",
+  "fallbackProducts": [
+    {
+      "id": "p1-40",
+      "no": 1,
+      "name": "동물복지 방사유정란",
+      "spec": "40구",
+      "eggs": 40,
+      "price": 24900,
+      "sub": "20구×2판 · 무료배송",
+      "courier": "우체국",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "p2-40",
+      "no": 2,
+      "name": "동물복지 유정란 왕란",
+      "spec": "40구",
+      "eggs": 40,
+      "price": 18900,
+      "sub": "20구×2판 · 무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "p2-20",
+      "no": 2,
+      "name": "동물복지 유정란 왕란",
+      "spec": "20구",
+      "eggs": 20,
+      "price": 12000,
+      "sub": "무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "p1-20",
+      "no": 1,
+      "name": "방사유정란",
+      "spec": "20구",
+      "eggs": 20,
+      "price": 14900,
+      "sub": "무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "p1-40b",
+      "no": 1,
+      "name": "방사유정란",
+      "spec": "40구",
+      "eggs": 40,
+      "price": 22000,
+      "sub": "20구×2판 · 무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "p2xl-20",
+      "no": 2,
+      "name": "동물복지유정란 특대란",
+      "spec": "20구",
+      "eggs": 20,
+      "price": 12900,
+      "sub": "무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "p2xl-40",
+      "no": 2,
+      "name": "동물복지유정란 특대란",
+      "spec": "40구",
+      "eggs": 40,
+      "price": 19900,
+      "sub": "20구×2판 · 무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "gb-20",
+      "no": 2,
+      "name": "동물복지유정란 구운계란",
+      "spec": "20구",
+      "eggs": 20,
+      "price": 12900,
+      "sub": "무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    },
+    {
+      "id": "gb-40",
+      "no": 2,
+      "name": "동물복지유정란 구운계란",
+      "spec": "40구",
+      "eggs": 40,
+      "price": 19800,
+      "sub": "20구×2 · 무료배송",
+      "courier": "로젠",
+      "jefee": 5000,
+      "ireModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "alboModes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ],
+      "modes": [
+        "pickup",
+        "delivery",
+        "parcel"
+      ]
+    }
+  ],
+  "defaultModes": [
+    "pickup",
+    "delivery",
+    "parcel"
+  ]
+};
+</script>
+
+<script>
 
 /* ============================================================
    이레팜스 · 알보숑 — 자체 주문서 + 관리자 (공통 스크립트)
