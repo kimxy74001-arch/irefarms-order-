@@ -377,6 +377,9 @@
 (function () {
   "use strict";
 
+  /* 직원용 관리자 화면은 따로 있습니다. 예전 주소(#admin)로 들어와도 그쪽으로 넘깁니다. */
+  if (location.hash === "#admin") { location.replace("admin.html"); return; }
+
   var CFG = {
     apiUrl: "https://script.google.com/macros/s/AKfycbzneoHRdqeA51ST1QOwuG0BnZ57znNGqEuCEXZjNuJr4WknUN5GQhdIKbW-x-FRBtAzdw/exec",
     channel: "irefarms",
