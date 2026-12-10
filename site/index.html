@@ -765,7 +765,7 @@
       ship: shipFee(),
       items: [{ id: state.product.id, qty: state.qty }]
     };
-    apiPost({ action: "submitOrder", payload: payload }, function (err, res) {
+    apiPost(Object.assign({ action: "submitOrder" }, payload), function (err, res) {
       state.sending = false;
       btn.disabled = false; btn.textContent = "주문하기";
       if (err || !res || !res.ok) {
