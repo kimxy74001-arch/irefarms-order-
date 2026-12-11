@@ -1534,7 +1534,7 @@ window.APP_CONFIG = {
     if (state.editing || state.adding) html += '<div class="pform" id="prodForm">' +
       '<h4>' + (state.editing ? "✏️ 상품 수정 — " + esc(pName(state.editing)) : "➕ 새 상품 추가") + '</h4>' +
       '<div class="g">' +
-      '<div><label>상품명</label><input id="p-name" type="text" placeholder="예) 방사유정란 (1번·2번은 번호 칸에서 자동으로 붙어요)" value="' + esc(state.editing ? pName(state.editing) : "") + '"></div>' +
+      '<div><label>상품명</label><input id="p-name" type="text" placeholder="예) 방사유정란 (앞 1번·2번 자동)" value="' + esc(state.editing ? pName(state.editing) : "") + '"></div>' +
       '<div><label>규격</label><input id="p-spec" type="text" placeholder="예) 40구" value="' + esc(state.editing ? state.editing.spec : "") + '"></div>' +
       '<div><label>번호(1번/2번)</label><select id="p-no"><option value="1"' + (state.editing && Number(state.editing.no) === 2 ? "" : " selected") + '>1번</option><option value="2"' + (state.editing && Number(state.editing.no) === 2 ? " selected" : "") + '>2번</option><option value="0"' + (state.editing && !Number(state.editing.no) ? " selected" : "") + '>구분없음</option></select></div>' +
       '<div><label>알(구)</label><input id="p-eggs" type="tel" inputmode="numeric" placeholder="40" value="' + esc(state.editing ? (state.editing.eggs || "") : "") + '"></div>' +
