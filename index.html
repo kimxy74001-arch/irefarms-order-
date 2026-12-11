@@ -2045,6 +2045,22 @@
      null이면(아직 못 받았거나 예전 서버) 이 기기 저장값(EXTLINK)을 씁니다. */
   var LIVE_PAY = null;
 
+  /* ── 카드결제 배너: 고른 상품 계열의 실제 스마트스토어 상품 페이지로 ──
+     1번 계열 → 이레팜스 1번 40구 상품 / 2번 계열 → 2번 왕란 상품 / 그 외 → 스토어 홈 */
+  var STORE_LINK = {
+    home: "https://smartstore.naver.com/eggjireh",
+    p1: "https://smartstore.naver.com/eggjireh/products/11206528904",
+    p2: "https://smartstore.naver.com/eggjireh/products/13771546078"
+  };
+  function storeUrlForPick() {
+    var map = (state && state.qty && state.qty.parcel) || {};
+    var first = "";
+    Object.keys(map).forEach(function (k) { if (!first && map[k] > 0) first = String(k); });
+    if (/^p1/.test(first)) return STORE_LINK.p1;
+    if (/^p2/.test(first)) return STORE_LINK.p2;
+    return STORE_LINK.home;
+  }
+
   /* 이 화면이 어디서 열렸는지 — 짧은 주소(GitHub Pages, 브라우저)인지, 앱 안 화면(미니앱 웹뷰)인지.
      앱 안 웹뷰는 새 창(target="_blank")을 열지 못해서 링크 클릭이 먹통이 됩니다. */
   var APP_IN_APP = !/github\.io$/i.test(String(location.hostname || ""));
@@ -3105,7 +3121,9 @@
   function renderPayCards() {
     var url = "", text = "";
     if (LIVE_PAY) {
-      url = String(LIVE_PAY.url || "").trim();
+      var baseUrl = String(LIVE_PAY.url || "").trim();
+      /* 카드결제가 켜져 있으면 고른 상품에 맞는 스마트스토어 상품 주소를 먼저 씁니다. */
+      url = baseUrl ? (storeUrlForPick() || baseUrl) : "";
       text = String(LIVE_PAY.text || "").replace(/^\s*💳\s*/, "").trim();
     }
     /* 주소는 택배 관리자(시트) ⚙️ 설정에서 받은 값만 씁니다.
