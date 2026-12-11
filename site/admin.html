@@ -1514,7 +1514,7 @@ window.APP_CONFIG = {
     var html = '<div class="adm-tools">' +
       '<button type="button" id="admProdAdd" class="add">➕ 새 상품 추가</button>' +
       '<button type="button" id="admProdReload">새로고침</button></div>' +
-      '<p class="adm-hint">카드의 <b>수령 방식</b>·<b>품절</b>은 누르면 바로 저장돼요. 내용을 고칠 때만 <b>수정</b>을 누르세요.</p>';
+      '<p class="adm-hint">카드에서 <b>수령 방식</b>과 <b>품절</b>을 누르면 바로 저장돼요. 내용을 고칠 때는 <b>수정</b>을 누르세요.</p>';
     /* 추가·수정 중일 때만 폼을 엽니다(평소에는 상품 카드부터 보이게). */
     if (state.editing || state.adding) html += '<div class="pform" id="prodForm">' +
       '<h4>' + (state.editing ? "✏️ 상품 수정 — " + esc(state.editing.name || "") : "➕ 새 상품 추가") + '</h4>' +
