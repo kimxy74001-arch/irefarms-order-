@@ -120,6 +120,11 @@
   .card .ribbon{position:absolute;top:10px;right:10px;background:rgba(34,48,42,.78);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px;letter-spacing:.02em}
   .card .call-note{display:block;margin-top:2px;font-size:11px;font-weight:800;color:var(--gold)}
   .empty{padding:36px 0;text-align:center;color:var(--muted);font-size:13.5px}
+  /* 상품 정보를 못 받았을 때 — 품절로 보이지 않게 안내하고 다시 불러올 수 있게 합니다. */
+  .load-note{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fdf1ce;border:1px solid #f0dcae;border-radius:12px;padding:12px 14px;font-size:12.5px;font-weight:700;color:#7a5a12;line-height:1.45}
+  .load-note span{flex:1 1 180px;min-width:0}
+  .load-note button{border:1px solid #d9b968;background:#fff;color:#7a5a12;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .load-note button:disabled{opacity:.6}
 
   /* ---------- 매장 ---------- */
   .store{margin:26px 0 0;background:var(--cream);border-top:1px solid var(--line);padding:26px 0 30px}
@@ -450,7 +455,7 @@
     parcel:"전국 택배로 보내드립니다. 기본 배송비는 무료이고, 제주·도서산간은 주소를 넣으면 자동으로 더해집니다."
   };
 
-  var state = { products: [], byId: {}, tab: "all", card: null, product: null, mode: "", qty: 1, pay: "transfer", sending: false, loaded: false };
+  var state = { products: [], byId: {}, tab: "all", card: null, product: null, mode: "", qty: 1, pay: "transfer", sending: false, loaded: false, loadFailed: false };
   var DETAIL = { map: { "p1-30p": "p1", "p1-30": "p1", "p1-20": "p1", "p1-40b": "p1", "p2-20": "p2", "p2-40": "p2", "p2xl-20": "p2xl", "p2xl-40": "p2xl", "gb-20": "gb", "gb-40": "gb" } };
 
   function $(id) { return document.getElementById(id); }
@@ -490,9 +495,19 @@
     }).then(function (r) { return r.json(); }).then(function (d) { cb(null, d); }).catch(function (e) { cb(e || new Error("network")); });
   }
 
-  function loadShop() {
+  function loadShop(retry) {
+    /* 다시 불러오기: 이전에 못 받았던 상태를 지우고 '불러오는 중'부터 다시 보여 줍니다. */
+    if (retry) { state.loaded = false; state.loadFailed = false; render(); }
     apiGet("api=shop&channel=" + encodeURIComponent(CFG.channel), function (err, d) {
-      if (err || !d || !d.ok) { state.loaded = true; render(); return; }
+      if (err || !d || !d.ok) {
+        state.loaded = true;
+        /* 이미 받아 둔 상품이 있으면 그 값을 그대로 두고, 한 번도 못 받았을 때만 실패로 표시합니다.
+           (전 상품이 '품절'로 보이는 오해 방지) */
+        if (!state.products.length) state.loadFailed = true;
+        render();
+        return;
+      }
+      state.loadFailed = false;
       state.products = d.products || [];
       state.byId = {};
       state.products.forEach(function (p) { state.byId[String(p.id)] = p; });
@@ -520,10 +535,14 @@
   function render() {
     var grid = $("grid"); if (!grid) return;
     var pending = !state.loaded;
+    var failed = !pending && state.loadFailed;
     var list = CATALOG.filter(function (c) { return state.tab === "all" || c.tab === state.tab; });
     if (!list.length) { grid.innerHTML = '<div class="empty">준비된 상품이 없습니다.</div>'; return; }
-    grid.innerHTML = list.map(function (c) {
-      var p = pending ? null : matchOf(c);
+    var notice = failed
+      ? '<div class="load-note" role="alert"><span>가격·재고 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</span><button type="button" data-reload="1">다시 불러오기</button></div>'
+      : '';
+    grid.innerHTML = notice + list.map(function (c) {
+      var p = (pending || failed) ? null : matchOf(c);
       var modes = cardModes(c, p);
       var orderable = !!p && (c.phoneOnly ? false : modes.length > 0);
       var badge = c.no === 2 ? '<i class="n2">2번</i>' : (c.no === 1 ? '<i>1번</i>' : '');
@@ -534,11 +553,12 @@
         ? '<div class="thumb"><img src="' + c.img + '" width="1000" height="1000" alt="' + esc(c.title + " " + c.unit) + '" loading="lazy" decoding="async"></div>'
         : '<div class="thumb"><div class="thumb-txt"><span class="no">' + (c.kicker || (c.no === 2 ? "2번 동물복지" : "1번 방사유정란")) + '</span><span class="mk">' + esc(c.unit) + '</span><span class="unit">' + esc(c.pack) + '</span></div></div>';
       var priceHtml = pending
-        ? '<div class="pr"><span class="soon">· · ·</span></div>'
-        : (p ? '<div class="pr"><b>' + won(p.price) + '</b><small>원</small></div>' : '<div class="pr"><span class="soon">' + (c.phoneOnly ? "매장 문의" : "품절") + '</span></div>');
+        ? '<div class="pr"><span class="soon">불러오는 중…</span></div>'
+        : (p ? '<div class="pr"><b>' + won(p.price) + '</b><small>원</small></div>'
+             : '<div class="pr"><span class="soon">' + (failed ? "불러오지 못함" : (c.phoneOnly ? "매장 문의" : "품절")) + '</span></div>');
       if (c.tier && p) priceHtml += '<span class="tier">' + c.tier.from + '판부터 판당 ' + won(c.tier.price) + '원</span>';
-      var ribbon = pending ? '' : ((!orderable && !c.phoneOnly && p) ? '<span class="ribbon">품절</span>' : (!p && !c.phoneOnly ? '<span class="ribbon">품절</span>' : ''));
-      return '<button type="button" class="card" data-key="' + esc(c.key) + '" data-sold="' + (pending ? 0 : (orderable ? 0 : 1)) + '" aria-label="' + esc(c.title + " " + c.unit + (orderable ? " 주문하기" : " 문의하기")) + '">' +
+      var ribbon = (pending || failed) ? '' : ((!orderable && !c.phoneOnly && p) ? '<span class="ribbon">품절</span>' : (!p && !c.phoneOnly ? '<span class="ribbon">품절</span>' : ''));
+      return '<button type="button" class="card" data-key="' + esc(c.key) + '" data-sold="' + ((pending || failed) ? 0 : (orderable ? 0 : 1)) + '" aria-label="' + esc(c.title + " " + c.unit + (orderable ? " 주문하기" : " 문의하기")) + '">' +
         thumb + ribbon +
         '<div class="bd">' +
           '<div class="bs">' + badge + (modeTxt ? '<i class="md' + (c.tab === "local" ? " dl" : "") + '">' + esc(modeTxt) + '</i>' : '') + '</div>' +
@@ -607,6 +627,8 @@
   /* ── 주문서 ── */
   function openSheet(card) {
     var p = matchOf(card);
+    /* 상품 정보를 못 받은 상태에서는 '품절'이 아니라 연결 문제라고 알려 줍니다. */
+    if (!p && state.loadFailed) { toast("가격·재고 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
     if (card.phoneOnly || !p) {
       toast(card.phoneOnly ? "선물세트는 매장에서 준비합니다 · 041-522-7974" : "지금은 품절입니다 · 041-522-7974");
       return;
@@ -904,6 +926,8 @@
 
     var grid = $("grid");
     if (grid) grid.addEventListener("click", function (e) {
+      var rb = e.target.closest("[data-reload]");
+      if (rb) { rb.disabled = true; loadShop(true); return; }
       var b = e.target.closest(".card[data-key]");
       if (!b) return;
       var card = findCard(b.getAttribute("data-key"));

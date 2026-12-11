@@ -1526,6 +1526,23 @@ window.APP_CONFIG = {
     $("admPane").innerHTML = html;
   }
 
+  /* 수정 폼을 화면 위로 올리고, 상품명 칸에 커서를 두고, 잠깐 테두리를 강조합니다. */
+  function focusProdForm(tries) {
+    var pf = $("prodForm");
+    if (!pf) { if (!tries) setTimeout(function () { focusProdForm(1); }, 250); return; }
+    try { pf.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    catch (e) { pf.scrollIntoView(); }
+    pf.setAttribute("data-flash", "1");
+    clearTimeout(focusProdForm.timer);
+    focusProdForm.timer = setTimeout(function () { if (pf) pf.removeAttribute("data-flash"); }, 1600);
+    /* 부드럽게 올라간 뒤에 커서를 두어, 폰에서 키보드가 스크롤을 가로채지 않게 합니다. */
+    setTimeout(function () {
+      var nm = $("p-name");
+      if (!nm) return;
+      try { nm.focus({ preventScroll: true }); } catch (e2) { try { nm.focus(); } catch (e3) {} }
+    }, 320);
+  }
+
   function deleteProduct(pid) {
     var p2 = null;
     (state.admProducts || []).forEach(function (p) { if (String(p.id) === String(pid)) p2 = p; });
@@ -1570,7 +1587,10 @@ window.APP_CONFIG = {
     if ((b = t.closest("button[data-edit]"))) {
       var id = b.getAttribute("data-edit");
       (state.admProducts || []).forEach(function (p) { if (String(p.id) === String(id)) state.editing = p; });
-      renderAdminProducts(); return;
+      renderAdminProducts();
+      /* 폰에서는 목록 아래쪽에 있는 수정 버튼을 눌러도 위 폼이 바뀐 걸 알기 어려워, 폼으로 올려 줍니다. */
+      focusProdForm();
+      return;
     }
     if ((b = t.closest("button[data-pdel]"))) { deleteProduct(b.getAttribute("data-pdel")); return; }
     if (t.closest("#btnProdSave")) { saveProduct(); return; }

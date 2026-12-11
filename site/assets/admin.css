@@ -619,7 +619,9 @@ body[data-detail="1"]{overflow:hidden}
 .brand-switch button{border:1px solid var(--line);background:#fff;border-radius:999px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);padding:9px 16px;cursor:pointer}
 .brand-switch button[aria-pressed="true"]{background:var(--green-800);color:#fff;border-color:var(--green-800)}
 
-.pform{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,1.7vw,22px);margin-bottom:14px;min-width:0;max-width:100%;box-sizing:border-box}
+.pform{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,1.7vw,22px);margin-bottom:14px;min-width:0;max-width:100%;box-sizing:border-box;scroll-margin-top:10px;transition:border-color .25s,box-shadow .25s}
+/* 수정 버튼을 누르면 폼이 위로 올라오면서 잠깐 테두리로 알려 줍니다. */
+.pform[data-flash="1"]{border-color:#b98a3e;box-shadow:0 0 0 4px rgba(185,138,62,.22)}
 .pform h4{font-size:15px;color:var(--green-900);margin-bottom:12px;font-weight:800}
 .pform .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
 .pform .g .full{grid-column:1/-1}
