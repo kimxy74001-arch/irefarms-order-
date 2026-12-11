@@ -9,25 +9,46 @@
 <link rel="stylesheet" href="assets/admin.css">
 <style>
   body{background:var(--cream)}
-  .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:1120px;margin:0 auto}
-  .topbar b{font-size:16px;color:var(--green-900);letter-spacing:-.03em;margin-right:auto}
-  .topbar a,.topbar button{border:1px solid rgba(18,53,42,.18);background:#fff;color:var(--green-800);border-radius:999px;padding:9px 15px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none}
-  .topbar .back{background:var(--green-800);color:#fff;border-color:var(--green-800)}
+  /* 관리자 창을 닫았을 때만 보이는 안내 */
+  .closed{display:none;min-height:100vh;place-items:center;padding:24px}
+  .closed[data-show="1"]{display:grid}
+  .closed .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 22px;text-align:center;max-width:360px;box-shadow:0 18px 40px -30px rgba(0,0,0,.5)}
+  .closed b{font-size:17px;color:var(--green-900)}
+  .closed p{font-size:13px;color:var(--muted);margin:8px 0 16px;line-height:1.6}
+  .closed .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .closed button,.closed a{border-radius:999px;padding:11px 18px;font-family:inherit;font-size:13.5px;font-weight:800;text-decoration:none;cursor:pointer}
+  .closed .on{background:var(--green-800);color:#fff;border:1px solid var(--green-800)}
+  .closed .off{background:#fff;color:var(--green-800);border:1px solid var(--line)}
+  /* 관리자 머리글 — 알보숑 세일 관리자와 같은 모양(뒤 페이지가 비쳐 겹치지 않게) */
+  .admin-wrap{background:#0E1F19}
+  .admin-top .store{font-size:11.5px;font-weight:800;color:#0B1C14;background:var(--gold-soft);border-radius:999px;padding:3px 9px;letter-spacing:-.01em}
+  .admin-top .guest{font-size:12px;font-weight:700;color:#DFEDE5;background:rgba(255,255,255,.1);border-radius:999px;padding:7px 12px;text-decoration:none;white-space:nowrap}
+  .adm-hint{font-size:12px;color:var(--muted);line-height:1.6;margin:-2px 0 12px;text-align:right}
+  .adm-hint b{color:var(--green-800)}
+  .adm-tools{justify-content:space-between}
+  .adm-tools .add{background:var(--green-800);border-color:var(--green-800);color:#fff}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <b>이레팜스 · 관리자</b>
-  <a class="back" href="./">손님 화면</a>
-  <button type="button" id="reopen">관리자 열기</button>
+<div class="closed" id="closedPane">
+  <div class="box">
+    <b>이레팜스 관리자</b>
+    <p>관리자 화면을 닫았습니다.</p>
+    <div class="btns">
+      <button type="button" class="on" id="reopen">관리자 열기</button>
+      <a class="off" href="./">손님 화면</a>
+    </div>
+  </div>
 </div>
 
 <div class="admin-wrap" id="adminWrap" data-open="1">
   <div class="admin-box">
     <div class="admin-top">
-      <b>🥚 이레팜스 관리자</b>
+      <b>⚙️ 관리자</b>
+      <span class="store">이레팜스</span>
       <span class="who" id="adminWho"></span>
+      <a class="guest" href="./">손님 화면</a>
       <button type="button" id="adminClose" aria-label="닫기">✕</button>
     </div>
     <div class="admin-body" id="adminBody"></div>
@@ -469,6 +490,7 @@ window.APP_CONFIG = {
     admSettings: null,
     admBrand: CFG.channel === "albosyong" ? "albosyong" : "irefarms",
     editing: null,
+    adding: false,
     otPick: {}
   };
 
@@ -1079,6 +1101,7 @@ window.APP_CONFIG = {
   function openAdmin() {
     var wrap = $("adminWrap");
     if (!wrap) return;
+    var cp = $("closedPane"); if (cp) cp.removeAttribute("data-show");
     wrap.setAttribute("data-open", "1");
     var saved = readSession();
     if (saved && saved.name && saved.key) {
@@ -1091,6 +1114,7 @@ window.APP_CONFIG = {
   function closeAdmin() {
     var wrap = $("adminWrap");
     if (wrap) wrap.removeAttribute("data-open");
+    var cp = $("closedPane"); if (cp) cp.setAttribute("data-show", "1");
   }
   function readSession() {
     try { var s = sessionStorage.getItem(SESSION_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
@@ -1488,8 +1512,11 @@ window.APP_CONFIG = {
       : '<div><label>이레팜스 가격(원)</label><input id="p-price" type="tel" inputmode="numeric" placeholder="24900" value="' +
         esc(state.editing ? (state.editing.price || "") : "") + '"></div>';
     var html = '<div class="adm-tools">' +
-      '<button type="button" id="admProdReload">새로고침</button></div>';
-    html += '<div class="pform" id="prodForm">' +
+      '<button type="button" id="admProdAdd" class="add">➕ 새 상품 추가</button>' +
+      '<button type="button" id="admProdReload">새로고침</button></div>' +
+      '<p class="adm-hint">카드의 <b>수령 방식</b>·<b>품절</b>은 누르면 바로 저장돼요. 내용을 고칠 때만 <b>수정</b>을 누르세요.</p>';
+    /* 추가·수정 중일 때만 폼을 엽니다(평소에는 상품 카드부터 보이게). */
+    if (state.editing || state.adding) html += '<div class="pform" id="prodForm">' +
       '<h4>' + (state.editing ? "✏️ 상품 수정 — " + esc(state.editing.name || "") : "➕ 새 상품 추가") + '</h4>' +
       '<div class="g">' +
       '<div><label>상품명</label><input id="p-name" type="text" placeholder="예) 방사유정란" value="' + esc(state.editing ? state.editing.name : "") + '"></div>' +
@@ -1504,7 +1531,7 @@ window.APP_CONFIG = {
         productModeChecks(CH, editingModes(state.editing, CH)) + '</div></div>' +
       '</div>' +
       '<div class="row"><button type="button" class="save" id="btnProdSave">' + (state.editing ? "수정 저장" : "추가하기") + '</button>' +
-      (state.editing ? '<button type="button" class="cancel" id="btnProdCancel">수정 취소</button>' : '') + '</div></div>';
+      (state.editing ? '<button type="button" class="cancel" id="btnProdCancel">수정 취소</button>' : '<button type="button" class="cancel" id="btnProdCancel">취소</button>') + '</div></div>';
 
     html += list.length ? list.map(function (p) {
       var on = isVisible(p);
@@ -1568,7 +1595,7 @@ window.APP_CONFIG = {
       return;
     }
     /* #gateGo 는 type=submit 이라 form submit 핸들러에서 한 번만 처리합니다. */
-    if ((b = t.closest("#admTabs button[data-tab]"))) { state.admTab = b.getAttribute("data-tab"); state.editing = null; renderAdminAll(); return; }
+    if ((b = t.closest("#admTabs button[data-tab]"))) { state.admTab = b.getAttribute("data-tab"); state.editing = null; state.adding = false; renderAdminAll(); return; }
     if ((b = t.closest("#admFilters button[data-f]"))) { state.admFilter = b.getAttribute("data-f"); renderAdminOrders(); return; }
     if (t.closest("#admReload")) { state.admOrders = null; loadOrders(); return; }
     if ((b = t.closest("button[data-st]"))) { setStatus(b.getAttribute("data-oid"), b.getAttribute("data-st")); return; }
@@ -1578,6 +1605,7 @@ window.APP_CONFIG = {
       return;
     }
     if ((b = t.closest("button[data-del]"))) { deleteOrder(b.getAttribute("data-del")); return; }
+    if (t.closest("#admProdAdd")) { state.editing = null; state.adding = true; renderAdminProducts(); focusProdForm(); return; }
     if (t.closest("#admProdReload")) { state.admProducts = null; loadAdminProducts(); return; }
     if ((b = t.closest("button[data-card-mode]"))) {
       toggleCardMode(b.getAttribute("data-pid"), b.getAttribute("data-card-mode"), b);
@@ -1586,6 +1614,7 @@ window.APP_CONFIG = {
     if ((b = t.closest("button[data-toggle]"))) { toggleProduct(b.getAttribute("data-toggle")); return; }
     if ((b = t.closest("button[data-edit]"))) {
       var id = b.getAttribute("data-edit");
+      state.adding = false;
       (state.admProducts || []).forEach(function (p) { if (String(p.id) === String(id)) state.editing = p; });
       renderAdminProducts();
       /* 폰에서는 목록 아래쪽에 있는 수정 버튼을 눌러도 위 폼이 바뀐 걸 알기 어려워, 폼으로 올려 줍니다. */
@@ -1594,7 +1623,7 @@ window.APP_CONFIG = {
     }
     if ((b = t.closest("button[data-pdel]"))) { deleteProduct(b.getAttribute("data-pdel")); return; }
     if (t.closest("#btnProdSave")) { saveProduct(); return; }
-    if (t.closest("#btnProdCancel")) { state.editing = null; renderAdminProducts(); return; }
+    if (t.closest("#btnProdCancel")) { state.editing = null; state.adding = false; renderAdminProducts(); return; }
     if (t.closest("#btnSetSave")) { saveSettings(); return; }
     if (t.closest("#otMake")) { if ($("otText")) $("otText").value = openTalkText(); return; }
     if (t.closest("#otCopy")) {
@@ -1662,10 +1691,11 @@ window.APP_CONFIG = {
     var btn = $("btnProdSave");
     if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
     api("adminProductSave", Object.assign(admKey(), { product: product }), function (err, res) {
-      if (btn) { btn.disabled = false; btn.textContent = "저장"; }
+      if (btn) { btn.disabled = false; btn.textContent = state.editing ? "수정 저장" : "추가하기"; }
       if (err || !res || !res.ok) { toast((res && res.message) || "상품을 저장하지 못했습니다"); return; }
       state.admProducts = res.products || [];
       state.editing = null;
+      state.adding = false;
       if (res.shop) applyShop(res.shop);
       renderAdminProducts();
       toast("상품을 저장했습니다 · 손님 화면에 반영");
