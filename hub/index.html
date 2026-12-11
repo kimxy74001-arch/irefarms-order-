@@ -174,6 +174,61 @@
   }
   .hint b { color: var(--ink-soft); }
 
+  /* ───── 입장 코드 (2026-12-11) ───── */
+  #viewGate { justify-content: center; }
+  .gate-wrap {
+    display: flex; flex-direction: column; justify-content: center;
+    flex: 1 1 auto; padding: 6px 1px 26px;
+  }
+  .gate-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lift);
+    padding: 24px 18px 18px;
+    text-align: center;
+  }
+  .gate-logo {
+    width: 64px; height: 64px; border-radius: 18px;
+    display: block; margin: 0 auto 13px;
+    box-shadow: 0 3px 12px rgba(23, 61, 48, 0.22);
+  }
+  .gate-card h2 {
+    margin: 0; font-size: 21px; font-weight: 800;
+    letter-spacing: -0.03em; color: var(--green-deep);
+  }
+  @media (prefers-color-scheme: dark) { .gate-card h2 { color: var(--green); } }
+  .gate-card .gsub {
+    margin: 7px 0 0; font-size: 13px; line-height: 1.5;
+    color: var(--muted); font-weight: 600; word-break: keep-all;
+  }
+  .gate-form { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  #gateCode {
+    width: 100%; height: 60px;
+    padding: 0 14px; text-align: center;
+    font-family: var(--font); font-size: 24px; font-weight: 800;
+    letter-spacing: 0.32em; text-indent: 0.32em;
+    color: var(--ink); background: var(--paper-2);
+    border: 1.5px solid var(--line); border-radius: 16px;
+    outline: none;
+  }
+  #gateCode::placeholder { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; text-indent: 0; color: var(--muted); }
+  #gateCode:focus { border-color: var(--green); background: var(--paper); }
+  .gate-go {
+    width: 100%; height: 56px; border: 0; border-radius: 16px;
+    background: var(--green); color: #FFFDF6;
+    font: inherit; font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
+    cursor: pointer;
+  }
+  .gate-go:active { transform: scale(.98); }
+  .gate-go:disabled { opacity: .65; }
+  @media (prefers-color-scheme: dark) { .gate-go { background: #2F7C5C; color: #F4FBEF; } }
+  .gate-err {
+    min-height: 17px; margin: 0;
+    font-size: 12.5px; font-weight: 800; color: var(--red);
+  }
+  .gate-err.ok { color: var(--green); }
+
   /* ───── 폴더 안 화면 ───── */
   .fbar {
     position: sticky; top: 0; z-index: 20;
@@ -324,8 +379,27 @@
 <body>
 <div class="app">
 
+  <!-- ══════════ 입장 코드 ══════════ -->
+  <section class="view" id="viewGate">
+    <div class="gate-wrap">
+      <div class="gate-card">
+        <img class="gate-logo" id="gateLogo" src="icon-180.png" alt="이레팜스 링크판 아이콘" width="64" height="64">
+        <h2>4인 통합 링크판</h2>
+        <p class="gsub">직원용 입장 코드를 넣어 주세요.</p>
+        <form class="gate-form" id="gateForm" autocomplete="off" action="javascript:void(0)">
+          <input id="gateCode" name="code" type="password" inputmode="numeric"
+                 autocomplete="off" autocapitalize="off" spellcheck="false"
+                 maxlength="16" placeholder="입장 코드" aria-label="입장 코드">
+          <button class="gate-go" type="submit" id="gateGo">들어가기</button>
+          <p class="gate-err" id="gateErr" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+      <p class="hint">한 번 들어가면 이 탭에서는 다시 묻지 않아요</p>
+    </div>
+  </section>
+
   <!-- ══════════ 첫 화면: 폴더 6개 ══════════ -->
-  <section class="view" id="viewHome">
+  <section class="view" id="viewHome" hidden>
     <header class="home-top">
       <img class="logo" src="icon-180.png" alt="이레팜스 링크판 아이콘" width="46" height="46">
       <div>
@@ -693,10 +767,10 @@
             <span class="badge admin">관리자</span>
             <h3 class="ititle">이레팜스 홈페이지 관리자</h3>
           </div>
-          <p class="isub">이름을 고르고 비밀번호를 넣으면 홈페이지 관리자 화면이 바로 열려요.</p>
-          <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/#admin</p>
+          <p class="isub">이레팜스 홈페이지 관리 — 허브 코드로 들어왔으니 누르면 바로 열려요.</p>
+          <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/admin.html</p>
           <div class="acts">
-            <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/#admin" target="_blank" rel="noopener">🔓 관리자 열기</a>
+            <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/admin.html" data-hub-admin="1" target="_blank" rel="noopener">🔓 관리자 열기</a>
           </div>
         </article>
 
@@ -746,8 +820,10 @@
   var toastTimer = null;
   var current = null;
   var pushedHash = false;
+  var hubOpen = false;   /* 입장 코드를 통과했는지 */
 
   function route() {
+    if (!hubOpen) { return; }
     var id = (location.hash || "").replace(/^#/, "");
     if (FOLDERS[id]) { open(id, false); } else { goHomeView(); }
   }
@@ -848,6 +924,26 @@
     if (w) { try { w.opener = null; } catch (err) {} } else { location.href = href; }
   });
 
+  /* ── 홈페이지 관리로 건네기 (2026-12-11) ──
+     같은 origin 이라 sessionStorage 의 허브 통과 코드는 같은 탭에서 그대로 보입니다.
+     새 탭(window.open)은 sessionStorage 가 복사되지 않을 수 있어,
+     localStorage 에 90초짜리 1회용 표를 하나 써 두고 관리자 화면이 읽자마자 지웁니다. */
+  function handOffToAdmin() {
+    var pass = readHubPass();
+    if (!pass || !pass.code) { return; }
+    try {
+      localStorage.setItem(HUB_ADMIN_TICKET, JSON.stringify({
+        code: pass.code, ts: Date.now(), exp: Date.now() + HUB_ADMIN_TICKET_MS
+      }));
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[data-hub-admin]") : null;
+    if (!a) { return; }
+    handOffToAdmin();
+  }, true);
+
   document.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest(".btn.copy") : null;
     if (!btn) { return; }
@@ -869,7 +965,154 @@
     });
   });
 
-  route();
+  /* ── 입장 코드 ─────────────────────────────────────────────────
+     · 비밀번호는 소스에 넣지 않고 SHA-256 해시 한 줄만 둡니다.
+     · 통과하면 sessionStorage 에 담아, 새로고침해도 이 탭에서는 다시 묻지 않습니다.
+     · 관리자 화면으로는 위의 handOffToAdmin() 이 짧은 표를 건넵니다. */
+  var HUB_PASS_KEY = "irefarms_hub_pass_v1";
+  var HUB_ADMIN_TICKET = "irefarms_hub_admin_ticket_v1";
+  var HUB_ADMIN_TICKET_MS = 90 * 1000;
+  var CODE_SHA256 = "f432f3b7c5f6dee6f3010b0a813831dc9eda65f5bfcecc640acaeef4e22814fb";
+
+  var viewGate = document.getElementById("viewGate");
+  var gateForm = document.getElementById("gateForm");
+  var gateCode = document.getElementById("gateCode");
+  var gateGo = document.getElementById("gateGo");
+  var gateErr = document.getElementById("gateErr");
+
+  function readHubPass() {
+    try {
+      var raw = sessionStorage.getItem(HUB_PASS_KEY);
+      if (!raw) { return null; }
+      var o = JSON.parse(raw);
+      return (o && o.code) ? o : null;
+    } catch (e) { return null; }
+  }
+  function saveHubPass(code) {
+    try { sessionStorage.setItem(HUB_PASS_KEY, JSON.stringify({ code: code, ts: Date.now() })); } catch (e) {}
+  }
+
+  function utf8Bytes(s) {
+    if (window.TextEncoder) { return new TextEncoder().encode(s); }
+    var out = [], str = unescape(encodeURIComponent(s));
+    for (var i = 0; i < str.length; i++) { out.push(str.charCodeAt(i)); }
+    return new Uint8Array(out);
+  }
+
+  /* crypto.subtle 이 없는 환경(구형 웹뷰·http)에서도 같은 결과가 나오게 하는 SHA-256 */
+  function sha256Fallback(text) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var bytes = utf8Bytes(text), len = bytes.length;
+    var total = Math.ceil((len + 9) / 64) * 64;
+    var buf = new Uint8Array(total);
+    buf.set(bytes); buf[len] = 0x80;
+    var bits = len * 8;
+    var hi = Math.floor(bits / 4294967296), lo = bits >>> 0;
+    buf[total - 8] = (hi >>> 24) & 255; buf[total - 7] = (hi >>> 16) & 255;
+    buf[total - 6] = (hi >>> 8) & 255; buf[total - 5] = hi & 255;
+    buf[total - 4] = (lo >>> 24) & 255; buf[total - 3] = (lo >>> 16) & 255;
+    buf[total - 2] = (lo >>> 8) & 255; buf[total - 1] = lo & 255;
+    var w = new Array(64), i;
+    for (var off = 0; off < total; off += 64) {
+      for (i = 0; i < 16; i++) {
+        w[i] = (buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3];
+      }
+      for (i = 16; i < 64; i++) {
+        var x = w[i - 15], y = w[i - 2];
+        var s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+        var s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var hex = "";
+    for (i = 0; i < 8; i++) { hex += ("00000000" + (H[i] >>> 0).toString(16)).slice(-8); }
+    return hex;
+  }
+
+  function sha256Hex(text) {
+    var c = window.crypto;
+    if (c && c.subtle && c.subtle.digest && window.TextEncoder) {
+      return c.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+        var b = new Uint8Array(buf), s = "";
+        for (var i = 0; i < b.length; i++) { s += ("0" + b[i].toString(16)).slice(-2); }
+        return s;
+      }, function () { return sha256Fallback(text); });
+    }
+    return Promise.resolve(sha256Fallback(text));
+  }
+
+  function showGate() {
+    hubOpen = false;
+    if (viewGate) { viewGate.hidden = false; }
+    viewHome.hidden = true; viewFolder.hidden = true;
+    if (gateCode) { try { gateCode.focus(); } catch (e) {} }
+  }
+
+  function unlock(quiet) {
+    hubOpen = true;
+    if (viewGate) { viewGate.hidden = true; }
+    viewHome.hidden = false; viewFolder.hidden = true;
+    if (quiet && gateErr) { gateErr.textContent = ""; }
+    route();
+    window.scrollTo(0, 0);
+  }
+
+  function gateSubmit(e) {
+    if (e && e.preventDefault) { e.preventDefault(); }
+    var code = ((gateCode && gateCode.value) || "").replace(/\s+/g, "");
+    if (!code) {
+      if (gateErr) { gateErr.textContent = "코드를 넣어 주세요"; }
+      if (gateCode) { gateCode.focus(); }
+      return;
+    }
+    if (gateGo) { gateGo.disabled = true; gateGo.textContent = "확인 중…"; }
+    if (gateErr) { gateErr.textContent = ""; }
+    sha256Hex(code).then(function (hex) {
+      if (gateGo) { gateGo.disabled = false; gateGo.textContent = "들어가기"; }
+      if (hex === CODE_SHA256) {
+        saveHubPass(code);
+        if (gateCode) { gateCode.value = ""; }
+        unlock(true);
+      } else {
+        if (gateErr) { gateErr.textContent = "코드가 맞지 않습니다. 다시 확인해 주세요."; }
+        if (gateCode) { gateCode.value = ""; try { gateCode.focus(); } catch (err) {} }
+      }
+    });
+  }
+
+  if (gateForm) { gateForm.addEventListener("submit", gateSubmit); }
+
+  (function initGate() {
+    var pass = readHubPass();
+    if (!pass) { showGate(); return; }
+    sha256Hex(pass.code).then(function (hex) {
+      if (hex === CODE_SHA256) { unlock(false); }
+      else { try { sessionStorage.removeItem(HUB_PASS_KEY); } catch (e) {} showGate(); }
+    });
+  })();
 })();
 </script>
 </body>

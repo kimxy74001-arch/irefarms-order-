@@ -1113,6 +1113,57 @@ window.APP_CONFIG = {
   /* ── 관리자 ── */
   var SESSION_KEY = "irefarms_admin_session_v2";
 
+  /* 2026-12-11 — 허브에서 들어온 경우에만 이름·비밀번호 창을 건너뜁니다.
+     · 허브(hub/index.html)가 입장 코드를 sessionStorage 로 건네 줍니다(같은 origin).
+     · 새 탭으로 열렸을 때를 위해 허브가 남긴 90초짜리 1회용 표(localStorage)도 읽고 바로 지웁니다.
+     · 주소를 직접 치고 들어오면(건네진 값이 없으면) 예전처럼 이름·비밀번호 창이 뜹니다.
+     · 이 파일 소스에는 비밀번호를 넣지 않습니다. */
+  var HUB_PASS_KEY = "irefarms_hub_pass_v1";
+  var HUB_TICKET_KEY = "irefarms_hub_admin_ticket_v1";
+  var ADMIN_NAME_KEY = "irefarms_admin_name_v1";
+
+  function readHubPass() {
+    /* 새 탭으로 열렸을 때를 위해 허브가 남긴 짧은 표 — 쓰든 안 쓰든 한 번 읽으면 지웁니다. */
+    var ticket = "";
+    try {
+      var t = localStorage.getItem(HUB_TICKET_KEY);
+      if (t) {
+        localStorage.removeItem(HUB_TICKET_KEY);
+        var o2 = JSON.parse(t);
+        if (o2 && o2.code && o2.exp && Number(o2.exp) > Date.now()) { ticket = String(o2.code); }
+      }
+    } catch (e) {}
+    try {
+      var raw = sessionStorage.getItem(HUB_PASS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.code) { return String(o.code); }
+      }
+    } catch (e) {}
+    return ticket;
+  }
+
+  /* 관리자 저장 기록(log)에 남길 이름 — 비밀번호를 다시 묻지 않고 이 기기의 마지막 선택을 씁니다. */
+  function savedAdminName() {
+    var n = "";
+    try { n = localStorage.getItem(ADMIN_NAME_KEY) || ""; } catch (e) {}
+    return ADMIN_NAMES.indexOf(n) >= 0 ? n : (ADMIN_NAMES[0] || "김수연");
+  }
+  function saveAdminName(n) {
+    try { if (ADMIN_NAMES.indexOf(n) >= 0) { localStorage.setItem(ADMIN_NAME_KEY, n); } } catch (e) {}
+  }
+  /* 설정에서 비밀번호를 바꾸면, 허브가 건네둔 코드도 같은 값으로 맞춰 둡니다. */
+  function setHubPassKey(v) {
+    try {
+      var raw = sessionStorage.getItem(HUB_PASS_KEY);
+      if (!raw) { return; }
+      var o = JSON.parse(raw) || {};
+      o.code = String(v);
+      o.ts = Date.now();
+      sessionStorage.setItem(HUB_PASS_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+
   function openAdmin() {
     var wrap = $("adminWrap");
     if (!wrap) return;
@@ -1121,10 +1172,20 @@ window.APP_CONFIG = {
     var saved = readSession();
     if (saved && saved.name && saved.key) {
       state.admin = saved;
-      verifySession();
-    } else {
-      renderGate();
+      verifySession(false);
+      return;
     }
+    /* 허브를 거쳤으면 코드를 받아 바로 adminLogin — 이름·비밀번호 창 없음 */
+    var hubCode = readHubPass();
+    if (hubCode) {
+      state.admin = { name: savedAdminName(), key: hubCode };
+      var body = $("adminBody");
+      if (body && !$("admTabs")) { body.innerHTML = '<div class="adm-empty">관리자 화면을 여는 중…</div>'; }
+      verifySession(true);
+      return;
+    }
+    /* 주소를 직접 치고 들어온 경우 — 예전처럼 잠금 */
+    renderGate();
   }
   function closeAdmin() {
     var wrap = $("adminWrap");
@@ -1180,19 +1241,28 @@ window.APP_CONFIG = {
         return;
       }
       state.admin = { name: picked, key: pin };
+      saveAdminName(picked);
       writeSession(state.admin);
       renderAdminShell();
     });
   }
 
-  function verifySession() {
+  function verifySession(fromHub) {
     api("adminLogin", { key: state.admin.key, name: state.admin.name }, function (err, res) {
       if (err || !res || !res.ok) {
+        var rejected = !err && res && !res.ok;
         state.admin = { name: "", key: "" };
         writeSession(null);
-        renderGate("다시 로그인해 주세요");
+        if (fromHub && rejected) {
+          /* 허브 코드와 지금 관리자 비밀번호가 다릅니다(비밀번호를 바꿈) — 비밀번호 창으로. */
+          try { sessionStorage.removeItem(HUB_PASS_KEY); } catch (e) {}
+          renderGate("관리자 비밀번호를 한 번 확인해 주세요");
+        } else {
+          renderGate(fromHub ? "관리자 화면을 열지 못했습니다. 비밀번호를 넣어 주세요." : "다시 로그인해 주세요");
+        }
         return;
       }
+      writeSession(state.admin);
       renderAdminShell();
     });
   }
@@ -1201,7 +1271,14 @@ window.APP_CONFIG = {
     var body = $("adminBody");
     var who = $("adminWho");
     if (who) who.textContent = state.admin.name + " 님";
-    body.innerHTML = '<div class="adm-tabs" id="admTabs">' +
+    /* 누가 쓰고 있는지 한 번 누르는 칸 — 비밀번호를 다시 묻지 않고 기록(log)의 이름만 바꿉니다. */
+    var nameRow = ADMIN_NAMES.length > 1
+      ? ('<div id="admWhoPick" style="display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:11.5px;color:var(--muted);font-weight:700">사용자' +
+        '<select id="admNameSel" aria-label="관리자 이름" style="border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;padding:5px 8px">' +
+        ADMIN_NAMES.map(function (n) { return '<option value="' + esc(n) + '"' + (state.admin.name === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join("") +
+        '</select></div>')
+      : "";
+    body.innerHTML = nameRow + '<div class="adm-tabs" id="admTabs">' +
       ['orders:주문', 'products:상품', 'settings:설정', 'opentalk:오픈톡 문구'].map(function (x) {
         var k = x.split(":")[0], t = x.split(":")[1];
         return '<button type="button" data-tab="' + k + '" aria-selected="' + (state.admTab === k) + '">' + t + '</button>';
@@ -1652,6 +1729,16 @@ window.APP_CONFIG = {
   function onAdminChange(e) {
     var t = e.target;
     if (!t) return;
+    if (t.closest && t.closest("#admNameSel")) {
+      var nm = t.value;
+      if (ADMIN_NAMES.indexOf(nm) >= 0) {
+        state.admin.name = nm;
+        saveAdminName(nm);
+        writeSession(state.admin);
+        if ($("adminWho")) $("adminWho").textContent = nm + " 님";
+      }
+      return;
+    }
     if (t.closest("#otPick")) {
       state.otPick = {};
       document.querySelectorAll("#otPick input:checked").forEach(function (i) { state.otPick[i.value] = 1; });
@@ -1836,7 +1923,7 @@ window.APP_CONFIG = {
       if (btn) { btn.disabled = false; btn.textContent = "설정 저장"; }
       if (err || !res || !res.ok) { toast((res && res.message) || "저장하지 못했습니다"); return; }
       state.admSettings = res.settings || {};
-      if (pin && res.key) { state.admin.key = String(res.key); writeSession(state.admin); }
+      if (pin && res.key) { state.admin.key = String(res.key); setHubPassKey(state.admin.key); writeSession(state.admin); }
       if (res.shop) applyShop(res.shop);
       renderModeTabs();
       renderAdminSettings();
