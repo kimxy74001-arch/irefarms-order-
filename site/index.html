@@ -545,7 +545,6 @@
       var p = (pending || failed) ? null : matchOf(c);
       var modes = cardModes(c, p);
       var orderable = !!p && (c.phoneOnly ? false : modes.length > 0);
-      var badge = c.no === 2 ? '<i class="n2">2번</i>' : (c.no === 1 ? '<i>1번</i>' : '');
       var SHORT = { pickup:"픽업", delivery:"배달", parcel:"택배" };
       var mm = modes.length ? modes : c.modes;
       var modeTxt = c.phoneOnly ? "매장에서" : (mm.length ? (mm.length > 1 ? mm.map(function (m) { return SHORT[m]; }).join("·") : MODE_LABEL[mm[0]]) : "매장에서");
@@ -561,7 +560,7 @@
       return '<button type="button" class="card" data-key="' + esc(c.key) + '" data-sold="' + ((pending || failed) ? 0 : (orderable ? 0 : 1)) + '" aria-label="' + esc(c.title + " " + c.unit + (orderable ? " 주문하기" : " 문의하기")) + '">' +
         thumb + ribbon +
         '<div class="bd">' +
-          '<div class="bs">' + badge + (modeTxt ? '<i class="md' + (c.tab === "local" ? " dl" : "") + '">' + esc(modeTxt) + '</i>' : '') + '</div>' +
+          '<div class="bs">' + (modeTxt ? '<i class="md' + (c.tab === "local" ? " dl" : "") + '">' + esc(modeTxt) + '</i>' : '') + '</div>' +
           '<h3>' + esc(c.title) + ' <em>' + esc(c.unit) + '</em></h3>' +
           '<p class="cp">' + esc(c.copy) + '</p>' +
           priceHtml +

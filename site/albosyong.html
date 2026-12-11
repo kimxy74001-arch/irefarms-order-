@@ -419,7 +419,7 @@
 
 /* 상품 행 */
 .plist{display:grid;gap:9px}
-.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:11px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff;transition:border-color .15s,box-shadow .15s}
 .prow[data-on="1"]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(185,138,62,.10)}
 .prow .badge-no{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:11.5px;font-weight:800;background:rgba(18,53,42,.06);color:var(--green-800);flex:none}
 .prow .badge-no.two{background:rgba(185,138,62,.14);color:#8a6100}
@@ -432,8 +432,7 @@
 .prow[data-sold="1"] .pr{color:var(--muted)}
 .prow .soldtxt{font-size:11px;font-weight:800;color:#b8432f}
 @media (max-width:480px){
-  .prow{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"badge info" "right right";row-gap:8px}
-  .prow .badge-no{grid-area:badge;align-self:start}
+  .prow{grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "right";row-gap:8px}
   .prow .pinfo{grid-area:info}
   .prow>div:last-child{grid-area:right;justify-content:space-between!important;width:100%}
   .prow .nm{font-size:14.5px}
@@ -1369,13 +1368,22 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
     return storeUrlFor(l.length ? findProduct(l[0].id) : null);
   }
 
-  /* 페이지에 보이는 상품명 앞에는 1번/2번을 늘 붙입니다(시트 이름에 이미 있으면 그대로). */
-  function pName(p) {
-    var n = String((p && p.name) || "");
-    if (/^\s*[12]\s*번/.test(n)) return n;
-    var no = Number(p && p.no);
-    return (no === 2 ? "2번 " : (no === 1 ? "1번 " : "")) + n;
+  /* 상품명 앞의 '1번/2번'은 '번호' 칸이 정합니다.
+     이름에 이미 붙어 있으면 한 번만 남기고, 번호와 다른 숫자가 앞에 있으면 번호 쪽으로 바로잡습니다.
+     (화면 어디서든 '1번 1번'처럼 두 번 붙지 않게 합니다.) */
+  function withNo(wantNo, name) {
+    var n = String(name == null ? "" : name).trim();
+    var m = n.match(/^([12])\s*번\s*/);
+    var no = Number(wantNo);
+    var tag = no === 2 ? "2번" : (no === 1 ? "1번" : "");
+    if (m) {
+      if (!tag) return n;
+      if (String(m[1]) === (no === 2 ? "2" : "1")) return n;
+      return tag + " " + n.slice(m[0].length);
+    }
+    return tag ? tag + " " + n : n;
   }
+  function pName(p) { return withNo(p && p.no, p && p.name); }
   var TEL_HREF = "tel:" + TEL.replace(/[^0-9]/g, "");
   var ADMIN_NAMES = CFG.adminNames || ["김수연", "전영수", "한주헌", "한호헌"];
   /* 수령 방식 — 관리자 → 설정에서 켜 둔 것만 손님 화면에 보입니다. */
@@ -1722,7 +1730,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
       var p = findProduct(id);
       if (!p) return;
       if (!isProductInMode(p, mode)) {
-        dropped.push((p.no ? p.no + "번 " : "") + p.name + " " + (p.spec || ""));
+        dropped.push(pName(p) + " " + (p.spec || ""));
         delete state.qty[id];
       }
     });
@@ -1771,8 +1779,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
       var subTxt = p.sub || (p.courier ? p.courier + " 발송" : "");
       if (tierOf(p) && state.mode === "delivery") subTxt = "1판 " + won(priceOf(p)) + "원 · " + tierNote(p) + (subTxt ? " · " + subTxt : "");
       return '<article class="prow" data-id="' + esc(p.id) + '" data-on="' + (q > 0 ? 1 : 0) + '" data-sold="0">' +
-        '<span class="badge-no' + (Number(p.no) === 2 ? " two" : "") + '">' + (Number(p.no) === 2 ? "2번" : (Number(p.no) === 1 ? "1번" : "계란")) + '</span>' +
-        '<button type="button" class="pinfo" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name + " " + (p.spec || "") + " 상세페이지 보기") + '">' +
+        '<button type="button" class="pinfo" data-detail="' + esc(p.id) + '" aria-label="' + esc(pName(p) + " " + (p.spec || "") + " 상세페이지 보기") + '">' +
         '<span class="nm">' + esc(pName(p)) + ' ' + esc(p.spec || "") + '</span>' +
         '<span class="sp">' + esc(subTxt) + '</span>' +
         '<span class="det">상세보기 ›</span></button>' +
@@ -1895,10 +1902,10 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
     if (!box) return;
     var imgs = (set && set.imgs) || [];
     if (!imgs.length) {
-      box.innerHTML = '<div class="dm-none">' + esc(p.name + " " + (p.spec || "")) + ' 상세페이지를 준비하고 있습니다.<br>궁금하신 점은 ' + esc(TEL) + ' 로 문의해 주세요.</div>';
+      box.innerHTML = '<div class="dm-none">' + esc(pName(p) + " " + (p.spec || "")) + ' 상세페이지를 준비하고 있습니다.<br>궁금하신 점은 ' + esc(TEL) + ' 로 문의해 주세요.</div>';
       return;
     }
-    var alt = p.name + " " + (p.spec || "") + " 상세페이지";
+    var alt = pName(p) + " " + (p.spec || "") + " 상세페이지";
     box.innerHTML = imgs.map(function (im, i) {
       return '<img class="dm-img" src="' + im.src + '" width="' + (im.w || 720) + '" height="' + im.h + '" alt="' + esc(alt + " " + (i + 1)) + '" loading="lazy" decoding="async">';
     }).join("");
@@ -1976,11 +1983,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
     if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function lineLabel(l) {
-    var n = String((l && l.name) || "");
-    if (/^\s*[12]\s*번/.test(n)) return n;
-    return (l && l.no ? l.no + "번 " : "") + n;
-  }
+  function lineLabel(l) { return withNo(l && l.no, l && l.name); }
 
   function renderFormSummary() {
     var box = $("ofSum");
@@ -2083,7 +2086,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
 
   function orderTitle(o) {
     return (o.items || []).map(function (it) {
-      return (it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "") + " × " + it.qty;
+      return withNo(it.no, it.name) + " " + (it.spec || "") + " × " + it.qty;
     }).join(", ");
   }
 
@@ -2125,7 +2128,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
     L.push("주문번호 : " + o.id);
     L.push("");
     (o.items || []).forEach(function (it) {
-      L.push((it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "") + " × " + it.qty + "  " + won(it.total) + "원");
+      L.push(withNo(it.no, it.name) + " " + (it.spec || "") + " × " + it.qty + "  " + won(it.total) + "원");
     });
     L.push("");
     if (o.ship) L.push("도서산간 : " + won(o.ship) + "원");
@@ -2328,7 +2331,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
 
   function orderCardHtml(o) {
     var items = (o.items || []).map(function (it) {
-      return esc((it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "")) + " × " + it.qty;
+      return esc(withNo(it.no, it.name) + " " + (it.spec || "")) + " × " + it.qty;
     }).join(" / ");
     var stCls = o.status === "취소" ? " cancel" : "";
     return '<div class="acard">' +
@@ -2354,7 +2357,7 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
     L.push(o.name + "님, 주문 확인했습니다 🥚");
     L.push("주문번호 " + o.id);
     (o.items || []).forEach(function (it) {
-      L.push("· " + (it.no ? it.no + "번 " : "") + it.name + " " + (it.spec || "") + " × " + it.qty + " — " + won(it.total) + "원");
+      L.push("· " + withNo(it.no, it.name) + " " + (it.spec || "") + " × " + it.qty + " — " + won(it.total) + "원");
     });
     L.push("합계 " + won(o.amount) + "원");
     if ((o.pay || "") !== "visit") L.push("입금 " + accountLine(state.acc));
@@ -2577,9 +2580,9 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
     var html = '<div class="adm-tools">' +
       '<button type="button" id="admProdReload">새로고침</button></div>';
     html += '<div class="pform" id="prodForm">' +
-      '<h4>' + (state.editing ? "✏️ 상품 수정 — " + esc(state.editing.name || "") : "➕ 새 상품 추가") + '</h4>' +
+      '<h4>' + (state.editing ? "✏️ 상품 수정 — " + esc(pName(state.editing)) : "➕ 새 상품 추가") + '</h4>' +
       '<div class="g">' +
-      '<div><label>상품명</label><input id="p-name" type="text" placeholder="예) 방사유정란" value="' + esc(state.editing ? state.editing.name : "") + '"></div>' +
+      '<div><label>상품명</label><input id="p-name" type="text" placeholder="예) 방사유정란 (1번·2번은 번호 칸에서 자동으로 붙어요)" value="' + esc(state.editing ? pName(state.editing) : "") + '"></div>' +
       '<div><label>규격</label><input id="p-spec" type="text" placeholder="예) 40구" value="' + esc(state.editing ? state.editing.spec : "") + '"></div>' +
       '<div><label>번호(1번/2번)</label><select id="p-no"><option value="1"' + (state.editing && Number(state.editing.no) === 2 ? "" : " selected") + '>1번</option><option value="2"' + (state.editing && Number(state.editing.no) === 2 ? " selected" : "") + '>2번</option><option value="0"' + (state.editing && !Number(state.editing.no) ? " selected" : "") + '>구분없음</option></select></div>' +
       '<div><label>알(구)</label><input id="p-eggs" type="tel" inputmode="numeric" placeholder="40" value="' + esc(state.editing ? (state.editing.eggs || "") : "") + '"></div>' +
@@ -2599,7 +2602,6 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
       return '<div class="acard">' +
         '<div class="hd"><span class="nm">' + esc(pName(p)) + ' ' + esc(p.spec || "") + '</span>' +
         '<span class="chip' + (on ? "" : " cancel") + '">' + (on ? "판매중" : "품절·숨김") + '</span>' +
-        (Number(p.no) ? '<span class="chip">' + (Number(p.no) === 2 ? "2번" : "1번") + '</span>' : '') +
         '<span class="save-now">저장 중…</span></div>' +
         '<div class="ln"><b>' + won(pr) + '원</b> · ' + esc(p.courier || "로젠") + '</div>' +
         '<div class="mode-badges">' + cardModePillsHtml(p) + '</div>' +
@@ -2710,6 +2712,9 @@ window.APP_DETAIL = {"map":{"p1-40":"p1","p1-40b":"p1","p1-20":"p1","p2-40":"p2"
 
   function saveProduct() {
     var name = (($("p-name").value || "")).trim();
+    /* '1번/2번'은 '번호' 칸이 정합니다 — 상품명 앞에 같이 적혀 있으면 떼어 내고 저장합니다. */
+    var bare = name.replace(/^\s*[12]\s*번\s+/, "").trim();
+    if (bare.length >= 2) name = bare;
     if (name.length < 2) { toast("상품명을 넣어 주세요"); $("p-name").focus(); return; }
     /* 이 페이지 채널의 가격·수령 방식만 고칩니다.
        다른 채널의 가격(alboPrice/price)과 수령 방식은 기존 값 그대로 보냅니다. */
