@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#161811" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <title>이레팜스 4인 통합 링크판</title>
-<meta name="description" content="이레팜스·다팔어유통 주문·배달·공동구매·장부 링크를 폴더별로 여는 4인 통합 링크판">
+<meta name="description" content="이레팜스 손님용 홈페이지 1개와 관리자용 링크 7개를 한 화면에 모은 직원용 링크판">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -120,54 +120,6 @@
   @media (prefers-color-scheme: dark) { h1 { color: var(--green); } }
   .hsub { margin: 3px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
 
-  .folders {
-    display: flex; flex-direction: column; gap: 9px;
-    flex: 1 1 auto; min-height: 0;
-  }
-  .folder {
-    flex: 1 1 0;
-    min-height: 76px;
-    display: flex; align-items: center; gap: 12px;
-    width: 100%;
-    padding: 11px 13px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    box-shadow: var(--shadow);
-    font: inherit; color: var(--ink); text-align: left;
-    cursor: pointer;
-    transition: transform .12s ease, box-shadow .16s ease, background .16s ease;
-  }
-  .folder:active { transform: scale(.978); box-shadow: var(--shadow); background: var(--paper-2); }
-  .fico {
-    flex: 0 0 auto;
-    width: 50px; height: 50px; border-radius: 15px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 27px; line-height: 1;
-    background: var(--green-soft);
-  }
-  .fbody { flex: 1 1 auto; min-width: 0; }
-  .fname {
-    display: block; font-size: 20px; font-weight: 800;
-    letter-spacing: -0.03em; line-height: 1.2; color: var(--ink);
-  }
-  .fdesc {
-    display: block; margin-top: 2px; font-size: 12px; font-weight: 600;
-    color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .fnum {
-    flex: 0 0 auto;
-    font-size: 12px; font-weight: 800; color: var(--ink-soft);
-    background: var(--line-soft); border-radius: 999px; padding: 3px 9px;
-  }
-  .chev { flex: 0 0 auto; font-size: 24px; line-height: 1; color: var(--muted); opacity: .75; margin-left: -2px; }
-  .folder[data-folder="parcel"]   .fico { background: var(--yolk-soft); }
-  .folder[data-folder="delivery"] .fico { background: var(--green-soft); }
-  .folder[data-folder="stock"]    .fico { background: var(--yolk-soft); }
-  .folder[data-folder="groupbuy"] .fico { background: var(--blue-soft); }
-  .folder[data-folder="docs"]     .fico { background: var(--red-soft); }
-  .folder[data-folder="store"]    .fico { background: var(--line-soft); }
-
   .hint {
     margin: 12px 2px 0; font-size: 11px; color: var(--muted);
     text-align: center; font-weight: 600;
@@ -229,36 +181,7 @@
   }
   .gate-err.ok { color: var(--green); }
 
-  /* ───── 폴더 안 화면 ───── */
-  .fbar {
-    position: sticky; top: 0; z-index: 20;
-    display: flex; align-items: center; gap: 10px;
-    margin: 0 -15px 12px; padding: 9px 15px 9px;
-    background: color-mix(in srgb, var(--cream) 93%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line-soft);
-  }
-  @supports not (background: color-mix(in srgb, red 50%, blue)) {
-    .fbar { background: var(--cream); }
-  }
-  .back {
-    flex: 0 0 auto;
-    height: 46px; padding: 0 15px;
-    display: inline-flex; align-items: center; gap: 5px;
-    background: var(--paper); color: var(--ink);
-    border: 1px solid var(--line); border-radius: 13px;
-    box-shadow: var(--shadow);
-    font: inherit; font-size: 15px; font-weight: 800; letter-spacing: -0.02em;
-    cursor: pointer;
-  }
-  .back:active { transform: scale(.96); }
-  .fttl {
-    min-width: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em;
-    color: var(--green-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  @media (prefers-color-scheme: dark) { .fttl { color: var(--green); } }
-
+  /* ───── 카드(손님·관리자 링크) ───── */
   .ghead {
     display: flex; align-items: center; gap: 6px;
     margin: 4px 3px 9px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
@@ -334,12 +257,9 @@
     .btn.open { color: #06122B; }
     .item.admin .btn.open { background: #3E8F6C; border-color: #3E8F6C; color: #0B1C14; }
   }
-  .btn:focus-visible, .back:focus-visible, .folder:focus-visible {
+  .btn:focus-visible, .item:focus-visible {
     outline: 2px solid var(--green); outline-offset: 2px;
   }
-
-  .footbtns { margin: 6px 0 4px; }
-  .footbtns .back { width: 100%; justify-content: center; height: 52px; }
 
   /* ───── 토스트 ───── */
   .toast {
@@ -364,12 +284,20 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
   }
+  .list { display: flex; flex-direction: column; }
+  @media (min-width: 860px) {
+    .app { max-width: 840px; }
+    .list {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px;
+      align-content: start;
+    }
+    .list > .ghead { grid-column: 1 / -1; margin-top: 4px; }
+    .list > .item { margin-bottom: 0; }
+    .list > .item.share { grid-column: 1 / -1; }
+    .list > .hint { grid-column: 1 / -1; }
+    .item { padding: 16px 16px; }
+  }
   @media (max-height: 760px) {
-    .folders { gap: 7px; }
-    .folder { min-height: 66px; padding: 9px 12px; }
-    .fico { width: 44px; height: 44px; font-size: 23px; border-radius: 13px; }
-    .fname { font-size: 18.5px; }
-    .fdesc { font-size: 11.5px; }
     h1 { font-size: 22px; }
     .home-top { margin-bottom: 10px; }
     .hint { margin-top: 9px; }
@@ -398,399 +326,127 @@
     </div>
   </section>
 
-  <!-- ══════════ 첫 화면: 폴더 6개 ══════════ -->
+  <!-- ══════════ 첫 화면: 손님용 1개 · 관리자용 7개 ══════════ -->
   <section class="view" id="viewHome" hidden>
     <header class="home-top">
       <img class="logo" src="icon-180.png" alt="이레팜스 링크판 아이콘" width="46" height="46">
       <div>
-        <h1>4인 통합 링크판</h1>
-        <p class="hsub">폴더를 누르면 바로 열려요</p>
+        <h1>이레팜스 링크판</h1>
+        <p class="hsub">손님용 1개 · 관리자용 7개만 남겼어요</p>
       </div>
     </header>
 
-    <nav class="folders" aria-label="폴더 목록">
-      <button class="folder" type="button" data-folder="parcel" aria-controls="viewFolder">
-        <span class="fico" aria-hidden="true">📦</span>
-        <span class="fbody">
-          <span class="fname">택배</span>
-          <span class="fdesc">손님 주문서 3개 · 관리자 송장 2개</span>
-        </span>
-        <span class="fnum">5</span>
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
+    <div class="list">
+    <h2 class="ghead share"><span class="dot"></span>손님용 · 1개</h2>
 
-      <button class="folder" type="button" data-folder="delivery" aria-controls="viewFolder">
-        <span class="fico" aria-hidden="true">🚚</span>
-        <span class="fbody">
-          <span class="fname">직배달·픽업</span>
-          <span class="fdesc">우리동네주문서 · 4인 배달판</span>
-        </span>
-        <span class="fnum">3</span>
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
-
-      <button class="folder" type="button" data-folder="stock" aria-controls="viewFolder">
-        <span class="fico" aria-hidden="true">🥚</span>
-        <span class="fbody">
-          <span class="fname">재고·납품</span>
-          <span class="fdesc">창고·매장 재고 · 거래처 납품 · 장부</span>
-        </span>
-        <span class="fnum">2</span>
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
-
-      <button class="folder" type="button" data-folder="groupbuy" aria-controls="viewFolder">
-        <span class="fico" aria-hidden="true">🤝</span>
-        <span class="fbody">
-          <span class="fname">공동구매</span>
-          <span class="fdesc">계좌이체 공구 손님용 · 관리자</span>
-        </span>
-        <span class="fnum">2</span>
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
-
-      <button class="folder" type="button" data-folder="docs" aria-controls="viewFolder">
-        <span class="fico" aria-hidden="true">📊</span>
-        <span class="fbody">
-          <span class="fname">장부·자료보관함</span>
-          <span class="fdesc">자료·문자 보관함 · 주문 시트</span>
-        </span>
-        <span class="fnum">2</span>
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
-
-      <button class="folder" type="button" data-folder="store" aria-controls="viewFolder">
-        <span class="fico" aria-hidden="true">🌐</span>
-        <span class="fbody">
-          <span class="fname">홈페이지·스토어</span>
-          <span class="fdesc">홈페이지 · 알보숑 세일 · 스마트스토어 · 링크트리</span>
-        </span>
-        <span class="fnum">7</span>
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
-    </nav>
-
-    <p class="hint">폰 바탕화면: 크롬 <b>⋮</b> → 홈 화면에 추가</p>
-  </section>
-
-  <!-- ══════════ 폴더 안 화면 ══════════ -->
-  <section class="view" id="viewFolder" hidden>
-    <div class="fbar">
-      <button class="back" type="button" id="btnBack">← 전체 폴더</button>
-      <div class="fttl" id="folderTitle">📦 택배</div>
-    </div>
-
-    <div id="panels">
-
-      <!-- ── 📦 택배 ── -->
-      <div class="panel" data-panel="parcel" hidden>
-        <h2 class="ghead share"><span class="dot"></span>손님에게 보내는 링크</h2>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <span class="badge pick">추천</span>
-            <h3 class="ititle">이레팜스 손님용 택배 주문</h3>
-          </div>
-          <p class="isub">짧은 주소 — 손님에게 카톡으로 보내기 가장 편해요.</p>
-          <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://kimxy74001-arch.github.io/irefarms-order-/">📋 주소 복사</button>
-            <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <h3 class="ititle">이레팜스 손님용 택배 주문 (원본 주소)</h3>
-          </div>
-          <p class="isub">짧은 주소가 안 열릴 때 쓰는 구글 웹앱 주소예요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec">📋 주소 복사</button>
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <h3 class="ititle">다팔어유통 손님용 택배 주문</h3>
-          </div>
-          <p class="isub">다팔어유통 이름으로 나가는 손님 주문서예요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbykol6fka8i05cJqAOxIsOOTcJ7yeC5N9sIzrluai4P8IZGZBtfta9-Jkxk-OwDRO67FQ/exec</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://script.google.com/macros/s/AKfycbykol6fka8i05cJqAOxIsOOTcJ7yeC5N9sIzrluai4P8IZGZBtfta9-Jkxk-OwDRO67FQ/exec">📋 주소 복사</button>
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbykol6fka8i05cJqAOxIsOOTcJ7yeC5N9sIzrluai4P8IZGZBtfta9-Jkxk-OwDRO67FQ/exec" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">이레팜스 관리자 택배 관리</h3>
-          </div>
-          <p class="isub">송장 입력 · 상품 관리 · 주문 확인 (관리자 화면).</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec?admin=ir7974k7q2</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbx_Dri9ECOacvx4I8XMidmIbBYBTij3O142V5FG3sZtlDf3OZXTCkQ183bHofmhnTUi6w/exec?admin=ir7974k7q2" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">다팔어유통 관리자 택배 관리</h3>
-          </div>
-          <p class="isub">다팔어유통 송장 · 상품 관리 (관리자 화면).</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbykol6fka8i05cJqAOxIsOOTcJ7yeC5N9sIzrluai4P8IZGZBtfta9-Jkxk-OwDRO67FQ/exec?admin=dp7974m3v8</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbykol6fka8i05cJqAOxIsOOTcJ7yeC5N9sIzrluai4P8IZGZBtfta9-Jkxk-OwDRO67FQ/exec?admin=dp7974m3v8" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
+    <article class="item share" data-sec="customer">
+      <div class="itop">
+        <span class="badge share">손님 공유용</span>
+        <span class="badge pick">추천</span>
+        <h3 class="ititle">이레팜스 공식 홈페이지</h3>
       </div>
-
-      <!-- ── 🚚 직배달·픽업 ── -->
-      <div class="panel" data-panel="delivery" hidden>
-        <h2 class="ghead share"><span class="dot"></span>손님에게 보내는 링크</h2>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <span class="badge pick">고정 주소</span>
-            <h3 class="ititle">우리동네주문서 (손님 주문서)</h3>
-          </div>
-          <p class="isub">천안 직배달·매장픽업 손님 주문서예요. 손님이 카카오·전화번호로 로그인하면 주문서가 바로 나옵니다. <b>로그인 화면이 나오는 게 정상</b>이고, 이 주소는 행사가 바뀌어도 그대로 쓰는 고정 주소예요.</p>
-          <p class="isub">하얀 화면만 보이면 우리동네주문서 쪽이 느리거나 행사가 닫혀 있을 때예요. 10초쯤 기다렸다 다시 열고, 계속 비면 판매자센터에서 행사가 열려 있는지 확인하세요.</p>
-          <p class="iurl">https://woori09.kr/m/ere/b</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://woori09.kr/m/ere/b">📋 주소 복사</button>
-            <a class="btn open" href="https://woori09.kr/m/ere/b" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">4인 주문·배달판</h3>
-          </div>
-          <p class="isub">직배달·픽업 주문·배달 — 크롬에서 여세요. 재고·거래처는 첫 화면 <b>재고·납품</b> 폴더에 있어요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">우리동네주문서 판매자센터</h3>
-          </div>
-          <p class="isub">행사·상품·주문·재고 관리 — 로그인이 필요해요.</p>
-          <p class="iurl">https://woori09.kr/signin/email</p>
-          <div class="acts">
-            <a class="btn open" href="https://woori09.kr/signin/email" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
+      <p class="isub">상품·매장·도매 문의가 한 번에 보이는 손님용 홈페이지예요.</p>
+      <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/</p>
+      <div class="acts">
+        <button class="btn copy" type="button" data-copy="https://kimxy74001-arch.github.io/irefarms-order-/site/">📋 주소 복사</button>
+        <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/" target="_blank" rel="noopener">🔗 열기</a>
       </div>
+    </article>
 
-      <!-- ── 🥚 재고·납품 ── -->
-      <div class="panel" data-panel="stock" hidden>
-        <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
+    <h2 class="ghead admin"><span class="dot"></span>관리자용 · 7개 (손님에게 보내면 안 됨)</h2>
 
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <span class="badge pick">재고·거래처·납품</span>
-            <h3 class="ititle">4인 주문·배달판 — 재고·거래처·납품</h3>
-          </div>
-          <p class="isub">창고·매장 재고, 납품처(15곳), 출고 예약, 농장 입고가 한 번에 열려요. 위쪽 탭에서 주문·재고·단골·거래처를 바꿔요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=stock</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=stock" target="_blank" rel="noopener">🔓 재고·거래처 열기</a>
-          </div>
-        </article>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">매입·매출 자동 장부</h3>
-          </div>
-          <p class="isub">매입·매출 정산 장부 — 크롬에서 여세요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec" target="_blank" rel="noopener">🔓 장부 열기</a>
-          </div>
-        </article>
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">1</span>
+        <h3 class="ititle">주문·배달 등록 (4인 주문·배달판)</h3>
       </div>
-
-      <!-- ── 🤝 공동구매 ── -->
-      <div class="panel" data-panel="groupbuy" hidden>
-        <h2 class="ghead share"><span class="dot"></span>손님에게 보내는 링크</h2>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <h3 class="ititle">이레팜스 손님용 공동구매</h3>
-          </div>
-          <p class="isub">계좌이체 전용 공구 주문서예요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbxo0zYeCzypf8wp4vs6BHQhdY5XbaxVzQCQ27EukfX2DEGpxXIC3IuY1okvC_IHgpwzmw/exec</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://script.google.com/macros/s/AKfycbxo0zYeCzypf8wp4vs6BHQhdY5XbaxVzQCQ27EukfX2DEGpxXIC3IuY1okvC_IHgpwzmw/exec">📋 주소 복사</button>
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbxo0zYeCzypf8wp4vs6BHQhdY5XbaxVzQCQ27EukfX2DEGpxXIC3IuY1okvC_IHgpwzmw/exec" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">이레팜스 관리자 공동구매</h3>
-          </div>
-          <p class="isub">공구 상품 추가·삭제 · 주문 관리 (관리자 화면).</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbxo0zYeCzypf8wp4vs6BHQhdY5XbaxVzQCQ27EukfX2DEGpxXIC3IuY1okvC_IHgpwzmw/exec?admin=gg7974p9c3</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbxo0zYeCzypf8wp4vs6BHQhdY5XbaxVzQCQ27EukfX2DEGpxXIC3IuY1okvC_IHgpwzmw/exec?admin=gg7974p9c3" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
+      <p class="isub">직배달·픽업·납품 주문과 배달 등록 — 크롬에서 여세요.</p>
+      <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec</p>
+      <div class="acts">
+        <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec" target="_blank" rel="noopener">🔓 관리자 열기</a>
       </div>
+    </article>
 
-      <!-- ── 📊 장부·자료보관함 ── -->
-      <div class="panel" data-panel="docs" hidden>
-        <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">이레팜스 자료·문자 보관함</h3>
-          </div>
-          <p class="isub">고객 문자·사진·자료 보관함 — 크롬에서 여세요.</p>
-          <p class="iurl">https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec</p>
-          <div class="acts">
-            <a class="btn open" href="https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">이레팜스 고객주문 구글 시트</h3>
-          </div>
-          <p class="isub">주문·고객 명단 원본 시트예요. 개인정보가 있어 구글 로그인한 사람만 열립니다.</p>
-          <p class="iurl">https://docs.google.com/spreadsheets/d/1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw/edit</p>
-          <div class="acts">
-            <a class="btn open" href="https://docs.google.com/spreadsheets/d/1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw/edit" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">2 · 자동 입장</span>
+        <h3 class="ititle">이레팜스 홈페이지 관리자</h3>
       </div>
-
-      <!-- ── 🌐 홈페이지·스토어 ── -->
-      <div class="panel" data-panel="store" hidden>
-        <h2 class="ghead share"><span class="dot"></span>손님에게 보내는 링크</h2>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <span class="badge pick">새로 만듦</span>
-            <h3 class="ititle">이레팜스 공식 홈페이지</h3>
-          </div>
-          <p class="isub">상품·매장·도매 문의까지 한 번에 보이는 홈페이지예요.</p>
-          <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://kimxy74001-arch.github.io/irefarms-order-/site/">📋 주소 복사</button>
-            <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <h3 class="ititle">알보숑 세일 페이지</h3>
-          </div>
-          <p class="isub">2번 동물복지 왕란 세일 안내·주문 페이지예요. 손님에게 카톡으로 그대로 보내도 돼요.</p>
-          <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/albosyong.html</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://kimxy74001-arch.github.io/irefarms-order-/site/albosyong.html">📋 주소 복사</button>
-            <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/albosyong.html" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <h3 class="ititle">이레팜스 스마트스토어</h3>
-          </div>
-          <p class="isub">유정란할인판매 — 1번 동물복지 방사유정란 40구 주력.</p>
-          <p class="iurl">https://smartstore.naver.com/eggjireh</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://smartstore.naver.com/eggjireh">📋 주소 복사</button>
-            <a class="btn open" href="https://smartstore.naver.com/eggjireh" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <h3 class="ititle">알보숑 스마트스토어</h3>
-          </div>
-          <p class="isub">2번 동물복지 유정란 왕란 주력 매장이에요.</p>
-          <p class="iurl">https://smartstore.naver.com/albosyong74</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://smartstore.naver.com/albosyong74">📋 주소 복사</button>
-            <a class="btn open" href="https://smartstore.naver.com/albosyong74" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <article class="item share">
-          <div class="itop">
-            <span class="badge share">손님 공유용</span>
-            <h3 class="ititle">링크트리 (주문 링크 모음)</h3>
-          </div>
-          <p class="isub">버튼 6개짜리 주문 링크 모음 — 손님 주문 동선이에요.</p>
-          <p class="iurl">https://litt.ly/ire_farms</p>
-          <div class="acts">
-            <button class="btn copy" type="button" data-copy="https://litt.ly/ire_farms">📋 주소 복사</button>
-            <a class="btn open" href="https://litt.ly/ire_farms" target="_blank" rel="noopener">🔗 열기</a>
-          </div>
-        </article>
-
-        <h2 class="ghead admin"><span class="dot"></span>관리자용 · 손님에게 보내면 안 됨</h2>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">이레팜스 홈페이지 관리자</h3>
-          </div>
-          <p class="isub">이레팜스 홈페이지 관리 — 허브 코드로 들어왔으니 누르면 바로 열려요.</p>
-          <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/admin.html</p>
-          <div class="acts">
-            <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/admin.html" data-hub-admin="1" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
-
-        <article class="item admin">
-          <div class="itop">
-            <span class="badge admin">관리자</span>
-            <h3 class="ititle">알보숑 세일 관리자</h3>
-          </div>
-          <p class="isub">이름을 고르고 비밀번호를 넣으면 알보숑 세일 관리자 화면이 바로 열려요.</p>
-          <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/albosyong.html#admin</p>
-          <div class="acts">
-            <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/albosyong.html#admin" target="_blank" rel="noopener">🔓 관리자 열기</a>
-          </div>
-        </article>
+      <p class="isub">허브 코드로 들어왔으니 누르면 비밀번호 없이 바로 열려요.</p>
+      <p class="iurl">https://kimxy74001-arch.github.io/irefarms-order-/site/admin.html</p>
+      <div class="acts">
+        <a class="btn open" href="https://kimxy74001-arch.github.io/irefarms-order-/site/admin.html" data-hub-admin="1" target="_blank" rel="noopener">🔓 관리자 열기</a>
       </div>
+    </article>
 
-    </div>
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">3</span>
+        <h3 class="ititle">우리동네주문서 판매자센터</h3>
+      </div>
+      <p class="isub">행사·상품·주문·재고 관리 — 로그인이 필요해요.</p>
+      <p class="iurl">https://woori09.kr/signin/email</p>
+      <div class="acts">
+        <a class="btn open" href="https://woori09.kr/signin/email" target="_blank" rel="noopener">🔓 관리자 열기</a>
+      </div>
+    </article>
 
-    <div class="footbtns">
-      <button class="back" type="button" id="btnBack2">← 전체 폴더</button>
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">4</span>
+        <h3 class="ititle">이레팜스 자료·문자 보관함</h3>
+      </div>
+      <p class="isub">고객 문자·사진·자료 보관함 — 크롬에서 여세요.</p>
+      <p class="iurl">https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec</p>
+      <div class="acts">
+        <a class="btn open" href="https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec" target="_blank" rel="noopener">🔓 관리자 열기</a>
+      </div>
+    </article>
+
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">5</span>
+        <h3 class="ititle">4인 주문·배달판 — 재고</h3>
+      </div>
+      <p class="isub">창고·매장 재고, 농장 입고 — 재고 탭으로 바로 열려요.</p>
+      <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=stock</p>
+      <div class="acts">
+        <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=stock" target="_blank" rel="noopener">🔓 관리자 열기</a>
+      </div>
+    </article>
+
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">6</span>
+        <h3 class="ititle">4인 주문·배달판 — 거래처·납품</h3>
+      </div>
+      <p class="isub">납품처(15곳)·출고 예약·거래처 관리 — 거래처 탭으로 바로 열려요.</p>
+      <p class="iurl">https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=clients</p>
+      <div class="acts">
+        <a class="btn open" href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=clients" target="_blank" rel="noopener">🔓 관리자 열기</a>
+      </div>
+    </article>
+
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">7</span>
+        <h3 class="ititle">매입·매출 자동 장부</h3>
+      </div>
+      <p class="isub">매입·매출 정산 장부 — 크롬에서 여세요.</p>
+      <p class="iurl">https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec</p>
+      <div class="acts">
+        <a class="btn open" href="https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec" target="_blank" rel="noopener">🔓 관리자 열기</a>
+      </div>
+    </article>
+
+    <p class="hint">총 8개 · 폰 바탕화면: 크롬 <b>⋮</b> → 홈 화면에 추가</p>
     </div>
   </section>
 
@@ -802,78 +458,10 @@
 (function () {
   "use strict";
 
-  var FOLDERS = {
-    parcel:   { emoji: "📦", name: "택배" },
-    delivery: { emoji: "🚚", name: "직배달·픽업" },
-    stock:    { emoji: "🥚", name: "재고·납품" },
-    groupbuy: { emoji: "🤝", name: "공동구매" },
-    docs:     { emoji: "📊", name: "장부·자료보관함" },
-    store:    { emoji: "🌐", name: "홈페이지·스토어" }
-  };
-
   var viewHome = document.getElementById("viewHome");
-  var viewFolder = document.getElementById("viewFolder");
-  var folderTitle = document.getElementById("folderTitle");
-  var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
-  var folderBtns = Array.prototype.slice.call(document.querySelectorAll(".folder"));
   var toast = document.getElementById("toast");
   var toastTimer = null;
-  var current = null;
-  var pushedHash = false;
   var hubOpen = false;   /* 입장 코드를 통과했는지 */
-
-  function route() {
-    if (!hubOpen) { return; }
-    var id = (location.hash || "").replace(/^#/, "");
-    if (FOLDERS[id]) { open(id, false); } else { goHomeView(); }
-  }
-
-  function open(id, push) {
-    current = id;
-    var f = FOLDERS[id];
-    folderTitle.textContent = f.emoji + " " + f.name;
-    panels.forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== id; });
-    viewHome.hidden = true;
-    viewFolder.hidden = false;
-    if (push) {
-      pushedHash = true;
-      if (location.hash !== "#" + id) { location.hash = id; }
-    }
-    window.scrollTo(0, 0);
-  }
-
-  function goHomeView() {
-    current = null;
-    viewFolder.hidden = true;
-    viewHome.hidden = false;
-    window.scrollTo(0, 0);
-  }
-
-  function back() {
-    if (pushedHash && history.length > 1) {
-      history.back();
-    } else {
-      history.replaceState(null, "", location.pathname + location.search);
-      goHomeView();
-    }
-    pushedHash = false;
-  }
-
-  folderBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var id = btn.getAttribute("data-folder");
-      if (location.hash === "#" + id) { open(id, false); }
-      else { open(id, true); }
-    });
-  });
-
-  document.getElementById("btnBack").addEventListener("click", back);
-  document.getElementById("btnBack2").addEventListener("click", back);
-
-  window.addEventListener("hashchange", route);
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && current) { back(); }
-  });
 
   /* ── 토스트 ── */
   function showToast(msg, isErr) {
@@ -1067,16 +655,15 @@
   function showGate() {
     hubOpen = false;
     if (viewGate) { viewGate.hidden = false; }
-    viewHome.hidden = true; viewFolder.hidden = true;
+    viewHome.hidden = true;
     if (gateCode) { try { gateCode.focus(); } catch (e) {} }
   }
 
   function unlock(quiet) {
     hubOpen = true;
     if (viewGate) { viewGate.hidden = true; }
-    viewHome.hidden = false; viewFolder.hidden = true;
+    viewHome.hidden = false;
     if (quiet && gateErr) { gateErr.textContent = ""; }
-    route();
     window.scrollTo(0, 0);
   }
 
