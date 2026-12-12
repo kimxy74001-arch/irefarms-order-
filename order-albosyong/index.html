@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알보숑 단골 주문서</title>
+<style>
+body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#f7f2e7;color:#222;margin:0;padding:16px}
+.wrap{max-width:560px;margin:0 auto}
+h1{color:#1f4330;font-size:24px;margin:8px 0 2px}
+.sub{color:#666;font-size:14px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:12px;border:1px solid #1f4330;background:#fff;border-radius:10px;font-size:16px}
+.tabs button.on{background:#1f4330;color:#fff;font-weight:bold}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.name{font-weight:bold}.price{color:#1f4330;font-weight:bold}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1px solid #ccc;background:#fff;font-size:18px}
+input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;margin-bottom:8px;font-size:16px;box-sizing:border-box}
+.total{font-size:20px;font-weight:bold;text-align:right;margin:12px 0}
+.btn{width:100%;padding:15px;border:0;border-radius:12px;background:#1f4330;color:#fff;font-size:17px;font-weight:bold;margin-bottom:8px}
+.btn2{background:#b08d4f}
+.note{font-size:13px;color:#666;line-height:1.6}
+</style></head><body><div class="wrap">
+<h1>알보숑 단골 주문서</h1>
+<div class="sub">단골님 전용 세일가 | 택배 · 천안 직배달 · 매장픽업 | 문의 041-522-7974</div>
+<div class="tabs">
+<button data-m="parcel" class="on">택배</button>
+<button data-m="delivery">천안 직배달</button>
+<button data-m="pickup">매장픽업</button>
+</div>
+<div id="list"></div>
+<div class="total" id="total">합계 0원</div>
+<input id="nm" placeholder="이름">
+<input id="ph" placeholder="전화번호">
+<input id="ad" placeholder="주소 (택배·직배달만)">
+<textarea id="memo" rows="2" placeholder="요청사항 (선택)"></textarea>
+<button class="btn" id="copyOrder">주문 내용 복사하기</button>
+<button class="btn btn2" id="copyAcct">계좌번호 복사하기</button>
+<p class="note">입금 계좌: 카카오뱅크 3333-29-3199485 (예금주 전영수 이레팜스)<br>
+30구는 택배가 안 되고 천안 직배달·매장픽업만 가능해요. 천안 직배달 최소 주문 15,000원.<br>
+택배 기본 배송비 무료, 제주·도서산간 +5,000원. 파손된 개수만큼 부분 환불해 드려요.<br>
+주문 내용을 복사해서 문자·카카오톡으로 보내주세요.</p>
+</div>
+<script>
+var PRODUCTS={
+parcel:[
+["1번 자연방사 유정란 40구",22000],
+["2번 동물복지 왕란 20구",9900],
+["2번 동물복지 왕란 40구",17800],
+["구운란 20구",12900],
+["유정란 구운계란 40구",20000]],
+delivery:[
+["1번 방사유정란 30구",15000],
+["2번 동물복지 왕란 30구",13000],
+["구운란 30구",13000]],
+pickup:[
+["1번 방사유정란 30구",12000],
+["2번 동물복지 왕란 30구",10000],
+["구운란 30구",12000]]};
+var method="parcel", qty={};
+function won(n){return n.toLocaleString()+"원"}
+function render(){
+ document.querySelectorAll(".tabs button").forEach(function(b){b.className=b.dataset.m===method?"on":""});
+ var html="";
+ PRODUCTS[method].forEach(function(p,i){
+  var q=qty[method+i]||0;
+  html+='<div class="card"><div><div class="name">'+p[0]+'</div><div class="price">'+won(p[1])+'</div></div>'
+  +'<div class="qty"><button onclick="chg('+i+',-1)">−</button><b>'+q+'</b><button onclick="chg('+i+',1)">+</button></div></div>';
+ });
+ document.getElementById("list").innerHTML=html;
+ document.getElementById("total").textContent="합계 "+won(total());
+}
+function total(){var t=0;PRODUCTS[method].forEach(function(p,i){t+=p[1]*(qty[method+i]||0)});return t}
+function chg(i,d){var k=method+i;qty[k]=Math.max(0,(qty[k]||0)+d);render()}
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){method=b.dataset.m;render()}});
+function copy(t,msg){navigator.clipboard.writeText(t).then(function(){alert(msg)})}
+document.getElementById("copyAcct").onclick=function(){copy("3333-29-3199485","계좌번호를 복사했어요")};
+document.getElementById("copyOrder").onclick=function(){
+ var lines=["[알보숑 주문]"], names={parcel:"택배",delivery:"천안 직배달",pickup:"매장픽업"};
+ lines.push("수령 방법: "+names[method]);
+ var any=false;
+ PRODUCTS[method].forEach(function(p,i){var q=qty[method+i]||0;if(q){any=true;lines.push(p[0]+" x "+q+" = "+won(p[1]*q))}});
+ if(!any){alert("상품을 골라주세요");return}
+ if(method==="delivery"&&total()<15000){alert("천안 직배달은 최소 15,000원부터 주문 가능해요");return}
+ lines.push("합계: "+won(total()));
+ lines.push("이름: "+document.getElementById("nm").value);
+ lines.push("전화번호: "+document.getElementById("ph").value);
+ if(method!=="pickup")lines.push("주소: "+document.getElementById("ad").value);
+ var memo=document.getElementById("memo").value; if(memo)lines.push("요청사항: "+memo);
+ copy(lines.join("\n"),"주문 내용을 복사했어요. 문자·카카오톡으로 보내주세요");
+};
+render();
+</script></body></html>
