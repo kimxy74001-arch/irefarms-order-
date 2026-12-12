@@ -135,6 +135,11 @@
   .card[data-sold="1"] .thumb img{filter:grayscale(.55) brightness(.97)}
   .card .ribbon{position:absolute;top:10px;right:10px;background:rgba(34,48,42,.78);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px;letter-spacing:.02em}
   .card .call-note{display:block;margin-top:2px;font-size:11px;font-weight:800;color:var(--gold)}
+  /* 우리09 단품 주문 카드(2번 구운계란 20구) — 링크 카드 + 최소주문 안내 */
+  a.card{text-decoration:none}
+  .card .mo{margin:1px 0 0;font-size:10.5px;font-weight:800;color:#7a5a12;background:#fdf1ce;border:1px solid #f0dcae;border-radius:8px;padding:6px 7px;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+  .card .pr .free{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--green-700);background:#eef3ea;border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .card .go{margin-top:3px;font-size:10.5px;font-weight:800;color:var(--green-700);letter-spacing:-.02em}
   .empty{padding:36px 0;text-align:center;color:var(--muted);font-size:13.5px}
   /* 상품 정보를 못 받았을 때 — 품절로 보이지 않게 안내하고 다시 불러올 수 있게 합니다. */
   .load-note{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fdf1ce;border:1px solid #f0dcae;border-radius:12px;padding:12px 14px;font-size:12.5px;font-weight:700;color:#7a5a12;line-height:1.45}
@@ -455,6 +460,13 @@
 
     { key:"gb-30", tab:"local", no:2, title:"2번 동물복지유정란 구운계란", unit:"30구", pack:"한 판",
       copy:"껍질째 익혀, 꺼내 먹기만 하면.", ids:["gb-30"], modes:["pickup","delivery"] },
+    /* 우리09 단품 주문 카드 — 2026-12-31 수령 행사. 시트 상품이 아니라 우리09 주문 링크로 받습니다.
+       최소주문 15,000원이라 1판(12,900원)만으로는 안 되고 2판(25,800원)부터 주문됩니다. */
+    { key:"gb-20d", tab:"local", no:2, title:"2번 구운계란", unit:"20구", pack:"한 판",
+      copy:"12월 31일 수령 · 천안 직배달", ids:[], modes:["delivery"],
+      ext:{ url:"https://woori09.kr/m/ere/c/82452", price:12900, pickup:"12/31 수령",
+            note1:"1판(12,900원)만으로는 주문이 안 됩니다.",
+            note2:"최소주문 15,000원 · 2판(25,800원)부터 주문" } },
     { key:"gb-20", tab:"parcel", no:2, title:"2번 동물복지유정란 구운계란", unit:"20구", pack:"한 판",
       copy:"껍질째 익혀, 꺼내 먹기만 하면.", ids:["gb-20"], modes:["parcel"] },
     { key:"gb-40", tab:"parcel", no:2, title:"2번 동물복지유정란 구운계란", unit:"40구", pack:"20구×2",
@@ -548,6 +560,24 @@
     return card.modes.filter(function (m) { return pm.indexOf(m) >= 0; });
   }
 
+  /* ── 우리09 단품 주문 카드 ─────────────────────────────────────
+     구운계란 20구는 우리09에 새로 올린 행사 상품이라 시트 상품과 연결하지 않고,
+     카드에 적힌 가격·조건 그대로 보여 준 뒤 우리09 주문 페이지를 새 탭으로 엽니다. */
+  function extCardHtml(c) {
+    var e = c.ext;
+    var thumb = '<div class="thumb"><div class="thumb-txt"><span class="no">' + esc(c.kicker || "2번 동물복지") + '</span><span class="mk">' + esc(c.unit) + '</span><span class="unit">' + esc(c.pack) + '</span></div></div>';
+    return '<a class="card" href="' + esc(e.url) + '" target="_blank" rel="noopener" aria-label="' + esc(c.title + " " + c.unit + " · 우리09에서 주문하기") + '">' +
+      thumb +
+      '<div class="bd">' +
+        '<div class="bs"><i class="md dl">천안 배달</i><i>' + esc(e.pickup) + '</i></div>' +
+        '<h3>' + esc(c.title) + ' <em>' + esc(c.unit) + '</em></h3>' +
+        '<p class="cp">' + esc(c.copy) + '</p>' +
+        '<p class="mo">' + esc(e.note1) + '<br>' + esc(e.note2) + '</p>' +
+        '<div class="pr"><b>' + won(e.price) + '</b><small>원</small><span class="free">배송비 무료</span></div>' +
+        '<span class="go">우리09에서 주문 →</span>' +
+      '</div></a>';
+  }
+
   /* ── 그리기 ── */
   function render() {
     var grid = $("grid"); if (!grid) return;
@@ -559,6 +589,8 @@
       ? '<div class="load-note" role="alert"><span>가격·재고 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</span><button type="button" data-reload="1">다시 불러오기</button></div>'
       : '';
     grid.innerHTML = notice + list.map(function (c) {
+      /* 우리09 주문 링크 카드는 시트 상품을 기다리지 않고 바로 그립니다. */
+      if (c.ext) return extCardHtml(c);
       var p = (pending || failed) ? null : matchOf(c);
       var modes = cardModes(c, p);
       var orderable = !!p && (c.phoneOnly ? false : modes.length > 0);
