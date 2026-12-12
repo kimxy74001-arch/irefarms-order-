@@ -56,7 +56,8 @@ var IMG={"hero": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQY
 var PRODUCTS={"parcel": [["1번 자연방사 유정란 40구", 22000, "p1", "넓은 방사장에서 자유롭게 자란 닭이 낳은 1번 동물복지 방사유정란이에요. 특대란 크기라 노른자가 실해요."], ["2번 동물복지 왕란 20구", 9900, "wang", "1구 68g 이상, 일반 대란보다 묵직한 왕란이에요. 손으로 직접 골라 두툼한 난각과 꽉 찬 노른자가 특징이에요."], ["2번 동물복지 왕란 40구", 17800, "wang", "1구 68g 이상, 일반 대란보다 묵직한 왕란이에요. 손으로 직접 골라 두툼한 난각과 꽉 찬 노른자가 특징이에요."], ["구운란 20구", 12900, "guun", "동물복지 유정란으로 만든 구운계란이에요. 껍질이 잘 까지고 고소해요."], ["유정란 구운계란 40구", 20000, "guun", "동물복지 유정란으로 만든 구운계란이에요. 껍질이 잘 까지고 고소해요."]], "delivery": [["1번 방사유정란 30구", 15000, "p1", "자연방사 1번 유정란 한 판이에요. 천안 직배달·매장픽업 전용이에요. 2판부터 판당 14,000원이에요."], ["2번 동물복지 왕란 30구", 13000, "wang", "1구 68g 이상, 일반 대란보다 묵직한 왕란이에요. 손으로 직접 골라 두툼한 난각과 꽉 찬 노른자가 특징이에요."], ["구운란 30구", 13000, "guun", "동물복지 유정란으로 만든 구운계란이에요. 껍질이 잘 까지고 고소해요."]], "pickup": [["1번 방사유정란 30구", 12000, "p1", "자연방사 1번 유정란 한 판이에요. 천안 직배달·매장픽업 전용이에요."], ["2번 동물복지 왕란 30구", 10000, "wang", "1구 68g 이상, 일반 대란보다 묵직한 왕란이에요. 손으로 직접 골라 두툼한 난각과 꽉 찬 노른자가 특징이에요."], ["구운란 30구", 12000, "guun", "동물복지 유정란으로 만든 구운계란이에요. 껍질이 잘 까지고 고소해요."]]};
 var method="parcel",qty={};
 function won(n){return n.toLocaleString()+"원"}
-function total(){var t=0;PRODUCTS[method].forEach(function(p,i){t+=p[1]*(qty[method+i]||0)});return t}
+function lineTotal(p,i){var q=qty[method+i]||0;if(method==="delivery"&&p[0].indexOf("1번 방사유정란 30구")===0)return q>=2?q*14000:q*15000;return p[1]*q}
+function total(){var t=0;PRODUCTS[method].forEach(function(p,i){t+=lineTotal(p,i)});return t}
 function render(){
  document.querySelectorAll(".tabs button").forEach(function(b){b.className=b.dataset.m===method?"on":""});
  var h="";
@@ -81,7 +82,7 @@ function copy(t,m){navigator.clipboard.writeText(t).then(function(){alert(m)})}
 document.getElementById("copyAcct").onclick=function(){copy("3333-29-3199485","계좌번호를 복사했어요")};
 document.getElementById("copyOrder").onclick=function(){
  var names={parcel:"택배",delivery:"천안 직배달",pickup:"매장픽업"},lines=["[알보숑 단골 주문서 주문]","수령 방법: "+names[method]],any=false;
- PRODUCTS[method].forEach(function(p,i){var q=qty[method+i]||0;if(q){any=true;lines.push(p[0]+" x "+q+" = "+won(p[1]*q))}});
+ PRODUCTS[method].forEach(function(p,i){var q=qty[method+i]||0;if(q){any=true;lines.push(p[0]+" x "+q+" = "+won(lineTotal(p,i)))}});
  if(!any){alert("상품을 골라주세요");return}
  if(method==="delivery"&&total()<15000){alert("천안 직배달은 최소 15,000원부터 주문 가능해요");return}
  lines.push("합계: "+won(total()),"이름: "+nm.value,"전화번호: "+ph.value);
