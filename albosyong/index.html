@@ -478,12 +478,16 @@ function cardActions(p, idx){
     + '<div class="sub-actions">' + smallPickup + smallDelivery + '</div>'
     + note + '</div>';
 }
+var onlyItem = (function(){ var m = location.search.match(/[?&]item=(\d+)/); return m ? parseInt(m[1],10)-1 : -1; })();
+var onlyItemInit = false;
 function renderProducts(){
-  document.getElementById("methodNote").innerHTML = methodNoteText();
+  if (!onlyItemInit) { onlyItemInit = true; if (onlyItem >= 0 && products[onlyItem] && isDual(products[onlyItem])) method = "pickup"; }
+  document.getElementById("methodNote").innerHTML = methodNoteText() + (onlyItem >= 0 ? ' <a href="./"><b>전체 상품 보기 →</b></a>' : "");
   document.querySelectorAll("[data-method]").forEach(function(b){
     b.setAttribute("aria-pressed", String(b.dataset.method === method));
   });
   var visible = products.map(function(p, i){ return {p:p, i:i}; }).filter(function(x){
+    if (onlyItem >= 0 && x.i !== onlyItem) return false;
     if (!x.p.show) return false;
     /* 30구는 택배가 안 되므로 택배 선택지에서는 보여주지 않습니다. */
     if (method === "parcel" && (isDual(x.p) || x.p.count === "30구")) return false;
