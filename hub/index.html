@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#161811" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <title>이레팜스 4인 통합 링크판</title>
-<meta name="description" content="이레팜스 손님용 홈페이지 1개와 관리자용 링크 7개를 한 화면에 모은 직원용 링크판">
+<meta name="description" content="이레팜스 손님용 홈페이지 1개와 관리자용 링크 9개를 한 화면에 모은 직원용 링크판">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -237,6 +237,8 @@
   }
 
   .acts { display: flex; gap: 8px; margin-top: 12px; }
+  .acts.wrap { flex-wrap: wrap; }
+  .acts.wrap .btn.wide { flex: 1 1 100%; }
   .btn {
     flex: 1 1 0; min-width: 0;
     height: 54px; border-radius: 14px;
@@ -326,13 +328,13 @@
     </div>
   </section>
 
-  <!-- ══════════ 첫 화면: 손님용 1개 · 관리자용 7개 ══════════ -->
+  <!-- ══════════ 첫 화면: 손님용 1개 · 관리자용 9개 ══════════ -->
   <section class="view" id="viewHome" hidden>
     <header class="home-top">
       <img class="logo" src="icon-180.png" alt="이레팜스 링크판 아이콘" width="46" height="46">
       <div>
         <h1>이레팜스 링크판</h1>
-        <p class="hsub">손님용 1개 · 관리자용 7개만 남겼어요</p>
+        <p class="hsub">손님용 1개 · 관리자용 9개만 남겼어요</p>
       </div>
     </header>
 
@@ -353,7 +355,7 @@
       </div>
     </article>
 
-    <h2 class="ghead admin"><span class="dot"></span>관리자용 · 7개 (손님에게 보내면 안 됨)</h2>
+    <h2 class="ghead admin"><span class="dot"></span>관리자용 · 9개 (손님에게 보내면 안 됨)</h2>
 
     <article class="item admin" data-sec="admin">
       <div class="itop">
@@ -446,7 +448,35 @@
       </div>
     </article>
 
-    <p class="hint">총 8개 · 폰 바탕화면: 크롬 <b>⋮</b> → 홈 화면에 추가</p>
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">8</span>
+        <h3 class="ititle">고객주문 구글 시트</h3>
+      </div>
+      <p class="isub">홈페이지·주문서로 들어온 고객 주문이 쌓이는 시트 — 구글 로그인이 필요해요.</p>
+      <p class="iurl">https://docs.google.com/spreadsheets/d/1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw/edit</p>
+      <div class="acts">
+        <a class="btn open" href="https://docs.google.com/spreadsheets/d/1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw/edit" target="_blank" rel="noopener">🔓 관리자 열기</a>
+      </div>
+    </article>
+
+    <article class="item admin" data-sec="admin">
+      <div class="itop">
+        <span class="badge admin">관리자</span>
+        <span class="badge pick">9</span>
+        <h3 class="ititle">알보숑 홈페이지 (단골 링크용)</h3>
+      </div>
+      <p class="isub">단골 손님께 보내는 알보숑 주소 — 손님용 목록에는 넣지 않았어요.<br>맨 아래 <b>🔐 관리자</b> 버튼은 알보숑 세일 관리자 — 허브에서 누르면 비밀번호 없이 열려요.</p>
+      <p class="iurl">https://muse.ai/s/albosyong-hompeiji-xfxi6xlxnxnpxwkqv/lZmTRKbxmmpT0hucj1nLnJrWMXB_QRQi-Vw0s7JlUiA</p>
+      <div class="acts wrap">
+        <button class="btn copy" type="button" data-copy="https://muse.ai/s/albosyong-hompeiji-xfxi6xlxnxnpxwkqv/lZmTRKbxmmpT0hucj1nLnJrWMXB_QRQi-Vw0s7JlUiA">📋 주소 복사</button>
+        <a class="btn open" href="https://muse.ai/s/albosyong-hompeiji-xfxi6xlxnxnpxwkqv/lZmTRKbxmmpT0hucj1nLnJrWMXB_QRQi-Vw0s7JlUiA" target="_blank" rel="noopener">🔗 열기</a>
+        <a class="btn open wide" href="https://kimxy74001-arch.github.io/irefarms-order-/site/albosyong.html#admin" data-hub-admin="1" target="_blank" rel="noopener">🔐 알보숑 세일 관리자</a>
+      </div>
+    </article>
+
+    <p class="hint">총 10개 · 폰 바탕화면: 크롬 <b>⋮</b> → 홈 화면에 추가</p>
     </div>
   </section>
 
