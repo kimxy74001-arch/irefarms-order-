@@ -30,7 +30,7 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;
 <div class="wrap">
 <h1>알보숑 단골 주문서</h1><div class="sub">단골님 전용 세일가 | 문의 041-522-7974</div>
 <div class="badges"><span>무항생제</span><span>HACCP</span><span>농장직송</span><span>1번 자연방사</span><span>2번 동물복지</span></div>
-<div class="tabs"><button data-m="parcel" class="on">택배</button><button data-m="delivery">천안 직배달</button><button data-m="pickup">매장픽업</button></div>
+<div id="detailWrap" style="display:none;background:#fff;border-radius:14px;padding:14px;margin-bottom:14px"><div id="detail"></div></div><div class="tabs"><button data-m="parcel" class="on">택배</button><button data-m="delivery">천안 직배달</button><button data-m="pickup">매장픽업</button></div>
 <div id="list"></div>
 <div class="info"><b>이 계란은 어디서 왔나요?</b><br>
 넓은 방사장에서 자유롭게 자란 닭이 낳은 유정란이에요. 1번은 자연방사, 2번은 동물복지 평사에서 자라요.
@@ -66,7 +66,15 @@ function render(){
  document.getElementById("list").innerHTML=h;
  document.getElementById("total").textContent="합계 "+won(total());
 }
-function toggle(i){var e=document.getElementById("d"+i);e.style.display=e.style.display==="block"?"none":"block"}
+function toggle(i){var p=PRODUCTS[method][i];
+ document.getElementById("detail").innerHTML='<img src="'+IMG[p[2]]+'" style="width:100%;height:260px;object-fit:cover;border-radius:14px">'
+ +'<h2 style="color:#d96c1e">'+p[0]+'</h2><p style="font-size:20px;font-weight:bold;color:#d96c1e">'+won(p[1])+'</p>'
+ +'<p style="line-height:1.7">'+p[3]+'</p>'
+ +'<p style="line-height:1.7"><b>인증·출처</b><br>무항생제 · HACCP · 농장직송<br>넓은 방사장에서 자유롭게 자란 닭이 낳은 유정란이에요.</p>'
+ +'<p style="line-height:1.7"><b>배송 안내</b><br>택배 20구·40구 기본 배송비 무료 (제주·도서산간 +5,000원)<br>천안 직배달 최소 15,000원 · 매장픽업 가능<br>30구는 택배가 안 되고 직배달·픽업만 가능해요.</p>'
+ +'<button class="btn" onclick="closeDetail()">닫고 수량 고르기</button>';
+ document.getElementById("detailWrap").style.display="block";window.scrollTo(0,0);}
+function closeDetail(){document.getElementById("detailWrap").style.display="none"}
 function chg(i,d){var k=method+i;qty[k]=Math.max(0,(qty[k]||0)+d);render()}
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){method=b.dataset.m;render()}});
 function copy(t,m){navigator.clipboard.writeText(t).then(function(){alert(m)})}
