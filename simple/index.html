@@ -16,6 +16,8 @@ button{font-size:16px;font-weight:bold;padding:13px;border:0;border-radius:12px;
 <div class="card"><h2>창고 재고 (12/12)</h2><div class="big">특대란 882판<br>왕란 161판<br>구운계란 47판</div></div>
 
 <div class="card"><h2>주문</h2>
+<label>문자·카톡 주문 붙여넣기</label><textarea id="paste" rows="4" placeholder="손님 주문 문자를 그대로 붙여넣으세요"></textarea>
+<button class="add" onclick="parsePaste()">붙여넣은 주문 정리하기</button>
 <label>손님 이름</label><input id="n">
 <label>상품</label><select id="p"><option>1번 동물복지 방사유정란 40구</option><option>1번 방사유정란 30구</option><option>2번 동물복지 왕란 20구</option><option>2번 동물복지 왕란 40구</option><option>2번 동물복지 왕란 30구</option><option>구운계란 20구</option><option>구운란 30구</option><option>들기름 1병</option></select>
 <label>수량(판)</label><input id="q" type="number" value="1">
@@ -58,5 +60,19 @@ function editItem(k,i){
  if(k==='books'){let x=S.books[i];let t=prompt('내용',x.t);if(t===null)return;let q=prompt('수량(판)',x.q);if(q===null)return;let p=prompt('단가(원)',x.p);if(p===null)return;S.books[i]={t:t,q:Number(q),p:Number(p)}}
  else{let t=prompt('수정',S[k][i]);if(t===null)return;S[k][i]=t}
  save()}
+function parsePaste(){
+ let t=paste.value.trim(); if(!t)return;
+ let phone=(t.match(/01[0-9][- ]?\d{3,4}[- ]?\d{4}/)||[''])[0];
+ let qty=(t.match(/(\d+)\s*(판|개|구)/)||[])[1]||'1';
+ let prod=p.value;
+ for(let o of p.options){if(t.includes(o.text.split(' ').slice(-1)[0])||t.includes(o.text))prod=o.text}
+ if(t.includes('왕란'))prod=t.includes('40')?'2번 동물복지 왕란 40구':(t.includes('20')?'2번 동물복지 왕란 20구':'2번 동물복지 왕란 30구');
+ if(t.includes('구운'))prod=t.includes('30')?'구운란 30구':'구운계란 20구';
+ if(t.includes('들기름'))prod='들기름 1병';
+ let method=t.includes('픽업')?'매장픽업':(t.includes('직배달')||t.includes('배달')?'천안 직배달':'택배');
+ p.value=prod; q.value=qty; m.value=method; memo.value=t;
+ if(phone){search.value=phone; render()}
+ alert('정리했어요. 이름·수량 확인하고 주문 추가하기를 누르세요. 기존 주문이 있으면 아래 검색 결과에서 수정할 수 있어요.');
+}
 render();
 </script></body></html>
