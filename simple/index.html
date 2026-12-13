@@ -5,32 +5,56 @@ body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#f7f2e7;mar
 .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 label{display:block;font-size:14px;color:#555;margin:10px 0 4px}
 input,select,textarea{width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1px solid #ddd;border-radius:10px}
-button{width:100%;font-size:18px;font-weight:bold;padding:15px;border:0;border-radius:12px;background:#1f4330;color:#fff;margin-top:12px}
+button{font-size:16px;font-weight:bold;padding:13px;border:0;border-radius:12px;background:#1f4330;color:#fff}
+.add{width:100%;margin-top:12px;font-size:18px}
+.row{display:flex;gap:8px;align-items:center;border-top:1px solid #eee;padding:12px 0}
+.row div{flex:1;font-size:16px;line-height:1.5}
+.row button{padding:9px 12px}.del{background:#b3261e}.edit{background:#b08d4f}
 .big{font-size:20px;line-height:1.7}
 </style></head><body><div class="wrap">
 <h1>이레팜스 간단 업무</h1>
 <div class="card"><h2>창고 재고 (12/12)</h2><div class="big">특대란 882판<br>왕란 161판<br>구운계란 47판</div></div>
-<div class="card"><h2>주문 적기</h2>
+
+<div class="card"><h2>주문</h2>
 <label>손님 이름</label><input id="n">
 <label>상품</label><select id="p"><option>1번 동물복지 방사유정란 40구</option><option>1번 방사유정란 30구</option><option>2번 동물복지 왕란 20구</option><option>2번 동물복지 왕란 40구</option><option>2번 동물복지 왕란 30구</option><option>구운계란 20구</option><option>구운란 30구</option><option>들기름 1병</option></select>
 <label>수량(판)</label><input id="q" type="number" value="1">
 <label>받는 방법</label><select id="m"><option>택배</option><option>천안 직배달</option><option>매장픽업</option></select>
-<label>연락처·주소·메모</label><textarea id="memo" rows="3"></textarea>
-<button onclick="copyOrder()">주문 내용 복사하기</button></div>
-<div class="card"><h2>입고·출고 적기</h2>
+<label>연락처·주소·메모</label><textarea id="memo" rows="2"></textarea>
+<button class="add" onclick="addOrder()">주문 추가하기</button>
+<div id="orders"></div></div>
+
+<div class="card"><h2>입고·출고</h2>
 <label>구분</label><select id="io"><option>입고</option><option>출고</option></select>
 <label>품목</label><select id="ip"><option>특대란</option><option>왕란</option><option>구운계란</option><option>못난이계란</option><option>1번 방사유정란</option></select>
 <label>수량(판)</label><input id="iq" type="number">
 <label>거래처</label><input id="ic">
-<button onclick="copyIO()">입출고 내용 복사하기</button></div>
-<div class="card"><h2>장부 간단 계산</h2>
+<button class="add" onclick="addIO()">입출고 추가하기</button>
+<div id="ios"></div></div>
+
+<div class="card"><h2>장부</h2>
+<label>내용</label><input id="bt" placeholder="예: 양산 출고">
 <label>수량(판)</label><input id="bq" type="number">
 <label>단가(원)</label><input id="bp" type="number">
-<button onclick="calc()">금액 계산하기</button>
-<div class="big" id="br"></div></div>
+<button class="add" onclick="addBook()">장부 추가하기</button>
+<div id="books"></div><div class="big" id="total"></div></div>
 </div><script>
-function cp(t){navigator.clipboard.writeText(t).then(()=>alert('복사됐어요'))}
-function copyOrder(){cp('[주문] '+n.value+' / '+p.value+' '+q.value+'판 / '+m.value+' / '+memo.value)}
-function copyIO(){cp('['+io.value+'] '+ip.value+' '+iq.value+'판 / '+ic.value)}
-function calc(){br.textContent=(Number(bq.value)*Number(bp.value)).toLocaleString()+'원'}
+let S=JSON.parse(localStorage.getItem('ire-simple')||'{"orders":[],"ios":[],"books":[]}');
+function save(){localStorage.setItem('ire-simple',JSON.stringify(S));render()}
+function row(txt,k,i){return '<div class="row"><div>'+txt+'</div><button class="edit" onclick="editItem(\''+k+'\','+i+')">수정</button><button class="del" onclick="delItem(\''+k+'\','+i+')">삭제</button></div>'}
+function render(){
+ orders.innerHTML=S.orders.map((x,i)=>row(x,'orders',i)).join('')||'<p>아직 없어요</p>';
+ ios.innerHTML=S.ios.map((x,i)=>row(x,'ios',i)).join('')||'<p>아직 없어요</p>';
+ books.innerHTML=S.books.map((x,i)=>row(x.t+'<br>'+x.q+'판 × '+x.p.toLocaleString()+'원 = <b>'+(x.q*x.p).toLocaleString()+'원</b>','books',i)).join('')||'<p>아직 없어요</p>';
+ total.textContent='합계 '+S.books.reduce((a,x)=>a+x.q*x.p,0).toLocaleString()+'원';
+}
+function addOrder(){S.orders.push(n.value+' / '+p.value+' '+q.value+'판 / '+m.value+(memo.value?' / '+memo.value:''));save()}
+function addIO(){S.ios.push(io.value+' / '+ip.value+' '+iq.value+'판 / '+ic.value);save()}
+function addBook(){S.books.push({t:bt.value,q:Number(bq.value),p:Number(bp.value)});save()}
+function delItem(k,i){if(confirm('삭제할까요?')){S[k].splice(i,1);save()}}
+function editItem(k,i){
+ if(k==='books'){let x=S.books[i];let t=prompt('내용',x.t);if(t===null)return;let q=prompt('수량(판)',x.q);if(q===null)return;let p=prompt('단가(원)',x.p);if(p===null)return;S.books[i]={t:t,q:Number(q),p:Number(p)}}
+ else{let t=prompt('수정',S[k][i]);if(t===null)return;S[k][i]=t}
+ save()}
+render();
 </script></body></html>
