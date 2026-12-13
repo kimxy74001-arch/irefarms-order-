@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이레팜스</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,'Malgun Gothic',sans-serif;background:#f3f1ea}
+body{display:flex;flex-direction:column;height:100dvh}
+nav{background:#1f4330;padding:4px 6px;display:flex;flex-wrap:nowrap;gap:4px;flex:0 0 auto}
+nav a{flex:1 1 0;text-align:center;padding:6px 1px;border-radius:8px;text-decoration:none;font-size:13px;line-height:1.2;font-weight:bold;white-space:nowrap;background:#fff;color:#1f4330}
+nav a.on{background:#fee500;color:#222}
+iframe{flex:1 1 auto;width:100%;border:0;display:block;background:#fff}
+</style>
+</head>
+<body>
+<nav id="menu">
+<a data-room="home" href="./">홈</a>
+<a data-room="order" href="app.html?room=order">주문배달</a>
+<a data-room="stock" href="app.html?room=stock">재고</a>
+<a data-room="clients" href="app.html?room=clients">거래처</a>
+<a data-room="ledger" href="app.html?room=ledger">장부</a>
+<a data-room="archive" href="app.html?room=archive">자료</a>
+</nav>
+<iframe id="room" title="이레팜스 방 화면" allow="geolocation; clipboard-write; camera; microphone"></iframe>
+<script>
+var ORDER='https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec';
+var ROOMS={
+ order:{title:'이레팜스 4인 주문·배달판',src:ORDER},
+ stock:{title:'이레팜스 재고',src:ORDER+'?tab=stock'},
+ clients:{title:'이레팜스 거래처·납품',src:ORDER+'?tab=clients'},
+ ledger:{title:'이레팜스 장부',src:'https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec'},
+ archive:{title:'이레팜스 자료·문자 보관함',src:'https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec'}
+};
+var room=new URLSearchParams(location.search).get('room')||'order';
+if(!ROOMS[room])room='order';
+document.title=ROOMS[room].title;
+document.querySelectorAll('#menu a').forEach(function(a){if(a.dataset.room===room)a.classList.add('on');});
+document.getElementById('room').src=ROOMS[room].src;
+</script>
+</body>
+</html>
