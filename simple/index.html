@@ -41,6 +41,12 @@ button{font-size:18px;font-weight:bold;padding:13px;border:0;border-radius:12px;
 <label>단가(원)</label><input id="bp" type="number">
 <button class="add" onclick="addBook()">장부 추가하기</button>
 <div id="books"></div><div class="big" id="total"></div></div>
+<div class="card"><h2>다른 업무 바로가기</h2>
+<p><a href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=stock"><button class="add">재고 크게 보기</button></a></p>
+<p><a href="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec?tab=clients"><button class="add">거래처·납품 크게 보기</button></a></p>
+<p><a href="https://script.google.com/macros/s/AKfycbyA0mSBHMhp2tuGIjg3JXO1B9ncZhWn_Pwgj9PEUs7MQPP6Vnzx_zrKxs3XIt0Er0FpJg/exec"><button class="add">매입·매출 장부 크게 보기</button></a></p>
+<p><a href="https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec"><button class="add">자료·문자 보관함 크게 보기</button></a></p>
+</div>
 </div><script>
 let S=JSON.parse(localStorage.getItem('ire-simple')||'{"orders":[],"ios":[],"books":[]}');
 function save(){localStorage.setItem('ire-simple',JSON.stringify(S));render()}
