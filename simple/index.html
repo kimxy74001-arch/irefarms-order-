@@ -22,6 +22,7 @@ button{font-size:16px;font-weight:bold;padding:13px;border:0;border-radius:12px;
 <label>받는 방법</label><select id="m"><option>택배</option><option>천안 직배달</option><option>매장픽업</option></select>
 <label>연락처·주소·메모</label><textarea id="memo" rows="2"></textarea>
 <button class="add" onclick="addOrder()">주문 추가하기</button>
+<label>고객 검색</label><input id="search" placeholder="이름·번호·주소로 검색" oninput="render()">
 <div id="orders"></div></div>
 
 <div class="card"><h2>입고·출고</h2>
@@ -43,7 +44,8 @@ let S=JSON.parse(localStorage.getItem('ire-simple')||'{"orders":[],"ios":[],"boo
 function save(){localStorage.setItem('ire-simple',JSON.stringify(S));render()}
 function row(txt,k,i){return '<div class="row"><div>'+txt+'</div><button class="edit" onclick="editItem(\''+k+'\','+i+')">수정</button><button class="del" onclick="delItem(\''+k+'\','+i+')">삭제</button></div>'}
 function render(){
- orders.innerHTML=S.orders.map((x,i)=>row(x,'orders',i)).join('')||'<p>아직 없어요</p>';
+ let kw=(document.getElementById('search')||{}).value||'';
+ orders.innerHTML=S.orders.map((x,i)=>({x,i})).filter(o=>!kw||o.x.includes(kw)).map(o=>row(o.x+'<br><a target="_blank" href="https://map.naver.com/p/search/'+encodeURIComponent(o.x)+'">네이버 지도</a> · <a target="_blank" href="https://map.kakao.com/?q='+encodeURIComponent(o.x)+'">카카오 지도</a>','orders',o.i)).join('')||'<p>아직 없어요</p>';
  ios.innerHTML=S.ios.map((x,i)=>row(x,'ios',i)).join('')||'<p>아직 없어요</p>';
  books.innerHTML=S.books.map((x,i)=>row(x.t+'<br>'+x.q+'판 × '+x.p.toLocaleString()+'원 = <b>'+(x.q*x.p).toLocaleString()+'원</b>','books',i)).join('')||'<p>아직 없어요</p>';
  total.textContent='합계 '+S.books.reduce((a,x)=>a+x.q*x.p,0).toLocaleString()+'원';
