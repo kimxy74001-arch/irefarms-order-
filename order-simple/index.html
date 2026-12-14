@@ -454,7 +454,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     <div class="done-h">
       <div class="ok">✓</div>
       <h2>주문서가 접수되었습니다</h2>
-      <p>아래 내용을 문자로 보내주시면 확인이 더 빨라요.</p>
+      <p>아래 내용은 문자로도 보내실 수 있어요.</p>
     </div>
     <div class="dcard">
       <div class="dnum"><span>주문번호</span><b id="dNo">—</b></div>
@@ -503,7 +503,9 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
 /* ─────────────────────────────────────────────────────────
-   알보숑 · 이레팜스 링크주문서 (정적 페이지, 서버 없음)
+   알보숑 · 이레팜스 링크주문서
+   제출하면 구글 시트(이레팜스_고객주문_DB)와 4인 주문·배달판에 바로 등록되고,
+   사장님 폰으로 ntfy 푸시 알람과 알림 메일이 함께 갑니다.
    가격·품목은 order-albosyong-new/index.html 기준
    ───────────────────────────────────────────────────────── */
 var STORE_ADDR = "충청남도 천안시 서북구 두정역서3길 69, 1층 101호(두정동, 명지빌)";
@@ -972,25 +974,108 @@ $("#btnSubmit").addEventListener("click", function(){
     if (firstBad) firstBad.scrollIntoView({behavior:"smooth", block:"center"});
     return;
   }
-  finish();
+  sendOrder();
 });
 
-/* ── 완료 화면 ─────────────────────────────────────── */
-var LAST_ORDER_TEXT = "";
-function finish(){
-  var method = $("#method").value;
-  var isCard = $("#payCard").checked;
-  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
+/* ── 금액 계산 (2판 이상 1번 방사 30구 할인) ─────────── */
+function calcAmounts(items){
   var sub = 0, dis = 0;
   items.forEach(function(p){
     var n = qty[p.id];
     sub += p.price * n;
     if (p.id === "d-free30" && n >= 2) dis += 1000 * n;
   });
-  var total = sub - dis;
+  return {sub: sub, dis: dis, total: sub - dis};
+}
+
+/* ── 매장 접수 (구글 시트 + 4인 주문·배달판 + 알림) ──── */
+var API_URL = "https://script.google.com/macros/s/AKfycbx7vATgWTMzn0VVcYOR1DSfw4JR8RuKVvGxJCTLwzr_G67_bskNEN_zSmGgwbVi8A2BkA/exec";
+
+function apiPost(payload){
+  return fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); });
+}
+
+function payText(isCard){
+  return isCard
+    ? "결제 카드결제(PG 준비중)"
+    : "결제 계좌이체 / 입금자명 " + $("#depositor").value.trim();
+}
+
+function sendOrder(){
+  var method = $("#method").value;
+  var isCard = $("#payCard").checked;
+  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
+  var amt = calcAmounts(items);
+  var btn = $("#btnSubmit");
+
+  var memo = [payText(isCard)];
+  if (method !== "pickup" && $("#shipMsg").value.trim()) memo.push("배송요청 " + $("#shipMsg").value.trim());
+  if ($("#orderMsg").value.trim()) memo.push("요청 " + $("#orderMsg").value.trim());
+
+  var addr = "";
+  if (method !== "pickup"){
+    var zip = $("#postcode").value.trim();
+    addr = ((zip ? "(" + zip + ") " : "") + $("#addr1").value.trim() + " " + $("#addr2").value.trim()).replace(/\s+/g, " ").trim();
+  }
+
+  var payload = {
+    action: "createOrder",
+    kind: METHOD_LABEL[method],
+    kindLabel: METHOD_LABEL[method],
+    method: method,
+    methodLabel: METHOD_LABEL[method],
+    name: $("#name").value.trim(),
+    phone: $("#phone").value.trim(),
+    address: addr,
+    zip: method === "pickup" ? "" : $("#postcode").value.trim(),
+    zone: method === "pickup" ? "" : $("#postcode").value.trim(),
+    door: method === "pickup" ? "" : $("#gate").value.trim(),
+    memo: memo.join(" · "),
+    note: memo.join(" · "),
+    items: items.map(function(p){
+      return {name: p.nm, qty: qty[p.id], price: p.price,
+              amount: p.price * qty[p.id], spec: p.spec.join(" ")};
+    }),
+    boxes: items.reduce(function(s, p){ return s + qty[p.id]; }, 0),
+    total: amt.total,
+    amount: amt.total,
+    shipFee: 0,
+    shipKind: "",
+    source: "링크주문서"
+  };
+
+  btn.disabled = true;
+  btn.textContent = "주문서 보내는 중…";
+  function back(){
+    btn.disabled = false;
+    btn.textContent = "주문서 제출";
+  }
+
+  apiPost(payload).then(function(r){
+    back();
+    if (r && r.ok && r.order_no) finish(String(r.order_no), true);
+    else finish("", false);
+  }).catch(function(){
+    back();
+    finish("", false);
+  });
+}
+
+/* ── 완료 화면 ─────────────────────────────────────── */
+var LAST_ORDER_TEXT = "";
+function finish(serverNo, okSend){
+  var method = $("#method").value;
+  var isCard = $("#payCard").checked;
+  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
+  var amt = calcAmounts(items);
+  var sub = amt.sub, dis = amt.dis, total = amt.total;
   var d = new Date();
   var stamp = "" + d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
-  var no = "ALB-" + stamp + "-" + String(Math.floor(1000 + Math.random() * 9000));
+  var no = serverNo || ("ALB-" + stamp + "-" + String(Math.floor(1000 + Math.random() * 9000)));
 
   var payLabel = isCard ? "신용/체크카드 (PG 연동 준비중)" : "계좌이체";
   var lines = [];
@@ -1023,9 +1108,12 @@ function finish(){
   $("#dNo").textContent = no;
   $("#dText").textContent = LAST_ORDER_TEXT;
   $("#smsBtn").setAttribute("href", "sms:0415227974?body=" + encodeURIComponent(LAST_ORDER_TEXT));
-  $("#dNote").innerHTML = isCard
+  var payNote = isCard
     ? "카드결제는 아직 준비 중이에요. 주문 확인 문자를 받으신 뒤 계좌이체로 입금해 주시면 됩니다.<br>입금자명이 다르면 " + TEL + "로 알려 주세요."
     : "위 계좌로 입금하시고, 입금자명이 다르면 " + TEL + "로 알려 주세요.";
+  $("#dNote").innerHTML = okSend
+    ? "주문이 매장으로 바로 접수됐어요. 사장님이 확인하고 문자로 연락드립니다.<br>" + payNote
+    : "<b>자동 접수가 되지 않았어요.</b> 아래 [문자로 보내기]를 눌러 주문 내용을 보내 주시면 바로 확인해 드립니다.<br>" + payNote;
 
   /* 배송지 저장 */
   if ($("#saveShip").checked){
