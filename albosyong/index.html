@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>알보숑 단골 세일관</title>
-<meta name="description" content="단골님을 위한 알보숑 세일·이벤트 홈페이지. 자연방사 유정란, 왕란, 구운란을 매장 픽업·천안 배달·전국 택배로 받아보세요.">
+<meta name="description" content="단골님을 위한 알보숑 세일·이벤트 홈페이지. 자연방사 유정란, 구운란은 전국 택배로, 왕란 30구는 매장 픽업·천안 배달로 받아보세요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -267,7 +267,7 @@ footer a{font-weight:700;color:var(--green-d)}
       <a class="way" href="#products" data-method-link="parcel">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4"/><path d="M12 12v8"/></svg></span>
         <h3>전국 택배</h3>
-        <p>카드결제는 <b>알보숑 스마트스토어</b> 상품으로 주문해요. 계좌이체는 상품을 고르면 <b>그 상품만 뜨는 주문 화면</b>에서 이름·주소·연락처를 입력하고 주문 문구를 복사해 피클 자동 주문에 붙여넣으면 돼요. <b>택배는 20구·40구만</b> 가능하고 30구는 픽업·배달만 돼요.</p>
+        <p>카드결제는 <b>알보숑 스마트스토어</b> 상품으로 주문해요. 계좌이체는 상품을 고르면 <b>그 상품만 뜨는 주문 화면</b>에서 이름·주소·연락처를 입력하고 주문 문구를 복사해 피클 자동 주문에 붙여넣으면 돼요. <b>왕란 30구는 픽업·천안 배달만</b> 돼요.</p>
         <span class="go">택배 상품 고르기 →</span>
       </a>
     </div>
@@ -284,7 +284,7 @@ footer a{font-weight:700;color:var(--green-d)}
     </div>
     <p class="method-note" id="methodNote"></p>
     <div class="grid" id="grid"></div>
-    <p class="price-note">왕란은 한 상품에 20구·40구 옵션이 함께 있어요. 카드결제 버튼을 눌러 스마트스토어에서 <b>구매하기를 누른 뒤 카드에 적힌 구수 옵션</b>을 선택해야 그 금액이 됩니다. <b>30구 상품</b>은 택배가 안 되고 픽업·동네 배달만 가능하며, 카드의 버튼을 누르면 그 상품만 담긴 단품 주문서로 바로 이어져요. 픽업·동네 배달은 우리09 주문서에서 상품과 최종 금액을 한 번 더 확인해 주세요. 1번·2번은 사육환경 등급 표기예요.</p>
+    <p class="price-note">왕란 30구 상품은 천안 배달·매장 픽업에서만 주문할 수 있어요. 최종 금액은 주문 화면에서 한 번 더 확인해 주세요.</p>
   </section>
 
   <section aria-labelledby="pay-h">
@@ -318,8 +318,8 @@ footer a{font-weight:700;color:var(--green-d)}
   <section aria-labelledby="faq-h">
     <h2 id="faq-h">자주 묻는 질문</h2>
     <details>
-      <summary>왕란 40구 가격은 왜 처음에 다르게 보이나요?</summary>
-      <p>왕란은 한 상품에 20구와 40구 옵션이 함께 있어요. 처음 보이는 가격은 20구 기준이라, <b>구매하기를 누른 뒤 40구 옵션</b>을 선택해야 40구 17,800원이 됩니다. 20구는 9,900원이에요.</p>
+      <summary>왕란 30구는 어떻게 주문하나요?</summary>
+      <p>왕란 30구는 천안 배달·매장 픽업에서만 주문해요.</p>
     </details>
     <details>
       <summary>픽업과 동네 배달은 어떻게 주문하나요?</summary>
@@ -375,7 +375,7 @@ footer a{font-weight:700;color:var(--green-d)}
 <script>
 /* 알보숑 상품만 따로 보여줍니다. 카드결제 링크는 이름과 금액이 맞는
    알보숑 스마트스토어(albosyong74) 상품에만 붙였습니다.
-   왕란은 한 상품에 20구·40구 옵션이 있어 같은 링크를 쓰되 안내문구로 구분합니다. */
+   왕란 30구는 천안 배달·픽업 전용입니다. */
 var DEFAULT_PRODUCTS = [
   {grade:"1번", name:"자연방사 유정란", count:"40구", price:22000,
    sub:"자연방사 1번 유정란 넉넉한 40구 구성", tag:"단골 세일가", show:true,
@@ -386,14 +386,8 @@ var DEFAULT_PRODUCTS = [
    pickupHref:"https://woori09.kr/m/ere/c/82416",
    deliveryHref:"https://woori09.kr/m/ere/c/82412",
    note:"배달은 <b>2판부터 판당 14,000원</b>이 적용돼요. <b>1판 15,000원, 2판 28,000원, 3판 42,000원</b>이에요. 30구는 택배가 안 되고 픽업·동네 배달만 가능해요."},
-  {grade:"2번", name:"동물복지 왕란", count:"20구", price:9900,
-   sub:"큰 알 왕란, 부담 없이 시작하기 좋은 한 판", tag:"단골 세일가", show:true,
-   cardHref:"https://m.smartstore.naver.com/albosyong74/products/13771525527",
-   note:"카드결제는 구매하기를 누른 뒤 <b>20구 옵션</b>을 선택해 주세요. 40구는 17,800원이에요."},
-  {grade:"2번", name:"동물복지 왕란", count:"40구", price:17800,
-   sub:"큰 알 왕란 넉넉한 40구 구성", tag:"단골 세일가", show:true,
-   cardHref:"https://m.smartstore.naver.com/albosyong74/products/13771525527",
-   note:"카드결제는 구매하기를 누른 뒤 <b>40구 옵션</b>을 선택해야 17,800원이 됩니다. 처음 보이는 가격은 20구 9,900원이에요."},
+  
+  
   {grade:"2번", name:"동물복지 왕란", count:"30구", price:10000,
    sub:"큰 알 왕란 한 판 30구, 픽업·배달 전용", tag:"단골 세일가", show:true,
    cardHref:"", pickupPrice:10000, deliveryPrice:13000,
@@ -772,7 +766,7 @@ function renderAdminForm(){
           + fieldHtml("배달 단품 주문서 링크", "p" + i + "deliveryHref", p.deliveryHref)
         : "")
       + fieldHtml("카드결제 링크 (알보숑 스마트스토어 상품 주소)", "p" + i + "cardHref", p.cardHref)
-      + '<div class="field"><label for="p' + i + 'note">안내 문구 (왕란 옵션 안내 등, 비워도 돼요)</label>'
+      + '<div class="field"><label for="p' + i + 'note">안내 문구 (비워도 돼요)</label>'
       + '<textarea id="p' + i + 'note">' + esc(p.note) + '</textarea></div>'
       + '<button type="button" class="danger" data-delete="' + i + '">이 품목 삭제하기</button>'
       + '</div>';
