@@ -393,7 +393,7 @@ var DEFAULT_PRODUCTS = [
    cardHref:"", pickupPrice:10000, deliveryPrice:13000,
    pickupHref:"https://woori09.kr/m/ere/c/82417",
    deliveryHref:"https://woori09.kr/m/ere/c/82411",
-   note:"30구는 택배가 안 되고 픽업·동네 배달만 가능해요. 버튼을 누르면 이 상품만 담긴 단품 주문서로 바로 이어집니다."},
+   note:"버튼을 누르면 이 상품만 담긴 단품 주문서로 바로 이어집니다."},
   {grade:"구운란", name:"동물복지 유정란 구운란", count:"20구", price:12900,
    sub:"동물복지 유정란으로 만든 구운란", tag:"단골 세일가", show:true,
    cardHref:"https://m.smartstore.naver.com/albosyong74/products/12823919875", note:""},
@@ -433,7 +433,7 @@ function gradeClass(g){
 function methodNoteText(){
   if (method === "pickup") return "지금은 <b>직접 픽업</b>으로 보고 있어요. 상품마다 우리09 픽업 주문 버튼이 맨 위에 나와요.";
   if (method === "delivery") return "지금은 <b>천안 동네 배달</b>로 보고 있어요. 상품마다 우리09 배달 주문 버튼이 맨 위에 나와요.";
-  return "지금은 <b>전국 택배</b>로 보고 있어요. 카드결제는 스마트스토어로 이어지고, 계좌이체는 상품을 고르면 그 상품만 뜨는 주문 화면이 먼저 나와요. <b>30구 상품은 택배가 안 돼서</b> 여기서는 안 보여요. 픽업·동네 배달에서 확인해 주세요.";
+  return "지금은 <b>전국 택배</b>로 보고 있어요. 카드결제는 스마트스토어로 이어지고, 계좌이체는 상품을 고르면 그 상품만 뜨는 주문 화면이 먼저 나와요. <b>픽업·배달 전용 상품은</b> 여기서는 안 보여요. 픽업·동네 배달에서 확인해 주세요.";
 }
 function isDual(p){ return Number(p.pickupPrice) > 0 && Number(p.deliveryPrice) > 0; }
 function cardActions(p, idx){
