@@ -84,11 +84,11 @@ ul.rows li{padding:13px 2px;border-bottom:1px solid var(--line)}
 .r-price{flex:1;min-width:0;font-size:16px;font-weight:800;color:var(--ink);line-height:1.35}
 .r-price small{display:inline-block;font-size:13px;font-weight:700;color:var(--sub);margin-left:3px}
 .qty{display:flex;align-items:center;flex:none}
-.qbtn{width:46px;height:46px;border:1.5px solid var(--line);background:#fff;border-radius:11px;
-  font-size:22px;font-weight:800;line-height:1;color:var(--green-d);display:flex;align-items:center;justify-content:center}
+.qbtn{width:50px;height:50px;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+  font-size:23px;font-weight:800;line-height:1;color:var(--green-d);display:flex;align-items:center;justify-content:center}
 .qbtn:active{background:var(--green-soft)}
 .qbtn[disabled]{opacity:.4}
-.qnum{width:52px;height:46px;margin:0 6px;border:1.5px solid var(--line);border-radius:11px;background:#fff;
+.qnum{width:48px;height:50px;margin:0 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
   text-align:center;font-size:17px;font-weight:800;padding:0}
 .qnum:focus{outline:2px solid var(--green);outline-offset:1px}
 .pick{display:none;margin:2px 0 0 29px;font-size:13.5px;font-weight:700;color:var(--green)}
@@ -220,12 +220,15 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 .dbtns .b:active{filter:brightness(.95)}
 .dnote{margin:0 0 12px;font-size:13.5px;color:var(--sub);line-height:1.6;text-align:center}
 
+@media (max-width:375px){
+  .r-line2{padding-left:0}
+  .qbtn{width:44px;height:44px;font-size:20px}
+  .qnum{width:44px;height:44px}
+}
 @media (max-width:400px){
   body{font-size:16px}
   .head h1{font-size:23px}
   .r-nm{font-size:15.5px}
-  .qbtn{width:44px;height:44px}
-  .qnum{width:46px;height:44px}
 }
 @media (prefers-reduced-motion:no-preference){
   .card{transition:box-shadow .15s}
