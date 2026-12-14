@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="알보숑 · 이레팜스 유정란 링크주문서. 전국 택배, 매장 픽업, 천안 직배달 주문을 한 화면에서.">
+<title>알보숑 · 이레팜스 링크주문서</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f7f4ed; --card:#ffffff; --ink:#241f17; --sub:#6f6656; --line:#e6dfd0;
+  --green:#2f5d2a; --green-d:#234a20; --green-soft:#eef3e8;
+  --amber:#a9701c; --amber-soft:#fdf6e3; --red:#b3402e; --blue:#1b64d8;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16.5px;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  padding-bottom:40px;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+a{color:var(--green)}
+img{display:block;max-width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* ── header ───────────────────────────────────────────── */
+.head{padding:26px 0 18px;text-align:center}
+.head .biz{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.16em;color:var(--green);margin:0 0 6px}
+.head h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em}
+.head .day{margin:8px 0 0;color:var(--sub);font-size:15px;font-weight:600}
+.head .day b{color:var(--ink);font-weight:800}
+
+/* ── section card ─────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:0 0 14px}
+.card.flush{padding:0;overflow:hidden}
+.sec-h{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.sec-h h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.sec-h .req{font-size:13px;font-weight:800;color:var(--red)}
+.sec-h .sp{flex:1}
+.sec-h .mini{font-size:14px;font-weight:700;color:var(--sub);border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;min-height:40px}
+.sec-h .mini:active{background:#f4f1ea}
+
+/* ── notice ───────────────────────────────────────────── */
+.notice{background:var(--amber-soft);border-color:#efdfbc}
+.notice h2{font-size:18px;margin:0 0 10px;color:#7b5410}
+.notice ul{margin:0;padding:0;list-style:none}
+.notice li{position:relative;padding:2px 0 2px 15px;font-size:15.5px;color:#5f4a1d;line-height:1.62}
+.notice li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:#c99a3d}
+.notice li b{color:#4a3610}
+.notice li.tel{margin-top:8px;font-weight:800;color:#4a3610}
+
+/* ── load button (top, like the reference) ────────────── */
+.loadbar{margin:0 0 14px}
+.btn-load{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:54px;
+  border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16.5px;font-weight:800;
+  box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.btn-load:active{filter:brightness(.94)}
+.loadmsg{margin:8px 0 0;font-size:14.5px;font-weight:700;color:var(--green);display:none}
+.loadmsg.on{display:block}
+
+/* ── product groups ───────────────────────────────────── */
+.grp{margin:0 0 6px}
+.grp-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:16px 0 4px;padding:0 2px}
+.grp:first-of-type .grp-h{margin-top:0}
+.grp-h h3{margin:0;font-size:16.5px;font-weight:800;color:var(--green-d)}
+.grp-h .tag{font-size:12px;font-weight:800;color:#fff;background:var(--green);border-radius:999px;padding:3px 9px;display:none}
+.grp.on .grp-h .tag{display:inline-block}
+.grp-h .cap{font-size:14px;font-weight:600;color:var(--sub)}
+.grp-note{margin:2px 2px 8px;font-size:14px;color:var(--sub);line-height:1.55}
+.grp-note b{color:var(--green-d)}
+ul.rows{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+ul.rows li{padding:13px 2px;border-bottom:1px solid var(--line)}
+.r-line1{display:flex;align-items:flex-start;gap:9px}
+.r-no{flex:none;min-width:20px;height:20px;margin-top:2px;border-radius:6px;background:#f1ece1;color:var(--sub);
+  font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.r-nm{flex:1;font-size:16px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
+.r-line2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-left:29px}
+.r-price{font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap}
+.r-price small{font-size:13px;font-weight:700;color:var(--sub);margin-left:3px}
+.qty{display:flex;align-items:center;flex:none}
+.qbtn{width:46px;height:46px;border:1.5px solid var(--line);background:#fff;border-radius:11px;
+  font-size:22px;font-weight:800;line-height:1;color:var(--green-d);display:flex;align-items:center;justify-content:center}
+.qbtn:active{background:var(--green-soft)}
+.qbtn[disabled]{opacity:.4}
+.qnum{width:52px;height:46px;margin:0 6px;border:1.5px solid var(--line);border-radius:11px;background:#fff;
+  text-align:center;font-size:17px;font-weight:800;padding:0}
+.qnum:focus{outline:2px solid var(--green);outline-offset:1px}
+.pick{display:none;margin:2px 0 0 29px;font-size:13.5px;font-weight:700;color:var(--green)}
+li.has .pick{display:block}
+
+/* ── total ────────────────────────────────────────────── */
+.sumbox{margin-top:14px;border:1.5px solid var(--green);border-radius:14px;background:#fbfdf8;padding:14px}
+.sumrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15.5px;font-weight:700;color:var(--sub);padding:2px 0}
+.sumrow b{font-size:16px;font-weight:800;color:var(--ink)}
+.sumrow.dis{color:var(--amber)}
+.sumrow.dis b{color:var(--amber)}
+.sumtotal{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:10px;padding-top:12px;border-top:1.5px dashed #cfe0c2;font-size:17px;font-weight:800;color:var(--green-d)}
+.sumtotal b{font-size:23px;font-weight:800;color:var(--green-d);letter-spacing:-.02em}
+
+/* ── fields ───────────────────────────────────────────── */
+.field{margin:0 0 14px}
+.field:last-child{margin-bottom:0}
+.field > label,.flabel{display:block;font-size:15px;font-weight:800;margin:0 0 6px;color:#3a3226}
+.field .req{color:var(--red);font-weight:800;margin-left:2px}
+.hint{margin:5px 0 0;font-size:13.5px;color:var(--sub);line-height:1.5}
+.inp{display:block;width:100%;min-height:52px;padding:13px 13px;border:1.5px solid var(--line);border-radius:11px;
+  background:#fff;font-size:16.5px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:#a89e8d}
+.inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(47,93,42,.12)}
+.inp[readonly]{background:#f6f3ec;color:#5d5445}
+textarea.inp{min-height:82px;resize:vertical;line-height:1.55}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236f6656' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+.row2{display:flex;gap:8px}
+.row2 .grow{flex:1;min-width:0}
+.row2 .btn-post{flex:none;min-height:52px;padding:0 14px;border:1.5px solid var(--green);border-radius:11px;
+  background:var(--green-soft);color:var(--green-d);font-weight:800;font-size:15px;white-space:nowrap}
+.err{margin:6px 0 0;font-size:14px;font-weight:800;color:var(--red);display:none}
+.err.on{display:block}
+.inp.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(179,64,46,.1)}
+.store{display:none;margin:0 0 14px;border:1.5px solid #cfe0c2;background:#f4f9ef;border-radius:12px;padding:13px 14px}
+.store.on{display:block}
+.store .k{font-size:13.5px;font-weight:800;color:var(--green);letter-spacing:.02em}
+.store .v{font-size:15.5px;font-weight:700;margin-top:3px;line-height:1.5}
+.store .v small{display:block;font-size:13.5px;font-weight:600;color:var(--sub);margin-top:2px}
+
+/* ── pay ──────────────────────────────────────────────── */
+.pays{display:grid;gap:9px}
+.pay{display:flex;align-items:center;gap:11px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:14px 13px;min-height:56px}
+.pay input{flex:none;width:22px;height:22px;accent-color:var(--green);margin:0}
+.pay .t{flex:1;font-size:16px;font-weight:800}
+.pay .t small{display:block;font-size:13.5px;font-weight:600;color:var(--sub);margin-top:1px}
+.pay.sel{border-color:var(--green);background:#fbfdf8}
+.paybox{display:none;margin:12px 0 0;border:1px solid #efdfbc;background:var(--amber-soft);border-radius:12px;padding:13px 14px}
+.paybox.on{display:block}
+.paybox .k{font-size:13.5px;font-weight:800;color:#8a5c10}
+.paybox .acct{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
+.paybox .acct b{font-size:16.5px;font-weight:800;color:#4a3610;letter-spacing:.01em}
+.paybox .acct .cp{min-height:38px;padding:0 12px;border:1.5px solid #d9c48c;border-radius:9px;background:#fff;font-size:14px;font-weight:800;color:#7b5410}
+.paybox p{margin:8px 0 0;font-size:14px;color:#6b5320;line-height:1.55}
+.cardhold{display:none;margin:12px 0 0;border:1.5px dashed #b9b0a0;background:#faf8f3;border-radius:12px;padding:16px 14px;text-align:center}
+.cardhold.on{display:block}
+.cardhold .ic{font-size:22px;line-height:1}
+.cardhold .t{margin-top:5px;font-size:15.5px;font-weight:800;color:#4a4338}
+.cardhold .d{margin-top:4px;font-size:14px;color:var(--sub);line-height:1.55}
+
+/* ── consent ──────────────────────────────────────────── */
+.terms-txt{margin:0 0 12px;font-size:14.5px;color:#4e4638;line-height:1.62}
+.terms-txt .row{display:flex;gap:6px;padding:2px 0}
+.terms-txt .row span:first-child{flex:none;font-weight:800;color:var(--green-d);min-width:52px}
+.ck{display:flex;align-items:flex-start;gap:11px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:14px 13px;margin-top:4px}
+.ck input{flex:none;width:24px;height:24px;accent-color:var(--green);margin:1px 0 0}
+.ck .t{font-size:16px;font-weight:800}
+.ck.sel{border-color:var(--green);background:#fbfdf8}
+.linkrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.linkrow button{min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;
+  font-size:13.5px;font-weight:800;color:#4a4338;text-decoration:none;display:inline-flex;align-items:center}
+.linkrow button:active{background:#f4f1ea}
+
+/* ── submit ───────────────────────────────────────────── */
+.formerr{display:none;margin:0 0 12px;border:1.5px solid var(--red);background:#fdf1ef;border-radius:12px;padding:12px 14px}
+.formerr.on{display:block}
+.formerr .t{font-size:15px;font-weight:800;color:var(--red)}
+.formerr ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#8d3527;line-height:1.6}
+.btn-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;border:0;border-radius:14px;
+  background:var(--green-d);color:#fff;font-size:19px;font-weight:800;letter-spacing:.01em;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.btn-submit:active{filter:brightness(.93)}
+.sub-note{margin:9px 0 0;text-align:center;font-size:13.5px;color:var(--sub);line-height:1.55}
+
+/* ── footer ───────────────────────────────────────────── */
+.foot{margin:22px 0 0;padding:18px 2px 8px;border-top:1px solid var(--line)}
+.foot .bname{font-size:15px;font-weight:800;color:var(--ink);margin:0 0 6px}
+.foot dl{margin:0;font-size:13.5px;color:var(--sub);line-height:1.72;display:grid;grid-template-columns:64px 1fr;gap:0 8px}
+.foot dt{font-weight:800;color:#5b5344}
+.foot dd{margin:0}
+.foot .links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0}
+.foot .links button{padding:4px 0;border:0;background:none;font-size:13.5px;font-weight:800;color:var(--green);text-decoration:underline;text-underline-offset:2px;min-height:30px}
+.foot .cp{margin:12px 0 0;font-size:12.5px;color:#9a9080;line-height:1.6}
+
+/* ── modal ────────────────────────────────────────────── */
+.modal{position:fixed;inset:0;z-index:60;display:none;background:rgba(30,24,14,.5);padding:16px}
+.modal.on{display:flex;align-items:center;justify-content:center}
+.mbox{background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.mhead{display:flex;align-items:center;gap:10px;padding:15px 16px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font-size:17.5px;font-weight:800;flex:1}
+.mhead button{width:40px;height:40px;border:0;background:#f4f1ea;border-radius:10px;font-size:17px;font-weight:800;color:#5d5445}
+.mbody{padding:16px;overflow:auto;-webkit-overflow-scrolling:touch;font-size:14.8px;color:#3f382c;line-height:1.68}
+.mbody h4{margin:16px 0 5px;font-size:15px;font-weight:800;color:var(--green-d)}
+.mbody h4:first-child{margin-top:0}
+.mbody p{margin:0 0 4px}
+.mbody .muted{margin-top:14px;color:var(--sub);font-size:13.5px}
+.mfoot{padding:12px 16px 16px;border-top:1px solid var(--line)}
+.mfoot button{width:100%;min-height:50px;border:0;border-radius:11px;background:var(--green-d);color:#fff;font-weight:800;font-size:16px}
+
+/* ── done ─────────────────────────────────────────────── */
+.done{display:none}
+.done.on{display:block}
+.done-h{text-align:center;padding:10px 0 16px}
+.done-h .ok{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:var(--green-soft);
+  color:var(--green-d);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+.done-h h2{margin:0;font-size:22px;font-weight:800}
+.done-h p{margin:7px 0 0;color:var(--sub);font-size:15px;line-height:1.55}
+.dcard{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 15px;margin:0 0 12px}
+.dnum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:11px;border-bottom:1px dashed var(--line);margin-bottom:11px}
+.dnum span{font-size:14px;font-weight:800;color:var(--sub)}
+.dnum b{font-size:17px;font-weight:800;color:var(--green-d);letter-spacing:.02em}
+pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit;font-size:14.5px;line-height:1.7;color:#3a3327}
+.dbtns{display:grid;gap:9px;margin:0 0 12px}
+.dbtns .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:800;color:#3a3327;text-decoration:none}
+.dbtns .b.primary{background:var(--green-d);border-color:var(--green-d);color:#fff}
+.dbtns .b.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.dbtns .b:active{filter:brightness(.95)}
+.dnote{margin:0 0 12px;font-size:13.5px;color:var(--sub);line-height:1.6;text-align:center}
+
+@media (max-width:400px){
+  body{font-size:16px}
+  .head h1{font-size:23px}
+  .r-nm{font-size:15.5px}
+  .qbtn{width:44px;height:44px}
+  .qnum{width:46px;height:44px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .card{transition:box-shadow .15s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <p class="biz">알보숑 · 이레팜스</p>
+    <h1>링크주문서</h1>
+    <p class="day"><b id="today">·</b> 단골 세일가</p>
+  </header>
+
+  <!-- ══ 주문서 양식 ══════════════════════════════════ -->
+  <div id="orderForm">
+
+    <!-- 공지사항 -->
+    <section class="card notice">
+      <h2>공지사항</h2>
+      <ul>
+        <li>내 가족이 먹는 계란이에요. <b>단골 세일가</b>로 드립니다.</li>
+        <li><b>전국 택배</b> — 20구 · 40구 / 주말 발송 없음 / <b>구운계란 40구는 무료배송</b></li>
+        <li><b>매장 픽업 · 천안 직배달</b> — 30구 한 판</li>
+        <li>배송 중 파손은 사진 확인 후 <b>부분 환불</b>해 드려요.</li>
+        <li class="tel">문의 041-522-7974 (평일 10:00~16:00)</li>
+      </ul>
+    </section>
+
+    <div class="loadbar">
+      <button type="button" class="btn-load" id="loadTop">📮 배송지 정보 불러오기</button>
+      <p class="loadmsg" id="loadMsg"></p>
+    </div>
+
+    <!-- 상품주문 -->
+    <section class="card">
+      <div class="sec-h"><h2>상품주문</h2></div>
+      <p class="hint" style="margin:0 0 4px">수량을 선택하세요. 배송방법을 고르면 맞는 상품 묶음에 표시가 됩니다.</p>
+      <div id="groups"></div>
+
+      <div class="sumbox">
+        <div class="sumrow"><span>상품 금액</span><b id="subAmt">₩ 0</b></div>
+        <div class="sumrow dis" id="disRow" hidden><span>천안 직배달 2판 이상 할인</span><b id="disAmt">− ₩ 0</b></div>
+        <div class="sumtotal"><span>총 합계 금액</span><b id="totalAmt">₩ 0</b></div>
+      </div>
+      <p class="err" id="err-product"></p>
+
+      <div class="field" style="margin-top:16px">
+        <label for="orderMsg">주문 요청사항</label>
+        <textarea class="inp" id="orderMsg" rows="3" placeholder="예) 구운계란은 살짝 덜 구워 주세요"></textarea>
+      </div>
+    </section>
+
+    <!-- 배송지 -->
+    <section class="card">
+      <div class="sec-h">
+        <h2>배송지</h2>
+        <span class="sp"></span>
+        <button type="button" class="mini" id="loadInline">배송지 불러오기</button>
+      </div>
+
+      <div class="field">
+        <label for="phone">휴대폰<span class="req">*</span></label>
+        <input class="inp" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
+        <p class="err" id="err-phone"></p>
+      </div>
+
+      <div class="field">
+        <label for="name">이름(닉네임)<span class="req">*</span></label>
+        <input class="inp" id="name" type="text" autocomplete="name" placeholder="주문하시는 분 성함">
+        <p class="err" id="err-name"></p>
+      </div>
+
+      <div class="field">
+        <label for="method">배송방법<span class="req">*</span></label>
+        <select class="inp" id="method">
+          <option value="parcel" selected>전국 택배</option>
+          <option value="delivery">천안 직배달</option>
+          <option value="pickup">매장 픽업</option>
+        </select>
+        <p class="hint" id="methodHint">20구 · 40구를 택배로 보내드려요. 주말에는 발송하지 않습니다.</p>
+        <p class="err" id="err-method"></p>
+      </div>
+
+      <div class="store" id="storeBox">
+        <div class="k">매장 픽업 장소</div>
+        <div class="v">충남 천안시 서북구 봉정로 155, 1층 매장<small>픽업 가능 시간은 주문 확인 문자로 알려드려요.</small></div>
+      </div>
+
+      <div id="addrBlock">
+        <div class="field">
+          <span class="flabel">우편번호<span class="req">*</span></span>
+          <div class="row2">
+            <input class="inp grow" id="postcode" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="우편번호" style="max-width:150px">
+            <button type="button" class="btn-post" id="btnPost">우편번호 찾기</button>
+          </div>
+          <p class="err" id="err-postcode"></p>
+        </div>
+        <div class="field">
+          <label for="addr1">주소<span class="req">*</span></label>
+          <input class="inp" id="addr1" type="text" autocomplete="address-line1" placeholder="도로명 주소">
+          <p class="err" id="err-addr1"></p>
+        </div>
+        <div class="field">
+          <label for="addr2">상세주소<span class="req">*</span></label>
+          <input class="inp" id="addr2" type="text" autocomplete="address-line2" placeholder="동 · 호수">
+          <p class="err" id="err-addr2"></p>
+        </div>
+        <div class="field">
+          <label for="gate">공동현관 비밀번호</label>
+          <input class="inp" id="gate" type="text" inputmode="numeric" placeholder="예) 1234# (없으면 비워 두세요)">
+        </div>
+        <div class="field">
+          <label for="shipMsg">배송관련 요청사항</label>
+          <input class="inp" id="shipMsg" type="text" placeholder="예) 문 앞에 놓아 주세요">
+        </div>
+      </div>
+
+      <div class="ck" id="saveBox" style="margin-top:2px">
+        <input type="checkbox" id="saveShip" checked>
+        <label class="t" for="saveShip">배송지 정보를 저장하여 다음 주문 시 자동입력
+          <span class="hint" style="display:block">이 기기의 브라우저에만 저장되고 서버로 보내지 않아요.</span>
+        </label>
+      </div>
+      <div class="linkrow"><button type="button" id="delShip">저장된 배송지 삭제</button></div>
+    </section>
+
+    <!-- 결제 -->
+    <section class="card">
+      <div class="sec-h"><h2>결제</h2></div>
+      <div class="pays">
+        <label class="pay" id="payCardBox">
+          <input type="radio" name="pay" value="card" id="payCard">
+          <span class="t">신용/체크카드<small>PG 연동 준비중</small></span>
+        </label>
+        <label class="pay sel" id="payBankBox">
+          <input type="radio" name="pay" value="bank" id="payBank" checked>
+          <span class="t">계좌이체<small>입금 확인 후 발송해 드려요</small></span>
+        </label>
+      </div>
+
+      <div class="paybox on" id="bankBox">
+        <div class="k">입금 계좌</div>
+        <div class="acct">
+          <b>카카오뱅크 3333-29-3199485</b>
+          <button type="button" class="cp" id="copyAcct2">복사</button>
+        </div>
+        <p>예금주: 전영수 이레팜스 · 주문 확인 문자를 받으신 뒤 입금해 주세요.</p>
+        <div class="field" style="margin:12px 0 0">
+          <label for="depositor">입금자명<span class="req">*</span></label>
+          <input class="inp" id="depositor" type="text" placeholder="입금하실 분 성함">
+          <p class="err" id="err-depositor"></p>
+        </div>
+      </div>
+
+      <div class="cardhold" id="cardBox">
+        <div class="ic">💳</div>
+        <div class="t">카드결제창이 들어갈 자리입니다</div>
+        <div class="d">PG사 심사가 끝나면 이곳에 카드결제창이 연결됩니다.<br>지금은 주문서를 보내주시면 확인 후 입금 계좌를 문자로 안내드려요.</div>
+      </div>
+    </section>
+
+    <!-- 개인정보 동의 -->
+    <section class="card">
+      <div class="sec-h"><h2>개인정보 수집 및 이용 동의</h2><span class="req">필수</span></div>
+      <div class="terms-txt">
+        <div class="row"><span>수집목적</span><span>주문 접수와 확인, 상품 배송 및 매장 픽업 안내, 입금 확인, 교환·환불과 고객 상담</span></div>
+        <div class="row"><span>수집항목</span><span>이름(닉네임), 휴대폰번호, 배송방법, 주소(택배·직배달), 입금자명 / 선택: 공동현관 비밀번호, 배송·주문 요청사항</span></div>
+        <div class="row"><span>보유기간</span><span>계약·대금결제 기록 5년, 소비자 불만·분쟁처리 기록 3년 뒤 파기</span></div>
+      </div>
+      <div class="ck" id="agreeBox">
+        <input type="checkbox" id="agree">
+        <label class="t" for="agree">네, 동의합니다.</label>
+      </div>
+      <p class="err" id="err-agree"></p>
+      <div class="linkrow">
+        <button type="button" data-doc="terms">이용약관</button>
+        <button type="button" data-doc="privacy">개인정보처리방침</button>
+        <button type="button" data-doc="refund">취소·환불규정</button>
+      </div>
+    </section>
+
+    <div class="formerr" id="formErr">
+      <div class="t" id="formErrTitle">확인이 필요해요</div>
+      <ul id="formErrList"></ul>
+    </div>
+
+    <button type="button" class="btn-submit" id="btnSubmit">주문서 제출</button>
+    <p class="sub-note">주문서를 보내면 확인 문자를 드리고, 그때 배송일과 입금을 안내드려요.</p>
+  </div>
+
+  <!-- ══ 완료 화면 ═════════════════════════════════════ -->
+  <div class="done" id="doneView">
+    <div class="done-h">
+      <div class="ok">✓</div>
+      <h2>주문서가 접수되었습니다</h2>
+      <p>아래 내용을 문자로 보내주시면 확인이 더 빨라요.</p>
+    </div>
+    <div class="dcard">
+      <div class="dnum"><span>주문번호</span><b id="dNo">—</b></div>
+      <pre class="dtext" id="dText"></pre>
+    </div>
+    <div class="dbtns">
+      <button type="button" class="b blue" id="copyOrder">주문 내역 복사</button>
+      <button type="button" class="b" id="copyAcct">계좌번호 복사 (카카오뱅크 3333-29-3199485)</button>
+      <a class="b primary" id="smsBtn" href="sms:0415227974">문자로 보내기 · 041-522-7974</a>
+      <button type="button" class="b" id="again">새 주문서 쓰기</button>
+    </div>
+    <p class="dnote" id="dNote"></p>
+  </div>
+
+  <!-- ══ 사업자 정보 푸터 (PG 심사용) ══════════════════ -->
+  <footer class="foot">
+    <p class="bname">이레팜스 (알보숑)</p>
+    <dl>
+      <dt>대표자</dt><dd>전영수</dd>
+      <dt>사업자등록번호</dt><dd>426-30-01455</dd>
+      <dt>신고</dt><dd>식용란수집판매업 신고 완료</dd>
+      <dt>사업장</dt><dd>충청남도 천안시 서북구 봉정로 155, 1층 매장</dd>
+      <dt>고객센터</dt><dd>041-522-7974 (평일 10:00~16:00)</dd>
+    </dl>
+    <div class="links">
+      <button type="button" data-doc="terms">이용약관</button>
+      <button type="button" data-doc="privacy">개인정보처리방침</button>
+      <button type="button" data-doc="refund">취소/환불규정</button>
+    </div>
+    <p class="cp">신선식품 특성상 단순 변심 반품은 어렵고, 배송 중 파손은 사진 접수 후 부분 환불해 드립니다.</p>
+  </footer>
+</div>
+
+<!-- ══ 약관 모달 ══════════════════════════════════════ -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mhead"><h3 id="mTitle">약관</h3><button type="button" id="mClose" aria-label="닫기">✕</button></div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mfoot"><button type="button" id="mOk">닫기</button></div>
+  </div>
+</div>
+
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+/* ─────────────────────────────────────────────────────────
+   알보숑 · 이레팜스 링크주문서 (정적 페이지, 서버 없음)
+   가격·품목은 order-albosyong-new/index.html 기준
+   ───────────────────────────────────────────────────────── */
+var STORE_ADDR = "충남 천안시 서북구 봉정로 155, 1층 매장";
+var ACCOUNT = "카카오뱅크 3333-29-3199485";
+var ACCOUNT_HOLDER = "전영수 이레팜스";
+var TEL = "041-522-7974";
+var STORE_KEY = "irefarms_simple_ship_v1";
+
+var PRODUCTS = [
+  {id:"a-premium40", g:"parcel",   nm:"1번 동물복지 방사유정란 40구",        price:24900, tag:""},
+  {id:"a-general40", g:"parcel",   nm:"1번 자연방사 유정란 40구",             price:22000, tag:""},
+  {id:"a-wang20",    g:"parcel",   nm:"2번 동물복지 유정란 왕란 20구",        price:9900,  tag:""},
+  {id:"a-wang40",    g:"parcel",   nm:"2번 동물복지 유정란 왕란 40구",        price:17800, tag:""},
+  {id:"a-roast20",   g:"parcel",   nm:"2번 동물복지 유정란 구운계란 20구",    price:12900, tag:""},
+  {id:"a-roast40",   g:"parcel",   nm:"2번 유정란 구운계란 40구",             price:20000, tag:"무료배송"},
+  {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",                  price:12000, tag:""},
+  {id:"p-wang30",    g:"pickup",   nm:"2번 왕란 30구",                        price:10000, tag:""},
+  {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",                    price:12000, tag:""},
+  {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",                  price:15000, tag:"2판부터 14,000원"},
+  {id:"d-wang30",    g:"delivery", nm:"2번 왕란 30구",                        price:13000, tag:""},
+  {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                    price:13000, tag:""}
+];
+var GROUPS = [
+  {g:"parcel",   label:"택배",     title:"전국 택배", note:"20구 · 40구 / 주말 발송 없음 / 구운계란 40구는 무료배송"},
+  {g:"pickup",   label:"픽업",     title:"매장 픽업", note:"30구 한 판 · " + STORE_ADDR},
+  {g:"delivery", label:"배달",     title:"천안 직배달", note:"30구 한 판 · 1번 방사유정란은 2판부터 판당 14,000원으로 계산돼요"}
+];
+var METHOD_LABEL = {parcel:"전국 택배", delivery:"천안 직배달", pickup:"매장 픽업"};
+var METHOD_HINT = {
+  parcel:"20구 · 40구를 택배로 보내드려요. 주말에는 발송하지 않습니다.",
+  delivery:"천안 지역으로 직접 배달해 드려요. 주소를 정확히 적어 주세요.",
+  pickup:"매장에서 직접 받아 가세요. 주소 입력은 필요 없어요."
+};
+
+var qty = {};
+PRODUCTS.forEach(function(p){ qty[p.id] = 0; });
+
+function $(s){ return document.querySelector(s); }
+function won(n){ return "₩ " + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function wonNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function byId(id){ for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i]; return null; }
+
+/* ── 오늘 날짜 (참고 사이트처럼 제목에 표시) ─────────────── */
+(function(){
+  var d = new Date();
+  var w = ["일","월","화","수","목","금","토"][d.getDay()];
+  var mm = String(d.getMonth() + 1).padStart(2, "0");
+  var dd = String(d.getDate()).padStart(2, "0");
+  $("#today").textContent = mm + "-" + dd + "(" + w + ")";
+})();
+
+/* ── 상품 목록 그리기 ───────────────────────────────── */
+function renderGroups(){
+  var html = "";
+  GROUPS.forEach(function(gr){
+    var items = PRODUCTS.filter(function(p){ return p.g === gr.g; });
+    html += '<div class="grp" data-g="' + gr.g + '">';
+    html += '<div class="grp-h"><h3>[' + gr.label + '] ' + gr.title + '</h3><span class="tag">선택한 배송방법</span></div>';
+    html += '<div class="grp-note">' + gr.note + '</div>';
+    html += '<ul class="rows">';
+    items.forEach(function(p, i){
+      var no = 0;
+      for (var k = 0; k < PRODUCTS.length; k++) if (PRODUCTS[k].id === p.id) no = k + 1;
+      html += '<li data-id="' + p.id + '">' +
+        '<div class="r-line1"><span class="r-no">' + no + '</span>' +
+        '<span class="r-nm">[' + gr.label + '] ' + p.nm + '</span></div>' +
+        '<div class="r-line2">' +
+          '<span class="r-price">' + won(p.price) + (p.tag ? ' <small>' + p.tag + '</small>' : '') + '</span>' +
+          '<span class="qty">' +
+            '<button type="button" class="qbtn" data-act="minus" data-id="' + p.id + '" aria-label="' + p.nm + ' 수량 줄이기">−</button>' +
+            '<input class="qnum" type="text" inputmode="numeric" value="0" data-id="' + p.id + '" aria-label="' + p.nm + ' 수량">' +
+            '<button type="button" class="qbtn" data-act="plus" data-id="' + p.id + '" aria-label="' + p.nm + ' 수량 늘리기">+</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="pick">✓ 담았어요</div>' +
+      '</li>';
+    });
+    html += '</ul></div>';
+  });
+  $("#groups").innerHTML = html;
+}
+
+/* ── 수량 조작 ────────────────────────────────────── */
+function setQty(id, v){
+  v = parseInt(v, 10);
+  if (isNaN(v) || v < 0) v = 0;
+  if (v > 99) v = 99;
+  qty[id] = v;
+  var li = document.querySelector('li[data-id="' + id + '"]');
+  if (li){
+    li.querySelector(".qnum").value = v;
+    li.classList.toggle("has", v > 0);
+    li.querySelector('[data-act="minus"]').disabled = (v <= 0);
+  }
+  recalc();
+}
+function recalc(){
+  var sub = 0, dis = 0;
+  PRODUCTS.forEach(function(p){
+    var n = qty[p.id] || 0;
+    sub += p.price * n;
+    if (p.id === "d-free30" && n >= 2) dis += 1000 * n;   /* 1판 15,000 → 2판부터 판당 14,000 */
+  });
+  if (dis > sub) dis = sub;
+  $("#subAmt").textContent = won(sub);
+  $("#totalAmt").textContent = won(sub - dis);
+  $("#disRow").hidden = (dis <= 0);
+  $("#disAmt").textContent = "− " + won(dis);
+  $("#disRow").querySelector("span").textContent = "천안 직배달 2판 이상 할인";
+  if (dis > 0) $("#err-product").classList.remove("on");
+}
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest(".qbtn");
+  if (b){
+    var id = b.getAttribute("data-id");
+    var act = b.getAttribute("data-act");
+    setQty(id, (qty[id] || 0) + (act === "plus" ? 1 : -1));
+  }
+});
+document.addEventListener("input", function(e){
+  if (e.target.classList.contains("qnum")){
+    var v = e.target.value.replace(/[^0-9]/g, "");
+    e.target.value = v;
+    setQty(e.target.getAttribute("data-id"), v === "" ? 0 : v);
+  }
+});
+document.addEventListener("blur", function(e){
+  if (e.target.classList && e.target.classList.contains("qnum")){
+    var id = e.target.getAttribute("data-id");
+    e.target.value = qty[id] || 0;
+  }
+}, true);
+
+/* ── 배송방법 ──────────────────────────────────────── */
+function applyMethod(){
+  var m = $("#method").value;
+  $("#methodHint").textContent = METHOD_HINT[m];
+  var store = $("#storeBox"), addr = $("#addrBlock");
+  if (m === "pickup"){
+    store.classList.add("on");
+    addr.style.display = "none";
+  } else {
+    store.classList.remove("on");
+    addr.style.display = "";
+  }
+  document.querySelectorAll(".grp").forEach(function(el){
+    el.classList.toggle("on", el.getAttribute("data-g") === m);
+  });
+  $("#err-method").classList.remove("on");
+}
+$("#method").addEventListener("change", applyMethod);
+
+/* ── 우편번호 ──────────────────────────────────────── */
+$("#btnPost").addEventListener("click", function(){
+  if (!(window.kakao && window.kakao.Postcode)){
+    $("#loadMsg").textContent = "우편번호 서비스를 불러오지 못했어요. 우편번호를 직접 입력해 주세요.";
+    $("#loadMsg").classList.add("on");
+    $("#postcode").focus();
+    return;
+  }
+  new kakao.Postcode({
+    oncomplete: function(data){
+      $("#postcode").value = data.zonecode || "";
+      $("#addr1").value = data.roadAddress || data.jibunAddress || "";
+      $("#postcode").classList.remove("bad");
+      $("#addr1").classList.remove("bad");
+      $("#addr2").focus();
+    }
+  }).open();
+});
+
+/* ── 배송지 저장/불러오기 (localStorage) ───────────────── */
+function readShip(){
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; }
+}
+function fillShip(d){
+  if (!d) return false;
+  if (d.name) $("#name").value = d.name;
+  if (d.phone) $("#phone").value = d.phone;
+  if (d.method) $("#method").value = d.method;
+  if (d.postcode) $("#postcode").value = d.postcode;
+  if (d.addr1) $("#addr1").value = d.addr1;
+  if (d.addr2) $("#addr2").value = d.addr2;
+  if (d.gate) $("#gate").value = d.gate;
+  if (d.shipMsg) $("#shipMsg").value = d.shipMsg;
+  applyMethod();
+  return true;
+}
+function loadShip(){
+  var d = readShip();
+  var msg = $("#loadMsg");
+  if (fillShip(d)){
+    msg.textContent = "저장된 배송지(" + (d.name || "") + ")를 불러왔어요.";
+  } else {
+    msg.textContent = "저장된 배송지가 없어요. 한 번 주문하시고 ‘배송지 저장’에 체크해 주세요.";
+  }
+  msg.classList.add("on");
+  window.scrollTo({top: 0, behavior: "smooth"});
+  setTimeout(function(){ msg.classList.remove("on"); }, 5000);
+}
+$("#loadTop").addEventListener("click", loadShip);
+$("#loadInline").addEventListener("click", loadShip);
+
+$("#delShip").addEventListener("click", function(){
+  localStorage.removeItem(STORE_KEY);
+  var msg = $("#loadMsg");
+  msg.textContent = "저장된 배송지를 지웠어요.";
+  msg.classList.add("on");
+  setTimeout(function(){ msg.classList.remove("on"); }, 4000);
+});
+
+/* ── 결제수단 ──────────────────────────────────────── */
+function applyPay(){
+  var card = $("#payCard").checked;
+  $("#payCardBox").classList.toggle("sel", card);
+  $("#payBankBox").classList.toggle("sel", !card);
+  $("#cardBox").classList.toggle("on", card);
+  $("#bankBox").classList.toggle("on", !card);
+  if (!card) { $("#err-depositor").classList.remove("on"); $("#depositor").classList.remove("bad"); }
+}
+$("#payCard").addEventListener("change", applyPay);
+$("#payBank").addEventListener("change", applyPay);
+
+/* ── 복사 ──────────────────────────────────────────── */
+function copyText(txt, btn, okLabel){
+  function done(){
+    if (!btn) return;
+    var old = btn.textContent;
+    btn.textContent = okLabel || "복사했어요";
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  }
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+}
+$("#copyAcct2").addEventListener("click", function(){
+  copyText(ACCOUNT + " 예금주 " + ACCOUNT_HOLDER, this, "복사했어요");
+});
+
+/* ── 약관 모달 ─────────────────────────────────────── */
+var DOCS = {
+  terms: {t:"이용약관", h:
+    '<h4>제1조 (목적)</h4><p>이 약관은 이레팜스(알보숑, 이하 "판매자")가 운영하는 링크주문서에서 판매하는 유정란·구운계란 등 신선식품의 거래에 관하여 판매자와 구매자 사이의 권리와 의무를 정하는 것을 목적으로 합니다.</p>' +
+    '<h4>제2조 (주문과 계약의 성립)</h4><p>구매자가 주문서를 제출하면 판매자가 재고와 생산 일정을 확인한 뒤 문자로 주문을 확정합니다. 확인 문자를 받으신 시점에 매매계약이 성립합니다. 품절이나 생산 차질이 있을 때에는 판매자가 먼저 연락드리며, 구매자는 주문을 취소하거나 일정을 조정할 수 있습니다.</p>' +
+    '<h4>제3조 (가격과 결제)</h4><p>표시된 가격은 부가세를 포함한 금액입니다. 전국 택배의 배송비는 주문 확인 시 안내드리며, 구운계란 40구 택배는 무료배송입니다. 결제는 계좌이체 또는 신용·체크카드로 하며, 카드결제는 전자지급결제대행(PG) 연동 준비가 끝난 뒤 제공됩니다.</p>' +
+    '<h4>제4조 (배송)</h4><p>전국 택배는 주말에 발송하지 않습니다. 매장 픽업과 천안 직배달은 판매자와 문자로 받으실 날짜를 정합니다. 배송지 정보가 잘못되어 생긴 반송·재배송 비용은 구매자가 부담합니다.</p>' +
+    '<h4>제5조 (취소와 환불)</h4><p>취소와 환불은 [취소·환불규정]에 따릅니다.</p>' +
+    '<h4>제6조 (개인정보)</h4><p>개인정보의 수집과 이용은 [개인정보처리방침]에 따릅니다.</p>' +
+    '<h4>제7조 (분쟁의 해결)</h4><p>이 약관에 정하지 않은 사항은 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관계 법령과 일반 상관례에 따릅니다.</p>' +
+    '<p class="muted">시행일 2026년 12월 14일 · 이레팜스 대표 전영수 · 041-522-7974</p>'},
+  privacy: {t:"개인정보처리방침", h:
+    '<h4>1. 수집하는 개인정보 항목</h4><p>필수: 이름(닉네임), 휴대폰번호, 배송방법, 주소(택배·직배달 선택 시), 결제수단, 계좌이체 시 입금자명<br>선택: 공동현관 비밀번호, 배송관련 요청사항, 주문 요청사항</p>' +
+    '<h4>2. 수집·이용 목적</h4><p>주문 접수와 확인, 상품 배송과 매장 픽업 안내, 입금 확인, 교환·환불 및 고객 상담</p>' +
+    '<h4>3. 보유 및 이용 기간</h4><p>계약 또는 청약철회 등에 관한 기록 5년, 대금결제 및 재화 공급에 관한 기록 5년, 소비자 불만 또는 분쟁처리에 관한 기록 3년(「전자상거래 등에서의 소비자보호에 관한 법률」). 기간이 지나면 지체 없이 파기합니다.</p>' +
+    '<p>배송지 저장에 체크하신 경우에만 이름·휴대폰번호·주소 등이 고객님 기기의 브라우저(localStorage)에 다음 주문 자동입력용으로 저장되며, [저장된 배송지 삭제]를 누르면 즉시 지워집니다. 이 정보는 판매자 서버로 전송되지 않습니다.</p>' +
+    '<h4>4. 제3자 제공</h4><p>수집한 개인정보를 제3자에게 제공하지 않습니다. 다만 택배 발송을 위해 수령인의 이름·휴대폰번호·주소를 택배사에 전달합니다.</p>' +
+    '<h4>5. 처리 위탁</h4><p>현재 개인정보 처리 업무를 위탁하지 않습니다. 카드결제(PG)를 연동하면 결제 처리에 필요한 정보가 해당 PG사에 전달되며, 연동 전에 이 방침을 고쳐 알려드립니다.</p>' +
+    '<h4>6. 정보주체의 권리</h4><p>고객님은 언제든지 자신의 개인정보를 조회·정정하거나 삭제·처리정지를 요구할 수 있습니다. 041-522-7974로 연락 주시면 지체 없이 처리합니다.</p>' +
+    '<h4>7. 개인정보 보호책임자</h4><p>전영수(이레팜스 대표) · 041-522-7974</p>' +
+    '<p class="muted">시행일 2026년 12월 14일</p>'},
+  refund: {t:"취소·환불규정", h:
+    '<h4>1. 신선식품의 특성</h4><p>계란은 신선식품으로, 주문한 뒤에는 단순 변심이나 주문 착오로 인한 교환·반품이 어렵습니다. 주문 전에 수량과 받는 방법을 꼭 확인해 주세요.</p>' +
+    '<h4>2. 주문 취소</h4><p>아직 발송 전이라면 취소할 수 있습니다. 041-522-7974로 문자 주시면 확인 후 취소해 드립니다. 이미 발송되었거나 매장 픽업·직배달 준비가 끝난 경우에는 취소가 어려울 수 있습니다.</p>' +
+    '<h4>3. 파손·하자</h4><p>배송 중 파손된 경우, 받으신 날 계란 사진과 주문 정보를 041-522-7974로 문자로 보내주세요. 사진을 확인한 뒤 파손된 수량만큼 부분 환불하거나 다시 보내드립니다. 전부 파손된 경우에는 전액 환불해 드립니다.</p>' +
+    '<h4>4. 환불 방법과 기간</h4><p>환불이 정해지면 확인 후 3영업일 이내에 입금하신 계좌로 돌려드립니다. 카드결제를 하신 경우에는 카드사 취소 절차를 거치며, 카드사에 따라 반영까지 시간이 걸릴 수 있습니다.</p>' +
+    '<h4>5. 문의</h4><p>고객센터 041-522-7974 (평일 10:00~16:00)</p>' +
+    '<p class="muted">시행일 2026년 12월 14일</p>'}
+};
+function openDoc(k){
+  var d = DOCS[k];
+  if (!d) return;
+  $("#mTitle").textContent = d.t;
+  $("#mBody").innerHTML = d.h;
+  $("#mBody").scrollTop = 0;
+  $("#modal").classList.add("on");
+  $("#modal").setAttribute("aria-hidden", "false");
+}
+function closeDoc(){
+  $("#modal").classList.remove("on");
+  $("#modal").setAttribute("aria-hidden", "true");
+}
+document.querySelectorAll("[data-doc]").forEach(function(b){
+  b.addEventListener("click", function(){ openDoc(b.getAttribute("data-doc")); });
+});
+$("#mClose").addEventListener("click", closeDoc);
+$("#mOk").addEventListener("click", closeDoc);
+$("#modal").addEventListener("click", function(e){ if (e.target === this) closeDoc(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDoc(); });
+
+/* ── 동의 체크 스타일 ───────────────────────────────── */
+$("#agree").addEventListener("change", function(){
+  $("#agreeBox").classList.toggle("sel", this.checked);
+  if (this.checked) { $("#err-agree").classList.remove("on"); }
+});
+$("#saveShip").addEventListener("change", function(){
+  $("#saveBox").classList.toggle("sel", this.checked);
+});
+
+/* ── 입력 오류 표시 도우미 ──────────────────────────── */
+function mark(inputSel, errSel, on, msg){
+  var inp = $(inputSel), err = $(errSel);
+  if (inp) inp.classList.toggle("bad", !!on);
+  if (err){
+    if (msg) err.textContent = msg;
+    err.classList.toggle("on", !!on);
+  }
+}
+function clearAllErrors(){
+  document.querySelectorAll(".inp").forEach(function(el){ el.classList.remove("bad"); });
+  document.querySelectorAll(".err").forEach(function(el){ el.classList.remove("on"); });
+  $("#formErr").classList.remove("on");
+  $("#formErrList").innerHTML = "";
+  $("#agreeBox").classList.remove("sel");
+  $("#agreeBox").style.borderColor = "";
+}
+
+/* ── 주문서 제출 ───────────────────────────────────── */
+function digits(s){ return (s || "").replace(/[^0-9]/g, ""); }
+
+$("#btnSubmit").addEventListener("click", function(){
+  clearAllErrors();
+  var errs = [];
+  function push(msg, sel, errSel){
+    errs.push(msg);
+    if (sel) { mark(sel, errSel, true, msg); }
+  }
+
+  /* 1) 상품 */
+  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
+  if (!items.length){
+    $("#err-product").textContent = "주문할 상품 수량을 1개 이상 선택해 주세요.";
+    $("#err-product").classList.add("on");
+    errs.push("상품 수량을 선택해 주세요.");
+  }
+
+  /* 2) 배송방법과 상품 수령방법 일치 */
+  var method = $("#method").value;
+  var off = items.filter(function(p){ return p.g !== method; });
+  if (off.length){
+    var names = off.map(function(p){
+      var g = GROUPS.filter(function(x){ return x.g === p.g; })[0];
+      return "[" + g.label + "] " + p.nm + " " + qty[p.id] + "개";
+    }).join(", ");
+    $("#err-product").textContent = "배송방법은 ‘" + METHOD_LABEL[method] + "’인데 다른 수령방법 상품이 담겨 있어요: " + names + ". 배송방법을 바꾸시거나 해당 수량을 0으로 해 주세요.";
+    $("#err-product").classList.add("on");
+    errs.push("배송방법과 상품의 수령방법이 달라요.");
+  }
+
+  /* 3) 배송지 */
+  var phone = digits($("#phone").value);
+  if (!phone) push("휴대폰 번호를 입력해 주세요.", "#phone", "#err-phone");
+  else if (phone.length < 10) push("휴대폰 번호를 다시 확인해 주세요.", "#phone", "#err-phone");
+
+  if (!$("#name").value.trim()) push("이름(닉네임)을 입력해 주세요.", "#name", "#err-name");
+
+  if (method !== "pickup"){
+    if (!$("#postcode").value.trim()) push("우편번호를 입력해 주세요.", "#postcode", "#err-postcode");
+    if (!$("#addr1").value.trim()) push("주소를 입력해 주세요.", "#addr1", "#err-addr1");
+    if (!$("#addr2").value.trim()) push("상세주소를 입력해 주세요.", "#addr2", "#err-addr2");
+  }
+
+  /* 4) 결제 */
+  var isCard = $("#payCard").checked;
+  if (!isCard && !$("#depositor").value.trim()){
+    push("입금자명을 입력해 주세요.", "#depositor", "#err-depositor");
+  }
+
+  /* 5) 동의 */
+  if (!$("#agree").checked){
+    $("#err-agree").textContent = "개인정보 수집 및 이용에 동의해 주세요.";
+    $("#err-agree").classList.add("on");
+    $("#agreeBox").classList.add("sel");
+    $("#agreeBox").style.borderColor = "var(--red)";
+    errs.push("개인정보 수집 및 이용 동의가 필요합니다.");
+  } else {
+    $("#agreeBox").style.borderColor = "";
+  }
+
+  if (errs.length){
+    $("#formErrList").innerHTML = errs.map(function(e){ return "<li>" + e + "</li>"; }).join("");
+    $("#formErrTitle").textContent = "아래 " + errs.length + "가지를 확인해 주세요";
+    $("#formErr").classList.add("on");
+    var firstBad = document.querySelector(".inp.bad, .err.on");
+    if (firstBad) firstBad.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  finish();
+});
+
+/* ── 완료 화면 ─────────────────────────────────────── */
+var LAST_ORDER_TEXT = "";
+function finish(){
+  var method = $("#method").value;
+  var isCard = $("#payCard").checked;
+  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
+  var sub = 0, dis = 0;
+  items.forEach(function(p){
+    var n = qty[p.id];
+    sub += p.price * n;
+    if (p.id === "d-free30" && n >= 2) dis += 1000 * n;
+  });
+  var total = sub - dis;
+  var d = new Date();
+  var stamp = "" + d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
+  var no = "ALB-" + stamp + "-" + String(Math.floor(1000 + Math.random() * 9000));
+
+  var payLabel = isCard ? "신용/체크카드 (PG 연동 준비중)" : "계좌이체";
+  var lines = [];
+  lines.push("[알보숑 · 이레팜스 주문서]");
+  lines.push("주문번호 " + no);
+  lines.push("");
+  lines.push("이름 " + $("#name").value.trim() + " / " + $("#phone").value.trim());
+  lines.push("배송방법 " + METHOD_LABEL[method]);
+  if (method === "pickup"){
+    lines.push("받는 곳 " + STORE_ADDR + " (매장 픽업)");
+  } else {
+    lines.push("주소 (" + $("#postcode").value.trim() + ") " + $("#addr1").value.trim() + " " + $("#addr2").value.trim());
+    if ($("#gate").value.trim()) lines.push("공동현관 " + $("#gate").value.trim());
+    if ($("#shipMsg").value.trim()) lines.push("배송요청 " + $("#shipMsg").value.trim());
+  }
+  lines.push("");
+  items.forEach(function(p){
+    var g = GROUPS.filter(function(x){ return x.g === p.g; })[0];
+    lines.push("· [" + g.label + "] " + p.nm + " × " + qty[p.id] + " = " + wonNum(p.price * qty[p.id]) + "원");
+  });
+  if (dis > 0) lines.push("· 천안 직배달 2판 이상 할인 −" + wonNum(dis) + "원");
+  lines.push("");
+  lines.push("합계 " + wonNum(total) + "원");
+  lines.push("결제 " + payLabel + (isCard ? "" : " (입금자명 " + $("#depositor").value.trim() + ")"));
+  lines.push("계좌 " + ACCOUNT + " 예금주 " + ACCOUNT_HOLDER);
+  if ($("#orderMsg").value.trim()) lines.push("요청사항 " + $("#orderMsg").value.trim());
+
+  LAST_ORDER_TEXT = lines.join("\n");
+
+  $("#dNo").textContent = no;
+  $("#dText").textContent = LAST_ORDER_TEXT;
+  $("#smsBtn").setAttribute("href", "sms:0415227974?body=" + encodeURIComponent(LAST_ORDER_TEXT));
+  $("#dNote").innerHTML = isCard
+    ? "카드결제는 아직 준비 중이에요. 주문 확인 문자를 받으신 뒤 계좌이체로 입금해 주시면 됩니다.<br>입금자명이 다르면 " + TEL + "로 알려 주세요."
+    : "위 계좌로 입금하시고, 입금자명이 다르면 " + TEL + "로 알려 주세요.";
+
+  /* 배송지 저장 */
+  if ($("#saveShip").checked){
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        name: $("#name").value.trim(),
+        phone: $("#phone").value.trim(),
+        method: method,
+        postcode: $("#postcode").value.trim(),
+        addr1: $("#addr1").value.trim(),
+        addr2: $("#addr2").value.trim(),
+        gate: $("#gate").value.trim(),
+        shipMsg: $("#shipMsg").value.trim(),
+        at: new Date().toISOString()
+      }));
+    } catch (e) {}
+  }
+
+  $("#orderForm").style.display = "none";
+  $("#doneView").classList.add("on");
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+$("#copyOrder").addEventListener("click", function(){
+  copyText(LAST_ORDER_TEXT, this, "복사했어요");
+});
+$("#copyAcct").addEventListener("click", function(){
+  copyText(ACCOUNT + " 예금주 " + ACCOUNT_HOLDER, this, "복사했어요");
+});
+$("#again").addEventListener("click", function(){
+  location.reload();
+});
+
+/* ── 시작 ──────────────────────────────────────────── */
+renderGroups();
+PRODUCTS.forEach(function(p){ setQty(p.id, 0); });
+applyMethod();
+applyPay();
+$("#saveBox").classList.add("sel");
+</script>
+</body>
+</html>
