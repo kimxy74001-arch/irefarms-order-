@@ -80,8 +80,8 @@ ul.rows li{padding:13px 2px;border-bottom:1px solid var(--line)}
   font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .r-nm{flex:1;font-size:16px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
 .r-line2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-left:29px}
-.r-price{font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap}
-.r-price small{font-size:13px;font-weight:700;color:var(--sub);margin-left:3px}
+.r-price{flex:1;min-width:0;font-size:16px;font-weight:800;color:var(--ink);line-height:1.35}
+.r-price small{display:inline-block;font-size:13px;font-weight:700;color:var(--sub);margin-left:3px}
 .qty{display:flex;align-items:center;flex:none}
 .qbtn{width:46px;height:46px;border:1.5px solid var(--line);background:#fff;border-radius:11px;
   font-size:22px;font-weight:800;line-height:1;color:var(--green-d);display:flex;align-items:center;justify-content:center}
@@ -176,7 +176,7 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 /* ── footer ───────────────────────────────────────────── */
 .foot{margin:22px 0 0;padding:18px 2px 8px;border-top:1px solid var(--line)}
 .foot .bname{font-size:15px;font-weight:800;color:var(--ink);margin:0 0 6px}
-.foot dl{margin:0;font-size:13.5px;color:var(--sub);line-height:1.72;display:grid;grid-template-columns:64px 1fr;gap:0 8px}
+.foot dl{margin:0;font-size:13.5px;color:var(--sub);line-height:1.72;display:grid;grid-template-columns:90px 1fr;gap:0 8px}
 .foot dt{font-weight:800;color:#5b5344}
 .foot dd{margin:0}
 .foot .links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0}
@@ -492,9 +492,9 @@ var PRODUCTS = [
   {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                    price:13000, tag:""}
 ];
 var GROUPS = [
-  {g:"parcel",   label:"택배",     title:"전국 택배", note:"20구 · 40구 / 주말 발송 없음 / 구운계란 40구는 무료배송"},
+  {g:"parcel",   label:"택배",     title:"전국 택배", note:"20구 · 40구 / 주말 발송 없음"},
   {g:"pickup",   label:"픽업",     title:"매장 픽업", note:"30구 한 판 · " + STORE_ADDR},
-  {g:"delivery", label:"배달",     title:"천안 직배달", note:"30구 한 판 · 1번 방사유정란은 2판부터 판당 14,000원으로 계산돼요"}
+  {g:"delivery", label:"배달",     title:"천안 직배달", note:"30구 한 판 · 1번 방사유정란은 2판부터 판당 14,000원"}
 ];
 var METHOD_LABEL = {parcel:"전국 택배", delivery:"천안 직배달", pickup:"매장 픽업"};
 var METHOD_HINT = {
