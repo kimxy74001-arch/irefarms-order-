@@ -655,11 +655,12 @@ function renderGrid(){
       '<div class="ship">전국택배 · 기본 배송비 무료</div>'+
       '<div class="price">'+won(p.price)+' <small>/ '+p.unit+'</small></div>'+
       '<div class="btns">'+
-        '<button class="btn fill" type="button" data-act="view">자세히 보기</button>'+
+        '<button class="btn fill" type="button" data-act="buy">주문하기</button>'+
+        '<button class="detail-link" type="button" data-act="view" style="min-height:0;padding:2px 8px;font-size:13px;font-weight:600;color:var(--sub);text-decoration:underline;background:none;border:0;cursor:pointer">자세히 보기</button>'+
       '</div></div>';
     /* 카드 어디를 눌러도 장바구니에 바로 담기지 않고 상품 상세로만 들어간다.
        구매는 상세 화면에서 손님이 직접 '구매하기'를 눌러야 진행된다. */
-    card.addEventListener("click",function(){openDetail(p.id)});
+    card.addEventListener("click",function(e){if(e.target.closest('[data-act="view"]')){openDetail(p.id);return;}if(!cart[p.id])cart[p.id]=1;renderCartBar();openCheckout();});
     grid.appendChild(card);
   });
 }
