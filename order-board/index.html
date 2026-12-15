@@ -370,6 +370,101 @@
   #ntReset{display:block;width:100%;height:52px;margin-top:10px;border:2px solid #dfe3ea;border-radius:12px;
     background:#fff;color:#4b5563;font-size:15px;font-weight:900;font-family:inherit}
   #ntReset:active{background:#f2f4f7}
+
+  /* 🥚 상품·단가 관리 (버튼은 두 칸 아래 한 줄 전체) */
+  #btnProducts{grid-column:1 / -1;border-color:#0f766e;background:#ecfdf5;color:#0b5f56}
+  #btnProducts:active{background:#d7f5ec}
+  #prDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
+  #prDim.on{display:block}
+  #prSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
+  #prSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
+    background:#fff;border-bottom:1px solid #e6e9ef}
+  #prSheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #prX{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
+    font-size:21px;font-weight:800;font-family:inherit;padding:0}
+  #prSheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+
+  /* 인증 */
+  .pr-gate{background:#fff;border:1px solid #e6e9ef;border-radius:16px;padding:14px}
+  .pr-gate p{margin:0 0 12px;font-size:15px;font-weight:700;color:#6b7280;line-height:1.5;word-break:keep-all}
+  .pr-names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pr-names button{height:56px;border:2px solid #dfe3ea;border-radius:13px;background:#fff;color:#374151;
+    font-size:17px;font-weight:900;font-family:inherit}
+  .pr-names button.on{border-color:#0f766e;background:#ecfdf5;color:#0b5f56}
+  #prPin{display:block;width:100%;height:58px;margin-top:10px;padding:0 14px;border:2px solid #dfe3ea;
+    border-radius:13px;background:#fff;color:#16181d;font-size:20px;font-weight:800;font-family:inherit;
+    letter-spacing:2px;outline:none}
+  #prPin:focus{border-color:#0f766e}
+  #prGo{display:block;width:100%;height:58px;margin-top:10px;border:0;border-radius:13px;background:#0f766e;
+    color:#fff;font-size:19px;font-weight:900;font-family:inherit;letter-spacing:-.5px}
+  #prGo:active{background:#0b5f56}
+  #prGo[disabled]{opacity:.6}
+  .pr-err{min-height:20px;margin-top:8px;font-size:14px;font-weight:800;color:#b42318;line-height:1.4;word-break:keep-all}
+
+  /* 목록 위 안내 · 추가 버튼 */
+  #prAdd{display:block;width:100%;height:58px;margin:10px 0 12px;border:2px dashed #0f766e;border-radius:14px;
+    background:#f0fdf9;color:#0b5f56;font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
+  #prAdd:active{background:#dcf7ee}
+
+  /* 상품 카드 */
+  .pr-card{background:#fff;border:1px solid #e6e9ef;border-radius:16px;padding:13px 13px 12px;margin:0 0 10px}
+  .pr-card[data-saving="1"]{opacity:.6}
+  .pr-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pr-no{flex:0 0 auto;display:inline-flex;align-items:center;height:30px;padding:0 9px;border-radius:9px;
+    background:#111827;color:#fff;font-size:15px;font-weight:900}
+  .pr-nm{flex:1 1 auto;min-width:0;font-size:19px;font-weight:900;letter-spacing:-.5px;word-break:keep-all}
+  .pr-chip{flex:0 0 auto;font-size:13px;font-weight:900;padding:4px 9px;border-radius:9px;
+    background:#dcf5e5;color:#15803d}
+  .pr-chip.off{background:#edeef2;color:#6b7280}
+  .pr-spec{margin-top:4px;font-size:15px;font-weight:800;color:#6b7280}
+  .pr-price{margin-top:5px;font-size:27px;font-weight:900;letter-spacing:-1px}
+  .pr-price small{font-size:16px;font-weight:800;color:#6b7280;margin-left:3px;letter-spacing:0}
+  .pr-sub{margin-top:3px;font-size:15px;font-weight:700;color:#6b7280;line-height:1.4;word-break:keep-all}
+  .pr-modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .pr-mb{display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;
+    color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+  .pr-mb.parcel{background:#2563eb}
+  .pr-mb.delivery{background:#ea7317}
+  .pr-mb.pickup{background:#0f9d58}
+  .pr-mb.none{background:#9aa3b2}
+  .pr-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .pr-acts button{height:54px;border:0;border-radius:13px;font-size:17px;font-weight:900;
+    font-family:inherit;letter-spacing:-.5px;padding:0 4px;white-space:nowrap}
+  .pr-acts .pr-edit{background:#eef1f6;color:#1f2937;border:2px solid #cfd6e2}
+  .pr-acts .pr-off{background:#fdeceb;color:#b42318;border:2px solid #f5c8c3}
+  .pr-acts .pr-on{background:#e7f7ee;color:#0b7d45;border:2px solid #bfe6cf}
+  .pr-acts .pr-del{grid-column:1 / -1;background:#fff;color:#b42318;border:2px solid #f0c2be}
+  .pr-delbox{grid-column:1 / -1;padding:11px 12px;background:#fff6f5;border:2px solid #f0c2be;border-radius:13px}
+  .pr-delbox p{margin:0 0 9px;font-size:15px;font-weight:800;color:#8a2b20;line-height:1.45;word-break:keep-all}
+  .pr-del2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pr-del2 button{height:52px;border:0;border-radius:12px;font-size:16px;font-weight:900;font-family:inherit}
+  .pr-del2 .no{background:#eef1f6;color:#374151}
+  .pr-del2 .yes{background:#d92d20;color:#fff}
+
+  /* 수정 · 추가 폼 */
+  #prForm{background:#fff;border:2px solid #0f766e;border-radius:16px;padding:13px;margin:0 0 12px}
+  #prForm[hidden]{display:none}
+  #prForm .pr-ft{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.3;word-break:keep-all}
+  #prForm .os-in{height:56px;font-size:17px}
+  .pr-no3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pr-no3 button{height:54px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#4b5563;
+    font-size:16px;font-weight:900;font-family:inherit}
+  .pr-no3 button.on{border-color:#0f766e;background:#ecfdf5;color:#0b5f56}
+  .pr-m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pr-m3 button{height:58px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#4b5563;
+    font-size:15px;font-weight:900;font-family:inherit;letter-spacing:-.4px;padding:0 2px;white-space:nowrap}
+  .pr-m3 button.on.parcel{border-color:#2563eb;background:#e8f0ff;color:#1d4ed8}
+  .pr-m3 button.on.delivery{border-color:#ea7317;background:#fff2e5;color:#b45309}
+  .pr-m3 button.on.pickup{border-color:#0f9d58;background:#eaf7ef;color:#0b7d45}
+  .pr-won{position:relative}
+  .pr-won span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:16px;
+    font-weight:900;color:#8a93a3;pointer-events:none}
+  .pr-fbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .pr-fbtns button{height:56px;border:0;border-radius:13px;font-size:17px;font-weight:900;font-family:inherit}
+  #prFCancel{background:#eef1f6;color:#374151}
+  #prFSave{background:#0f766e;color:#fff}
+  #prFSave[disabled]{opacity:.6}
 </style>
 </head>
 <body>
@@ -384,6 +479,7 @@
   <div id="topBtns">
     <button id="btnGonggu" type="button">🤝 공구 설정<span class="tb2" id="ggSub">꺼짐</span></button>
     <button id="btnNotice" type="button">📢 공지 관리<span class="tb2" id="ntSub">기본 공지 그대로</span></button>
+    <button id="btnProducts" type="button">🥚 상품·단가 관리<span class="tb2" id="prSub">손님 화면에 바로 반영</span></button>
   </div>
 
   <div id="tabs">
@@ -513,6 +609,62 @@
     </div>
     <div class="os-foot">
       <button id="ntGo" type="button">💾 공지 저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="prDim">
+  <div id="prSheet" role="dialog" aria-modal="true" aria-label="상품·단가 관리">
+    <div class="os-head">
+      <b>🥚 상품·단가 관리</b>
+      <button id="prX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div id="prGate" hidden>
+        <div class="pr-gate">
+          <p>이름을 고르고 관리자 비밀번호를 넣어 주세요.<br>상품 이름·단가·받는 방식을 바꿀 수 있어요.</p>
+          <div class="pr-names" id="prNames"></div>
+          <input id="prPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 비밀번호">
+          <button id="prGo" type="button">🔓 들어가기</button>
+          <div class="pr-err" id="prErr"></div>
+        </div>
+      </div>
+
+      <div id="prMain" hidden>
+        <div class="os-hint">여기서 고친 <b>상품 이름·단가·받는 방식</b>은 <b>손님 주문서</b>와 <b>이레팜스 홈페이지</b>에 바로 반영돼요.</div>
+        <button id="prAdd" type="button">➕ 새 상품 추가</button>
+
+        <div id="prForm" hidden>
+          <div class="pr-ft" id="prFTitle">➕ 새 상품</div>
+          <div class="os-lbl first">🔢 번호</div>
+          <div class="pr-no3" id="prNo3">
+            <button type="button" data-no="1">1번</button>
+            <button type="button" data-no="2">2번</button>
+            <button type="button" data-no="0">없음</button>
+          </div>
+          <div class="os-lbl">🥚 상품 이름</div>
+          <input id="prName" class="os-in" type="text" placeholder="예: 동물복지 유정란 왕란" autocomplete="off">
+          <div class="os-lbl">📏 규격</div>
+          <input id="prSpec" class="os-in" type="text" placeholder="예: 30구" autocomplete="off">
+          <div class="os-lbl">💰 단가</div>
+          <div class="pr-won"><input id="prPrice" class="os-in" type="text" inputmode="numeric" placeholder="예: 15000" autocomplete="off"><span>원</span></div>
+          <div class="os-lbl">📝 설명 (수량 할인 등)</div>
+          <input id="prDesc" class="os-in" type="text" placeholder="예: 2판부터 14,000원" autocomplete="off">
+          <div class="os-lbl">🚚 받는 방식 (1개 이상)</div>
+          <div class="pr-m3" id="prM3">
+            <button type="button" data-m="parcel">📦 택배</button>
+            <button type="button" data-m="delivery">🚚 직배달</button>
+            <button type="button" data-m="pickup">🏬 픽업</button>
+          </div>
+          <div class="pr-fbtns">
+            <button id="prFCancel" type="button">취소</button>
+            <button id="prFSave" type="button">💾 저장</button>
+          </div>
+          <div class="os-hint">저장하면 손님 주문서와 이레팜스 홈페이지 금액이 같이 바뀌어요.</div>
+        </div>
+
+        <div id="prList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1819,6 +1971,392 @@
     });
   }
 
+  /* ══ 🥚 상품·단가 관리 ══════════════════════════════════
+     이레팜스 홈페이지 관리자(site/admin.html)가 쓰는 상품 API를 그대로 씁니다.
+     adminLogin → adminProducts → adminProductSave · adminProductToggle · adminProductDelete
+     여기서 저장하면 손님 주문서(order-simple)와 홈페이지가 같은 시트를 읽어 바로 바뀝니다.
+     비밀번호는 이 파일에 넣지 않습니다. 허브가 건네준 코드나 여기서 한 번 넣은 값만
+     이 기기 브라우저에 저장해 두었다가 다시 씁니다. */
+  var PR_API = "https://script.google.com/macros/s/AKfycbzneoHRdqeA51ST1QOwuG0BnZ57znNGqEuCEXZjNuJr4WknUN5GQhdIKbW-x-FRBtAzdw/exec";
+  var PR_CH = "irefarms";
+  var PR_ADMINS = ["김수연", "전영수", "한주헌", "한호헌"];
+  var PR_SESSION = "irefarms_admin_session";      /* 한 번 확인한 이름·비밀번호를 이 기기에 */
+  var PR_NAME = "irefarms_admin_name_v1";
+  var PR_HUB = "irefarms_hub_pass_v1";            /* 허브에서 넘어올 때 건네주는 입장 코드 */
+  var PR_MODES = ["parcel", "delivery", "pickup"];
+  var PR_MODE = {
+    parcel: {label: "📦 택배", cls: "parcel"},
+    delivery: {label: "🚚 직배달", cls: "delivery"},
+    pickup: {label: "🏬 픽업", cls: "pickup"}
+  };
+  var pr = {open: false, name: "", key: "", products: null, loading: false,
+            editing: null, adding: false, delId: "", gateName: "", busy: false, tried: false};
+  var prF = {no: 0, modes: []};
+
+  function prNum(v){ var n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; }
+  function prVisible(p){ return String((p && p.visible) == null ? "노출 ON" : p.visible).indexOf("숨") < 0; }
+  function prArr(v){
+    var out = [];
+    if (Object.prototype.toString.call(v) === "[object Array]"){
+      v.forEach(function(m){ m = String(m); if (PR_MODES.indexOf(m) >= 0 && out.indexOf(m) < 0) out.push(m); });
+    }
+    return out;
+  }
+  function prModes(p){
+    if (!p) return [];
+    var out = prArr(p.ireModes);
+    if (!out.length) out = prArr(p.modes);
+    return out;
+  }
+  function prFind(id){
+    var list = pr.products || [], i;
+    for (i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return list[i];
+    return null;
+  }
+  /* 홈페이지 관리자와 같은 JSON — {action, name, key, channel, ...} */
+  function prCall(action, arg){
+    var body = {action: action, name: pr.name, key: pr.key, channel: PR_CH}, k;
+    if (arg) for (k in arg) if (Object.prototype.hasOwnProperty.call(arg, k)) body[k] = arg[k];
+    return fetch(PR_API, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(body),
+      credentials: "omit",
+      redirect: "follow"
+    }).then(function(r){ return r.json(); });
+  }
+
+  /* ── 이름·비밀번호 기억하기 ── */
+  function prSavedName(){
+    var n = "";
+    try { n = localStorage.getItem(PR_NAME) || ""; } catch (e){}
+    return PR_ADMINS.indexOf(n) >= 0 ? n : PR_ADMINS[0];
+  }
+  function prRemember(name, key){
+    try { localStorage.setItem(PR_SESSION, JSON.stringify({name: name, key: key, ts: Date.now()})); } catch (e){}
+    try { localStorage.setItem(PR_NAME, name); } catch (e){}
+  }
+  function prForgetKey(){
+    pr.key = "";
+    try { localStorage.removeItem(PR_SESSION); } catch (e){}
+  }
+  function prKnown(){
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(PR_SESSION) || "null"); } catch (e){ o = null; }
+    if (o && o.name && o.key) return {name: String(o.name), key: String(o.key), hub: false};
+    /* 허브(hub)·홈페이지 관리자가 남긴 입장 코드가 있으면 그걸로 */
+    try {
+      var raw = sessionStorage.getItem(PR_HUB);
+      if (raw){
+        var h = JSON.parse(raw);
+        if (h && h.code) return {name: prSavedName(), key: String(h.code), hub: true};
+      }
+    } catch (e){}
+    return null;
+  }
+
+  /* ── 인증 화면 ── */
+  function prPickName(n){
+    pr.gateName = n;
+    var bs = $("prNames").querySelectorAll("button[data-nm]");
+    for (var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute("data-nm") === n) ? "on" : "";
+  }
+  function prRenderGate(msg){
+    $("prGate").hidden = false;
+    $("prMain").hidden = true;
+    if (!$("prNames").innerHTML){
+      $("prNames").innerHTML = PR_ADMINS.map(function(n){
+        return '<button type="button" data-nm="' + esc(n) + '">' + esc(n) + '</button>';
+      }).join("");
+      prPickName(pr.gateName || prSavedName());
+    }
+    $("prErr").textContent = msg || "";
+  }
+  function prShowMain(){
+    $("prGate").hidden = true;
+    $("prMain").hidden = false;
+  }
+
+  function prOpen(){
+    pr.open = true;
+    pr.delId = "";
+    prFormClose();
+    $("prDim").classList.add("on");
+    var sc = $("prSheet").querySelector(".os-scroll");
+    if (sc) sc.scrollTop = 0;
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();          /* 뒤로가기 1번으로 이 창만 닫힘 */
+    /* 이미 확인해 둔 비밀번호가 있으면 다시 묻지 않고 목록부터 */
+    if (pr.key && pr.products){ prShowMain(); prRender(); return; }
+    var known = prKnown();
+    if (known){
+      pr.name = known.name;
+      pr.key = known.key;
+      prRenderGate("관리자 확인 중…");
+      $("prGo").disabled = true;
+      prCall("adminLogin").then(function(res){
+        $("prGo").disabled = false;
+        if (res && res.ok){ prRemember(pr.name, pr.key); prShowMain(); prLoad(); return; }
+        if (known.hub){ try { sessionStorage.removeItem(PR_HUB); } catch (e){} }
+        prForgetKey();
+        pr.gateName = known.name;
+        prRenderGate("비밀번호를 한 번 넣어 주세요");
+      }).catch(function(){
+        $("prGo").disabled = false;
+        prForgetKey();
+        prRenderGate("서버에 연결하지 못했어요. 인터넷을 확인해 주세요");
+      });
+      return;
+    }
+    prRenderGate("");
+  }
+  function prClose(){
+    pr.open = false;
+    $("prDim").classList.remove("on");
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function prCloseUI(){
+    var was = pr.open;
+    prClose();
+    if (was) navUnwind();
+  }
+
+  function prSubmit(){
+    var pin = String($("prPin").value || "").trim();
+    if (!pin){ $("prErr").textContent = "비밀번호를 넣어 주세요"; $("prPin").focus(); return; }
+    if (!pr.gateName){ pr.gateName = prSavedName(); prPickName(pr.gateName); }
+    pr.name = pr.gateName;
+    pr.key = pin;
+    $("prGo").disabled = true;
+    $("prGo").textContent = "확인 중…";
+    $("prErr").textContent = "";
+    prCall("adminLogin").then(function(res){
+      $("prGo").disabled = false;
+      $("prGo").textContent = "🔓 들어가기";
+      if (!res || !res.ok){
+        prForgetKey();
+        $("prErr").textContent = (res && res.message) || "비밀번호가 맞지 않아요";
+        return;
+      }
+      $("prPin").value = "";
+      $("prErr").textContent = "";
+      prRemember(pr.name, pr.key);
+      prShowMain();
+      prLoad();
+    }).catch(function(){
+      $("prGo").disabled = false;
+      $("prGo").textContent = "🔓 들어가기";
+      prForgetKey();
+      $("prErr").textContent = "서버에 연결하지 못했어요. 인터넷을 확인해 주세요";
+    });
+  }
+
+  /* ── 상품 목록 ── */
+  function prLoad(){
+    if (pr.loading) return;
+    pr.loading = true;
+    $("prList").innerHTML = '<div class="os-hint box">상품을 불러오는 중…</div>';
+    prCall("adminProducts").then(function(res){
+      pr.loading = false;
+      if (!res || !res.ok){
+        $("prList").innerHTML = '<div class="os-hint box">상품을 불러오지 못했어요.<br>' +
+          esc((res && res.message) || "") + '</div>';
+        return;
+      }
+      pr.products = res.products || [];
+      prRender();
+    }).catch(function(){
+      pr.loading = false;
+      $("prList").innerHTML = '<div class="os-hint box">상품을 불러오지 못했어요.<br>' +
+        '인터넷을 확인하고 창을 다시 열어 주세요.</div>';
+    });
+  }
+  function prCard(p){
+    var ms = prModes(p), vis = prVisible(p), id = String(p.id);
+    var h = '<div class="pr-card" data-pid="' + esc(id) + '">'
+      + '<div class="pr-hd">'
+      + (prNum(p.no) ? '<span class="pr-no">' + prNum(p.no) + '번</span>' : '')
+      + '<span class="pr-nm">' + esc(String(p.name || "이름 없음")) + '</span>'
+      + '<span class="pr-chip' + (vis ? '' : ' off') + '">' + (vis ? "판매중" : "품절·숨김") + '</span>'
+      + '</div>'
+      + (p.spec ? '<div class="pr-spec">' + esc(String(p.spec)) + '</div>' : '')
+      + '<div class="pr-price">' + won(prNum(p.price)) + '<small>원</small></div>'
+      + ((p.sub || p.desc) ? '<div class="pr-sub">' + esc(String(p.sub || p.desc)) + '</div>' : '')
+      + '<div class="pr-modes">'
+      + (ms.length
+          ? ms.map(function(m){ return '<span class="pr-mb ' + PR_MODE[m].cls + '">' + PR_MODE[m].label + '</span>'; }).join("")
+          : '<span class="pr-mb none">받는 방식 없음</span>')
+      + '</div>'
+      + '<div class="pr-acts">'
+      + '<button class="pr-edit" type="button" data-pr="edit">✏️ 수정</button>'
+      + (vis ? '<button class="pr-off" type="button" data-pr="off">🔴 품절 처리</button>'
+             : '<button class="pr-on" type="button" data-pr="on">🟢 판매 재개</button>')
+      + (String(pr.delId) === id
+          ? '<div class="pr-delbox"><p>‘' + esc((String(p.name || "") + ' ' + String(p.spec || "")).trim()) +
+            '’ 상품을 지울까요? 지우면 되돌릴 수 없어요.</p><div class="pr-del2">' +
+            '<button class="no" type="button" data-pr="delno">그만두기</button>' +
+            '<button class="yes" type="button" data-pr="delyes">🗑️ 지우기</button></div></div>'
+          : '<button class="pr-del" type="button" data-pr="del">🗑️ 삭제</button>')
+      + '</div></div>';
+    return h;
+  }
+  function prRender(){
+    var list = pr.products || [], html = "", i, on = 0, off = 0;
+    for (i = 0; i < list.length; i++){
+      if (prVisible(list[i])) on += 1; else off += 1;
+      html += prCard(list[i]);
+    }
+    $("prList").innerHTML = html || '<div class="os-hint box">아직 등록된 상품이 없어요. ‘➕ 새 상품 추가’로 만들어 주세요.</div>';
+    var sub = $("prSub");
+    if (sub) sub.textContent = list.length
+      ? ("판매중 " + on + (off ? " · 숨김 " + off : ""))
+      : "손님 화면에 바로 반영";
+  }
+
+  /* ── 품절 · 판매 재개 ── */
+  function prToggle(p){
+    if (pr.busy) return;
+    pr.busy = true;
+    var id = String(p.id);
+    var card = $("prList").querySelector('.pr-card[data-pid="' + id.replace(/"/g, '') + '"]');
+    if (card) card.setAttribute("data-saving", "1");
+    prCall("adminProductToggle", {id: p.id}).then(function(res){
+      pr.busy = false;
+      if (!res || !res.ok){
+        if (card) card.removeAttribute("data-saving");
+        toast("판매 상태를 바꾸지 못했어요");
+        return;
+      }
+      pr.products = res.products || pr.products;
+      prRender();
+      var np = prFind(id);
+      toast(np && prVisible(np) ? "🟢 판매를 다시 시작했어요 · 손님 화면에 보여요"
+                                : "🔴 품절로 숨겼어요 · 손님 화면에서 빠져요");
+    }).catch(function(){
+      pr.busy = false;
+      if (card) card.removeAttribute("data-saving");
+      toast("바꾸지 못했어요. 인터넷을 확인해 주세요");
+    });
+  }
+
+  /* ── 삭제 (카드 안에서 두 번 눌러 확인) ── */
+  function prDelete(p){
+    if (pr.busy) return;
+    pr.busy = true;
+    pr.delId = "";
+    prCall("adminProductDelete", {id: p.id}).then(function(res){
+      pr.busy = false;
+      if (!res || !res.ok){ prRender(); toast("지우지 못했어요"); return; }
+      pr.products = res.products || [];
+      if (pr.editing && String(pr.editing.id) === String(p.id)) prFormClose();
+      prRender();
+      toast("🗑️ 상품을 지웠어요");
+    }).catch(function(){
+      pr.busy = false;
+      prRender();
+      toast("지우지 못했어요. 인터넷을 확인해 주세요");
+    });
+  }
+
+  /* ── 수정 · 추가 폼 ── */
+  function prFormPaint(){
+    var bs = $("prNo3").querySelectorAll("button[data-no]"), i, v;
+    for (i = 0; i < bs.length; i++){
+      v = prNum(bs[i].getAttribute("data-no"));
+      bs[i].className = (v === prNum(prF.no)) ? "on" : "";
+    }
+    var ms = $("prM3").querySelectorAll("button[data-m]");
+    for (i = 0; i < ms.length; i++){
+      v = ms[i].getAttribute("data-m");
+      ms[i].className = prF.modes.indexOf(v) >= 0 ? ("on " + v) : "";
+    }
+  }
+  function prFormOpen(){
+    $("prForm").hidden = false;
+    try { $("prForm").scrollIntoView({behavior: "smooth", block: "start"}); } catch (e){}
+    setTimeout(function(){ try { $("prName").focus({preventScroll: true}); } catch (e){} }, 260);
+  }
+  function prFormClose(){
+    pr.editing = null;
+    pr.adding = false;
+    var f = $("prForm");
+    if (f) f.hidden = true;
+  }
+  function prEdit(p){
+    pr.editing = p;
+    pr.adding = false;
+    pr.delId = "";
+    prF.no = prNum(p.no);
+    prF.modes = prModes(p);
+    if (!prF.modes.length) prF.modes = PR_MODES.slice();
+    $("prFTitle").textContent = "✏️ " + (String(p.name || "") + " " + String(p.spec || "")).replace(/\s+/g, " ").trim() + " 고치기";
+    $("prName").value = String(p.name || "");
+    $("prSpec").value = String(p.spec || "");
+    $("prPrice").value = prNum(p.price) ? String(prNum(p.price)) : "";
+    $("prDesc").value = String(p.sub || p.desc || "");
+    prFormPaint();
+    prFormOpen();
+  }
+  function prAddNew(){
+    pr.editing = null;
+    pr.adding = true;
+    pr.delId = "";
+    prF.no = 0;
+    prF.modes = PR_MODES.slice();
+    $("prFTitle").textContent = "➕ 새 상품";
+    $("prName").value = "";
+    $("prSpec").value = "";
+    $("prPrice").value = "";
+    $("prDesc").value = "";
+    prFormPaint();
+    prRender();
+    prFormOpen();
+  }
+  /* 홈페이지 관리자 saveProduct()가 보내는 것과 같은 필드로 맞춥니다.
+     이레팜스 화면이므로 price·ireModes만 고치고, 알보숑 가격·수령 방식은
+     저장된 값을 그대로 실어 보냅니다(덮어쓰지 않음). */
+  function prSave(){
+    var name = String($("prName").value || "").trim().replace(/^\s*[12]\s*번\s+/, "").trim();
+    if (name.length < 2){ toast("상품 이름을 넣어 주세요"); $("prName").focus(); return; }
+    var price = prNum($("prPrice").value);
+    if (!(price > 0)){ toast("단가를 숫자로 넣어 주세요"); $("prPrice").focus(); return; }
+    if (!prF.modes.length){ toast("받는 방식을 1개 이상 골라 주세요"); return; }
+    var desc = String($("prDesc").value || "").trim();
+    var ed = pr.editing;
+    var alboModes = ed ? prArr(ed.alboModes) : prF.modes.slice();
+    if (ed && !alboModes.length) alboModes = prF.modes.slice();
+    var product = {
+      id: ed ? ed.id : "",
+      name: name,
+      spec: String($("prSpec").value || "").trim(),
+      no: prNum(prF.no),
+      eggs: ed ? prNum(ed.eggs) : 0,
+      price: price,
+      albosyongPrice: ed ? prNum(ed.albosyongPrice) : price,
+      jefee: (ed && ed.jefee !== undefined && ed.jefee !== null && ed.jefee !== "") ? prNum(ed.jefee) : 5000,
+      courier: (ed && ed.courier) ? String(ed.courier) : "로젠",
+      sub: desc,
+      desc: desc,
+      ireModes: prF.modes.slice(),
+      alboModes: alboModes,
+      modes: prF.modes.slice(),
+      visible: ed ? (prVisible(ed) ? "노출 ON" : "숨김") : "노출 ON"
+    };
+    var btn = $("prFSave");
+    if (btn){ btn.disabled = true; btn.textContent = "저장 중…"; }
+    prCall("adminProductSave", {product: product}).then(function(res){
+      if (btn){ btn.disabled = false; btn.textContent = "💾 저장"; }
+      if (!res || !res.ok){ toast((res && res.message) || "저장하지 못했어요"); return; }
+      pr.products = res.products || pr.products;
+      prFormClose();
+      prRender();
+      toast(ed ? "💾 저장했어요 · 손님 주문서에 바로 반영돼요" : "➕ 상품을 추가했어요 · 손님 주문서에 보여요");
+    }).catch(function(){
+      if (btn){ btn.disabled = false; btn.textContent = "💾 저장"; }
+      toast("저장하지 못했어요. 인터넷을 확인해 주세요");
+    });
+  }
+
   /* ── 불러오기 ───────────────────────────────────── */
   function setRefreshUI(on){
     $("btnRefresh").disabled = on;
@@ -2769,6 +3307,57 @@
   });
   $("ntGo").addEventListener("click", ntSave);
 
+  /* ── 🥚 상품·단가 관리 창 ───────────────── */
+  $("btnProducts").addEventListener("click", prOpen);
+  $("prX").addEventListener("click", prCloseUI);
+  $("prDim").addEventListener("click", function(e){ if (e.target === $("prDim")) prCloseUI(); });
+  $("prNames").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button[data-nm]") : null;
+    if (!b) return;
+    prPickName(b.getAttribute("data-nm"));
+  });
+  $("prGo").addEventListener("click", prSubmit);
+  $("prPin").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); prSubmit(); }
+  });
+  $("prAdd").addEventListener("click", prAddNew);
+  $("prNo3").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button[data-no]") : null;
+    if (!b) return;
+    prF.no = prNum(b.getAttribute("data-no"));
+    prFormPaint();
+  });
+  $("prM3").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button[data-m]") : null;
+    if (!b) return;
+    var m = b.getAttribute("data-m"), at = prF.modes.indexOf(m);
+    if (at >= 0){
+      if (prF.modes.length === 1){ toast("받는 방식은 1개 이상이어야 해요"); return; }
+      prF.modes.splice(at, 1);
+    } else {
+      prF.modes.push(m);
+    }
+    prFormPaint();
+  });
+  $("prFCancel").addEventListener("click", prFormClose);
+  $("prFSave").addEventListener("click", prSave);
+  $("prList").addEventListener("click", function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest("button[data-pr]");
+    if (!b) return;
+    var card = t.closest(".pr-card");
+    if (!card) return;
+    var p = prFind(card.getAttribute("data-pid"));
+    if (!p) return;
+    var act = b.getAttribute("data-pr");
+    if (act === "edit"){ prEdit(p); return; }
+    if (act === "off" || act === "on"){ prToggle(p); return; }
+    if (act === "del"){ pr.delId = String(p.id); prRender(); return; }
+    if (act === "delno"){ pr.delId = ""; prRender(); return; }
+    if (act === "delyes"){ prDelete(p); return; }
+  });
+
   /* ── 휴대폰 뒤로가기 ───────────────────────────────
      탭·필터를 눌러도 뒤로가기 기록을 쌓지 않습니다. 뒤로가기를 누르면 바로 주문판을 나갑니다.
      히스토리 기록은 삭제 확인 창 하나뿐이라, 창이 떠 있으면 그 창만 닫히고 그다음 번에 나갑니다. */
@@ -2796,6 +3385,7 @@
     if (state.modal){ closeModal(); return; }   /* 뒤로가기로 삭제창만 닫기 */
     if (gg.open){ ggClose(); return; }          /* 뒤로가기로 공구 설정 창만 닫기 */
     if (nt.open){ ntClose(); return; }          /* 뒤로가기로 공지 관리 창만 닫기 */
+    if (pr.open){ prClose(); return; }          /* 뒤로가기로 상품·단가 관리 창만 닫기 */
     var st = e.state;
     if (!st || st.board !== 1) return;          /* 주문판 밖으로 나가는 뒤로가기 */
   });
