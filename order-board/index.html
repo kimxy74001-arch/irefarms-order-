@@ -291,29 +291,37 @@
     background:#6d28d9;color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
     box-shadow:0 1px 3px rgba(16,24,40,.22)}
 
-  /* 🤝 공구 설정 버튼 */
-  #btnGonggu{display:block;width:100%;height:54px;margin:0 0 10px;padding:0 12px;
-    border:2px solid #6d28d9;border-radius:13px;background:#f4efff;color:#5b21b6;
-    font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.4px;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis}
+  /* 🤝 공구 설정 · 📢 공지 관리 버튼 (두 칸으로 나란히) */
+  #topBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+  #topBtns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:58px;padding:6px 6px;border:2px solid #6d28d9;border-radius:13px;background:#f4efff;
+    color:#5b21b6;font-family:inherit;overflow:hidden}
+  #topBtns .tb1{font-size:16px;font-weight:900;letter-spacing:-.6px;white-space:nowrap}
+  #topBtns .tb2{font-size:12px;font-weight:800;opacity:.85;letter-spacing:0;white-space:nowrap}
   #btnGonggu:active{background:#e9e0ff}
+  #btnNotice{border-color:#b45309;background:#fff8ef;color:#9a3412}
+  #btnNotice:active{background:#fdeed8}
 
   /* 🤝 공구 설정 — 한 화면 시트 */
   #ggDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
   #ggDim.on{display:block}
-  #ggSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
-  #ggSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
+  #ntDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
+  #ntDim.on{display:block}
+  #ggSheet,#ntSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
+  #ggSheet .os-head,#ntSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
     background:#fff;border-bottom:1px solid #e6e9ef}
-  #ggSheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px}
-  #ggX{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
+  #ggSheet .os-head b,#ntSheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px}
+  #ggX,#ntX{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
     font-size:21px;font-weight:800;font-family:inherit;padding:0}
-  #ggSheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
-  #ggSheet .os-foot{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;
+  #ggSheet .os-scroll,#ntSheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+  #ggSheet .os-foot,#ntSheet .os-foot{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;
     border-top:1px solid #e6e9ef}
-  #ggGo{width:100%;height:62px;border:0;border-radius:15px;background:#6d28d9;color:#fff;font-size:20px;
+  #ggGo,#ntGo{width:100%;height:62px;border:0;border-radius:15px;background:#6d28d9;color:#fff;font-size:20px;
     font-weight:900;font-family:inherit;letter-spacing:-.6px}
-  #ggGo:active{background:#5b21b6}
-  #ggGo[disabled]{opacity:.6}
+  #ggGo:active,#ntGo:active{background:#5b21b6}
+  #ggGo[disabled],#ntGo[disabled]{opacity:.6}
+  #ntGo{background:#b45309}
+  #ntGo:active{background:#9a3412}
   .gg-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .gg-seg button{min-height:56px;padding:8px 6px;border:2px solid #dfe3ea;border-radius:13px;background:#fff;
     color:#4b5563;font-size:16px;font-weight:900;font-family:inherit;letter-spacing:-.6px;line-height:1.2}
@@ -333,6 +341,35 @@
   #ggAddItem{display:block;width:100%;height:56px;border:2px dashed #6d28d9;border-radius:13px;background:#faf7ff;
     color:#5b21b6;font-size:17px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
   #ggAddItem:active{background:#f0e9ff}
+
+  /* 📢 공지 관리 */
+  .nti{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:12px;margin:0 0 10px}
+  .nti.off{background:#f8f9fb;border-style:dashed}
+  .nti .nti-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .nti .nti-n{flex:1 1 auto;min-width:0;font-size:15px;font-weight:800;color:#6b7280}
+  .nti .nti-up{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:11px;background:#eef1f6;color:#374151;
+    font-size:18px;font-weight:900;font-family:inherit;padding:0}
+  .nti .nti-x{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:11px;background:#fdeceb;color:#b42318;
+    font-size:18px;font-weight:900;font-family:inherit;padding:0}
+  .nti .nti-ta{height:auto;min-height:76px;padding:12px 14px;line-height:1.45;resize:vertical;font-size:17px}
+  .nti .nti-tab{margin-top:8px}
+  .nti .nti-tab select{width:100%;height:52px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;
+    color:#374151;font-size:16px;font-weight:800;font-family:inherit;padding:0 10px}
+  .nti .nti-on{margin-top:8px}
+  #ntAdd{display:block;width:100%;height:56px;border:2px dashed #b45309;border-radius:13px;background:#fffaf2;
+    color:#9a3412;font-size:17px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
+  #ntAdd:active{background:#fdf1e1}
+  #ntBase{border:1px solid #f2e2b6;background:#fffbeb;border-radius:14px;padding:4px 12px}
+  #ntBase .ntb{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f6ecd0}
+  #ntBase .ntb:last-child{border-bottom:0}
+  #ntBase .ntb-t{flex:1 1 auto;min-width:0;font-size:15px;font-weight:700;color:#5f4a1d;line-height:1.45;
+    word-break:keep-all}
+  #ntBase .ntb-t b{color:#4a3610}
+  #ntBase .ntb-b{flex:0 0 auto;height:44px;padding:0 12px;border:2px solid #e0c98c;border-radius:11px;
+    background:#fff;color:#8a5a00;font-size:14px;font-weight:900;font-family:inherit}
+  #ntReset{display:block;width:100%;height:52px;margin-top:10px;border:2px solid #dfe3ea;border-radius:12px;
+    background:#fff;color:#4b5563;font-size:15px;font-weight:900;font-family:inherit}
+  #ntReset:active{background:#f2f4f7}
 </style>
 </head>
 <body>
@@ -344,7 +381,10 @@
 
   <button id="btnSound" type="button" class="off" aria-pressed="false">🔔 알림음 켜기</button>
 
-  <button id="btnGonggu" type="button">🤝 공구 설정</button>
+  <div id="topBtns">
+    <button id="btnGonggu" type="button">🤝 공구 설정<span class="tb2" id="ggSub">꺼짐</span></button>
+    <button id="btnNotice" type="button">📢 공지 관리<span class="tb2" id="ntSub">기본 공지 그대로</span></button>
+  </div>
 
   <div id="tabs">
     <button class="tab on" type="button" data-m="parcel">📦 택배<span class="badge" id="b-parcel">0</span></button>
@@ -453,6 +493,30 @@
   </div>
 </div>
 
+<div id="ntDim">
+  <div id="ntSheet" role="dialog" aria-modal="true" aria-label="공지 관리">
+    <div class="os-head">
+      <b>📢 공지 관리</b>
+      <button id="ntX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div class="os-hint">손님 주문서 맨 위 <b>📢 공지사항</b>에 이 순서대로 보여요. <b>**굵게**</b>처럼 별표 두 개로 감싸면 굵게 나와요.</div>
+
+      <div class="os-lbl first">📢 공지 줄 (위에서부터 이 차례)</div>
+      <div id="ntItems"></div>
+      <button id="ntAdd" type="button">➕ 새 공지 추가 (맨 위에)</button>
+
+      <div class="os-lbl">↩️ 원래 손님 화면에 나오던 기본 공지</div>
+      <div id="ntBase"></div>
+      <div class="os-hint">‘✏️ 고치기’를 누르면 위 목록 맨 위로 올라가 글자를 고칠 수 있어요.</div>
+      <button id="ntReset" type="button">↩️ 기본 공지 다섯 줄로 되돌리기</button>
+    </div>
+    <div class="os-foot">
+      <button id="ntGo" type="button">💾 공지 저장</button>
+    </div>
+  </div>
+</div>
+
 <div id="ordDim">
   <div id="ordSheet" role="dialog" aria-modal="true" aria-label="못난이 · 거래처 주문 넣기">
     <div class="os-head">
@@ -543,6 +607,8 @@
   var METHOD_BADGE = {parcel: "📦 택배", delivery: "🚚 직배달", pickup: "🏬 픽업"};
   /* 🤝 공동구매 설정 (판데이터 gonggu_config_v1) */
   var GG_KEY = "gonggu_config_v1";
+  /* 📢 공지사항 설정 (판데이터 notice_config_v1) */
+  var NOTICE_KEY = "notice_config_v1";
   /* 탭마다 다른 완료 버튼 이름 */
   var DONE_LABEL = {parcel: "📦 택배 발송 완료", delivery: "🚚 배달 완료", pickup: "🏬 픽업 완료"};
   var DONE_SHORT = {parcel: "택배 발송 완료", delivery: "배달 완료", pickup: "픽업 완료"};
@@ -768,6 +834,8 @@
       }
       if (kv[GG_KEY]) ggAdopt(kv[GG_KEY]);
       else if (!gg.loaded) ggAdopt({});
+      if (kv[NOTICE_KEY]) ntAdopt(kv[NOTICE_KEY]);
+      else if (!nt.loaded) ntAdopt({});
       return out;
     });
   }
@@ -1435,8 +1503,8 @@
     if (!o || typeof o !== "object") return;
     gg.cfg = ggClean(o);
     gg.loaded = true;
-    var b = $("btnGonggu");
-    if (b) b.textContent = "🤝 공구 설정" + (gg.cfg.active ? " · 진행 중" : " · 꺼짐");
+    var b = $("ggSub");
+    if (b) b.textContent = gg.cfg.active ? "진행 중 · 보임" : "꺼짐";
   }
   /* 지금까지 팔린 수량 (공구 주문만, 취소 빼고) */
   function ggSoldMap(){
@@ -1579,6 +1647,174 @@
       gg.saving = false;
       $("ggGo").disabled = false;
       $("ggGo").textContent = "💾 공구 설정 저장";
+      toast("저장하지 못했어요. 인터넷을 확인해 주세요");
+    });
+  }
+
+  /* ══ 📢 공지 관리 ══════════════════════════════
+     손님용 주문서(order-simple) 맨 위 ‘📢 공지사항’ 내용을 여기서 정합니다.
+     저장은 판데이터의 notice_config_v1 한 줄에 하고, 손님 화면은 그 한 줄만 읽어 갑니다. */
+  var NT_TAB = ["all", "parcel", "delivery", "pickup", "gonggu"];
+  var NT_TAB_NAME = {all: "전체 (모든 탭)", parcel: "📦 택배", delivery: "🚚 직배달", pickup: "🏬 픽업", gonggu: "🤝 공동구매"};
+  /* 지금 손님 화면에 박혀 있는 기본 공지 — order-simple과 같은 글입니다. */
+  var NT_BASE = [
+    "내 가족이 먹는 계란이에요. **단골 세일가**로 드립니다.",
+    "**전국 택배 전 품목 무료배송** — 20구 · 40구 / 주말 발송 없음 / 배송비 0원",
+    "**매장 픽업 · 천안 직배달** — 30구 한 판",
+    "배송 중 파손은 사진 확인 후 **부분 환불**해 드려요.",
+    "문의 041-522-7974 (평일 10:00~16:00)"
+  ];
+  var nt = {cfg: ntClean({}), draft: [], open: false, saving: false, loaded: false};
+
+  function ntClean(o){
+    o = (o && typeof o === "object") ? o : {};
+    var out = {v: 1, items: [], updated: String(o.updated == null ? "" : o.updated)};
+    var list = Object.prototype.toString.call(o.items) === "[object Array]" ? o.items : [];
+    list.forEach(function(it){
+      it = it || {};
+      var tx = String(it.text == null ? "" : it.text).replace(/\r/g, "").trim();
+      if (!tx) return;
+      var tab = String(it.tab == null ? "" : it.tab);
+      if (NT_TAB.indexOf(tab) < 0) tab = "all";
+      out.items.push({text: tx, tab: tab, on: it.on === false ? false : true});
+    });
+    return out;
+  }
+  function ntBold(s){
+    return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  }
+  /* 판데이터에서 읽은 공지 설정을 그대로 반영 */
+  function ntAdopt(raw){
+    var o = raw;
+    if (typeof raw === "string"){
+      try { o = JSON.parse(raw); } catch (e){ o = null; }
+    }
+    if (!o || typeof o !== "object") o = {};
+    nt.cfg = ntClean(o);
+    nt.loaded = true;
+    ntBtn();
+  }
+  function ntBtn(){
+    var b = $("ntSub");
+    if (!b) return;
+    var n = 0;
+    (nt.cfg.items || []).forEach(function(it){ if (it.on) n += 1; });
+    b.textContent = n ? "손님 화면 " + n + "줄" : "기본 공지 그대로";
+  }
+  function ntTabOptions(sel){
+    var h = "", i, k;
+    for (i = 0; i < NT_TAB.length; i++){
+      k = NT_TAB[i];
+      h += '<option value="' + k + '"' + (k === sel ? " selected" : "") + '>' + NT_TAB_NAME[k] + '</option>';
+    }
+    return h;
+  }
+  function ntRenderItems(){
+    var html = "", i, it;
+    for (i = 0; i < nt.draft.length; i++){
+      it = nt.draft[i];
+      html += '<div class="nti' + (it.on ? "" : " off") + '" data-i="' + i + '">'
+        + '<div class="nti-top"><span class="nti-n">📢 공지 ' + (i + 1) + (it.on ? "" : " · 숨김") + '</span>'
+        + (i > 0 ? '<button class="nti-up" type="button" data-i="' + i + '" aria-label="한 칸 위로">⬆</button>' : '')
+        + '<button class="nti-x" type="button" data-i="' + i + '" aria-label="이 공지 빼기">✕</button></div>'
+        + '<textarea class="os-in nti-ta" data-f="text" data-i="' + i + '" rows="2"'
+        + ' placeholder="예: 12/20(토)은 주말이라 발송하지 않아요.">' + esc(it.text) + '</textarea>'
+        + '<div class="nti-tab"><select data-f="tab" data-i="' + i + '" aria-label="어느 탭에서 보이나">' + ntTabOptions(it.tab) + '</select></div>'
+        + '<div class="gg-seg nti-on" data-i="' + i + '">'
+        + '<button type="button" data-on="1"' + (it.on ? ' class="on"' : '') + '>👀 보임</button>'
+        + '<button type="button" data-on="0"' + (it.on ? '' : ' class="on"') + '>🙈 숨김</button>'
+        + '</div></div>';
+    }
+    $("ntItems").innerHTML = html || '<div class="os-hint box">아직 넣은 공지가 없어요. ‘➕ 새 공지 추가’를 눌러 주세요.</div>';
+  }
+  function ntRenderBase(){
+    var html = "", i;
+    for (i = 0; i < NT_BASE.length; i++){
+      html += '<div class="ntb"><span class="ntb-t">' + ntBold(NT_BASE[i]) + '</span>'
+        + '<button class="ntb-b" type="button" data-base="' + i + '">✏️ 고치기</button></div>';
+    }
+    $("ntBase").innerHTML = html;
+  }
+  /* 새 공지·고치기는 목록 맨 위에 붙이고 바로 입력하게 합니다. */
+  function ntAddTop(text){
+    nt.draft.unshift({text: text || "", tab: "all", on: true});
+    ntRenderItems();
+    var first = $("ntItems").querySelector('textarea[data-i="0"]');
+    if (first){
+      try { first.focus(); first.setSelectionRange(first.value.length, first.value.length); } catch (e){}
+      try { first.scrollIntoView({block: "center"}); } catch (e){}
+    }
+  }
+  function ntBaseDraft(){
+    return NT_BASE.map(function(t){ return {text: t, tab: "all", on: true}; });
+  }
+  function ntOpen(){
+    if (!nt.loaded){ toast("공지 설정을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요"); return; }
+    var items = nt.cfg.items;
+    /* 아직 한 번도 저장한 적이 없으면 지금 나오는 기본 공지를 그대로 넣어 둡니다. */
+    nt.draft = items.length
+      ? items.map(function(it){ return {text: it.text, tab: it.tab, on: it.on}; })
+      : ntBaseDraft();
+    ntRenderItems();
+    ntRenderBase();
+    nt.open = true;
+    $("ntDim").classList.add("on");
+    var sc = $("ntSheet").querySelector(".os-scroll");
+    if (sc) sc.scrollTop = 0;
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();          /* 뒤로가기 1번으로 이 창만 닫힘 */
+  }
+  function ntClose(){
+    nt.open = false;
+    $("ntDim").classList.remove("on");
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function ntCloseUI(){
+    var was = nt.open;
+    ntClose();
+    if (was) navUnwind();
+  }
+  function ntCollect(){
+    var items = [], i, it, tx;
+    for (i = 0; i < nt.draft.length; i++){
+      it = nt.draft[i];
+      tx = String(it.text == null ? "" : it.text).replace(/\r/g, "").trim();
+      if (!tx) continue;
+      items.push({text: tx, tab: (NT_TAB.indexOf(it.tab) >= 0 ? it.tab : "all"), on: it.on !== false});
+    }
+    return {v: 1, items: items, updated: ggKst()};
+  }
+  function ntSave(){
+    if (nt.saving) return;
+    var cfg = ntCollect();
+    if (!cfg.items.length){
+      toast("공지를 한 줄 이상 적어 주세요");
+      return;
+    }
+    if (!cfg.items.some(function(it){ return it.on; })){
+      toast("‘보임’으로 둔 공지가 하나는 있어야 해요");
+      return;
+    }
+    nt.saving = true;
+    $("ntGo").disabled = true;
+    $("ntGo").textContent = "💾 저장 중…";
+    var set = {};
+    set[NOTICE_KEY] = JSON.stringify(cfg);
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      nt.saving = false;
+      $("ntGo").disabled = false;
+      $("ntGo").textContent = "💾 공지 저장";
+      if (j && j.ok){
+        ntAdopt(cfg);
+        ntCloseUI();
+        toast("📢 공지를 저장했어요 · 손님 주문서 맨 위에 보여요");
+      } else {
+        toast("저장하지 못했어요. 다시 눌러 주세요");
+      }
+    }).catch(function(){
+      nt.saving = false;
+      $("ntGo").disabled = false;
+      $("ntGo").textContent = "💾 공지 저장";
       toast("저장하지 못했어요. 인터넷을 확인해 주세요");
     });
   }
@@ -2474,6 +2710,65 @@
   });
   $("ggGo").addEventListener("click", ggSave);
 
+  /* ── 📢 공지 관리 창 ──────────────────── */
+  $("btnNotice").addEventListener("click", ntOpen);
+  $("ntX").addEventListener("click", ntCloseUI);
+  $("ntDim").addEventListener("click", function(e){ if (e.target === $("ntDim")) ntCloseUI(); });
+  $("ntItems").addEventListener("input", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var f = el.getAttribute("data-f"), i = Number(el.getAttribute("data-i"));
+    if (!f || isNaN(i) || !nt.draft[i]) return;
+    nt.draft[i][f] = el.value;
+  });
+  $("ntItems").addEventListener("change", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute || el.getAttribute("data-f") !== "tab") return;
+    var i = Number(el.getAttribute("data-i"));
+    if (isNaN(i) || !nt.draft[i]) return;
+    nt.draft[i].tab = el.value;
+  });
+  $("ntItems").addEventListener("click", function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var x = t.closest(".nti-x"), up = t.closest(".nti-up"), onb = t.closest("[data-on]"), i;
+    if (x){
+      i = Number(x.getAttribute("data-i"));
+      if (!isNaN(i)){ nt.draft.splice(i, 1); ntRenderItems(); }
+      return;
+    }
+    if (up){
+      i = Number(up.getAttribute("data-i"));
+      if (!isNaN(i) && i > 0){
+        var tmp = nt.draft[i - 1]; nt.draft[i - 1] = nt.draft[i]; nt.draft[i] = tmp;
+        ntRenderItems();
+      }
+      return;
+    }
+    if (onb){
+      var bx = t.closest(".nti");
+      i = bx ? Number(bx.getAttribute("data-i")) : NaN;
+      if (isNaN(i) || !nt.draft[i]) return;
+      nt.draft[i].on = onb.getAttribute("data-on") === "1";
+      ntRenderItems();
+    }
+  });
+  $("ntAdd").addEventListener("click", function(){ ntAddTop(""); });
+  $("ntBase").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-base]") : null;
+    if (!b) return;
+    var i = Number(b.getAttribute("data-base"));
+    if (isNaN(i) || !NT_BASE[i]) return;
+    ntAddTop(NT_BASE[i]);
+    toast("기본 공지를 위에 옮겼어요 · 글자를 고친 뒤 💾 공지 저장을 눌러 주세요");
+  });
+  $("ntReset").addEventListener("click", function(){
+    nt.draft = ntBaseDraft();
+    ntRenderItems();
+    toast("기본 공지 다섯 줄로 되돌렸어요 · 저장을 눌러야 손님 화면에 반영돼요");
+  });
+  $("ntGo").addEventListener("click", ntSave);
+
   /* ── 휴대폰 뒤로가기 ───────────────────────────────
      탭·필터를 눌러도 뒤로가기 기록을 쌓지 않습니다. 뒤로가기를 누르면 바로 주문판을 나갑니다.
      히스토리 기록은 삭제 확인 창 하나뿐이라, 창이 떠 있으면 그 창만 닫히고 그다음 번에 나갑니다. */
@@ -2500,6 +2795,7 @@
     if (os.open){ closeOrderSheet(); return; }  /* 뒤로가기로 주문 넣기 창만 닫기 */
     if (state.modal){ closeModal(); return; }   /* 뒤로가기로 삭제창만 닫기 */
     if (gg.open){ ggClose(); return; }          /* 뒤로가기로 공구 설정 창만 닫기 */
+    if (nt.open){ ntClose(); return; }          /* 뒤로가기로 공지 관리 창만 닫기 */
     var st = e.state;
     if (!st || st.board !== 1) return;          /* 주문판 밖으로 나가는 뒤로가기 */
   });

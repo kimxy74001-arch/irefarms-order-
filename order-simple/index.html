@@ -344,10 +344,10 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
   <!-- ══ 주문서 양식 ══════════════════════════════════ -->
   <div id="orderForm">
 
-    <!-- 공지사항 -->
+    <!-- 공지사항 — 사장님이 ‘주문 확인판 → 📢 공지 관리’에서 고친 글이 이 자리에 나옵니다. -->
     <section class="card notice">
-      <h2>공지사항</h2>
-      <ul>
+      <h2>📢 공지사항</h2>
+      <ul id="noticeList">
         <li>내 가족이 먹는 계란이에요. <b>단골 세일가</b>로 드립니다.</li>
         <li><b>전국 택배 전 품목 무료배송</b> — 20구 · 40구 / 주말 발송 없음 / 배송비 0원</li>
         <li><b>매장 픽업 · 천안 직배달</b> — 30구 한 판</li>
@@ -1076,6 +1076,66 @@ function tabMeta(g){
   for (var i = 0; i < TABS.length; i++) if (TABS[i].g === g) return TABS[i];
   return TABS[0];
 }
+/* ══ 📢 공지사항 ═════════════════════════════════════
+   사장님이 ‘주문 확인판’의 📢 공지 관리에서 고친 공지를 그대로 읽어 와
+   맨 위 ‘📢 공지사항’ 카드에 보여 줍니다.
+   · 공지 설정은 구글 시트 ‘판데이터’ 탭의 notice_config_v1 한 줄에만 있습니다.
+     손님 화면은 그 한 줄만 읽고, 주문·단골 정보는 읽지 않습니다.
+   · 설정이 없거나 보이는 공지가 없으면 지금까지의 기본 공지를 그대로 보여 줍니다. */
+var NT_KEY = "notice_config_v1";
+var NT_BASE_HTML = document.getElementById("noticeList").innerHTML;   /* 처음 화면에 박혀 있는 기본 공지 */
+var ntState = {cfg: null, ready: false};
+
+/* **굵게** 표시와 줄바꿈만 살려서 넣습니다 */
+function ntHtml(s){
+  return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\r?\n/g, "<br>");
+}
+function ntClean(o){
+  o = (o && typeof o === "object") ? o : null;
+  if (!o) return null;
+  var out = {items: []};
+  var list = Object.prototype.toString.call(o.items) === "[object Array]" ? o.items : [];
+  list.forEach(function(it){
+    it = it || {};
+    var tx = String(it.text == null ? "" : it.text).replace(/\r/g, "").trim();
+    if (!tx) return;
+    var tab = String(it.tab == null ? "" : it.tab);
+    if (["parcel", "delivery", "pickup", "gonggu"].indexOf(tab) < 0) tab = "all";
+    out.items.push({text: tx, tab: tab, on: it.on === false ? false : true});
+  });
+  return out;
+}
+/* 지금 화면에 보여 줄 공지 줄 — 전체 공지 + 지금 고른 받는 방법 공지 */
+function ntRender(){
+  var ul = document.getElementById("noticeList");
+  if (!ul) return;
+  var cfg = ntState.cfg, rows = [];
+  if (cfg){
+    cfg.items.forEach(function(it){
+      if (it.on && (it.tab === "all" || it.tab === method)) rows.push(it);
+    });
+  }
+  if (!rows.length){
+    ul.innerHTML = NT_BASE_HTML;      /* 설정이 없으면 기본 공지 그대로 */
+    return;
+  }
+  ul.innerHTML = rows.map(function(it){
+    var tel = /(\uBB38\uC758|\uC804\uD654)/.test(it.text) && /0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/.test(it.text);
+    return '<li' + (tel ? ' class="tel"' : '') + '>' + ntHtml(it.text) + '</li>';
+  }).join("");
+}
+function ntLoad(){
+  gvizQuery(GG_GID, "select B where A = '" + NT_KEY + "'", function(resp){
+    var rows = gvizRows(resp), cfg = null;
+    if (rows && rows.length && rows[0][0]){
+      try { cfg = ntClean(JSON.parse(rows[0][0])); } catch (e){ cfg = null; }
+    }
+    ntState.cfg = cfg;
+    ntState.ready = true;
+    ntRender();
+  });
+}
+
 function renderTabs(){
   var html = "";
   TABS.forEach(function(t){
@@ -1342,6 +1402,7 @@ function setMethod(m, silent){
     el.hidden = (el.getAttribute("data-g") !== m);
   });
   $("#tabNote").textContent = tabMeta(m).note;
+  ntRender();          /* 고른 받는 방법에 맞는 공지만 보이게 */
   applyMethod();
   refresh();
   if (cleared > 0 && !silent){
@@ -1962,6 +2023,7 @@ if (!postcodeCtor()) pwUnlock();
 applyLoadNote();
 loadProducts();   /* 관리자 상품·가격·품절을 불러와 다시 그립니다. */
 ggLoad();         /* 🤝 공동구매 설정(있으면 네 번째 탭)을 불러옵니다. */
+ntLoad();         /* 📢 공지사항(사장님이 고친 공지, 있으면)을 불러옵니다. */
 </script>
 </body>
 </html>
