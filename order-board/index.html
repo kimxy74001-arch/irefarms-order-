@@ -2087,7 +2087,7 @@
     try { document.body.style.overflow = "hidden"; } catch (e){}
     navPushOverlay();          /* 뒤로가기 1번으로 이 창만 닫힘 */
     /* 이미 확인해 둔 비밀번호가 있으면 다시 묻지 않고 목록부터 */
-    if (pr.key && pr.products){ prShowMain(); prRender(); return; }
+    if (pr.key && pr.products){ prShowMain(); prRender(); prLoad(true); return; }
     var known = prKnown();
     if (known){
       pr.name = known.name;
@@ -2152,10 +2152,11 @@
   }
 
   /* ── 상품 목록 ── */
-  function prLoad(){
+  /* quiet: 보고 있던 목록을 지우지 않고 뒤에서 금액만 새로 받아 옵니다. */
+  function prLoad(quiet){
     if (pr.loading) return;
     pr.loading = true;
-    $("prList").innerHTML = '<div class="os-hint box">상품을 불러오는 중…</div>';
+    if (!quiet) $("prList").innerHTML = '<div class="os-hint box">상품을 불러오는 중…</div>';
     prCall("adminProducts").then(function(res){
       pr.loading = false;
       if (!res || !res.ok){
