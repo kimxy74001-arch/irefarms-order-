@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><title>dbg</title>
+<style>body{font:14px monospace;white-space:pre-wrap;padding:12px}</style></head><body>
+<div id="out">running…</div>
+<script>
+var U="https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec";
+var out=document.getElementById("out");
+function log(s){ out.textContent += "\n" + s; }
+function post(b){
+  return fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)})
+    .then(function(r){ return r.text().then(function(t){ return {status:r.status, url:r.url, len:t.length, txt:t}; }); });
+}
+post({op:"login",name:"김수연"}).then(function(r){
+  log("login status="+r.status+" len="+r.len+" reurl="+r.url.slice(0,80));
+  log("login head="+r.txt.slice(0,200));
+  var tok="";
+  try{ tok=JSON.parse(r.txt).token||""; }catch(e){}
+  if(!tok){ log("NO TOKEN"); return; }
+  return post({op:"data",token:tok}).then(function(r2){
+    log("data status="+r2.status+" len="+r2.len);
+    log("data head="+r2.txt.slice(0,300));
+    var j=null; try{ j=JSON.parse(r2.txt); }catch(e){ log("PARSE FAIL "+e); }
+    if(j){ log("ok="+j.ok+" typeof kv="+(typeof j.kv)+" kvKeys="+(j.kv?Object.keys(j.kv).length:"-")+" custTotal="+j.custTotal); 
+           log("orderKeys="+Object.keys(j.kv||{}).filter(function(k){return k.indexOf("order_")===0;}).join(",")); }
+    return post({op:"custChunk",token:tok,offset:0,limit:2}).then(function(r3){
+      log("chunk status="+r3.status+" len="+r3.len+" head="+r3.txt.slice(0,300));
+    });
+  });
+}).catch(function(e){ log("ERR "+e); });
+</script></body></html>
