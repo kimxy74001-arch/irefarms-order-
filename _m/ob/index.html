@@ -94,6 +94,13 @@
   .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:600}
   .copy{margin-left:auto;flex:0 0 auto;height:36px;padding:0 11px;border:1.5px solid #cfd6e2;border-radius:10px;
     background:#f8fafc;color:#1f2937;font-size:14px;font-weight:800;font-family:inherit}
+  /* 길안내 버튼 */
+  .maps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .mapbtn{display:flex;align-items:center;justify-content:center;height:46px;border-radius:11px;
+    font-size:16px;font-weight:800;font-family:inherit;text-decoration:none;letter-spacing:-.5px;white-space:nowrap}
+  .mapbtn.nv{background:#e9f7ee;color:#03843b;border:1.5px solid #b9e4c9}
+  .mapbtn.kk{background:#fff6cc;color:#4a4100;border:1.5px solid #eeda86}
+  .mapbtn:active{filter:brightness(.96)}
   .acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
   .acts button{height:54px;border:0;border-radius:13px;font-size:18px;font-weight:800;font-family:inherit;
     letter-spacing:-.5px}
@@ -279,6 +286,11 @@
     return (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + " " + hh + ":" + mm;
   }
   function won(n){ return String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  /* 길안내에 넣을 주소만 골라내기 (공동현관 문구·따라붙은 메모 제거) */
+  function mapAddr(a){
+    return String(a || "").split(/\s*\/\s*/)[0]
+      .replace(/공동현관.*$/, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
   function esc(s){
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -425,8 +437,15 @@
         + '<div class="total"><small>합계</small>' + won(o.total) + '원</div>';
 
       if (o.method !== "pickup" && o.address){
+        var nav = mapAddr(o.address);
         html += '<div class="line"><span class="k">📍 주소</span><span class="v">' + esc(o.address) + '</span>'
           + '<button class="copy" type="button" data-copy="' + esc(o.address) + '">📋 복사</button></div>';
+        if (nav){
+          html += '<div class="maps">'
+            + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
+            + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
+            + '</div>';
+        }
       }
       if (o.method !== "pickup" && o.door){
         html += '<div class="line"><span class="k">🔑 공동현관</span><span class="v">' + esc(o.door) + '</span></div>';
