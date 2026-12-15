@@ -237,6 +237,29 @@
   #ordAllToggle:active{background:#f3f4f6}
   #ordAll{margin-top:8px}
   #ordAll[hidden]{display:none}
+  /* ➕ 새 거래처 추가 */
+  #ordAddPartner{display:block;width:100%;height:54px;margin-top:8px;border:2px dashed #ea7317;border-radius:12px;
+    background:#fff7ef;color:#b45309;font-size:16px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
+  #ordAddPartner:active{background:#ffeedd}
+  #ordPAdd{margin-top:9px;padding:12px;background:#fff;border:1px solid #e6e9ef;border-radius:14px}
+  #ordPAdd[hidden]{display:none}
+  #ordPAdd .os-lbl{margin-top:11px}
+  #ordPAdd .os-lbl:first-child{margin-top:0}
+  #ordPAdd .os-in{height:52px;font-size:17px}
+  #ordPAdd .np-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+  #ordPAdd .np-btns button{height:54px;border:0;border-radius:12px;font-size:17px;font-weight:900;font-family:inherit}
+  #npCancel{background:#eef1f6;color:#374151}
+  #npSave{background:#ea7317;color:#fff}
+  #npSave[disabled]{opacity:.6}
+  /* ➕ 다른 품목 추가 */
+  .os-addrow{display:grid;grid-template-columns:1fr 122px;gap:8px;margin-top:8px}
+  .os-addrow .os-in{height:54px;font-size:17px}
+  #ordAddItem{height:54px;border:2px solid #0f9d58;border-radius:12px;background:#eaf7ef;color:#0b7d45;
+    font-size:16px;font-weight:900;font-family:inherit;letter-spacing:-.5px}
+  #ordAddItem:active{background:#d6f0e0}
+  .os-ch.custom{position:relative;padding-right:34px}
+  .os-ch .chx{position:absolute;right:5px;top:6px;width:28px;height:28px;display:flex;align-items:center;
+    justify-content:center;border-radius:50%;background:#eef1f6;color:#8a93a3;font-size:13px;font-weight:900}
   .os-in{display:block;width:100%;height:58px;padding:0 14px;border:2px solid #dfe3ea;border-radius:13px;
     background:#fff;color:#16181d;font-size:18px;font-weight:700;font-family:inherit;outline:none}
   .os-in:focus{border-color:#ea7317;background:#fffdf8}
@@ -348,12 +371,32 @@
       <div id="ordUg" class="os-chips"><div class="os-hint box">거래처 불러오는 중…</div></div>
       <button id="ordAllToggle" type="button">전체 거래처 보기</button>
       <div id="ordAll" class="os-chips" hidden></div>
+      <button id="ordAddPartner" type="button" aria-expanded="false" aria-controls="ordPAdd">➕ 새 거래처 추가</button>
+      <div id="ordPAdd" hidden>
+        <div class="os-lbl">🏪 새 거래처 이름</div>
+        <input id="npName" class="os-in" type="text" placeholder="예: 중앙시장 3호점" autocomplete="off">
+        <div class="os-lbl">🥚 주 품목</div>
+        <input id="npItem" class="os-in" type="text" value="못난이계란" placeholder="못난이계란" autocomplete="off">
+        <div class="os-lbl">📞 전화번호 (안 넣어도 돼요)</div>
+        <input id="npPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
+        <div class="os-lbl">📍 주소 (안 넣어도 돼요)</div>
+        <input id="npAddr" class="os-in" type="text" placeholder="배달 주소">
+        <div class="np-btns">
+          <button id="npCancel" type="button">취소</button>
+          <button id="npSave" type="button">저장</button>
+        </div>
+      </div>
 
       <div class="os-lbl">🏪 거래처 이름 — 없으면 직접 입력</div>
       <input id="ordName" class="os-in" type="text" placeholder="거래처 이름" autocomplete="off">
 
       <div class="os-lbl">🥚 품목</div>
       <div id="ordItems" class="os-chips"></div>
+      <div class="os-addrow">
+        <input id="ordNewItem" class="os-in" type="text" placeholder="예: 1번 특란 30구" autocomplete="off" enterkeyhint="done">
+        <button id="ordAddItem" type="button">➕ 품목 추가</button>
+      </div>
+      <div class="os-hint">없는 품목은 이름을 쳐서 ➕ 추가를 누르면 다음에도 칩으로 나와요.</div>
 
       <div class="os-lbl">🔢 수량 (판)</div>
       <div class="os-qty">
@@ -1705,9 +1748,13 @@
      거래처 명부(kv.inv_partners_v2)에서 못난이계란 거래처를 그대로 불러와
      손님이 넣을 수 없는 못난이계란 주문을 사장님이 직접 넣습니다. */
   var CACHE_PARTNERS = "ob_cache_partners_v1";
-  var OS_ITEMS = ["못난이계란 (등외란)", "1번 방사 30구", "2번 왕란 30구", "등외란"];
+  /* 기본 품목 — 못난이계란은 한 번만 (예전 '등외란' 중복 칩은 뺐습니다) */
+  var OS_BASE = ["못난이계란 (등외란)", "1번 방사 30구", "2번 왕란 30구"];
+  var CACHE_ITEMS = "ob_os_items_v1";     /* 사장님이 추가한 품목은 이 브라우저에 기억 */
+  var OS_ITEMS = OS_BASE.slice();
   var os = {open: false, qty: 1, item: OS_ITEMS[0], partner: "", all: false, busy: false};
   var partnerBusy = false;
+  var npBusy = false;
 
   function setPartners(raw){
     var arr = raw, list = [], i, e;
@@ -1777,11 +1824,57 @@
     }
     markChip();
   }
+  /* 사장님이 추가한 품목 — 브라우저(localStorage)에 기억해 다음에도 칩으로 나옵니다 */
+  function osItemsRead(){
+    var raw = "", arr = null, i, n;
+    try { raw = localStorage.getItem(CACHE_ITEMS) || ""; } catch (e){ return; }
+    if (!raw) return;
+    try { arr = JSON.parse(raw); } catch (e){ return; }
+    if (!arr || !arr.length) return;
+    for (i = 0; i < arr.length; i++){
+      n = trim(String(arr[i] || ""));
+      if (n && OS_ITEMS.indexOf(n) < 0) OS_ITEMS.push(n);
+    }
+  }
+  function osItemsSave(){
+    var custom = OS_ITEMS.slice(OS_BASE.length);
+    try { localStorage.setItem(CACHE_ITEMS, JSON.stringify(custom)); } catch (e){}
+  }
+  function osIsCustom(name){ return OS_BASE.indexOf(String(name || "")) < 0; }
+  function addOsItem(){
+    var inp = $("ordNewItem");
+    var n = trim(inp.value);
+    if (!n){ toast("추가할 품목 이름을 넣어 주세요"); try { inp.focus(); } catch (e){} return; }
+    if (n.length > 30) n = n.slice(0, 30);
+    if (OS_ITEMS.indexOf(n) >= 0){        /* 이미 있는 품목이면 바로 골라 줍니다 */
+      setItem(n);
+      inp.value = "";
+      toast("이미 있는 품목이에요 — 바로 골랐어요");
+      return;
+    }
+    OS_ITEMS.push(n);
+    osItemsSave();
+    setItem(n);
+    inp.value = "";
+    toast("🥚 " + n + " 품목을 추가했어요");
+  }
+  function delOsItem(name){
+    var i = OS_ITEMS.indexOf(name);
+    if (i < 0 || i < OS_BASE.length) return;      /* 기본 품목은 지우지 않습니다 */
+    OS_ITEMS.splice(i, 1);
+    osItemsSave();
+    if (os.item === name) setItem(OS_ITEMS[0]); else paintItems();
+    toast("품목에서 뺐어요");
+  }
   function paintItems(){
-    var h = "", i;
+    var h = "", i, n, c;
     for (i = 0; i < OS_ITEMS.length; i++){
-      h += '<button class="os-ch' + (OS_ITEMS[i] === os.item ? " on" : "") + '" type="button" data-it="'
-        + esc(OS_ITEMS[i]) + '">' + esc(OS_ITEMS[i]) + '</button>';
+      n = OS_ITEMS[i];
+      c = osIsCustom(n);
+      h += '<button class="os-ch' + (n === os.item ? " on" : "") + (c ? " custom" : "")
+        + '" type="button" data-it="' + esc(n) + '">' + esc(n)
+        + (c ? '<span class="chx" role="button" aria-label="이 품목 빼기" data-delit="' + esc(n) + '">✕</span>' : "")
+        + '</button>';
     }
     $("ordItems").innerHTML = h;
   }
@@ -1806,6 +1899,79 @@
     }).catch(function(){ partnerBusy = false; paintPartners(); });
   }
 
+  /* ➕ 새 거래처 추가 — 입력칸 열고 닫기 */
+  function npFormReset(){
+    $("npName").value = "";
+    $("npItem").value = "못난이계란";
+    $("npPhone").value = "";
+    $("npAddr").value = "";
+  }
+  function npFormShow(show){
+    $("ordPAdd").hidden = !show;
+    $("ordAddPartner").textContent = show ? "✕ 새 거래처 추가 접기" : "➕ 새 거래처 추가";
+    $("ordAddPartner").setAttribute("aria-expanded", show ? "true" : "false");
+  }
+  function togglePartnerAdd(){
+    var show = $("ordPAdd").hidden;
+    if (show) npFormReset();
+    npFormShow(show);
+    if (show){
+      try { $("ordPAdd").scrollIntoView({block: "center"}); } catch (e){}
+      try { $("npName").focus(); } catch (e){}
+    }
+  }
+  /* 새 거래처를 서버 명부(inv_partners_v2) 뒤에 붙여 저장합니다.
+     먼저 최신 명부를 읽어 이어 붙이므로 기존 거래처는 지워지지 않습니다. */
+  function savePartner(btn){
+    if (npBusy || state.writing) return;
+    var name = trim($("npName").value);
+    if (!name){ toast("거래처 이름을 넣어 주세요"); try { $("npName").focus(); } catch (e){} return; }
+    var item = trim($("npItem").value) || "못난이계란";
+    var phone = trim($("npPhone").value);
+    var addr = trim($("npAddr").value);
+    npBusy = true;
+    state.writing = true;
+    if (btn){ btn.disabled = true; btn.textContent = "저장 중…"; }
+    function done(msg){
+      npBusy = false;
+      state.writing = false;
+      if (btn){ btn.disabled = false; btn.textContent = "저장"; }
+      if (msg) toast(msg);
+    }
+    boardAuthed({op: "data"}).then(function(j){
+      if (!j || !j.ok){ done("거래처 명부를 불러오지 못했어요. 다시 눌러 주세요"); return; }
+      var raw = (j.kv || {}).inv_partners_v2 || "";
+      var list = [], i, e;
+      if (raw){
+        try { list = JSON.parse(raw) || []; } catch (e0){ list = []; }
+      }
+      if (!list || !list.length){          /* 서버에 아직 명부가 없으면 화면 것을 기준 */
+        list = [];
+        for (i = 0; i < state.partners.length; i++) list.push(state.partners[i]);
+      }
+      for (i = 0; i < list.length; i++){
+        e = list[i];
+        if (typeof e === "string") e = {name: e};
+        if (e && e.name && String(e.name) === name){
+          done("이미 있는 거래처예요 — 이름을 조금 다르게 해 주세요");
+          return;
+        }
+      }
+      list.push({name: name, item: item, phone: phone, addr: addr});
+      var set = {};
+      set.inv_partners_v2 = JSON.stringify(list);
+      return boardAuthed({op: "kvSet", set: set, del: []}).then(function(r){
+        if (!r || !r.ok){ done("저장하지 못했어요. 다시 눌러 주세요"); return; }
+        setPartners(JSON.stringify(list));
+        paintPartners();
+        npFormReset();
+        npFormShow(false);
+        pickPartner(name);                 /* 방금 넣은 거래처를 바로 골라 둡니다 */
+        done("🏪 " + name + " 거래처를 저장했어요");
+      });
+    }).catch(function(){ done("저장하지 못했어요. 다시 눌러 주세요"); });
+  }
+
   function openOrderSheet(){
     if (os.open || state.writing) return;
     os.open = true;
@@ -1819,6 +1985,8 @@
     $("ordMemo").value = "";
     setQty(1);
     setItem(OS_ITEMS[0]);
+    npFormShow(false);
+    npFormReset();
     paintPartners();
     $("ordDim").className = "on";
     try { document.body.style.overflow = "hidden"; } catch (e){}
@@ -1925,7 +2093,19 @@
     os.all = !os.all;
     paintPartners();
   });
+  $("ordAddPartner").addEventListener("click", togglePartnerAdd);
+  $("npCancel").addEventListener("click", function(){ npFormShow(false); });
+  $("npSave").addEventListener("click", function(){ savePartner(this); });
+  $("npName").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); savePartner($("npSave")); }
+  });
+  $("ordAddItem").addEventListener("click", addOsItem);
+  $("ordNewItem").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); addOsItem(); }
+  });
   $("ordItems").addEventListener("click", function(e){
+    var d = e.target && e.target.closest ? e.target.closest("[data-delit]") : null;
+    if (d){ delOsItem(d.getAttribute("data-delit") || ""); return; }
     var b = e.target && e.target.closest ? e.target.closest("[data-it]") : null;
     if (b) setItem(b.getAttribute("data-it") || "");
   });
@@ -2083,6 +2263,7 @@
 
   loadPhotos();
   partnerCacheRead();  /* 거래처 명부는 저장해 둔 게 있으면 바로 */
+  osItemsRead();       /* 사장님이 추가한 품목도 저장해 둔 게 있으면 바로 */
   navInit();
   custCacheRead();     /* 단골 명단은 저장해 둔 게 있으면 탭을 열 때 바로 */
   paintCache();        /* 저장해 둔 주문 목록을 먼저 0.1초 안에 그리고 */
