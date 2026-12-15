@@ -285,6 +285,54 @@
     font-weight:900;font-family:inherit;letter-spacing:-.6px}
   #ordGo:active{background:#0b7d45}
   #ordGo[disabled]{opacity:.6}
+
+  /* 🤝 공구 배지 (카드) */
+  .ggb{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;
+    background:#6d28d9;color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+    box-shadow:0 1px 3px rgba(16,24,40,.22)}
+
+  /* 🤝 공구 설정 버튼 */
+  #btnGonggu{display:block;width:100%;height:54px;margin:0 0 10px;padding:0 12px;
+    border:2px solid #6d28d9;border-radius:13px;background:#f4efff;color:#5b21b6;
+    font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.4px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #btnGonggu:active{background:#e9e0ff}
+
+  /* 🤝 공구 설정 — 한 화면 시트 */
+  #ggDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
+  #ggDim.on{display:block}
+  #ggSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
+  #ggSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
+    background:#fff;border-bottom:1px solid #e6e9ef}
+  #ggSheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px}
+  #ggX{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
+    font-size:21px;font-weight:800;font-family:inherit;padding:0}
+  #ggSheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+  #ggSheet .os-foot{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;
+    border-top:1px solid #e6e9ef}
+  #ggGo{width:100%;height:62px;border:0;border-radius:15px;background:#6d28d9;color:#fff;font-size:20px;
+    font-weight:900;font-family:inherit;letter-spacing:-.6px}
+  #ggGo:active{background:#5b21b6}
+  #ggGo[disabled]{opacity:.6}
+  .gg-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gg-seg button{min-height:56px;padding:8px 6px;border:2px solid #dfe3ea;border-radius:13px;background:#fff;
+    color:#4b5563;font-size:16px;font-weight:900;font-family:inherit;letter-spacing:-.6px;line-height:1.2}
+  .gg-seg button.on{border-color:#6d28d9;background:#f4efff;color:#5b21b6}
+  .gg-ta{height:auto;min-height:70px;padding:12px 14px;line-height:1.45;resize:vertical;font-size:17px}
+  .gg-need{font-size:13px;font-weight:700;color:#8a93a3;letter-spacing:0}
+  .ggi{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:12px;margin:0 0 10px}
+  .ggi .ggi-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .ggi .ggi-n{flex:1 1 auto;min-width:0;font-size:15px;font-weight:800;color:#6b7280}
+  .ggi .ggi-x{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:11px;background:#fdeceb;color:#b42318;
+    font-size:18px;font-weight:900;font-family:inherit;padding:0}
+  .ggi .ggi-in{height:54px;font-size:17px}
+  .ggi .ggi-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .ggi .ggi-f{position:relative}
+  .ggi .ggi-f span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;
+    font-weight:800;color:#8a93a3;pointer-events:none}
+  #ggAddItem{display:block;width:100%;height:56px;border:2px dashed #6d28d9;border-radius:13px;background:#faf7ff;
+    color:#5b21b6;font-size:17px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
+  #ggAddItem:active{background:#f0e9ff}
 </style>
 </head>
 <body>
@@ -295,6 +343,8 @@
   </header>
 
   <button id="btnSound" type="button" class="off" aria-pressed="false">🔔 알림음 켜기</button>
+
+  <button id="btnGonggu" type="button">🤝 공구 설정</button>
 
   <div id="tabs">
     <button class="tab on" type="button" data-m="parcel">📦 택배<span class="badge" id="b-parcel">0</span></button>
@@ -356,6 +406,49 @@
     <div class="macts">
       <button id="mCancel" type="button">취소</button>
       <button id="mDel" type="button">🗑️ 삭제</button>
+    </div>
+  </div>
+</div>
+
+<div id="ggDim">
+  <div id="ggSheet" role="dialog" aria-modal="true" aria-label="공동구매 설정">
+    <div class="os-head">
+      <b>🤝 공구 설정</b>
+      <button id="ggX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div class="os-lbl first">👀 손님 화면에 보이기</div>
+      <div class="gg-seg" id="ggActive">
+        <button type="button" data-v="1">진행 중 (보임)</button>
+        <button type="button" data-v="0">종료 (숨김)</button>
+      </div>
+
+      <div class="os-lbl">공구 날짜</div>
+      <input id="ggDate" class="os-in" type="text" placeholder="예: 12/18(목)" autocomplete="off">
+
+      <div class="os-lbl">📝 공구 제목</div>
+      <input id="ggTitle" class="os-in" type="text" placeholder="예: 천안 공동구매" autocomplete="off">
+
+      <div class="os-lbl">💬 공구 안내문</div>
+      <textarea id="ggNotice" class="os-in gg-ta" rows="2" placeholder="예: 선착순 한정 수량입니다. 소진 시 자동 마감돼요."></textarea>
+
+      <div class="os-lbl">🛵 받는 방식 (손님이 고를 수 있는 것)</div>
+      <div class="gg-seg" id="ggMethods">
+        <button type="button" data-v="delivery">🛵 천안 직배달</button>
+        <button type="button" data-v="pickup">🏬 매장 픽업</button>
+      </div>
+
+      <div class="os-lbl">🥚 공구 품목 <span class="gg-need">— 이름 · 공구가 · 한정 수량 · 1인 최대</span></div>
+      <div id="ggItems"></div>
+      <button id="ggAddItem" type="button">➕ 공구 품목 추가</button>
+
+      <div class="os-hint">한정 수량은 ‘총 몇 판’이에요. 다 팔리면 손님 화면이 자동으로 ‘마감’으로 바뀝니다. 1인 최대는 한 손님이 담을 수 있는 판 수예요.</div>
+
+      <div class="os-lbl">📊 지금까지 팔린 수량</div>
+      <div id="ggSold" class="os-hint box">불러오는 중…</div>
+    </div>
+    <div class="os-foot">
+      <button id="ggGo" type="button">💾 공구 설정 저장</button>
     </div>
   </div>
 </div>
@@ -448,6 +541,8 @@
   var METHOD_NAME = {parcel: "택배", delivery: "직배달", pickup: "픽업"};
   /* 카드 맨 위에 붙는 수령방식 배지 */
   var METHOD_BADGE = {parcel: "📦 택배", delivery: "🚚 직배달", pickup: "🏬 픽업"};
+  /* 🤝 공동구매 설정 (판데이터 gonggu_config_v1) */
+  var GG_KEY = "gonggu_config_v1";
   /* 탭마다 다른 완료 버튼 이름 */
   var DONE_LABEL = {parcel: "📦 택배 발송 완료", delivery: "🚚 배달 완료", pickup: "🏬 픽업 완료"};
   var DONE_SHORT = {parcel: "택배 발송 완료", delivery: "배달 완료", pickup: "픽업 완료"};
@@ -567,10 +662,15 @@
       var s = parts[k].replace(/^\s+|\s+$/g, "");
       if (!s) continue;
       if (s.indexOf("결제") === 0) continue;
+      if (s.indexOf("[공동구매") === 0) continue;   /* 공구 표시는 카드 배지로만 */
       s = s.replace(/^배송요청\s*/, "").replace(/^요청\s*/, "");
       if (s) req.push(s);
     }
     var status = String(o.status || "접수").replace(/^\s+|\s+$/g, "") || "접수";
+    /* 🤝 공동구매 주문인지 — 메모에 [공동구매 12/18(목)] 표시가 있으면 공구로 본다 */
+    var ggm = memo.match(/\[공동구매[^\]]*\]/);
+    var ggTag = ggm ? ggm[0] : "";
+    var ggDate = ggTag.replace(/^\[|\]$/g, "").replace(/^공동구매\s*/, "").replace(/^[·\-\s]+/, "");
     var no = String(o.order_no || "");
     return {
       src: "web",
@@ -588,7 +688,8 @@
       door: String(p.door || ""),
       total: Number(o.amount || 0),
       payText: "",
-      channel: "",
+      channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : "",
+      gonggu: ggm ? 1 : 0,
       items: items,
       req: req,
       dep: dep,
@@ -646,6 +747,7 @@
       payAmt: payAmt,
       payNote: payNote,
       channel: String(o.channel || ""),
+      gonggu: String(o.channel || "").indexOf("공동구매") >= 0 ? 1 : 0,
       items: o.item ? [{name: String(o.item), qty: 0}] : [],
       req: req,
       dep: "",
@@ -664,6 +766,8 @@
         if (!o || !o.id) continue;
         out.push(normBoard(k, o));
       }
+      if (kv[GG_KEY]) ggAdopt(kv[GG_KEY]);
+      else if (!gg.loaded) ggAdopt({});
       return out;
     });
   }
@@ -834,6 +938,7 @@
     var mb = METHOD_BADGE[o.method] || METHOD_BADGE.parcel;
     html = '<div class="card" data-no="' + esc(o.uid) + '">'
       + '<div class="crow"><span class="mth mth-' + esc(o.method) + '">' + mb + '</span>'
+      + (o.gonggu ? '<span class="ggb">🤝 공구</span>' : '')
       + '<span class="when">' + esc(stamp(o.at)) + '</span>'
       + '<span class="no">' + esc(o.src === "board" ? o.id : o.no) + '</span>'
       + '<span class="st st-' + esc(o.status) + '">' + esc(o.status) + '</span></div>'
@@ -1282,6 +1387,200 @@
     $("regMore").style.display = (regHits.length > reg.limit) ? "block" : "none";
     $("regMore").textContent = "더 보기 (" + won(Math.min(regHits.length, reg.limit + 30)) + " / " + won(regHits.length) + ")";
     regInfo();
+  }
+
+  /* ══ 🤝 공구 설정 ═══════════════════════════════════════
+     손님용 주문서(order-simple)의 ‘🤝 공동구매’ 탭 내용을 여기서 정합니다.
+     저장은 판데이터의 gonggu_config_v1 한 줄에 하고, 손님 화면은 그 한 줄만 읽어 갑니다. */
+  var gg = {cfg: ggClean({}), draft: [], open: false, saving: false, loaded: false};
+
+  function ggNum(v){ var n = Number(String(v == null ? "" : v).replace(/[^0-9]/g, "")); return isNaN(n) ? 0 : n; }
+  function ggKst(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2) +
+      " " + ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2);
+  }
+  /* 저장된 값을 빠짐없는 모양으로 다듬기 */
+  function ggClean(o){
+    o = (o && typeof o === "object") ? o : {};
+    var out = {
+      v: 1,
+      active: !!o.active,
+      date: String(o.date == null ? "" : o.date).trim(),
+      title: String(o.title == null ? "공동구매" : o.title).trim() || "공동구매",
+      notice: String(o.notice == null ? "" : o.notice).trim(),
+      methods: [],
+      items: [],
+      sold: (o.sold && typeof o.sold === "object") ? o.sold : {},
+      updated: String(o.updated == null ? "" : o.updated)
+    };
+    var ms = Object.prototype.toString.call(o.methods) === "[object Array]" ? o.methods : [];
+    ["delivery", "pickup"].forEach(function(m){ if (ms.indexOf(m) >= 0) out.methods.push(m); });
+    if (!out.methods.length) out.methods = ["delivery", "pickup"];
+    var list = Object.prototype.toString.call(o.items) === "[object Array]" ? o.items : [];
+    list.forEach(function(it){
+      it = it || {};
+      var nm = String(it.name == null ? "" : it.name).trim();
+      if (!nm) return;
+      out.items.push({name: nm, price: ggNum(it.price), limit: ggNum(it.limit), max: ggNum(it.max) || 1});
+    });
+    return out;
+  }
+  /* 판데이터에서 읽은 공구 설정을 그대로 반영 */
+  function ggAdopt(raw){
+    var o = raw;
+    if (typeof raw === "string"){
+      try { o = JSON.parse(raw); } catch (e){ o = null; }
+    }
+    if (!o || typeof o !== "object") return;
+    gg.cfg = ggClean(o);
+    gg.loaded = true;
+    var b = $("btnGonggu");
+    if (b) b.textContent = "🤝 공구 설정" + (gg.cfg.active ? " · 진행 중" : " · 꺼짐");
+  }
+  /* 지금까지 팔린 수량 (공구 주문만, 취소 빼고) */
+  function ggSoldMap(){
+    var out = {}, i, j, o, it, nm;
+    for (i = 0; i < state.orders.length; i++){
+      o = state.orders[i];
+      if (!o.gonggu) continue;
+      if (String(o.status) === "취소") continue;
+      for (j = 0; j < (o.items || []).length; j++){
+        it = o.items[j] || {};
+        nm = String(it.name || "").replace(/^\s+|\s+$/g, "");
+        if (!nm) continue;
+        out[nm] = (out[nm] || 0) + (Number(it.qty) || 0);
+      }
+    }
+    return out;
+  }
+  function ggSoldText(){
+    var sold = ggSoldMap(), rows = [], i, it, s, left;
+    for (i = 0; i < gg.draft.length; i++){
+      it = gg.draft[i];
+      if (!String(it.name || "").trim()) continue;
+      s = sold[String(it.name).trim()] || 0;
+      left = Math.max(0, ggNum(it.limit) - s);
+      rows.push('<div style="text-align:left;font-size:15px;font-weight:800;color:#374151;padding:3px 0">'
+        + esc(String(it.name).trim()) + ' — 팔린 ' + s + '판 · 남은 ' + left + '판'
+        + (ggNum(it.limit) ? ' <span style="color:#8a93a3;font-weight:700">/ 한정 ' + ggNum(it.limit) + '판</span>' : '')
+        + '</div>');
+    }
+    return rows.length ? rows.join("") : "공구 품목을 넣으면 지금까지 팔린 수량이 여기에 보여요.";
+  }
+  function ggRenderItems(){
+    var html = "", i, it;
+    for (i = 0; i < gg.draft.length; i++){
+      it = gg.draft[i];
+      html += '<div class="ggi" data-i="' + i + '">'
+        + '<div class="ggi-top"><span class="ggi-n">🥚 공구 품목 ' + (i + 1) + '</span>'
+        + '<button class="ggi-x" type="button" data-i="' + i + '" aria-label="품목 빼기">✕</button></div>'
+        + '<input class="os-in ggi-in" type="text" data-f="name" data-i="' + i + '"'
+        + ' placeholder="예: 1번 방사유정란 30구" value="' + esc(it.name) + '" autocomplete="off">'
+        + '<div class="ggi-2">'
+        + '  <div class="ggi-f"><input class="os-in ggi-in" type="tel" inputmode="numeric" data-f="price" data-i="' + i + '"'
+        + '   placeholder="공구가" value="' + esc(it.price) + '"><span>원</span></div>'
+        + '  <div class="ggi-f"><input class="os-in ggi-in" type="tel" inputmode="numeric" data-f="limit" data-i="' + i + '"'
+        + '   placeholder="한정 수량" value="' + esc(it.limit) + '"><span>판</span></div>'
+        + '</div>'
+        + '<div class="ggi-2" style="grid-template-columns:1fr">'
+        + '  <div class="ggi-f"><input class="os-in ggi-in" type="tel" inputmode="numeric" data-f="max" data-i="' + i + '"'
+        + '   placeholder="1인 최대 몇 판" value="' + esc(it.max) + '"><span>판 / 1인</span></div>'
+        + '</div>'
+        + '</div>';
+    }
+    $("ggItems").innerHTML = html;
+    $("ggSold").innerHTML = ggSoldText();
+  }
+  function ggRenderToggles(){
+    var a = $("ggActive").querySelectorAll("button"), i;
+    for (i = 0; i < a.length; i++) a[i].classList.toggle("on", (a[i].getAttribute("data-v") === "1") === !!gg.cfg.active);
+    var b = $("ggMethods").querySelectorAll("button");
+    for (i = 0; i < b.length; i++) b[i].classList.toggle("on", gg.cfg.methods.indexOf(b[i].getAttribute("data-v")) >= 0);
+  }
+  function ggOpen(){
+    if (!gg.loaded){ toast("공구 설정을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요"); return; }
+    gg.draft = gg.cfg.items.map(function(it){ return {name: it.name, price: it.price, limit: it.limit, max: it.max}; });
+    $("ggDate").value = gg.cfg.date;
+    $("ggTitle").value = gg.cfg.title;
+    $("ggNotice").value = gg.cfg.notice;
+    ggRenderToggles();
+    ggRenderItems();
+    gg.open = true;
+    $("ggDim").classList.add("on");
+    $("ggSheet").scrollTop = 0;
+    $("btnGonggu").scrollIntoView({block: "center"});
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();          /* 뒤로가기 1번으로 이 창만 닫힘 */
+  }
+  function ggClose(){
+    gg.open = false;
+    $("ggDim").classList.remove("on");
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function ggCloseUI(){
+    var was = gg.open;
+    ggClose();
+    if (was) navUnwind();
+  }
+  /* 화면에 적은 값을 설정으로 모으기 */
+  function ggCollect(){
+    var items = [], i, it, nm;
+    for (i = 0; i < gg.draft.length; i++){
+      it = gg.draft[i];
+      nm = String(it.name || "").trim();
+      if (!nm) continue;
+      items.push({name: nm, price: ggNum(it.price), limit: ggNum(it.limit), max: ggNum(it.max) || 1});
+    }
+    return {
+      v: 1,
+      active: !!gg.cfg.active,
+      date: $("ggDate").value.trim(),
+      title: $("ggTitle").value.trim() || "공동구매",
+      notice: $("ggNotice").value.trim(),
+      methods: gg.cfg.methods.slice(),
+      items: items,
+      sold: ggSoldMap(),
+      updated: ggKst()
+    };
+  }
+  function ggSave(){
+    if (gg.saving) return;
+    var cfg = ggCollect();
+    if (cfg.active && !cfg.items.length){
+      toast("공구 품목을 1개 이상 넣어 주세요");
+      return;
+    }
+    if (cfg.active && !cfg.items.some(function(it){ return it.price > 0; })){
+      toast("공구가를 적어 주세요");
+      return;
+    }
+    if (cfg.active && !cfg.date){
+      toast("공구 날짜를 적어 주세요 (예: 12/18(목))");
+      return;
+    }
+    gg.saving = true;
+    $("ggGo").disabled = true;
+    $("ggGo").textContent = "💾 저장 중…";
+    var set = {};
+    set[GG_KEY] = JSON.stringify(cfg);
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      gg.saving = false;
+      $("ggGo").disabled = false;
+      $("ggGo").textContent = "💾 공구 설정 저장";
+      if (j && j.ok){
+        ggAdopt(cfg);
+        ggCloseUI();
+        toast(cfg.active ? "🤝 공구 설정을 저장했어요 · 손님 화면에 보여요" : "💾 공구 설정을 저장했어요 (손님 화면에는 안 보여요)");
+      } else {
+        toast("저장하지 못했어요. 다시 눌러 주세요");
+      }
+    }).catch(function(){
+      gg.saving = false;
+      $("ggGo").disabled = false;
+      $("ggGo").textContent = "💾 공구 설정 저장";
+      toast("저장하지 못했어요. 인터넷을 확인해 주세요");
+    });
   }
 
   /* ── 불러오기 ───────────────────────────────────── */
@@ -2128,6 +2427,53 @@
   });
   $("ordGo").addEventListener("click", function(){ submitPartnerOrder(this); });
 
+  /* ── 🤝 공구 설정 창 ─────────────────────── */
+  $("btnGonggu").addEventListener("click", ggOpen);
+  $("ggX").addEventListener("click", ggCloseUI);
+  $("ggDim").addEventListener("click", function(e){ if (e.target === $("ggDim")) ggCloseUI(); });
+  $("ggActive").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-v]") : null;
+    if (!b) return;
+    gg.cfg.active = (b.getAttribute("data-v") === "1");
+    ggRenderToggles();
+  });
+  $("ggMethods").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-v]") : null;
+    if (!b) return;
+    var v = b.getAttribute("data-v"), at = gg.cfg.methods.indexOf(v);
+    if (at >= 0){
+      if (gg.cfg.methods.length === 1){ toast("받는 방식은 1개 이상이어야 해요"); return; }
+      gg.cfg.methods.splice(at, 1);
+    } else {
+      gg.cfg.methods.push(v);
+    }
+    ggRenderToggles();
+  });
+  $("ggItems").addEventListener("input", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var f = el.getAttribute("data-f"), i = Number(el.getAttribute("data-i"));
+    if (!f || isNaN(i) || !gg.draft[i]) return;
+    gg.draft[i][f] = el.value;
+    if (f === "limit" || f === "name") $("ggSold").innerHTML = ggSoldText();
+  });
+  $("ggItems").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest(".ggi-x") : null;
+    if (!b) return;
+    var i = Number(b.getAttribute("data-i"));
+    if (isNaN(i)) return;
+    gg.draft.splice(i, 1);
+    ggRenderItems();
+  });
+  $("ggAddItem").addEventListener("click", function(){
+    gg.draft.push({name: "", price: "", limit: "", max: 3});
+    ggRenderItems();
+    var box = $("ggItems").querySelectorAll(".ggi");
+    var last = box.length ? box[box.length - 1].querySelector('input[data-f="name"]') : null;
+    if (last){ try { last.focus(); } catch (e){} }
+  });
+  $("ggGo").addEventListener("click", ggSave);
+
   /* ── 휴대폰 뒤로가기 ───────────────────────────────
      탭·필터를 눌러도 뒤로가기 기록을 쌓지 않습니다. 뒤로가기를 누르면 바로 주문판을 나갑니다.
      히스토리 기록은 삭제 확인 창 하나뿐이라, 창이 떠 있으면 그 창만 닫히고 그다음 번에 나갑니다. */
@@ -2153,6 +2499,7 @@
     if (navSkip > 0){ navSkip -= 1; return; }   /* ✕ 로 이미 닫은 창 */
     if (os.open){ closeOrderSheet(); return; }  /* 뒤로가기로 주문 넣기 창만 닫기 */
     if (state.modal){ closeModal(); return; }   /* 뒤로가기로 삭제창만 닫기 */
+    if (gg.open){ ggClose(); return; }          /* 뒤로가기로 공구 설정 창만 닫기 */
     var st = e.state;
     if (!st || st.board !== 1) return;          /* 주문판 밖으로 나가는 뒤로가기 */
   });
