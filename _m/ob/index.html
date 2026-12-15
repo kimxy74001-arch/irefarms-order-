@@ -91,6 +91,7 @@
   .items{margin-top:9px;font-size:17px;font-weight:600;color:#2b313c;line-height:1.45}
   .total{margin-top:7px;font-size:24px;font-weight:900;letter-spacing:-.6px}
   .total small{font-size:16px;font-weight:800;color:#6b7280;margin-right:5px;letter-spacing:0}
+  .pnote{margin-top:3px;font-size:14px;font-weight:700;color:#6b7280;line-height:1.4;word-break:keep-all}
   .line{margin-top:8px;font-size:16px;color:#374151;display:flex;gap:6px;align-items:flex-start;line-height:1.4}
   .line .k{flex:0 0 auto;font-weight:700}
   .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:600}
@@ -386,8 +387,10 @@
     var name = cust.replace(PHONE_RE, " ").replace(/\(\s*\)/g, "").replace(/\s*\(\s*$/, "")
       .replace(/\s{2,}/g, " ").replace(/^\s+|\s+$/g, "");
     var payText = String(o.pay || "");
-    var am = payText.match(/([\d,]{3,})\s*원/);
-    var total = am ? Number(am[1].replace(/,/g, "")) : 0;
+    var am = payText.match(/^\s*([\d,]{3,}\s*원)\s*(.*)$/);
+    var payAmt = am ? am[1] : "";
+    var payNote = am ? am[2] : payText;
+    var total = payAmt ? Number(payAmt.replace(/[^0-9]/g, "")) || 0 : 0;
     var parts = addr.split(/\s*\/\s*/);
     var req = [];
     for (var i = 1; i < parts.length; i++){
@@ -415,6 +418,8 @@
       door: "",
       total: total,
       payText: payText,
+      payAmt: payAmt,
+      payNote: payNote,
       channel: String(o.channel || ""),
       items: o.item ? [{name: String(o.item), qty: 0}] : [],
       req: req,
@@ -603,9 +608,12 @@
       + (o.phone ? '<a class="tel" href="tel:' + esc(digits(o.phone)) + '">📞 ' + esc(o.phone) + '</a>' : '')
       + '</div>'
       + '<div class="items">' + (lines || "품목 없음") + '</div>'
-      + (o.payText
-          ? '<div class="total"><small>금액</small>' + esc(o.payText) + '</div>'
-          : '<div class="total"><small>합계</small>' + won(o.total) + '원</div>');
+      + (o.payAmt
+          ? '<div class="total"><small>금액</small>' + esc(o.payAmt) + '</div>'
+            + (o.payNote ? '<div class="pnote">' + esc(o.payNote) + '</div>' : '')
+          : (o.payText
+              ? '<div class="pnote" style="margin-top:8px">' + esc(o.payText) + '</div>'
+              : '<div class="total"><small>합계</small>' + won(o.total) + '원</div>'));
 
     if (o.channel){
       html += '<div class="line"><span class="k">🧾 주문</span><span class="v">' + esc(o.channel) + '</span></div>';
@@ -614,7 +622,7 @@
       var nav = mapAddr(o.address);
       html += '<div class="line"><span class="k">📍 주소</span><span class="v">' + esc(o.address) + '</span>'
         + '<button class="copy" type="button" data-copy="' + esc(o.address) + '">📋 복사</button></div>';
-      if (nav){
+      if (nav && /\d/.test(nav)){
         html += '<div class="maps">'
           + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
           + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
@@ -628,7 +636,7 @@
       html += '<div class="line"><span class="k">🗓 받는 때</span><span class="v">' + esc(o.pickup) + '</span></div>';
     }
     if (o.req.length){
-      html += '<div class="line"><span class="k">📝 요청</span><span class="v">' + esc(o.req.join(" / ")) + '</span></div>';
+      html += '<div class="line"><span class="k">' + (o.src === "board" ? "📝 메모" : "📝 요청") + '</span><span class="v">' + esc(o.req.join(" / ")) + '</span></div>';
     }
     if (o.dep){
       html += '<div class="line"><span class="k">💰 입금자명</span><span class="v">' + esc(o.dep) + '</span></div>';
