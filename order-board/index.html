@@ -442,6 +442,25 @@
   .pr-del2 .no{background:#eef1f6;color:#374151}
   .pr-del2 .yes{background:#d92d20;color:#fff}
 
+  /* 폴더 탭 (📦 택배 · 🚚 직배달 · 🏬 픽업 — 세 칸 한 줄, 손가락으로 누르기 넉넉한 58px) */
+  #prTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+  .pr-tab{position:relative;height:58px;min-height:54px;border:2px solid #dfe3ea;border-radius:14px;
+    background:#fff;color:#5b6472;font-family:inherit;padding:0 2px;white-space:nowrap;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    font-size:15px;font-weight:900;letter-spacing:-1px;line-height:1.15}
+  .pr-tab .pn{font-size:12.5px;font-weight:900;color:#8a93a3;letter-spacing:-.3px}
+  .pr-tab.on{color:#fff;border-color:transparent}
+  .pr-tab.on .pn{color:rgba(255,255,255,.92)}
+  .pr-tab.on[data-pt="parcel"]{background:#2563eb}
+  .pr-tab.on[data-pt="delivery"]{background:#ea7317}
+  .pr-tab.on[data-pt="pickup"]{background:#0f9d58}
+  #prFold{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px}
+  #prFold[hidden]{display:none}
+  #prFold .fchip{display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:9px;
+    background:#eef1f6;color:#4b5563;font-size:13px;font-weight:900;letter-spacing:-.4px}
+  #prFold .fchip.sale{background:#dcf5e5;color:#15803d}
+  #prFold .fchip.off2{background:#edeef2;color:#6b7280}
+
   /* 수정 · 추가 폼 */
   #prForm{background:#fff;border:2px solid #0f766e;border-radius:16px;padding:13px;margin:0 0 12px}
   #prForm[hidden]{display:none}
@@ -632,7 +651,13 @@
 
       <div id="prMain" hidden>
         <div class="os-hint">여기서 고친 <b>상품 이름·단가·받는 방식</b>은 <b>손님 주문서</b>와 <b>이레팜스 홈페이지</b>에 바로 반영돼요.</div>
-        <button id="prAdd" type="button">➕ 새 상품 추가</button>
+        <div id="prTabs" role="tablist" aria-label="받는 방식 폴더">
+          <button class="pr-tab on" type="button" role="tab" aria-selected="true" data-pt="parcel">📦 택배<span class="pn">0개</span></button>
+          <button class="pr-tab" type="button" role="tab" aria-selected="false" data-pt="delivery">🚚 직배달<span class="pn">0개</span></button>
+          <button class="pr-tab" type="button" role="tab" aria-selected="false" data-pt="pickup">🏬 픽업<span class="pn">0개</span></button>
+        </div>
+        <div id="prFold" hidden></div>
+        <button id="prAdd" type="button">➕ 택배 상품 추가</button>
 
         <div id="prForm" hidden>
           <div class="pr-ft" id="prFTitle">➕ 새 상품</div>
@@ -651,6 +676,7 @@
           <div class="os-lbl">📝 설명 (수량 할인 등)</div>
           <input id="prDesc" class="os-in" type="text" placeholder="예: 2판부터 14,000원" autocomplete="off">
           <div class="os-lbl">🚚 받는 방식 (1개 이상)</div>
+          <div class="os-hint" id="prMHint" hidden></div>
           <div class="pr-m3" id="prM3">
             <button type="button" data-m="parcel">📦 택배</button>
             <button type="button" data-m="delivery">🚚 직배달</button>
@@ -1985,12 +2011,15 @@
   var PR_HUB = "irefarms_hub_pass_v1";            /* 허브에서 넘어올 때 건네주는 입장 코드 */
   var PR_MODES = ["parcel", "delivery", "pickup"];
   var PR_MODE = {
-    parcel: {label: "📦 택배", cls: "parcel"},
-    delivery: {label: "🚚 직배달", cls: "delivery"},
-    pickup: {label: "🏬 픽업", cls: "pickup"}
+    parcel: {label: "📦 택배", nm: "택배", cls: "parcel"},
+    delivery: {label: "🚚 직배달", nm: "직배달", cls: "delivery"},
+    pickup: {label: "🏬 픽업", nm: "픽업", cls: "pickup"}
   };
+  /* prodTab: 지금 보고 있는 폴더(📦 택배 · 🚚 직배달 · 🏬 픽업).
+     저장·품절·삭제를 해도 이 값을 그대로 두어 보던 폴더에 머뭉니다. */
   var pr = {open: false, name: "", key: "", products: null, loading: false,
-            editing: null, adding: false, delId: "", gateName: "", busy: false, tried: false};
+            editing: null, adding: false, delId: "", gateName: "", busy: false, tried: false,
+            prodTab: "parcel"};
   var prF = {no: 0, modes: []};
 
   function prNum(v){ var n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; }
@@ -2012,6 +2041,16 @@
     var list = pr.products || [], i;
     for (i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return list[i];
     return null;
+  }
+  /* 이 상품이 그 폴더에 들어가는지 — 체크된 받는 방식에 따라 여러 폴더에 같이 보입니다.
+     받는 방식을 하나도 정하지 않은 상품은 어느 폴더에서도 찾을 수 있게 세 폴더 모두에 넣습니다. */
+  function prInFolder(p, tab){
+    var ms = prModes(p);
+    if (!ms.length) return true;
+    return ms.indexOf(tab) >= 0;
+  }
+  function prTabNow(){
+    return PR_MODES.indexOf(pr.prodTab) >= 0 ? pr.prodTab : "parcel";
   }
   /* 홈페이지 관리자와 같은 JSON — {action, name, key, channel, ...} */
   function prCall(action, arg){
@@ -2203,15 +2242,64 @@
   }
   function prRender(){
     var list = pr.products || [], html = "", i, on = 0, off = 0;
+    var tab = prTabNow(), cnt = {}, sale = {}, hide = {};
+    PR_MODES.forEach(function(m){ cnt[m] = 0; sale[m] = 0; hide[m] = 0; });
+
+    /* 전체 상품 수(창 버튼 아래 작은 글씨) + 폴더별 개수 */
     for (i = 0; i < list.length; i++){
       if (prVisible(list[i])) on += 1; else off += 1;
+      PR_MODES.forEach(function(m){
+        if (!prInFolder(list[i], m)) return;
+        cnt[m] += 1;
+        if (prVisible(list[i])) sale[m] += 1; else hide[m] += 1;
+      });
+    }
+
+    /* 탭에 폴더별 개수 표시 */
+    var tbs = $("prTabs").querySelectorAll("button[data-pt]");
+    for (i = 0; i < tbs.length; i++){
+      var tm = tbs[i].getAttribute("data-pt"), onTab = (tm === tab);
+      tbs[i].className = "pr-tab" + (onTab ? " on" : "");
+      tbs[i].setAttribute("aria-selected", onTab ? "true" : "false");
+      var pn = tbs[i].querySelector(".pn");
+      if (pn) pn.textContent = (cnt[tm] || 0) + "개";
+    }
+
+    /* 지금 폴더의 판매중·숨김 */
+    var fold = $("prFold");
+    if (fold){
+      fold.hidden = false;
+      fold.innerHTML = '<span class="fchip sale">판매중 ' + sale[tab] + '</span>'
+        + '<span class="fchip off2">숨김 ' + hide[tab] + '</span>'
+        + '<span class="fchip">' + PR_MODE[tab].label + ' 상품 ' + cnt[tab] + '개</span>';
+    }
+
+    /* 추가 버튼도 지금 폴더 이름으로 */
+    var add = $("prAdd");
+    if (add) add.textContent = "➕ " + PR_MODE[tab].nm + " 상품 추가";
+
+    /* 지금 폴더에 들어가는 상품만 카드로 */
+    for (i = 0; i < list.length; i++){
+      if (!prInFolder(list[i], tab)) continue;
       html += prCard(list[i]);
     }
-    $("prList").innerHTML = html || '<div class="os-hint box">아직 등록된 상품이 없어요. ‘➕ 새 상품 추가’로 만들어 주세요.</div>';
+    $("prList").innerHTML = html || ('<div class="os-hint box">' + PR_MODE[tab].label +
+      ' 폴더에 아직 상품이 없어요.<br>‘➕ ' + PR_MODE[tab].nm + ' 상품 추가’로 만들어 주세요.</div>');
+
     var sub = $("prSub");
     if (sub) sub.textContent = list.length
       ? ("판매중 " + on + (off ? " · 숨김 " + off : ""))
       : "손님 화면에 바로 반영";
+  }
+
+  /* ── 폴더 탭 바꾸기 (보던 폴더 기억 · 폼에 쓰던 글자는 그대로 둡니다) ── */
+  function prSetTab(m){
+    if (PR_MODES.indexOf(m) < 0) return;
+    pr.prodTab = m;
+    pr.delId = "";
+    prRender();
+    var tb = $("prTabs");
+    if (tb){ try { tb.scrollIntoView({block: "start"}); } catch (e){} }
   }
 
   /* ── 품절 · 판매 재개 ── */
@@ -2282,6 +2370,8 @@
     pr.adding = false;
     var f = $("prForm");
     if (f) f.hidden = true;
+    var mh = $("prMHint");
+    if (mh){ mh.hidden = true; mh.innerHTML = ""; }
   }
   function prEdit(p){
     pr.editing = p;
@@ -2290,6 +2380,8 @@
     prF.no = prNum(p.no);
     prF.modes = prModes(p);
     if (!prF.modes.length) prF.modes = PR_MODES.slice();
+    var mh = $("prMHint");
+    if (mh){ mh.hidden = true; mh.innerHTML = ""; }
     $("prFTitle").textContent = "✏️ " + (String(p.name || "") + " " + String(p.spec || "")).replace(/\s+/g, " ").trim() + " 고치기";
     $("prName").value = String(p.name || "");
     $("prSpec").value = String(p.spec || "");
@@ -2302,13 +2394,18 @@
     pr.editing = null;
     pr.adding = true;
     pr.delId = "";
+    var tab = prTabNow();
     prF.no = 0;
-    prF.modes = PR_MODES.slice();
-    $("prFTitle").textContent = "➕ 새 상품";
+    /* 지금 보고 있던 폴더가 받는 방식에 기본으로 체크된 상태로 열립니다. */
+    prF.modes = [tab];
+    $("prFTitle").textContent = "➕ " + PR_MODE[tab].label + " 상품";
     $("prName").value = "";
     $("prSpec").value = "";
     $("prPrice").value = "";
     $("prDesc").value = "";
+    var mh = $("prMHint");
+    if (mh){ mh.hidden = false; mh.innerHTML = '지금 보던 <b>' + PR_MODE[tab].label +
+      '</b> 폴더가 기본으로 체크돼 있어요. 다른 방식으로도 팔면 같이 눌러 주세요.'; }
     prFormPaint();
     prRender();
     prFormOpen();
@@ -3322,6 +3419,11 @@
     if (e.key === "Enter"){ e.preventDefault(); prSubmit(); }
   });
   $("prAdd").addEventListener("click", prAddNew);
+  $("prTabs").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button[data-pt]") : null;
+    if (!b) return;
+    prSetTab(b.getAttribute("data-pt"));
+  });
   $("prNo3").addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("button[data-no]") : null;
     if (!b) return;
