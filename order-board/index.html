@@ -244,8 +244,12 @@
   .os-qty button{height:66px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;color:#16181d;
     font-size:32px;font-weight:900;font-family:inherit;line-height:1;padding:0}
   .os-qty button:active{background:#f3f4f6}
-  #ordQ{height:66px;border:2px solid #ea7317;border-radius:14px;background:#fff4e9;color:#b45309;
-    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;letter-spacing:-1px}
+  .os-qwrap{position:relative;height:66px}
+  #ordQ{display:block;width:100%;height:66px;border:2px solid #ea7317;border-radius:14px;background:#fff4e9;
+    color:#b45309;text-align:center;font-size:28px;font-weight:900;letter-spacing:-1px;font-family:inherit;
+    outline:none;padding:0 30px 0 6px}
+  .os-qwrap span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:18px;
+    font-weight:800;color:#b45309;pointer-events:none}
   .os-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
   .os-quick button{height:54px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#374151;
     font-size:17px;font-weight:800;font-family:inherit}
@@ -354,7 +358,7 @@
       <div class="os-lbl">🔢 수량 (판)</div>
       <div class="os-qty">
         <button id="ordMinus" type="button" aria-label="한 판 줄이기">−</button>
-        <div id="ordQ">1판</div>
+        <div class="os-qwrap"><input id="ordQ" type="text" inputmode="numeric" value="1" aria-label="수량 (판)"><span>판</span></div>
         <button id="ordPlus" type="button" aria-label="한 판 늘리기">+</button>
       </div>
       <div class="os-quick">
@@ -362,6 +366,7 @@
         <button type="button" data-add="10">+10판</button>
         <button type="button" data-add="20">+20판</button>
       </div>
+      <div class="os-hint">수량 숫자를 눌러 직접 고쳐도 돼요.</div>
 
       <div class="os-lbl">💰 금액 (안 넣어도 돼요)</div>
       <input id="ordAmt" class="os-in" type="tel" inputmode="numeric" placeholder="예: 55000">
@@ -1789,7 +1794,7 @@
     if (n < 1) n = 1;
     if (n > 999) n = 999;
     os.qty = n;
-    $("ordQ").textContent = n + "판";
+    $("ordQ").value = String(n);
   }
   function loadPartnersNow(){
     if (partnerBusy) return;
@@ -1926,6 +1931,11 @@
   });
   $("ordMinus").addEventListener("click", function(){ setQty(os.qty - 1); });
   $("ordPlus").addEventListener("click", function(){ setQty(os.qty + 1); });
+  $("ordQ").addEventListener("input", function(){
+    var n = Math.floor(Number(digits(this.value)) || 0);   /* 직접 친 숫자 */
+    if (n >= 1) os.qty = Math.min(999, n);
+  });
+  $("ordQ").addEventListener("blur", function(){ setQty(os.qty); });
   var quickAdd = document.querySelectorAll(".os-quick [data-add]"), qi;
   for (qi = 0; qi < quickAdd.length; qi++){
     quickAdd[qi].addEventListener("click", function(){
