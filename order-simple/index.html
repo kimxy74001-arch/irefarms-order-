@@ -859,7 +859,13 @@ function recalc(){
 
 document.addEventListener("click", function(e){
   var t = e.target.closest(".tab");
-  if (t){ setMethod(t.getAttribute("data-m")); return; }
+  if (t){
+    var nm = t.getAttribute("data-m"), was = method;
+    setMethod(nm);
+    /* 탭을 바꾸면 뒤로가기로 직전 탭(없으면 홈)까지 돌아올 수 있게 기록을 쌓습니다. */
+    if (nm !== was && METHOD_LABEL[nm]) navPush("tab");
+    return;
+  }
   var b = e.target.closest(".qbtn");
   if (b){
     var id = b.getAttribute("data-id");
@@ -907,6 +913,8 @@ function pickProduct(id){
     refresh();
   }
   toast("상품을 담았어요! 아래 정보를 입력해 주세요.");
+  /* 상품명을 눌러 내려간 화면도 뒤로가기 한 단계로 기록해 둡니다. */
+  if (NAV.step !== "product") navPush("product");
   scrollToShipCard();
 }
 var shipFlashTimer = null;
@@ -988,6 +996,13 @@ function pwUnlock(){
   });
 }
 var pwWatch = null;
+/* ✕·바깥 누름·주소 선택처럼 화면에서 직접 닫을 때는
+   열 때 쌓아 둔 뒤로가기 기록도 함께 정리해 다음 뒤로가기가 꼬이지 않게 합니다. */
+function pwDismiss(refocus){
+  var wasOpen = pwIsOpen();
+  pwClose(refocus);
+  if (wasOpen) navUnwind();
+}
 function pwClose(refocus){
   var layer = $("#pwLayer");
   layer.classList.remove("on");
@@ -1001,7 +1016,7 @@ function pwClose(refocus){
   }
 }
 function pwFail(msg){
-  pwClose();
+  pwDismiss();
   pwUnlock();
   $("#pwHost").innerHTML = "";
   $("#loadMsg").textContent = msg;
@@ -1030,14 +1045,14 @@ function pwOpen(){
         $("#addr1").value = data.roadAddress || data.jibunAddress || "";
         mark("#postcode", "#err-postcode", false);
         mark("#addr1", "#err-addr1", false);
-        pwClose();
+        pwDismiss();
         setTimeout(function(){
           var a2 = $("#addr2");
           a2.scrollIntoView({block: "center", behavior: "smooth"});
           try { a2.focus({preventScroll: true}); } catch (e) { a2.focus(); }
         }, 90);
       },
-      onclose: function(){ if (pwIsOpen()) pwClose(true); }
+      onclose: function(){ if (pwIsOpen()) pwDismiss(true); }
     }).embed(host);
     started = true;
     /* 카카오 embed가 컨테이너 크기를 500×500으로 고정하는 경우가 있어
@@ -1051,6 +1066,7 @@ function pwOpen(){
     pwFail("주소 검색창을 열지 못했어요. 우편번호와 주소를 직접 입력해 주세요.");
     return;
   }
+  navPushOverlay();   /* 뒤로가기로 이 창을 닫을 수 있게 기록 */
   /* 스크립트는 로드됐지만 검색창(iframe)이 뜨지 않으면 직접 입력으로 넘깁니다. */
   pwWatch = setTimeout(function(){
     pwWatch = null;
@@ -1061,8 +1077,8 @@ function pwOpen(){
   }, 6000);
 }
 $("#btnPost").addEventListener("click", pwOpen);
-$("#pwClose").addEventListener("click", function(){ pwClose(true); });
-$("#pwLayer").addEventListener("click", function(e){ if (e.target === this) pwClose(true); });
+$("#pwClose").addEventListener("click", function(){ pwDismiss(true); });
+$("#pwLayer").addEventListener("click", function(e){ if (e.target === this) pwDismiss(true); });
 ["#postcode", "#addr1"].forEach(function(s){
   var el = $(s);
   el.addEventListener("click", function(){ if (el.readOnly) pwOpen(); });
@@ -1074,7 +1090,7 @@ $("#pwLayer").addEventListener("click", function(e){ if (e.target === this) pwCl
   });
 });
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape" && pwIsOpen()) pwClose(true);
+  if (e.key === "Escape" && pwIsOpen()) pwDismiss(true);
 });
 window.addEventListener("load", function(){
   /* 주소 검색 스크립트가 아예 없으면 처음부터 직접 입력 */
@@ -1191,23 +1207,31 @@ var DOCS = {
 function openDoc(k){
   var d = DOCS[k];
   if (!d) return;
+  var wasOpen = $("#modal").classList.contains("on");
   $("#mTitle").textContent = d.t;
   $("#mBody").innerHTML = d.h;
   $("#mBody").scrollTop = 0;
   $("#modal").classList.add("on");
   $("#modal").setAttribute("aria-hidden", "false");
+  if (!wasOpen) navPushOverlay();   /* 뒤로가기로 약관 창을 닫을 수 있게 기록 */
 }
 function closeDoc(){
   $("#modal").classList.remove("on");
   $("#modal").setAttribute("aria-hidden", "true");
 }
+/* 화면에서 직접 닫을 때만 뒤로가기 기록을 함께 정리합니다. */
+function closeDocUI(){
+  var wasOpen = $("#modal").classList.contains("on");
+  closeDoc();
+  if (wasOpen) navUnwind();
+}
 document.querySelectorAll("[data-doc]").forEach(function(b){
   b.addEventListener("click", function(){ openDoc(b.getAttribute("data-doc")); });
 });
-$("#mClose").addEventListener("click", closeDoc);
-$("#mOk").addEventListener("click", closeDoc);
-$("#modal").addEventListener("click", function(e){ if (e.target === this) closeDoc(); });
-document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDoc(); });
+$("#mClose").addEventListener("click", closeDocUI);
+$("#mOk").addEventListener("click", closeDocUI);
+$("#modal").addEventListener("click", function(e){ if (e.target === this) closeDocUI(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDocUI(); });
 
 /* ── 동의 체크 스타일 ───────────────────────────────── */
 $("#agree").addEventListener("change", function(){
@@ -1486,7 +1510,63 @@ $("#again").addEventListener("click", function(){
   location.reload();
 });
 
+/* ── 휴대폰 뒤로가기 ───────────────────────────────────────────────
+   뒤로가기를 눌렀다고 주문서가 통째로 닫히지 않도록, 화면마다 기록을 쌓아 둔다.
+   우편번호·약관 창 → 상품 목록 → 받는 방법 탭 → 맨 위 홈 순서로 한 단계씩 돌아가고,
+   홈(맨 위 기본 화면)에서 한 번 더 눌렀을 때만 주문서를 나간다. */
+var NAV = {idx: 0, step: "home"};
+var navSkip = 0;        /* ✕ 로 이미 닫은 창 때문에 따라오는 popstate 한 번을 건너뛰는 표시 */
+var navUnwinding = false;
+function navInit(){
+  NAV.idx = 0;
+  NAV.step = "home";
+  try { history.replaceState({ire: 1, idx: 0, step: "home", method: method, ov: 0}, ""); } catch (e) {}
+}
+function navPush(step){
+  NAV.idx += 1;
+  NAV.step = step;
+  try { history.pushState({ire: 1, idx: NAV.idx, step: step, method: method, ov: 0}, ""); } catch (e) {}
+}
+/* 우편번호·약관 창은 지금 화면 위에 덮이는 창이라 단계는 그대로 두고 표시만 남긴다. */
+function navPushOverlay(){
+  NAV.idx += 1;
+  try { history.pushState({ire: 1, idx: NAV.idx, step: NAV.step, method: method, ov: 1}, ""); } catch (e) {}
+}
+/* 화면에서 직접 닫은 창의 기록을 지운다(뒤로가기 한 번을 되돌려 놓음). */
+function navUnwind(){
+  if (navUnwinding) return;
+  var st = history.state;
+  if (!st || st.ire !== 1 || !st.ov) return;
+  navUnwinding = true;
+  navSkip += 1;
+  try { history.back(); }
+  catch (e) { navSkip -= 1; navUnwinding = false; return; }
+  setTimeout(function(){ navUnwinding = false; }, 400);
+}
+function navScrollTop(){ window.scrollTo({top: 0, behavior: "smooth"}); }
+function navScrollProducts(){
+  var card = document.getElementById("productCard");
+  var y = card ? (card.getBoundingClientRect().top + (window.pageYOffset || 0) - 56) : 0;
+  window.scrollTo({top: y > 0 ? y : 0, behavior: "smooth"});
+}
+window.addEventListener("popstate", function(e){
+  var st = e.state;
+  if (!st || st.ire !== 1) return;      /* 주문서 밖으로 나가는 뒤로가기 */
+  var was = NAV.step;
+  NAV.idx = st.idx;
+  NAV.step = st.step;
+  if (navSkip > 0){ navSkip -= 1; return; }   /* ✕ 로 이미 닫은 창 */
+  if (pwIsOpen()) pwClose();                 /* 뒤로가기로 창만 닫기 */
+  if ($("#modal").classList.contains("on")) closeDoc();
+  if (st.method && st.method !== method) setMethod(st.method, true);
+  if (st.ov) return;
+  if (st.step !== was){
+    if (st.step === "product") navScrollProducts(); else navScrollTop();
+  }
+});
+
 /* ── 시작 ──────────────────────────────────────────── */
+navInit();
 renderTabs();
 renderGroups();
 setMethod("parcel", true);

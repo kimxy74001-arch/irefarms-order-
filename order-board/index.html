@@ -618,7 +618,10 @@
     if (bellT){ clearTimeout(bellT); bellT = null; }
   }
   function goToOrder(o){
+    var wasM = state.method, wasF = state.filter;
     setTab(o.method, o.open ? "open" : "done");
+    /* 알림을 눌러 넘어간 탭도 뒤로가기 한 단계로 기록해 둡니다. */
+    if (o.method !== wasM || state.filter !== wasF) navPush("tab");
     var cards = document.querySelectorAll("#list .card"), k;
     for (k = 0; k < cards.length; k++){
       if (cards[k].getAttribute("data-no") === o.uid){
@@ -1200,24 +1203,31 @@
   }
 
   /* ── 삭제 확인 팝업 ─────────────────────────────── */
+  function closeModal(){
+    state.modal = null;
+    $("dim").className = "";
+  }
+  /* 화면에서 직접 닫을 때만 뒤로가기 기록을 함께 정리합니다. */
+  function closeModalUI(){
+    var wasOpen = !!state.modal;
+    closeModal();
+    if (wasOpen) navUnwind();
+  }
   function askDelete(uid, btn){
     state.modal = {uid: uid, btn: btn};
     var o = findOrder(uid);
     $("mSub").textContent = (o ? (o.no || o.id || "") + "\n" : "") + "지우면 되돌릴 수 없어요.";
     $("dim").className = "on";
+    navPushOverlay();   /* 뒤로가기로 이 창을 닫을 수 있게 기록 */
   }
-  $("mCancel").addEventListener("click", function(){
-    state.modal = null;
-    $("dim").className = "";
-  });
+  $("mCancel").addEventListener("click", function(){ closeModalUI(); });
   $("mDel").addEventListener("click", function(){
     var m = state.modal;
-    state.modal = null;
-    $("dim").className = "";
+    closeModalUI();
     if (m) delOrder(m.uid, m.btn);
   });
   $("dim").addEventListener("click", function(e){
-    if (e.target === $("dim")){ state.modal = null; $("dim").className = ""; }
+    if (e.target === $("dim")) closeModalUI();
   });
 
   /* ── 복사 ───────────────────────────────────────── */
@@ -1410,6 +1420,51 @@
     });
   });
 
+  /* ── 휴대폰 뒤로가기 ───────────────────────────────
+     뒤로가기를 눌렀다고 주문판이 통째로 닫히지 않도록 탭·필터·삭제창마다 기록을 쌓습니다.
+     삭제창 → 직전 탭(없으면 📦 택배 기본 화면) → 맨 위 홈 순서로 돌아가고,
+     홈에서 한 번 더 눌렀을 때만 주문판을 나갑니다. */
+  var NAV = {idx: 0, step: "home"};
+  var navSkip = 0, navUnwinding = false;
+  function navInit(){
+    NAV.idx = 0;
+    NAV.step = "home";
+    try { history.replaceState({board: 1, idx: 0, step: "home", method: state.method, filter: state.filter, ov: 0}, ""); } catch (e){}
+  }
+  function navPush(step){
+    NAV.idx += 1;
+    NAV.step = step;
+    try { history.pushState({board: 1, idx: NAV.idx, step: step, method: state.method, filter: state.filter, ov: 0}, ""); } catch (e){}
+  }
+  function navPushOverlay(){
+    NAV.idx += 1;
+    try { history.pushState({board: 1, idx: NAV.idx, step: NAV.step, method: state.method, filter: state.filter, ov: 1}, ""); } catch (e){}
+  }
+  function navUnwind(){
+    if (navUnwinding) return;
+    var st = history.state;
+    if (!st || st.board !== 1 || !st.ov) return;
+    navUnwinding = true;
+    navSkip += 1;
+    try { history.back(); }
+    catch (e){ navSkip -= 1; navUnwinding = false; return; }
+    setTimeout(function(){ navUnwinding = false; }, 400);
+  }
+  window.addEventListener("popstate", function(e){
+    var st = e.state;
+    if (!st || st.board !== 1) return;      /* 주문판 밖으로 나가는 뒤로가기 */
+    var was = NAV.step;
+    NAV.idx = st.idx;
+    NAV.step = st.step;
+    if (navSkip > 0){ navSkip -= 1; return; }   /* ✕ 로 이미 닫은 창 */
+    if (state.modal) closeModal();              /* 뒤로가기로 삭제창만 닫기 */
+    if (st.method && (st.method !== state.method || st.filter !== state.filter)){
+      setTab(st.method, st.filter);
+    }
+    if (st.ov) return;
+    if (st.step !== was) window.scrollTo({top: 0, behavior: "smooth"});
+  });
+
   /* ── 누름 처리 ──────────────────────────────────── */
   document.addEventListener("click", function(e){
     var t = e.target;
@@ -1432,14 +1487,18 @@
   var tabs = document.querySelectorAll(".tab");
   for (var i = 0; i < tabs.length; i++){
     tabs[i].addEventListener("click", function(){
-      setTab(this.getAttribute("data-m"));
+      var m = this.getAttribute("data-m"), was = state.method;
+      setTab(m);
+      if (m !== was) navPush("tab");
     });
   }
   var filts = document.querySelectorAll(".filt");
   for (var j = 0; j < filts.length; j++){
     filts[j].addEventListener("click", function(){
-      state.filter = this.getAttribute("data-f");
+      var f = this.getAttribute("data-f"), was = state.filter;
+      state.filter = f;
       setTab(state.method, state.filter);
+      if (f !== was) navPush("tab");
     });
   }
 
@@ -1513,6 +1572,7 @@
   });
 
   loadPhotos();
+  navInit();
   load();
   timer = setInterval(function(){
     if (document.hidden || state.modal || state.busy) return;
