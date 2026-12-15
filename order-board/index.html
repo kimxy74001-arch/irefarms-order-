@@ -807,7 +807,9 @@
       return;
     }
     if (reg.loading){
-      el.textContent = "단골 명단 불러오는 중… " + won(n) + "명" + (t ? " / " + won(t) + "명" : "");
+      el.textContent = n
+        ? "저장해 둔 명단 먼저 보여드리는 중 · 새로 받는 중… " + won(n) + "명"
+        : "단골 명단 불러오는 중…" + (t ? " / " + won(t) + "명" : "");
       return;
     }
     if (!n && !extra){
