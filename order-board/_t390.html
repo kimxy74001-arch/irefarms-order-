@@ -68,8 +68,9 @@
     };
   }
 
-  fr.addEventListener("load", function(){
+  function boot(){
     var w = fr.contentWindow, d = fr.contentDocument;
+    if (!d || !d.getElementById("btnProducts")){ setTimeout(boot, 120); return; }
 
     if (mode === "none") { log("mode=none"); return; }
 
@@ -98,7 +99,10 @@
         run(w, d);
       })
       .catch(function(e){ log("shop load failed · " + e); run(w, d); });
-  });
+  }
+
+  if (fr.contentDocument && fr.contentDocument.readyState === "complete") boot();
+  else fr.addEventListener("load", boot);
 
   function run(w, d){
     install(w);
