@@ -647,7 +647,7 @@ function mapApiProduct(row){
   var modes = normModes((row.modes && row.modes.length) ? row.modes : row.ireModes);
   if (!modes.length) modes = MODE_ORDER.slice();
   var g = modes[0];
-  var specTxt = String(row.spec == null ? "" : row.spec).trim();
+  var specTxt = String(row.spec == null ? "" : row.spec).trim().replace(/(\s*[·\/]\s*)?매장\s*픽업\s*$/, "").trim();
   var nm = ((row.no ? row.no + "번 " : "") + String(row.name == null ? "" : row.name).trim() +
             (specTxt ? " " + specTxt : "")).replace(/\s+/g, " ").trim();
   var chips = specTxt ? specTxt.split(/\s*[·\/]\s*/).filter(Boolean) : [];
@@ -658,8 +658,8 @@ function mapApiProduct(row){
   var desc = subTxt;
   if (tier){
     badge = tier.from + "판부터 판당 " + wonNum(tier.price) + "원";
-    /* 수량 할인 설명만 있는 줄은 배지와 겹치지 않게 비웁니다. */
-    if (subTxt.replace(/\s/g, "") === (tier.from + "판부터판당" + wonNum(tier.price) + "원")) desc = "";
+    /* “2판부터 14,000원”처럼 수량 할인만 적힌 줄은 배지와 겹치지 않게 빼고 보여 줍니다. */
+    desc = subTxt.replace(/\d+판부터\s*(판당\s*)?[\d,]+\s*원/, "").replace(/^[\s·,\/]+|[\s·,\/]+$/g, "").trim();
   }
   return {
     id: String(row.id), g: g, modes: modes, nm: nm, price: price, tier: tier,
