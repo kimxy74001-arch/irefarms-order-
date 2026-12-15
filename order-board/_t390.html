@@ -140,6 +140,36 @@
         log("del confirm open");
         return;
       }
+      if (mode === "save"){
+        var b5 = cards[0] && cards[0].querySelector('button[data-pr="edit"]');
+        if (b5){
+          b5.click();
+          setTimeout(function(){
+            d.getElementById("prPrice").value = "27000";
+            d.getElementById("prFSave").click();
+            setTimeout(function(){
+              var el = d.querySelector("#prList .pr-card .pr-price");
+              log("after save: " + (el ? el.textContent : "?") +
+                  " / form: " + (d.getElementById("prForm").hidden ? "closed" : "open"));
+            }, 800);
+          }, 300);
+        }
+        return;
+      }
+      if (mode === "add"){
+        d.getElementById("prAdd").click();
+        setTimeout(function(){
+          d.getElementById("prName").value = "테스트 상품";
+          d.getElementById("prSpec").value = "10구";
+          d.getElementById("prPrice").value = "5000";
+          d.getElementById("prDesc").value = "2판부터 4,500원";
+          d.getElementById("prFSave").click();
+          setTimeout(function(){
+            log("cards after add: " + d.querySelectorAll("#prList .pr-card").length);
+          }, 800);
+        }, 300);
+        return;
+      }
       if (mode === "hide"){
         var b4 = cards[0] && cards[0].querySelector('button[data-pr="off"]');
         if (b4) b4.click();
