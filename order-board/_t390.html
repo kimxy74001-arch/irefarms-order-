@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>390×844 확인틀 (임시)</title>
+<style>
+  html,body{margin:0;background:#e9edf3}
+  #fr{width:390px;height:844px;border:0;display:block;margin:0 auto;background:#fff}
+  #out{display:none}
+</style>
+</head>
+<body>
+<iframe id="fr" src="index.html"></iframe>
+<pre id="out"></pre>
+<script>
+(function(){
+  "use strict";
+  /* 390×844 확인용 임시 틀 — 손님 주문서가 읽는 공개 상품 목록을 그대로 받아
+     관리자 로그인·상품 목록 응답으로 물려 줍니다(실제 상품·실제 금액 그대로 화면 확인).
+     확인이 끝나면 이 파일은 지웁니다. */
+  var PR_API = "https://script.google.com/macros/s/AKfycbzneoHRdqeA51ST1QOwuG0BnZ57znNGqEuCEXZjNuJr4WknUN5GQhdIKbW-x-FRBtAzdw/exec";
+  var qs = new URLSearchParams(location.search);
+  var mode = qs.get("mode") || "ready";
+  var fr = document.getElementById("fr");
+  var out = document.getElementById("out");
+  var PRODUCTS = [];
+  function log(s){ out.textContent += s + "\n"; }
+  function json(o){ return Promise.resolve({json:function(){ return Promise.resolve(o); }}); }
+
+  function mockProducts(){
+    return (window.__SHOP || []).map(function(p){
+      return {id:p.id, no:p.no, name:p.name, spec:p.spec, eggs:p.eggs, sub:p.sub,
+        price:p.price, listPrice:p.listPrice, jefee:p.jefee, courier:p.courier,
+        visible:p.visible, albosyongPrice:p.albosyongPrice, modes:p.modes,
+        ireModes:p.ireModes, alboModes:p.alboModes};
+    });
+  }
+
+  function install(w){
+    var orig = w.fetch.bind(w);
+    w.fetch = function(url, opt){
+      var u = String(url), b = {};
+      try { b = JSON.parse((opt && opt.body) || "{}"); } catch (e){}
+      if (u.indexOf("AKfycbzneoHR") < 0 && !b.action) return orig(url, opt);
+      if (b.action === "adminLogin") return json({ok:true, name:b.name});
+      if (b.action === "adminProducts") return json({ok:true, products:PRODUCTS});
+      if (b.action === "adminProductToggle"){
+        PRODUCTS.forEach(function(p){ if (String(p.id) === String(b.id))
+          p.visible = (String(p.visible || "").indexOf("숨") < 0) ? "숨김" : "노출 ON"; });
+        return json({ok:true, products:PRODUCTS});
+      }
+      if (b.action === "adminProductDelete"){
+        PRODUCTS = PRODUCTS.filter(function(p){ return String(p.id) !== String(b.id); });
+        return json({ok:true, products:PRODUCTS});
+      }
+      if (b.action === "adminProductSave"){
+        var s = b.product || {}, hit = null;
+        PRODUCTS.forEach(function(p){ if (String(p.id) === String(s.id)) hit = p; });
+        if (!hit){ hit = {id:"mock-" + (PRODUCTS.length + 1), listPrice:0}; PRODUCTS.push(hit); }
+        ["name","spec","no","price","sub","desc","ireModes","alboModes","modes","visible"].forEach(function(k){
+          if (s[k] !== undefined) hit[k] = s[k];
+        });
+        return json({ok:true, products:PRODUCTS});
+      }
+      return json({ok:false, message:"mock: " + (b.action || "?")});
+    };
+  }
+
+  function boot(){
+    var w = fr.contentWindow, d = fr.contentDocument;
+    fetch(PR_API + "?api=shop&channel=irefarms&_=" + Date.now(), {credentials:"omit"})
+      .then(function(r){ return r.json(); })
+      .then(function(dd){
+        window.__SHOP = (dd && dd.products) || [];
+        PRODUCTS = mockProducts();
+        log("shop products: " + PRODUCTS.length);
+        run(w, d);
+      })
+      .catch(function(e){ log("shop load failed · " + e); run(w, d); });
+  }
+
+  function run(w, d){
+    install(w);
+    try { w.localStorage.setItem("irefarms_admin_session",
+      JSON.stringify({name:"김수연", key:"0000", ts:Date.now()})); } catch (e){}
+    window.__READY = true;
+    if (mode === "ready") return;           /* 화면에서 직접 눌러 확인 */
+    d.getElementById("btnProducts").click();
+  }
+
+  if (fr.contentDocument && fr.contentDocument.readyState === "complete") boot();
+  else fr.addEventListener("load", boot);
+})();
+</script>
+</body>
+</html>
