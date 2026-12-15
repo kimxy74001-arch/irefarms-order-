@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>390×844 확인틀 (임시)</title>
+<style>
+  html,body{margin:0;background:#fff}
+  #fr{width:390px;height:844px;border:0;display:block;margin:0 auto}
+  #out{position:fixed;left:0;bottom:0;max-width:390px;max-height:120px;overflow:auto;margin:0;
+    font:11px/1.3 monospace;background:#111;color:#0f0;padding:4px;white-space:pre-wrap}
+  #out:empty{display:none}
+</style>
+</head>
+<body>
+<iframe id="fr" src="index.html"></iframe>
+<pre id="out"></pre>
+<script>
+(function(){
+  "use strict";
+  var PR_API = "https://script.google.com/macros/s/AKfycbzneoHRdqeA51ST1QOwuG0BnZ57znNGqEuCEXZjNuJr4WknUN5GQhdIKbW-x-FRBtAzdw/exec";
+  var qs = new URLSearchParams(location.search);
+  var mode = qs.get("mode") || "none";
+  var fr = document.getElementById("fr");
+  var out = document.getElementById("out");
+  function log(s){ out.textContent += s + "\n"; }
+
+  function mockProducts(){
+    var all = window.__SHOP || [];
+    var list = all.map(function(p){ return {id:p.id, no:p.no, name:p.name, spec:p.spec, eggs:p.eggs,
+      sub:p.sub, price:p.price, listPrice:p.listPrice, jefee:p.jefee, courier:p.courier,
+      visible:p.visible, albosyongPrice:p.albosyongPrice, modes:p.modes, ireModes:p.ireModes, alboModes:p.alboModes}; });
+    /* 품절·숨김 칩과 ‘판매 재개’ 버튼을 화면에서 확인하려고 한 줄만 숨김으로 둡니다(틀 안에서만). */
+    if (list.length > 2) list[2].visible = "숨김";
+    return list;
+  }
+
+  var PRODUCTS = [];
+  function json(o){ return Promise.resolve({json:function(){ return Promise.resolve(o); }}); }
+
+  function install(w){
+    var orig = w.fetch.bind(w);
+    w.fetch = function(url, opt){
+      var u = String(url), b = {};
+      try { b = JSON.parse((opt && opt.body) || "{}"); } catch (e){}
+      if (u.indexOf("AKfycbzneoHR") < 0 && !b.action) return orig(url, opt);
+      if (b.action === "adminLogin") return json({ok:true, name:b.name});
+      if (b.action === "adminProducts") return json({ok:true, products:PRODUCTS});
+      if (b.action === "adminProductToggle"){
+        PRODUCTS.forEach(function(p){ if (String(p.id) === String(b.id)) p.visible = (String(p.visible||"").indexOf("숨") < 0) ? "숨김" : "노출 ON"; });
+        return json({ok:true, products:PRODUCTS});
+      }
+      if (b.action === "adminProductDelete"){
+        PRODUCTS = PRODUCTS.filter(function(p){ return String(p.id) !== String(b.id); });
+        return json({ok:true, products:PRODUCTS});
+      }
+      if (b.action === "adminProductSave"){
+        var s = b.product || {}, hit = null;
+        PRODUCTS.forEach(function(p){ if (String(p.id) === String(s.id)) hit = p; });
+        if (!hit){ hit = {id:"mock-" + (PRODUCTS.length + 1), listPrice:0}; PRODUCTS.push(hit); }
+        ["name","spec","no","price","sub","desc","ireModes","alboModes","modes","visible"].forEach(function(k){
+          if (s[k] !== undefined) hit[k] = s[k];
+        });
+        return json({ok:true, products:PRODUCTS});
+      }
+      return json({ok:false, message:"mock: " + (b.action || "?")});
+    };
+  }
+
+  fr.addEventListener("load", function(){
+    var w = fr.contentWindow, d = fr.contentDocument;
+
+    if (mode === "none") { log("mode=none"); return; }
+
+    if (mode === "probe"){
+      /* 이 주소에서 상품 API로 POST가 닿는지 — 키를 비워 보내 거절 응답만 확인(로그인 시도 아님) */
+      fetch(PR_API, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify({action:"adminProducts", name:"김수연", key:"", channel:"irefarms"}),
+        credentials: "omit", redirect: "follow"
+      }).then(function(r){ return r.text(); }).then(function(tx){
+        log("POST reachable · " + tx.slice(0, 220));
+      }).catch(function(e){
+        log("POST failed · " + e);
+      });
+      return;
+    }
+
+    /* 손님 주문서가 읽는 공개 상품 목록을 그대로 가져와 틀 데이터로 씁니다(실제 상품/가격). */
+    fetch(PR_API + "?api=shop&channel=irefarms&_=" + Date.now(), {credentials:"omit"})
+      .then(function(r){ return r.json(); })
+      .then(function(dd){
+        window.__SHOP = (dd && dd.products) || [];
+        PRODUCTS = mockProducts();
+        log("shop products: " + PRODUCTS.length + " / mock login ready");
+        run(w, d);
+      })
+      .catch(function(e){ log("shop load failed · " + e); run(w, d); });
+  });
+
+  function run(w, d){
+    install(w);
+    if (mode === "gate"){
+      d.getElementById("btnProducts").click();
+      setTimeout(function(){ log("gate opened"); }, 400);
+      return;
+    }
+    /* 저장된 이름·비밀번호가 있으면 다시 묻지 않고 목록으로 가는 길도 함께 확인 */
+    try { w.localStorage.setItem("irefarms_admin_session", JSON.stringify({name:"김수연", key:"0000", ts:Date.now()})); } catch (e){}
+    d.getElementById("btnProducts").click();
+    setTimeout(function(){
+      var cards = d.querySelectorAll("#prList .pr-card");
+      log("cards: " + cards.length);
+      if (mode === "list") return;
+      if (mode === "edit"){
+        var b = cards[0] && cards[0].querySelector('button[data-pr="edit"]');
+        if (b) b.click();
+        log("edit opened");
+        return;
+      }
+      if (mode === "edit2"){
+        var b2 = cards[0] && cards[0].querySelector('button[data-pr="edit"]');
+        if (b2) b2.click();
+        setTimeout(function(){
+          var sd = d.querySelector("#prForm");
+          if (sd) sd.scrollIntoView({block:"start"});
+          log("edit form scrolled");
+        }, 300);
+        return;
+      }
+      if (mode === "del"){
+        var b3 = cards[0] && cards[0].querySelector('button[data-pr="del"]');
+        if (b3) b3.click();
+        log("del confirm open");
+        return;
+      }
+      if (mode === "hide"){
+        var b4 = cards[0] && cards[0].querySelector('button[data-pr="off"]');
+        if (b4) b4.click();
+        setTimeout(function(){ log("toggled"); }, 300);
+        return;
+      }
+    }, 1600);
+  }
+})();
+</script>
+</body>
+</html>
