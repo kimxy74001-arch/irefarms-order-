@@ -115,6 +115,28 @@
   .b-del{background:#fff;border:2px solid #f0b4b4 !important;color:#c62828}
   .b-del:active{background:#fdeaea}
   .acts button[disabled]{opacity:.55}
+  .acts .span2{grid-column:span 2}
+  .b-photo{background:#fffbeb;border:2px solid #f0b429 !important;color:#8a5a00}
+  .b-photo:active{background:#fef3c7}
+
+  /* 직배달 사진 */
+  .photo{margin-top:11px;border:1px solid #e6e9ef;border-radius:14px;background:#fbfcfe;padding:9px 9px 10px}
+  .ph-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 8px}
+  .ph-head .pk{font-size:14px;font-weight:800;color:#6b7280;letter-spacing:-.3px}
+  .ph-retake{flex:0 0 auto;height:36px;padding:0 11px;border:1.5px solid #cfd6e2;border-radius:10px;
+    background:#fff;color:#374151;font-size:14px;font-weight:800;font-family:inherit;white-space:nowrap}
+  .ph-img{display:block;width:100%;height:120px;object-fit:cover;border-radius:11px;background:#eef1f6}
+  .ph-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+  .ph-acts button,.ph-acts a{display:flex;align-items:center;justify-content:center;
+    height:48px;border:0;border-radius:12px;font-size:15px;font-weight:800;font-family:inherit;
+    letter-spacing:-.6px;white-space:nowrap;padding:0 4px;text-decoration:none}
+  .b-share{background:#1d4ed8;color:#fff}
+  .b-share:active{background:#1e40af}
+  .b-sms{background:#eef2ff;color:#1e3a8a;border:1.5px solid #c7d2fe !important}
+  .b-sms:active{background:#e0e7ff}
+
+  /* 카메라로 찍은 사진을 받는 숨김 입력 */
+  #photoIn{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 
   /* 빈 화면 */
   #empty{display:none;text-align:center;padding:56px 16px;color:#8a93a3}
@@ -127,6 +149,13 @@
   #regQ{width:100%;height:58px;padding:0 16px;border:2px solid #dfe3ea;border-radius:14px;
     background:#fff;color:#16181d;font-size:18px;font-weight:700;font-family:inherit;outline:none}
   #regQ:focus{border-color:#6d28d9;background:#fbf8ff}
+  /* 단골 폴더 칩 */
+  #regFolders{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
+  .chipf{height:38px;padding:0 11px;border:1.5px solid #dfe3ea;border-radius:19px;background:#fff;
+    color:#4b5563;font-size:14px;font-weight:800;font-family:inherit;letter-spacing:-.4px;white-space:nowrap}
+  .chipf:active{background:#f3f4f6}
+  .chipf.on{background:#6d28d9;border-color:#6d28d9;color:#fff}
+  .chipf.on:active{background:#5b21b6}
   #regInfo{font-size:14px;font-weight:700;color:#6b7280;margin:9px 2px 10px;line-height:1.45}
   .rcard{background:#fff;border-radius:16px;padding:13px 14px 12px;margin-bottom:10px;
     box-shadow:0 1px 3px rgba(16,24,40,.09);border:1px solid #e6e9ef}
@@ -137,6 +166,7 @@
   .rrow .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:600}
   .rnote{margin-top:9px;font-size:14px;color:#6b7280;font-weight:600;line-height:1.45;word-break:break-all;
     border-top:1px dashed #e6e9ef;padding-top:8px}
+  .rnote.ord{margin-top:5px;color:#1d4ed8;border-top:0;padding-top:2px}
   #regMore{display:none;width:100%;height:54px;margin:4px 0 8px;border:2px solid #cfd6e2;border-radius:13px;
     background:#fff;color:#374151;font-size:17px;font-weight:800;font-family:inherit}
   .reg-empty{text-align:center;padding:46px 16px;color:#8a93a3}
@@ -190,6 +220,15 @@
 
   <div id="regPanel">
     <input id="regQ" type="search" placeholder="이름 · 전화번호 · 주소" autocomplete="off" enterkeyhint="search">
+    <div id="regFolders">
+      <button class="chipf on" type="button" data-cf="전체">전체</button>
+      <button class="chipf" type="button" data-cf="천안 단골">천안 단골</button>
+      <button class="chipf" type="button" data-cf="밴드">밴드 배송</button>
+      <button class="chipf" type="button" data-cf="스마트스토어">스마트스토어</button>
+      <button class="chipf" type="button" data-cf="당근">당근</button>
+      <button class="chipf" type="button" data-cf="주문자">주문자</button>
+      <button class="chipf" type="button" data-cf="단체문자">단체문자</button>
+    </div>
     <div id="regInfo">단골 명단을 불러올 준비 중이에요…</div>
     <div id="regList"></div>
     <button id="regMore" type="button">더 보기</button>
@@ -211,6 +250,8 @@
 </div>
 
 <div id="toast"></div>
+
+<input id="photoIn" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
 
 <div id="dim">
   <div id="modal">
@@ -239,6 +280,12 @@
 
   var OPEN = {"접수":1, "준비":1, "배달중":1, "진행중":1};
   var METHOD_NAME = {parcel: "택배", delivery: "직배달", pickup: "픽업"};
+  /* 탭마다 다른 완료 버튼 이름 */
+  var DONE_LABEL = {parcel: "📦 택배 발송 완료", delivery: "🚚 배달 완료", pickup: "🏬 픽업 완료"};
+  var DONE_SHORT = {parcel: "택배 발송 완료", delivery: "배달 완료", pickup: "픽업 완료"};
+  /* 배달 사진 저장소 */
+  var PHOTO_PREFIX = "photo_";
+  var PHOTO_MAXW = 900, PHOTO_Q = 0.72;
   var PHONE_RE = /(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}|0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})/;
 
   var state = {
@@ -251,7 +298,8 @@
   var seen = null;                     /* 이전에 본 주문 — 첫 불러오기에는 울리지 않게 */
   var bellT = null;
 
-  var reg = {rows: [], sorted: [], total: 0, loading: false, err: false, q: "", limit: 30, sig: ""};
+  var reg = {rows: [], sorted: [], total: 0, loading: false, err: false, q: "", limit: 30, sig: "",
+             folder: "전체", merged: [], filtered: []};
 
   function $(id){ return document.getElementById(id); }
   function digits(s){ return String(s == null ? "" : s).replace(/[^0-9]/g, ""); }
@@ -648,9 +696,29 @@
       html += '<div class="line"><span class="k">💰 입금자명</span><span class="v">' + esc(o.dep) + '</span></div>';
     }
 
-    html += '<div class="acts">'
-      + (o.open
-          ? '<button class="b-ok" type="button" data-act="done" data-no="' + esc(o.uid) + '">✅ 완료 처리</button>'
+    /* 직배달 — 문 앞에 두고 찍은 사진 */
+    var pk = photoKey(o), purl = (o.method === "delivery") ? (photos[pk] || "") : "";
+    if (purl){
+      html += '<div class="photo">'
+        + '<div class="ph-head"><span class="pk">📷 배달 사진</span>'
+        + (o.open ? '<button class="ph-retake" type="button" data-act="photo" data-no="' + esc(o.uid) + '">📷 다시 찍기</button>' : '')
+        + '</div>'
+        + '<img class="ph-img" src="' + esc(purl) + '" alt="배달 사진">'
+        + '<div class="ph-acts">'
+        + '<button class="b-share" type="button" data-act="share" data-no="' + esc(o.uid) + '">📤 사진 다시 공유</button>'
+        + (digits(o.phone)
+            ? '<a class="b-sms" href="' + esc(smsHref(o)) + '\">💬 배달 문자 보내기</a>'
+            : '<button class="b-sms" type="button" data-act="nophone">💬 배달 문자 보내기</button>')
+        + '</div>'
+        + '</div>';
+    }
+
+    html += '<div class="acts">';
+    if (o.open && o.method === "delivery" && !purl){
+      html += '<button class="b-photo span2" type="button" data-act="photo" data-no="' + esc(o.uid) + '">📷 배달 사진 찍기</button>';
+    }
+    html += (o.open
+          ? '<button class="b-ok" type="button" data-act="done" data-no="' + esc(o.uid) + '">' + (DONE_LABEL[o.method] || "✅ 완료 처리") + '</button>'
           : '<button class="b-back" type="button" data-act="back" data-no="' + esc(o.uid) + '">↩️ 다시 진행중</button>')
       + '<button class="b-del" type="button" data-act="del" data-no="' + esc(o.uid) + '">🗑️ 삭제</button>'
       + '</div>';
@@ -700,6 +768,8 @@
   /* ── 단골 명단 ─────────────────────────────────── */
   function regInfo(){
     var el = $("regInfo"), n = reg.rows.length, t = reg.total || 0;
+    var merged = (reg.merged && reg.merged.length) || n;
+    var extra = Math.max(0, merged - n);
     if (reg.err){
       el.textContent = "단골 명단을 불러오지 못했어요. 📒 탭을 다시 눌러 주세요.";
       return;
@@ -708,13 +778,15 @@
       el.textContent = "단골 명단 불러오는 중… " + won(n) + "명" + (t ? " / " + won(t) + "명" : "");
       return;
     }
-    if (!n){
+    if (!n && !extra){
       el.textContent = "단골 명단이 아직 없어요.";
       return;
     }
     var q = reg.q;
-    if (!q) el.textContent = "단골 " + won(t || n) + "명 · 최근 순으로 보여드려요. 이름·전화번호·주소 몇 글자만 넣어도 바로 찾아요.";
-    else el.textContent = "‘" + q + "’ 검색 결과 " + won(regHits.length) + "건" + (regHits.length > reg.limit ? " · " + reg.limit + "건씩 보여드려요" : "");
+    var head = "단골 " + won(t || n) + "명" + (extra ? " + 새 주문 고객 " + won(extra) + "명" : "");
+    var fold = reg.folder === "전체" ? "" : " · " + FOLDER_LABEL[reg.folder] + " " + won(reg.filtered ? reg.filtered.length : 0) + "명";
+    if (q) el.textContent = "‘" + q + "’ 검색 결과 " + won(regHits.length) + "건" + fold + (regHits.length > reg.limit ? " · " + reg.limit + "건씩 보여드려요" : "");
+    else el.textContent = head + fold + " · 이름·전화번호·주소 몇 글자만 넣어도 바로 찾아요.";
   }
 
   function loadRegulars(){
@@ -760,10 +832,115 @@
     return Number(m[1] + m[2] + m[3]) || 0;
   }
 
+  /* ── 단골 폴더 · 주문 고객 자동 분류 ──────────────────── */
+  var FOLDER_LABEL = {"전체": "전체", "천안 단골": "천안 단골", "밴드": "밴드 배송",
+    "스마트스토어": "스마트스토어", "당근": "당근", "주문자": "주문자", "단체문자": "단체문자"};
+
+  function custNote(r){ return String(r && r.note || "") + (r && r.ordNote ? " " + r.ordNote : ""); }
+
+  function nameKey(s){
+    return String(s || "").replace(/\([^)]*\)/g, " ").replace(/님.*$/, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
+  function shortAt(iso){
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + " "
+      + ("0" + k.getUTCHours()).slice(-2) + ":" + ("0" + k.getUTCMinutes()).slice(-2);
+  }
+
+  /* 주문서·판데이터로 들어온 주문 고객 — 수령방식으로 폴더를 정함 */
+  function orderCusts(){
+    var out = [], i, j, o, folder, kind, items, note;
+    for (i = 0; i < state.orders.length; i++){
+      o = state.orders[i];
+      if (!o || !o.name) continue;
+      if (o.src !== "web" && o.src !== "board") continue;
+      if (String(o.status) === "취소") continue;
+      folder = (o.method === "parcel") ? "주문자" : "천안 단골";
+      kind = (o.method === "pickup") ? "매장픽업" : (o.method === "delivery" ? "직배달" : "택배");
+      items = "";
+      for (j = 0; j < o.items.length && j < 3; j++){
+        items += (j ? "· " : "") + o.items[j].name + (o.items[j].qty ? " " + o.items[j].qty + "개" : "");
+      }
+      note = "[" + folder + "] [" + (o.src === "web" ? "웹주문" : "주문판") + "] "
+        + shortAt(o.at) + " · " + kind + (items ? " · " + items : "");
+      out.push({id: "ord:" + o.uid, name: o.name, phone: o.phone || "", addr: o.address || "",
+                note: note, ord: true, ordNote: "", fromOrder: true, at: o.at});
+    }
+    return out;
+  }
+
+  /* 단골 명단 + 주문 고객 합치기 (전화번호 같으면 한 명으로) */
+  function mergeCust(){
+    var rows = [], i, k, d, r;
+    for (i = 0; i < reg.rows.length; i++){
+      r = reg.rows[i];
+      rows.push({id: r.id, name: r.name || "", phone: r.phone || "", addr: r.addr || "",
+                 note: r.note || "", ord: false, ordNote: "", fromOrder: false, at: ""});
+    }
+    var byPhone = {}, byName = {};
+    for (i = 0; i < rows.length; i++){
+      d = digits(rows[i].phone);
+      if (d.length >= 8 && !byPhone[d]) byPhone[d] = rows[i];
+      k = nameKey(rows[i].name);
+      if (k){ if (!byName[k]) byName[k] = rows[i]; else if (byName[k] !== rows[i]) byName[k] = false; }
+    }
+    var ex = orderCusts(), hit, e;
+    for (i = 0; i < ex.length; i++){
+      e = ex[i];
+      d = digits(e.phone);
+      hit = (d.length >= 8 && byPhone[d]) ? byPhone[d] : null;
+      if (!hit){ k = nameKey(e.name); if (k && byName[k]) hit = byName[k]; }
+      if (hit){
+        if (hit.fromOrder || hit.ordNote) continue;         /* 가장 최근 주문 한 건만 붙임 */
+        if (!hit.addr && e.addr) hit.addr = e.addr;
+        if (!hit.phone && e.phone) hit.phone = e.phone;
+        hit.ordNote = "[주문] " + String(e.note || "").replace(/^\[[^\]]+\]\s*/, "");
+        hit.ord = true;
+      } else {
+        rows.push(e);
+        if (d.length >= 8 && !byPhone[d]) byPhone[d] = e;
+        k = nameKey(e.name);
+        if (k && !byName[k]) byName[k] = e;
+      }
+    }
+    /* 새 주문 고객을 먼저, 나머지는 메모 날짜 최신 순 */
+    var fresh = [], rest = [];
+    for (i = 0; i < rows.length; i++){
+      if (rows[i].fromOrder) fresh.push(rows[i]); else rest.push(rows[i]);
+    }
+    rest.sort(function(a, b){ return (noteDate(b.note) || 0) - (noteDate(a.note) || 0); });
+    return fresh.concat(rest);
+  }
+
+  function paintFolders(list){
+    var box = $("regFolders");
+    if (!box) return;
+    var btns = box.querySelectorAll("[data-cf]"), i, j, k, c;
+    for (i = 0; i < btns.length; i++){
+      k = btns[i].getAttribute("data-cf");
+      if (k === "전체") c = list.length;
+      else {
+        c = 0;
+        for (j = 0; j < list.length; j++){ if (custNote(list[j]).indexOf(k) >= 0) c++; }
+      }
+      btns[i].textContent = (FOLDER_LABEL[k] || k) + " " + won(c) + "명";
+      btns[i].classList.toggle("on", reg.folder === k);
+    }
+  }
+
+  function setFolder(f){
+    reg.folder = f || "전체";
+    reg.limit = 30;
+    reg.sig = "";
+    renderReg();
+  }
+
   var regHits = [];
   function regSearch(){
     var q = String(reg.q || "").toLowerCase().replace(/^\s+|\s+$/g, "");
-    var base = reg.sorted.length ? reg.sorted : reg.rows;
+    var base = reg.filtered || reg.rows;
     var qd = q.replace(/[^0-9]/g, "");
     var out = [], i, r, hay, sc;
     if (!q){
@@ -789,8 +966,14 @@
   }
 
   function renderReg(){
+    reg.merged = mergeCust();
+    paintFolders(reg.merged);
+    reg.filtered = [];
+    for (var fi = 0; fi < reg.merged.length; fi++){
+      if (reg.folder === "전체" || custNote(reg.merged[fi]).indexOf(reg.folder) >= 0) reg.filtered.push(reg.merged[fi]);
+    }
     regSearch();
-    var sig = reg.q + "|" + reg.limit + "|" + reg.rows.length + "|" + (reg.err ? 1 : 0);
+    var sig = reg.q + "|" + reg.limit + "|" + reg.rows.length + "|" + (reg.err ? 1 : 0) + "|" + reg.folder + "|" + reg.filtered.length;
     if (sig === reg.sig) { regInfo(); return; }
     reg.sig = sig;
 
@@ -818,12 +1001,13 @@
               + '</div>'
             : '')
         + (note ? '<div class="rnote">' + esc(note) + '</div>' : '')
+        + (r.ordNote ? '<div class="rnote ord">🛒 ' + esc(String(r.ordNote).replace(/^\[[^\]]+\]\s*/, '')) + '</div>' : '')
         + '</div>';
     }
     if (!html){
-      html = '<div class="reg-empty"><div class="big">' + (reg.q ? "🔍" : "📒") + '</div>'
-        + '<div class="t">' + (reg.q ? "찾는 단골이 없어요" : (reg.err ? "불러오지 못했어요" : "단골 명단을 불러오는 중이에요")) + '</div>'
-        + '<div class="s">' + (reg.q ? "이름·전화번호·주소를 다르게 넣어 보세요" : (reg.err ? "📒 탭을 다시 눌러 주세요" : "잠시만 기다려 주세요")) + '</div></div>';
+      html = '<div class="reg-empty"><div class="big">' + (reg.q ? "🔍" : (reg.folder !== "전체" ? "📂" : "📒")) + '</div>'
+        + '<div class="t">' + (reg.q ? "찾는 단골이 없어요" : (reg.folder !== "전체" ? FOLDER_LABEL[reg.folder] + " 폴더가 비어 있어요" : (reg.err ? "불러오지 못했어요" : "단골 명단을 불러오는 중이에요"))) + '</div>'
+        + '<div class="s">' + (reg.q ? "이름·전화번호·주소를 다르게 넣어 보세요" : (reg.folder !== "전체" ? "전체를 눌러 다른 단골을 봐요" : (reg.err ? "📒 탭을 다시 눌러 주세요" : "잠시만 기다려 주세요"))) + '</div></div>';
     }
     box.innerHTML = html;
     $("regMore").style.display = (regHits.length > reg.limit) ? "block" : "none";
@@ -921,7 +1105,7 @@
       if (j && j.ok){
         o.status = status;
         o.open = !!OPEN[status];
-        toast(status === "완료" ? "✅ 완료로 옮겼어요" : "↩️ 다시 진행 중으로 옮겼어요");
+        toast(status === "완료" ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료 탭으로 옮겼어요") : "↩️ 다시 진행 중으로 옮겼어요");
         render();
       } else {
         if (btn) btn.disabled = false;
@@ -951,7 +1135,7 @@
         o.raw = raw;
         o.status = status;
         o.open = !!OPEN[status];
-        toast(status === "완료" ? "✅ 완료로 옮겼어요" : "↩️ 다시 진행 중으로 옮겼어요");
+        toast(status === "완료" ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료 탭으로 옮겼어요") : "↩️ 다시 진행 중으로 옮겼어요");
         render();
       } else {
         if (btn) btn.disabled = false;
@@ -991,6 +1175,7 @@
       state.writing = false;
       if (j && j.ok){
         toast("🗑️ 지웠어요");
+        dropPhoto(photoKey(o));
         removeOrder(uid);
         render();
       } else {
@@ -1053,6 +1238,178 @@
     document.body.removeChild(ta);
   }
 
+  /* ── 배달 사진 ──────────────────────────────────── */
+  var photos = {};          /* 주문번호 → 줄인 사진(dataURL) */
+  var photoTarget = null;   /* 지금 사진을 찍는 주문 uid */
+
+  function photoKey(o){
+    if (!o) return "";
+    return String(o.no || o.id || o.uid || "").replace(/[^0-9A-Za-z_-]/g, "").slice(0, 60);
+  }
+  function loadPhotos(){
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PHOTO_PREFIX) !== 0) continue;
+        var v = localStorage.getItem(k);
+        if (v && v.indexOf("data:image") === 0) photos[k.slice(PHOTO_PREFIX.length)] = v;
+      }
+    } catch (e){}
+  }
+  function photoKeys(){
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PHOTO_PREFIX) === 0) out.push(k);
+      }
+    } catch (e){}
+    return out;
+  }
+  function savePhoto(key, url){
+    if (!key) return false;
+    photos[key] = url;
+    var full = PHOTO_PREFIX + key;
+    try { localStorage.setItem(full, url); return true; }
+    catch (e){
+      /* 저장 공간이 찼으면 지금 화면에 없는 옛 사진부터 지우고 한 번 더 */
+      var ks = photoKeys(), i, k, kk, j, keep;
+      for (i = 0; i < ks.length; i++){
+        k = ks[i];
+        if (k === full) continue;
+        kk = k.slice(PHOTO_PREFIX.length);
+        keep = false;
+        for (j = 0; j < state.orders.length; j++){
+          if (state.orders[j].open && photoKey(state.orders[j]) === kk){ keep = true; break; }
+        }
+        if (keep) continue;
+        try { localStorage.removeItem(k); } catch (e2){}
+        delete photos[kk];
+      }
+      try { localStorage.setItem(full, url); return true; } catch (e3){ return false; }
+    }
+  }
+  function dropPhoto(key){
+    if (!key) return;
+    delete photos[key];
+    try { localStorage.removeItem(PHOTO_PREFIX + key); } catch (e){}
+  }
+
+  function pickPhoto(uid){
+    var o = findOrder(uid);
+    if (!o) return;
+    photoTarget = uid;
+    var inp = $("photoIn");
+    try { inp.value = ""; } catch (e){}
+    inp.click();
+  }
+
+  /* 고른 사진을 가로 최대 900px · 화질 0.72로 줄여 미리보기에 쓸 dataURL 만들기 */
+  function shrinkPhoto(file, cb){
+    var url = "";
+    try { url = URL.createObjectURL(file); } catch (e){ return cb(null); }
+    var img = new Image();
+    var done = false;
+    function finish(out){
+      if (done) return;
+      done = true;
+      try { URL.revokeObjectURL(url); } catch (e){}
+      cb(out);
+    }
+    img.onload = function(){
+      var out = null;
+      try {
+        var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+        if (w && h){
+          var sc = Math.min(1, PHOTO_MAXW / w);
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+          var cv = document.createElement("canvas");
+          cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext("2d");
+          ctx.drawImage(img, 0, 0, cw, ch);
+          out = cv.toDataURL("image/jpeg", PHOTO_Q);
+        }
+      } catch (e){ out = null; }
+      finish(out);
+    };
+    img.onerror = function(){ finish(null); };
+    img.src = url;
+  }
+
+  function dataUrlFile(dataUrl, name){
+    var p = String(dataUrl || "").split(",");
+    var mime = (p[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+    var bin = atob(p[1] || "");
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], name, {type: mime});
+  }
+  function shareMsg(o){
+    return "[이레팜스 배달 완료]\n" + (o.name || "고객")
+      + " 님, 주문하신 유정란이 문 앞에 배달되었습니다. 신선하게 보관해 주세요. 감사합니다!";
+  }
+  function smsHref(o){
+    return "sms:" + digits(o.phone) + "?body=" + encodeURIComponent(shareMsg(o));
+  }
+  function savePhotoFile(url, key){
+    try {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "이레팜스_배달사진_" + (key || "") + ".jpg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e){}
+  }
+
+  /* 사진 + 문구를 카톡·문자 공유창으로 보내기 */
+  function sharePhoto(o){
+    if (!o) return;
+    var key = photoKey(o), url = photos[key];
+    if (!url){ toast("먼저 배달 사진을 찍어 주세요"); return; }
+    var text = shareMsg(o), file = null;
+    try { file = dataUrlFile(url, "irefarms_" + (key || "delivery") + ".jpg"); } catch (e){ file = null; }
+    var canFiles = !!(navigator.share && file && navigator.canShare && navigator.canShare({files: [file]}));
+    if (canFiles){
+      navigator.share({files: [file], title: "이레팜스 배달 완료", text: text}).then(function(){
+        toast("📤 사진과 문구를 보냈어요");
+      }).catch(function(err){
+        if (err && err.name === "AbortError") return;
+        toast("공유창을 못 열었어요 — 📤 사진 다시 공유를 눌러 주세요");
+      });
+      return;
+    }
+    if (navigator.share){
+      savePhotoFile(url, key);
+      navigator.share({title: "이레팜스 배달 완료", text: text}).then(function(){
+        toast("문구를 보냈어요 — 저장된 사진을 붙여넣어 주세요");
+      }).catch(function(){});
+      return;
+    }
+    savePhotoFile(url, key);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        var pr = navigator.clipboard.writeText(text);
+        if (pr && pr.catch) pr.catch(function(){});
+      }
+    } catch (e){}
+    toast("사진을 저장하고 문구를 복사했어요 — 카톡·문자에 붙여넣어 주세요");
+  }
+
+  $("photoIn").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    var o = findOrder(photoTarget);
+    if (!f || !o) return;
+    toast("📷 사진 준비 중…");
+    shrinkPhoto(f, function(dataUrl){
+      if (!dataUrl){ toast("사진을 읽지 못했어요. 다시 찍어 주세요"); return; }
+      var okSave = savePhoto(photoKey(o), dataUrl);
+      render();
+      if (!okSave) toast("저장 공간이 부족해 이번 한 번만 보내요");
+      sharePhoto(o);
+    });
+  });
+
   /* ── 누름 처리 ──────────────────────────────────── */
   document.addEventListener("click", function(e){
     var t = e.target;
@@ -1067,6 +1424,9 @@
     if (act === "done") setStatus(uid, "완료", t);
     else if (act === "back") setStatus(uid, "접수", t);
     else if (act === "del") askDelete(uid, t);
+    else if (act === "photo") pickPhoto(uid);
+    else if (act === "share") sharePhoto(findOrder(uid));
+    else if (act === "nophone") toast("이 주문엔 전화번호가 없어요");
   });
 
   var tabs = document.querySelectorAll(".tab");
@@ -1142,11 +1502,17 @@
     reg.sig = "";
     renderReg();
   });
+  $("regFolders").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-cf]") : null;
+    if (!b) return;
+    setFolder(b.getAttribute("data-cf") || "전체");
+  });
 
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && !state.modal) load();
   });
 
+  loadPhotos();
   load();
   timer = setInterval(function(){
     if (document.hidden || state.modal || state.busy) return;
