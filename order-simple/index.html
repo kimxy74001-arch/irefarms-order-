@@ -110,6 +110,18 @@ ul.prods{margin:0;padding:0;list-style:none}
 .qnum:focus{outline:2px solid var(--green);outline-offset:1px}
 .p-disc{margin:10px 0 0;font-size:14px;font-weight:800;color:var(--amber)}
 
+/* ── 상품명(상품 정보) 누르면 바로 담기 ───────────────── */
+.pinfo{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px;
+  transition:background-color .12s ease}
+.pinfo:active{background:#f1ede3}
+.pinfo:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.p-badge{cursor:pointer}
+.p-price{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.p-price:active{opacity:.65}
+.p-disc{cursor:pointer}
+#shipCard{scroll-margin-top:104px}
+.card.flash{border-color:var(--green);box-shadow:0 0 0 4px rgba(47,93,42,.14)}
+
 /* ── 배송방법 고정 · 상품 안내 ────────────────────────── */
 select.inp:disabled{background:#f1ede3;color:var(--green-d);opacity:1;font-weight:800;
   border-color:#cfe0c2;background-image:none;padding-right:13px;-webkit-text-fill-color:var(--green-d)}
@@ -284,7 +296,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
   .head h1{font-size:23px}
 }
 @media (prefers-reduced-motion:no-preference){
-  .card{transition:box-shadow .15s}
+  .card{transition:box-shadow .2s, border-color .2s}
 }
 </style>
 </head>
@@ -320,7 +332,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     <!-- 상품주문 -->
     <section class="card" id="productCard">
       <div class="sec-h"><h2>상품주문</h2></div>
-      <p class="hint" style="margin:0 0 10px">받는 방법을 먼저 고르면, 그 방법 상품만 크게 보여요.</p>
+      <p class="hint" style="margin:0 0 10px">받는 방법을 먼저 고르면, 그 방법 상품만 크게 보여요. 상품명을 누르면 바로 담겨요.</p>
       <p class="loadnote" id="prodNote" hidden></p>
       <div class="tabs" id="tabs" role="tablist" aria-label="받는 방법 선택"></div>
       <p class="tab-note" id="tabNote"></p>
@@ -341,7 +353,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     </section>
 
     <!-- 배송지 -->
-    <section class="card">
+    <section class="card" id="shipCard">
       <div class="sec-h">
         <h2>배송지</h2>
         <span class="sp"></span>
@@ -764,10 +776,13 @@ function renderGroups(){
     items.forEach(function(p){
       var n = qty[p.id] || 0;
       html += '<li class="pcard' + (n > 0 ? ' has' : '') + '" data-id="' + esc(p.id) + '">';
+      /* 상품명·설명을 누르면 바로 1개 담고 아래 주문 정보 칸으로 이동합니다. */
+      html += '<div class="pinfo" role="button" tabindex="0" aria-label="' + esc(p.nm) + ' 담고 주문 정보 입력으로 이동">';
       if (p.badge) html += '<span class="p-badge">' + esc(p.badge) + '</span>';
       html += '<div class="p-nm">' + esc(p.nm) + '</div>';
       if (p.spec && p.spec.length) html += '<div class="p-chips">' + p.spec.map(function(s){ return '<span class="p-chip">' + esc(s) + '</span>'; }).join("") + '</div>';
       if (p.desc) html += '<p class="p-desc">' + esc(p.desc) + '</p>';
+      html += '</div>';
       html += '<div class="p-buy">' +
                 '<span class="p-price">' + won(p.price) + '</span>' +
                 '<span class="qty">' +
@@ -850,7 +865,22 @@ document.addEventListener("click", function(e){
     var id = b.getAttribute("data-id");
     var act = b.getAttribute("data-act");
     setQty(id, (qty[id] || 0) + (act === "plus" ? 1 : -1));
+    return;
   }
+  /* 수량 칸·수량 버튼이 아닌 상품 정보(상품명·가격)를 누르면 바로 담기 → 주문 정보 칸으로 이동 */
+  var pick = e.target.closest(".pinfo, .p-price, .p-disc");
+  if (pick && !e.target.closest(".qty")){
+    var card = pick.closest(".pcard");
+    if (card) pickProduct(card.getAttribute("data-id"));
+  }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+  var el = e.target.closest ? e.target.closest(".pinfo") : null;
+  if (!el) return;
+  e.preventDefault();
+  var card = el.closest(".pcard");
+  if (card) pickProduct(card.getAttribute("data-id"));
 });
 document.addEventListener("input", function(e){
   if (e.target.classList.contains("qnum")){
@@ -867,6 +897,27 @@ document.addEventListener("blur", function(e){
     e.target.value = qty[id] || 0;
   }
 }, true);
+
+/* ── 상품명 누르면 담고 주문 정보 칸으로 ─────────────── */
+function pickProduct(id){
+  var p = byId(id);
+  if (!p) return;
+  if ((qty[id] || 0) <= 0){   /* 이미 담겨 있으면 수량은 그대로 둡니다 */
+    qty[id] = 1;
+    refresh();
+  }
+  toast("상품을 담았어요! 아래 정보를 입력해 주세요.");
+  scrollToShipCard();
+}
+var shipFlashTimer = null;
+function scrollToShipCard(){
+  var card = document.getElementById("shipCard");
+  if (!card) return;
+  card.scrollIntoView({behavior: "smooth", block: "start"});
+  card.classList.add("flash");
+  clearTimeout(shipFlashTimer);
+  shipFlashTimer = setTimeout(function(){ card.classList.remove("flash"); }, 1500);
+}
 
 /* ── 배송방법 · 수령방법 탭 ────────────────────────── */
 var method = "parcel";
