@@ -752,7 +752,7 @@
       <div class="os-lbl">📞 전화번호 (안 넣어도 돼요)</div>
       <input id="ordPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
 
-      <div class="os-lbl">📍 주소 (안 넣어도 돼요)</div>
+      <div class="os-lbl">📍 주소 (비우면 거래처 이름으로 지도 검색)</div>
       <input id="ordAddr" class="os-in" type="text" placeholder="배달 주소">
 
       <div class="os-lbl">📝 메모 (안 넣어도 돼요)</div>
@@ -1062,6 +1062,14 @@
     s = s.replace(/공동현관.*$/, "");
     return s.replace(/\s+/g, " ").replace(/^[·|\s]+|[·|\s]+$/g, "");
   }
+  /* 지도 검색어 — 길안내에 넣을 주소를 그대로 씁니다.
+     주소가 아니라 배송 방법만 적힌 칸('산지 직송 택배' 등)에는 버튼을 만들지 않습니다. */
+  var NAV_METHOD = /(택배|직송|픽업|착불|미정|미기재|문의)/;
+  function navQuery(a){
+    var s = mapAddr(a);
+    if (!s) return "";
+    return NAV_METHOD.test(s) ? "" : s;
+  }
 
   /* ── 알림음 (Web Audio로 직접 만듦 — 외부 mp3 없음) ────── */
   var actx = null, soundOn = false, muted = false;
@@ -1205,10 +1213,10 @@
       html += '<div class="line"><span class="k">🧾 주문</span><span class="v">' + esc(o.channel) + '</span></div>';
     }
     if (o.method !== "pickup" && o.address){
-      var nav = mapAddr(o.address);
+      var nav = navQuery(o.address);
       html += '<div class="line"><span class="k">📍 주소</span><span class="v">' + esc(o.address) + '</span>'
         + '<button class="copy" type="button" data-copy="' + esc(o.address) + '">📋 복사</button></div>';
-      if (nav && /\d/.test(nav)){
+      if (nav){
         html += '<div class="maps">'
           + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
           + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
@@ -1601,7 +1609,7 @@
     var n = Math.min(regHits.length, reg.limit);
     for (i = 0; i < n; i++){
       r = regHits[i];
-      nav = mapAddr(r.addr);
+      nav = navQuery(r.addr);
       tag = "";
       var tm = String(r.note || "").match(/^\[([^\]]+)\]/);
       if (tm) tag = tm[1];
@@ -3193,7 +3201,7 @@
       qty: qty,
       amount: amt,
       customer: name + (phone ? " " + phone : ""),
-      addr: (addr0 || "") + (memo ? " / " + memo : ""),   /* 주소 뒤에 메모 — 메모만 있으면 메모로만 보임 */
+      addr: (addr0 || name) + (memo ? " / " + memo : ""),   /* 주소 뒤에 메모. 주소를 비우면 거래처 이름이 들어가 지도 버튼이 바로 뜽니다 */
       pay: amt ? won(amt) + "원" : "",
       status: "접수",
       createdAt: now,
