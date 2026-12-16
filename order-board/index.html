@@ -113,6 +113,24 @@
   .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:600}
   .copy{margin-left:auto;flex:0 0 auto;height:36px;padding:0 11px;border:1.5px solid #cfd6e2;border-radius:10px;
     background:#f8fafc;color:#1f2937;font-size:14px;font-weight:800;font-family:inherit}
+  /* 📦 택배 카드 — 📅 주문 날짜 · 🚚 발송 날짜 칩 */
+  .dts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .dchip{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 11px;
+    border-radius:11px;font-size:16.5px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;
+    border:1.5px solid #dfe5ee;background:#f5f7fa;color:#1f2a3d}
+  .dchip .k{font-size:14.5px;font-weight:800;color:#6b7688}
+  .dchip b{font-weight:900;letter-spacing:-.3px}
+  .dchip.jt{background:#fff7ea;border-color:#f2ddb9;color:#8a5300}
+  .dchip.jt .k{color:#ab7a2c}
+  .dchip.sp{background:#eef4ff;border-color:#c9dbff;color:#1d4ed8}
+  .dchip.sp .k{color:#3f6ee2}
+  .dchip.sp.auto{background:#f6f9ff;border-style:dashed;border-color:#b9cdf2;color:#3f6ee2}
+  .dchip.sp.ok{background:#e9f8ef;border-color:#bfe6cd;color:#15803d}
+  .dchip.sp.ok .k{color:#1c8a4b}
+  .dchip .pen{font-style:normal;font-size:13px;opacity:.55}
+  /* 칩 위를 덮는 진짜 날짜 선택칸 (눈에만 안 보임 — 누르면 달력이 뜹니다) */
+  .dtin{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;
+    font-size:16px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
   /* 길안내 버튼 */
   .maps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   .mapbtn{display:flex;align-items:center;justify-content:center;height:46px;border-radius:11px;
@@ -335,6 +353,14 @@
   .os-qwrap span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:18px;
     font-weight:800;color:#b45309;pointer-events:none}
   .os-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  /* 🚚 택배 발송 예정일 */
+  #ordShipWrap[hidden]{display:none}
+  #ordShipWrap .os-ship{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+  #ordShipWrap .os-ship #ordShip{grid-column:1 / -1;min-width:0}
+  #ordShipWrap .os-in{height:58px;font-size:18px;font-weight:800}
+  #ordShipWrap .os-ship button{height:58px;border:2px solid #cfd6e2;border-radius:12px;background:#fff;
+    color:#374151;font-size:16px;font-weight:800;font-family:inherit;letter-spacing:-.5px;padding:0 6px}
+  #ordShipWrap .os-ship button:active{background:#f3f4f6}
   .os-quick button{height:54px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#374151;
     font-size:17px;font-weight:800;font-family:inherit}
   .os-quick button:active{background:#f3f4f6}
@@ -1006,6 +1032,16 @@
         <button type="button" data-mm="pickup" aria-pressed="false">🏬 픽업</button>
       </div>
 
+      <div id="ordShipWrap" hidden>
+        <div class="os-lbl">🚚 발송 예정일 (안 넣어도 돼요)</div>
+        <div class="os-ship">
+          <input id="ordShip" class="os-in" type="date" aria-label="발송 예정일">
+          <button id="ordShipToday" type="button">오늘</button>
+          <button id="ordShipNext" type="button">다음 평일</button>
+        </div>
+        <div class="os-hint">비워 둔 채 등록해도 카드에 📅 주문 날짜는 그대로 떠요. 주말(토·일)은 택배 발송을 하지 않아요.</div>
+      </div>
+
       <div class="os-lbl">🥚 못난이계란 거래처</div>
       <div id="ordUg" class="os-chips"><div class="os-hint box">거래처 불러오는 중…</div></div>
       <button id="ordAllToggle" type="button">전체 거래처 보기</button>
@@ -1102,6 +1138,9 @@
   /* 배달 사진 저장소 */
   var PHOTO_PREFIX = "photo_";
   var PHOTO_MAXW = 900, PHOTO_Q = 0.72;
+  /* 🚚 발송 날짜 저장소 (판데이터 ship_<주문>) — 주문 기록과 따로 둔다 */
+  var SHIP_PREFIX = "ship_";
+  var CACHE_SHIPS = "ob_cache_ships_v1";
   var PHONE_RE = /(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}|0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})/;
 
   var state = {
@@ -1109,7 +1148,7 @@
     method: "parcel", filter: "open", busy: false, writing: false, pending: false,
     modal: null, bellOrder: null,
     boardTok: null, failWeb: false, failBoard: false, cacheTs: 0,
-    partners: []
+    partners: [], ships: {}
   };
   /* 마지막으로 불러온 목록을 저장해 두었다가 다음에 열 때 바로 보여 줍니다. */
   var CACHE_ORDERS = "ob_cache_orders_v1";
@@ -1229,6 +1268,8 @@
     var no = String(o.order_no || "");
     /* 📺 라이브 주문 — 주문번호가 L-로 시작하거나 메모에 [라이브] 표시가 있으면 */
     var live = (no.indexOf("L-") === 0 || memo.indexOf("[라이브") >= 0) ? 1 : 0;
+    /* 메모·요청에 발송기한·발송일이 적혀 있으면 같이 읽는다 */
+    var shipText = shipFromText(memo, o.created_at);
     return {
       src: "web",
       uid: "w:" + (no || (o.created_at + "|" + o.name)),
@@ -1251,7 +1292,10 @@
       items: items,
       req: req,
       dep: dep,
-      pickup: String(p.pickupDate || "") + (p.pickupSlot ? " " + String(p.pickupSlot) : "")
+      pickup: String(p.pickupDate || "") + (p.pickupSlot ? " " + String(p.pickupSlot) : ""),
+      /* 주문서에 발송기한·발송일을 같이 보내 왔으면 그 값을 씁니다 */
+      shipDue: ymdOf(p.shipDue || p.shipDueDate || p["발송기한"] || p["발송예정일"] || p["발송예정"] || o.shipDue) || shipText.due,
+      shipSent: ymdOf(p.shipDate || p["발송일"] || p["발송완료일"] || o.shipDate) || shipText.sent
     };
   }
 
@@ -1285,6 +1329,8 @@
     var id = String(o.id || key.replace(/^order_/, ""));
     var at = "";
     try { at = new Date(Number(o.createdAt) || 0).toISOString(); } catch (e2){ at = ""; }
+    /* 결제·메모줄에 발송기한·발송일이 적혀 있으면 같이 읽는다 */
+    var shipText = shipFromText(payText + " · " + addr, at);
     return {
       src: "board",
       uid: "b:" + id,
@@ -1309,7 +1355,9 @@
       items: o.item ? [{name: String(o.item), qty: 0}] : [],
       req: req,
       dep: "",
-      pickup: ""
+      pickup: "",
+      shipDue: shipText.due,
+      shipSent: shipText.sent
     };
   }
 
@@ -1338,6 +1386,8 @@
         fmCacheWrite();
         if (state.method === "farms") farmRender();
       }
+      /* 🚚 발송 날짜(ship_)도 같이 반영 */
+      shipAdopt(kv);
       return out;
     });
   }
@@ -1374,6 +1424,135 @@
       return "오늘 " + hh + ":" + mm;
     return (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + " " + hh + ":" + mm;
   }
+  /* ── 📅 주문 날짜 · 🚚 발송 날짜 (한국 날짜) ─────────── */
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+  function ymdOfParts(k){
+    return k.getUTCFullYear() + "-" + ("0" + (k.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + k.getUTCDate()).slice(-2);
+  }
+  /* 지금 한국 날짜 "YYYY-MM-DD" */
+  function kstToday(){
+    return ymdOfParts(new Date(Date.now() + 9 * 3600 * 1000));
+  }
+  /* 여러 모양(2026-12-17 · 2026.12.17 · 20261217)을 "YYYY-MM-DD"로 — 못 읽으면 빈 값 */
+  function ymdOf(v){
+    var s = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+    if (s.length !== 8) return "";
+    var m = Number(s.slice(4, 6)), d = Number(s.slice(6, 8));
+    if (m < 1 || m > 12 || d < 1 || d > 31) return "";
+    return s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8);
+  }
+  /* "2026-12-17" → "12/17(목)" */
+  function ymdText(v){
+    var s = ymdOf(v);
+    if (!s) return "";
+    var w = new Date(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)))).getUTCDay();
+    return Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) + "(" + WD[w] + ")";
+  }
+  /* 주문 시각(ISO) → "12/16(수) 20:15" (해가 바뀌면 연도도) */
+  function atText(iso){
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var head = (k.getUTCFullYear() === now.getUTCFullYear() ? "" : k.getUTCFullYear() + ".")
+             + (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + "(" + WD[k.getUTCDay()] + ")";
+    return head + " " + ("0" + k.getUTCHours()).slice(-2) + ":" + ("0" + k.getUTCMinutes()).slice(-2);
+  }
+  /* 다음 평일 — 평일이면 오늘, 토·일이면 월요일 (주말은 택배 발송을 하지 않음) */
+  function nextWeekdayYmd(){
+    var k = new Date(Date.now() + 9 * 3600 * 1000);
+    var w = k.getUTCDay();
+    if (w === 6) k = new Date(k.getTime() + 2 * 86400000);
+    else if (w === 0) k = new Date(k.getTime() + 86400000);
+    return ymdOfParts(k);
+  }
+
+  /* 주문 메모·결제줄에 적힌 발송 정보 읽기 — "발송기한 12/16", "12/11 로젠 4578… 발송" */
+  function shipFromText(txt, atIso){
+    var out = {due: "", sent: ""};
+    var s = String(txt == null ? "" : txt);
+    if (!s) return out;
+    var base = new Date(atIso || Date.now());
+    if (isNaN(base.getTime())) base = new Date(Date.now());
+    var k = new Date(base.getTime() + 9 * 3600 * 1000);
+    var y = k.getUTCFullYear(), nowM = k.getUTCMonth() + 1;
+    function pick(seg){
+      var m = seg.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/);
+      if (!m) return "";
+      var mm = Number(m[1]), dd = Number(m[2]);
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return "";
+      var yy = (mm < nowM - 6) ? y + 1 : y;   /* 12월 주문 · 1월 발송처럼 해를 넘기면 */
+      return yy + "-" + ("0" + mm).slice(-2) + "-" + ("0" + dd).slice(-2);
+    }
+    var segs = s.split(/[·,\n]/), i, seg;
+    for (i = 0; i < segs.length; i++){
+      seg = segs[i];
+      if (!out.due && /발송기한|발송예정일/.test(seg)){ out.due = pick(seg); continue; }
+      if (!out.sent && /발송/.test(seg) && !/발송기한|발송예정|미발송|발송 전/.test(seg)) out.sent = pick(seg);
+    }
+    return out;
+  }
+
+  /* ── 🚚 발송 날짜 저장 (판데이터 ship_<주문>) ────────────
+     주문 기록(order_)과 따로 저장해, 4인 판이 주문을 고쳐도 날짜가 지워지지 않게 합니다. */
+  function shipKeyOf(uid){
+    return SHIP_PREFIX + String(uid || "").replace(/[^0-9A-Za-z_-]/g, "_").slice(0, 80);
+  }
+  function shipCacheWrite(){
+    try { localStorage.setItem(CACHE_SHIPS, JSON.stringify(state.ships)); } catch (e){}
+  }
+  function shipCacheRead(){
+    var raw = "";
+    try { raw = localStorage.getItem(CACHE_SHIPS) || ""; } catch (e){ return; }
+    if (!raw) return;
+    var o;
+    try { o = JSON.parse(raw); } catch (e){ return; }
+    if (o && typeof o === "object") state.ships = o;
+  }
+  /* 판데이터에서 받은 ship_ 값을 그대로 반영 */
+  function shipAdopt(kv){
+    var out = {}, k, v, uid;
+    for (k in kv){
+      if (k.indexOf(SHIP_PREFIX) !== 0) continue;
+      try { v = JSON.parse(kv[k]); } catch (e){ continue; }
+      uid = v && v.uid ? String(v.uid) : "";
+      if (!uid) continue;
+      out[uid] = {due: ymdOf(v.due), sent: ymdOf(v.sent)};
+    }
+    state.ships = out;
+    shipCacheWrite();
+  }
+  /* 이 주문의 발송 날짜 — 저장한 값(판데이터) → 웹 주문에 들어온 발송기한·발송일 순서 */
+  function shipOf(o){
+    if (!o) return {due: "", sent: ""};
+    var m = state.ships[o.uid] || {};
+    return {
+      due: ymdOf(m.due) || ymdOf(o.shipDue),
+      sent: ymdOf(m.sent) || ymdOf(o.shipSent)
+    };
+  }
+  /* 발송 날짜 한 가지(due·sent)를 바꿔 저장 */
+  function saveShip(o, patch){
+    if (!o) return Promise.resolve(false);
+    var cur = state.ships[o.uid] || {due: "", sent: ""};
+    var next = {
+      due: ("due" in patch) ? ymdOf(patch.due) : ymdOf(cur.due),
+      sent: ("sent" in patch) ? ymdOf(patch.sent) : ymdOf(cur.sent)
+    };
+    state.ships[o.uid] = next;
+    shipCacheWrite();
+    var key = shipKeyOf(o.uid), set = {}, del = [];
+    if (next.due || next.sent){
+      set[key] = JSON.stringify({uid: o.uid, due: next.due, sent: next.sent, at: Date.now()});
+    } else {
+      del.push(key);
+    }
+    return boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
+      return !!(j && j.ok);
+    }).catch(function(){ return false; });
+  }
+
   function won(n){ return String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function esc(s){
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -1507,6 +1686,37 @@
   }
 
   /* ── 그리기 ─────────────────────────────────────── */
+  /* 📦 택배 카드 — 📅 주문 날짜 · 🚚 발송 날짜를 한 줄로 보여 줍니다.
+     발송 날짜 칩은 누르면 달력이 뜨고, 고른 날짜가 바로 저장됩니다. */
+  function parcelDates(o){
+    var sh = shipOf(o), at = atText(o.at), html;
+    var open = !!o.open, sent = !!sh.sent;
+    html = '<div class="dts">'
+      + '<span class="dchip jt"><span class="k">📅 주문</span><b>'
+      + (at ? esc(at) : "기록 없음") + '</b></span>';
+    /* 취소된 주문은 발송할 일이 없으니 기록이 있을 때만 */
+    if (String(o.status) === "취소" && !sent && !sh.due) return html + '</div>';
+    var val = sh.sent || sh.due || (open ? nextWeekdayYmd() : "");
+    var kind = sent ? "sent" : "due";
+    var label = (sent || !open) ? "🚚 발송" : "🚚 발송 예정";
+    var cls = sent ? " ok" : (sh.due ? "" : " auto");
+    /* 발송 완료 시각은 발송 날짜와 같은 날일 때만 같이 보여 줍니다 */
+    var sub = "";
+    if (sent && o.raw && o.raw.updatedAt){
+      var upd = ymdOfParts(new Date(Number(o.raw.updatedAt) + 9 * 3600 * 1000));
+      if (upd === sh.sent && kstHM(o.raw.updatedAt)) sub = " " + kstHM(o.raw.updatedAt);
+    }
+    html += '<label class="dchip sp' + cls + '">'
+      + '<span class="k">' + label + '</span>'
+      + '<b>' + (val ? esc(ymdText(val)) + esc(sub) : "날짜 넣기") + '</b>'
+      + '<i class="pen">✏️</i>'
+      + '<input class="dtin" type="date" value="' + esc(val) + '" data-ship="' + esc(o.uid) + '"'
+      + ' data-kind="' + kind + '" aria-label="'
+      + (kind === "sent" ? "발송일" : "발송 예정일") + '">'
+      + '</label>';
+    return html + '</div>';
+  }
+
   function cardHtml(o){
     var i, it, lines = "", html;
     for (i = 0; i < o.items.length; i++){
@@ -1518,9 +1728,10 @@
       + '<div class="crow"><span class="mth mth-' + esc(o.method) + '">' + mb + '</span>'
       + (o.live ? '<span class="liveb">📺 라이브</span>' : '')
       + (o.gonggu ? '<span class="ggb">🤝 공구</span>' : '')
-      + '<span class="when">' + esc(stamp(o.at)) + '</span>'
+      + (o.method === "parcel" ? '' : '<span class="when">' + esc(stamp(o.at)) + '</span>')
       + '<span class="no">' + esc(o.src === "board" ? o.id : o.no) + '</span>'
       + '<span class="st st-' + esc(o.status) + '">' + esc(o.status) + '</span></div>'
+      + (o.method === "parcel" ? parcelDates(o) : '')
       + '<div class="who">' + esc(o.name || "이름 없음")
       + (o.phone ? '<a class="tel" href="tel:' + esc(digits(o.phone)) + '">📞 ' + esc(o.phone) + '</a>' : '')
       + '</div>'
@@ -3400,6 +3611,12 @@
   function setStatus(uid, status, btn){
     var o = findOrder(uid);
     if (!o || state.writing) return;
+    /* 📦 택배 발송 완료 — 발송 날짜가 비어 있으면 오늘 날짜로 기록 */
+    if (o.method === "parcel"){
+      var sh = shipOf(o);
+      if (status === "완료" && !sh.sent) saveShip(o, {sent: kstToday()});
+      else if (status !== "완료" && sh.sent) saveShip(o, {sent: ""});
+    }
     if (o.src === "board") setBoardStatus(o, status, btn);
     else setWebStatus(o, status, btn);
   }
@@ -3484,6 +3701,12 @@
       if (j && j.ok){
         toast("🗑️ 지웠어요");
         dropPhoto(photoKey(o));
+        /* 🚚 발송 날짜도 같이 정리 */
+        if (state.ships[uid]){
+          delete state.ships[uid];
+          shipCacheWrite();
+          boardAuthed({op: "kvSet", set: {}, del: [shipKeyOf(uid)]});
+        }
         removeOrder(uid);
         render();
       } else {
@@ -4332,6 +4555,12 @@
       btns[i].className = (mm === os.method) ? "on" : "";
       btns[i].setAttribute("aria-pressed", mm === os.method ? "true" : "false");
     }
+    /* 📦 택배를 고를 때만 발송 예정일 칸이 나오고, 비어 있으면 다음 평일을 미리 넣어 둡니다 */
+    var wrap = $("ordShipWrap");
+    if (wrap){
+      wrap.hidden = (os.method !== "parcel");
+      if (os.method === "parcel" && !trim($("ordShip").value)) $("ordShip").value = nextWeekdayYmd();
+    }
     $("ordGo").textContent = os.busy ? "등록 중…" : (METHOD_BADGE[os.method] + " 주문 등록");
   }
   function setOrdMethod(mm){
@@ -4390,6 +4619,7 @@
     $("ordAddr").value = "";
     $("ordAmt").value = "";
     $("ordMemo").value = "";
+    $("ordShip").value = "";
     setQty(1);
     setItem(defaultOsItem());
     npFormShow(false);
@@ -4437,6 +4667,8 @@
     var memo = trim($("ordMemo").value);
     var mm = (os.method === "parcel" || os.method === "pickup") ? os.method : "delivery";
     var typeText = mm === "parcel" ? "택배" : (mm === "pickup" ? "픽업" : "배달");
+    /* 📦 택배일 때만 — 비워 두면 발송 날짜 없이 등록 */
+    var shipDue = (mm === "parcel") ? ymdOf($("ordShip").value) : "";
     var channel = os.partner ? "거래처·못난이" : (os.fromPaste ? "문자·카톡" : "직접 입력");
     var now = Date.now();
     var id = now + "_" + rand3();
@@ -4458,6 +4690,10 @@
     };
     var set = {};
     set[key] = JSON.stringify(rec);
+    /* 발송 예정일은 주문 기록과 다른 칸(ship_)에 같이 저장 */
+    if (shipDue){
+      set[shipKeyOf("b:" + id)] = JSON.stringify({uid: "b:" + id, due: shipDue, sent: "", at: now});
+    }
     os.busy = true;
     state.writing = true;
     if (btn){ btn.disabled = true; btn.textContent = "등록 중…"; }
@@ -4469,6 +4705,10 @@
       if (!j || !j.ok){ toast("등록하지 못했어요. 다시 눌러 주세요"); return; }
       var row = normBoard(key, rec);
       row.qty = qty;
+      if (shipDue){
+        state.ships[row.uid] = {due: shipDue, sent: ""};
+        shipCacheWrite();
+      }
       state.boardOrders.push(row);
       state.orders.push(row);
       state.orders.sort(function(a, b){
@@ -4478,7 +4718,8 @@
       closeOrderSheetUI();
       setTab(mm, "open");
       cacheWriteOrders(state.orders);
-      toast(METHOD_BADGE[mm] + " " + name + " · " + os.item + " " + qty + "판 접수했어요");
+      toast(METHOD_BADGE[mm] + " " + name + " · " + os.item + " " + qty + "판 접수했어요"
+        + (shipDue ? " · 🚚 " + ymdText(shipDue) : ""));
       flashCard(row.uid);
       load();
     }).catch(function(){
@@ -4548,6 +4789,9 @@
     if (b) setOrdMethod(b.getAttribute("data-mm") || "delivery");
   });
   $("ordGo").addEventListener("click", function(){ submitPartnerOrder(this); });
+  /* 🚚 발송 예정일 빠른 선택 — 오늘 / 다음 평일 */
+  $("ordShipToday").addEventListener("click", function(){ $("ordShip").value = kstToday(); });
+  $("ordShipNext").addEventListener("click", function(){ $("ordShip").value = nextWeekdayYmd(); });
 
   /* ── 🤝 공구 설정 창 ─────────────────────── */
   $("btnGonggu").addEventListener("click", ggOpen);
@@ -4817,6 +5061,25 @@
     else if (act === "nophone") toast("이 주문엔 전화번호가 없어요");
   });
 
+  /* 🚚 카드의 발송 날짜 칩 — 달력에서 고른 날짜를 바로 저장 */
+  document.addEventListener("change", function(e){
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var uid = t.getAttribute("data-ship");
+    if (!uid) return;
+    var o = findOrder(uid);
+    if (!o) return;
+    var sent = t.getAttribute("data-kind") === "sent";
+    var v = ymdOf(t.value), patch = {};
+    patch[sent ? "sent" : "due"] = v;
+    saveShip(o, patch).then(function(ok){
+      render();
+      if (!ok){ toast("발송 날짜를 저장하지 못했어요. 다시 눌러 주세요"); return; }
+      toast(v ? ("🚚 " + (sent ? "발송" : "발송 예정") + " " + ymdText(v) + " 저장했어요")
+             : "🚚 발송 날짜를 비웠어요");
+    });
+  });
+
   var tabs = document.querySelectorAll(".tab");
   for (var i = 0; i < tabs.length; i++){
     tabs[i].addEventListener("click", function(){
@@ -4921,6 +5184,7 @@
   });
 
   loadPhotos();
+  shipCacheRead();     /* 발송 날짜도 저장해 둔 게 있으면 바로 */
   partnerCacheRead();  /* 거래처 명부는 저장해 둔 게 있으면 바로 */
   osItemsRead();       /* 사장님이 추가한 품목도 저장해 둔 게 있으면 바로 */
   navInit();
