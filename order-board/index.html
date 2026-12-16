@@ -51,11 +51,13 @@
   @keyframes bellPulse{0%,100%{box-shadow:0 10px 28px rgba(15,23,42,.35)}
     50%{box-shadow:0 12px 30px rgba(239,68,68,.9),0 0 0 3px rgba(239,68,68,.45)}}
 
-  /* 탭 (4개 한 줄) */
-  #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
-  .tab{position:relative;height:56px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;
+  /* 탭 — 390px 폰에서도 글자가 꺾이지 않게 6칸으로 나눠
+     윗줄 📦 택배 · 🚚 직배달 · 🏬 픽업 (세 칸씩) / 아랫줄 📒 단골 · 🚜 농장 (두 칸씩) */
+  #tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+  .tab{grid-column:span 2;position:relative;height:56px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;
     display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;
     font-size:15px;font-weight:800;color:#5b6472;font-family:inherit;padding:0 2px;letter-spacing:-1px}
+  .tab[data-m="regular"],.tab[data-m="farms"]{grid-column:span 3;font-size:16px}
   .tab .badge{flex:0 0 auto;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#e5e8ef;color:#5b6472;
     font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
   .tab.on{color:#fff;border-color:transparent}
@@ -64,6 +66,7 @@
   .tab.on[data-m="delivery"]{background:#ea7317}
   .tab.on[data-m="pickup"]{background:#0f9d58}
   .tab.on[data-m="regular"]{background:#6d28d9}
+  .tab.on[data-m="farms"]{background:#0f766e}
 
   /* 필터 (진행 중 · 완료 · 취소 3개 한 줄) */
   #filters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
@@ -185,6 +188,60 @@
   .reg-empty .big{font-size:48px;line-height:1;margin-bottom:12px}
   .reg-empty .t{font-size:18px;font-weight:800;color:#6b7280}
   .reg-empty .s{font-size:15px;margin-top:6px}
+
+  /* 🚜 농장 탭 (연락처·주소·거점소독시설 네비) */
+  #farmPanel{display:none}
+  #farmAdd{display:block;width:100%;height:62px;margin:0 0 10px;border:0;border-radius:14px;
+    background:linear-gradient(180deg,#12836a,#0f766e);color:#fff;font-size:20px;font-weight:900;
+    font-family:inherit;letter-spacing:-.6px;box-shadow:0 3px 10px rgba(15,118,110,.32);white-space:nowrap}
+  #farmAdd:active{filter:brightness(.95)}
+  #farmQ{display:none;width:100%;height:56px;padding:0 16px;border:2px solid #dfe3ea;border-radius:14px;
+    background:#fff;color:#16181d;font-size:18px;font-weight:700;font-family:inherit;outline:none;margin-bottom:9px}
+  #farmQ.on{display:block}
+  #farmQ:focus{border-color:#0f766e;background:#f2fbf9}
+  #farmInfo{font-size:14px;font-weight:700;color:#6b7280;margin:2px 2px 10px;line-height:1.45}
+  .fcard{background:#fff;border-radius:16px;padding:13px 14px 12px;margin-bottom:11px;
+    box-shadow:0 1px 3px rgba(16,24,40,.09);border:1px solid #e6e9ef}
+  .fname{font-size:21px;font-weight:900;letter-spacing:-.5px;display:flex;align-items:center;gap:6px;
+    flex-wrap:wrap;word-break:break-all;line-height:1.25}
+  .frow{display:flex;gap:6px;align-items:flex-start;margin-top:9px;font-size:16px;color:#374151;line-height:1.4}
+  .frow .k{flex:0 0 auto;font-weight:800;color:#4b5563;white-space:nowrap}
+  .frow .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:700}
+  .ftel{display:inline-flex;align-items:center;margin-left:5px;font-size:16px;font-weight:900;
+    color:#1d4ed8;text-decoration:none;background:#eef4ff;border-radius:10px;padding:5px 9px;white-space:nowrap}
+  .ftel:active{background:#dbe7ff}
+  .fdis{margin-top:11px;border-top:1px dashed #e6e9ef;padding-top:10px}
+  .fdis .fh{font-size:15px;font-weight:900;color:#0b5f56;margin-bottom:1px}
+  .fbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .fbtns button{height:54px;border:0;border-radius:13px;font-size:17px;font-weight:900;font-family:inherit;
+    letter-spacing:-.5px}
+  .fedit{background:#eef2ff;border:2px solid #c7d2fe !important;color:#1d4ed8}
+  .fedit:active{background:#e0e7ff}
+  .fdel{background:#fff;border:2px solid #f0b4b4 !important;color:#c62828}
+  .fdel:active{background:#fdeaea}
+  .farm-empty{text-align:center;padding:44px 16px;color:#8a93a3}
+  .farm-empty .big{font-size:48px;line-height:1;margin-bottom:12px}
+  .farm-empty .t{font-size:18px;font-weight:800;color:#6b7280}
+  .farm-empty .s{font-size:15px;margin-top:6px;line-height:1.5}
+
+  /* 🚜 농장 추가·수정 — 한 화면 시트 */
+  #fmDim{position:fixed;inset:0;z-index:66;display:none;background:#f2f4f7}
+  #fmDim.on{display:block}
+  #fmSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
+  #fmSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
+    background:#fff;border-bottom:1px solid #e6e9ef}
+  #fmSheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #fmX{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
+    font-size:21px;font-weight:800;font-family:inherit;padding:0}
+  #fmSheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+  #fmSheet .os-foot{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;
+    border-top:1px solid #e6e9ef}
+  #fmGo{width:100%;height:62px;border:0;border-radius:15px;background:#0f766e;color:#fff;font-size:20px;
+    font-weight:900;font-family:inherit;letter-spacing:-.6px}
+  #fmGo:active{background:#0b5f56}
+  #fmGo[disabled]{opacity:.6}
+  .fm-req{color:#d92d20;font-weight:900}
 
   /* 토스트 */
   #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
@@ -506,6 +563,7 @@
     <button class="tab" type="button" data-m="delivery">🚚 직배달<span class="badge" id="b-delivery">0</span></button>
     <button class="tab" type="button" data-m="pickup">🏬 픽업<span class="badge" id="b-pickup">0</span></button>
     <button class="tab" type="button" data-m="regular">📒 단골</button>
+    <button class="tab" type="button" data-m="farms">🚜 농장</button>
   </div>
 
   <button id="btnPartnerOrder" type="button" hidden>➕ 못난이 · 거래처 주문 넣기</button>
@@ -534,6 +592,13 @@
     <button id="regMore" type="button">더 보기</button>
   </div>
 
+  <div id="farmPanel">
+    <button id="farmAdd" type="button">➕ 농장 추가</button>
+    <input id="farmQ" type="search" placeholder="농장 이름 · 대표 · 주소" autocomplete="off" enterkeyhint="search">
+    <div id="farmInfo"></div>
+    <div id="farmList"></div>
+  </div>
+
   <main id="list"></main>
 
   <div id="empty">
@@ -556,7 +621,7 @@
 <div id="dim">
   <div id="modal">
     <div class="mi">🗑️</div>
-    <div class="mt">이 주문을 지울까요?</div>
+    <div class="mt" id="mtitle">이 주문을 지울까요?</div>
     <div class="ms" id="mSub">지우면 되돌릴 수 없어요.</div>
     <div class="macts">
       <button id="mCancel" type="button">취소</button>
@@ -695,6 +760,50 @@
   </div>
 </div>
 
+<div id="fmDim">
+  <div id="fmSheet" role="dialog" aria-modal="true" aria-label="농장 추가·수정">
+    <div class="os-head">
+      <b id="fmTitle">➕ 농장 추가</b>
+      <button id="fmX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div class="os-lbl first">🚜 농장명 <span class="fm-req">*</span></div>
+      <input id="fmName" class="os-in" type="text" placeholder="예: 두정동 ○○농장" autocomplete="off">
+
+      <div class="os-lbl">👤 대표 이름</div>
+      <input id="fmOwnerName" class="os-in" type="text" placeholder="예: 홍길동" autocomplete="off">
+
+      <div class="os-lbl">📞 대표 연락처</div>
+      <input id="fmOwnerPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
+
+      <div class="os-lbl">👥 관계자 이름 (담당자 · 안 넣어도 돼요)</div>
+      <input id="fmStaffName" class="os-in" type="text" placeholder="예: 김실장" autocomplete="off">
+
+      <div class="os-lbl">📞 관계자 연락처</div>
+      <input id="fmStaffPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
+
+      <div class="os-lbl">📍 농장 주소</div>
+      <input id="fmAddr" class="os-in" type="text" placeholder="예: 천안시 동남구 두정동 123-4" autocomplete="off">
+      <div class="os-hint">주소를 넣으면 카드에 🧭 네이버지도 · 🗺️ 카카오맵 버튼이 같이 떠요.</div>
+
+      <div class="os-lbl">🧽 근처 거점소독시설 이름</div>
+      <input id="fmDisName" class="os-in" type="text" placeholder="예: 천안 거점소독시설" autocomplete="off">
+
+      <div class="os-lbl">📍 거점소독시설 주소</div>
+      <input id="fmDisAddr" class="os-in" type="text" placeholder="예: 천안시 서북구 성환읍 123" autocomplete="off">
+      <div class="os-hint">주소를 비우고 이름만 넣어도 이름으로 지도 검색되는 버튼이 떠요.</div>
+
+      <div class="os-lbl">📝 메모 (안 넣어도 돼요)</div>
+      <input id="fmMemo" class="os-in" type="text" placeholder="예: 평일 오전만 출하 · 정문 경비실에 말하기" autocomplete="off">
+
+      <div class="os-hint">여기 적은 농장 정보는 4명 직원 모두 같은 목록으로 보고 같이 고칠 수 있어요.</div>
+    </div>
+    <div class="os-foot">
+      <button id="fmGo" type="button">💾 농장 저장</button>
+    </div>
+  </div>
+</div>
+
 <div id="ordDim">
   <div id="ordSheet" role="dialog" aria-modal="true" aria-label="못난이 · 거래처 주문 넣기">
     <div class="os-head">
@@ -787,6 +896,8 @@
   var GG_KEY = "gonggu_config_v1";
   /* 📢 공지사항 설정 (판데이터 notice_config_v1) */
   var NOTICE_KEY = "notice_config_v1";
+  /* 🚜 농장 목록 (판데이터 farms_v1) */
+  var FARM_KEY = "farms_v1";
   /* 탭마다 다른 완료 버튼 이름 */
   var DONE_LABEL = {parcel: "📦 택배 발송 완료", delivery: "🚚 배달 완료", pickup: "🏬 픽업 완료"};
   var DONE_SHORT = {parcel: "택배 발송 완료", delivery: "배달 완료", pickup: "픽업 완료"};
@@ -805,6 +916,7 @@
   /* 마지막으로 불러온 목록을 저장해 두었다가 다음에 열 때 바로 보여 줍니다. */
   var CACHE_ORDERS = "ob_cache_orders_v1";
   var CACHE_CUSTS = "ob_cache_custs_v1";
+  var CACHE_FARMS = "ob_cache_farms_v1";
   var CUST_TTL = 10 * 60 * 1000;      /* 단골 명단을 다시 받는 주기 (10분) */
   var CACHE_MAX = 1500000;            /* 이보다 크면 저장하지 않음 */
   var custTryAt = 0;
@@ -1014,6 +1126,14 @@
       else if (!gg.loaded) ggAdopt({});
       if (kv[NOTICE_KEY]) ntAdopt(kv[NOTICE_KEY]);
       else if (!nt.loaded) ntAdopt({});
+      if (kv[FARM_KEY]) fmAdopt(kv[FARM_KEY]);
+      else if (!fm.loaded) fmAdopt({});
+      else if (fm.loaded && fm.items.length){
+        /* 서버에서 농장 목록이 통째로 비었으면 이 브라우저에 남은 것도 비웁니다 */
+        fm.items = [];
+        fmCacheWrite();
+        if (state.method === "farms") farmRender();
+      }
       return out;
     });
   }
@@ -1296,10 +1416,17 @@
     $("f-cancel").textContent = "취소 (" + cur.cancel + ")";
 
     var isReg = state.method === "regular";
-    $("filters").style.display = isReg ? "none" : "grid";
+    var isFarm = state.method === "farms";
+    $("filters").style.display = (isReg || isFarm) ? "none" : "grid";
     $("regPanel").style.display = isReg ? "block" : "none";
-    $("list").style.display = isReg ? "none" : "block";
-    $("btnPartnerOrder").hidden = isReg || state.method !== "delivery";
+    $("farmPanel").style.display = isFarm ? "block" : "none";
+    $("list").style.display = (isReg || isFarm) ? "none" : "block";
+    $("btnPartnerOrder").hidden = isReg || isFarm || state.method !== "delivery";
+    if (isFarm){
+      $("empty").style.display = "none";
+      farmRender();
+      return;
+    }
     if (isReg){
       $("empty").style.display = "none";
       renderReg();
@@ -1641,6 +1768,285 @@
     $("regMore").style.display = (regHits.length > reg.limit) ? "block" : "none";
     $("regMore").textContent = "더 보기 (" + won(Math.min(regHits.length, reg.limit + 30)) + " / " + won(regHits.length) + ")";
     regInfo();
+  }
+
+  /* ══ 🚜 농장 ═══════════════════════════════════════
+     농장 대표·관계자 연락처와 농장 주소, 근처 거점소독시설을 한 카드에 모읍니다.
+     저장은 판데이터의 farms_v1 한 줄에 해서 4명 직원이 같은 목록을 보고 같이 고칩니다. */
+  var fm = {items: [], open: false, saving: false, editId: "", loaded: false, q: ""};
+
+  function fmS(v){ return String(v == null ? "" : v).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); }
+  /* 저장된 값을 빠짐없는 모양으로 다듬기 */
+  function fmClean(o){
+    o = (o && typeof o === "object") ? o : {};
+    var out = {v: 1, items: [], updated: String(o.updated == null ? "" : o.updated)};
+    var list = Object.prototype.toString.call(o.items) === "[object Array]" ? o.items : [];
+    list.forEach(function(it){
+      it = it || {};
+      var nm = fmS(it.name);
+      if (!nm) return;
+      out.items.push({
+        id: fmS(it.id) || ("f" + (Number(it.createdAt) || 0) + "_" + out.items.length),
+        name: nm,
+        ownerName: fmS(it.ownerName),
+        ownerPhone: fmS(it.ownerPhone),
+        staffName: fmS(it.staffName),
+        staffPhone: fmS(it.staffPhone),
+        addr: fmS(it.addr),
+        disinfectName: fmS(it.disinfectName),
+        disinfectAddr: fmS(it.disinfectAddr),
+        memo: fmS(it.memo),
+        createdAt: Number(it.createdAt) || 0
+      });
+    });
+    return out;
+  }
+  /* 판데이터에서 읽은 농장 목록을 그대로 반영 */
+  function fmAdopt(raw){
+    var o = raw;
+    if (typeof raw === "string"){
+      try { o = JSON.parse(raw); } catch (e){ o = null; }
+    }
+    if (!o || typeof o !== "object") o = {};
+    fm.items = fmClean(o).items;
+    fm.loaded = true;
+    fmCacheWrite();
+    if (fm.open && !fm.editId) fmTitle();
+  }
+  /* 다음에 열 때 바로 보이도록 이 브라우저에도 저장 */
+  function fmCacheWrite(){
+    try { localStorage.setItem(CACHE_FARMS, JSON.stringify({v: 1, items: fm.items})); } catch (e){}
+  }
+  function fmCacheRead(){
+    var raw = "";
+    try { raw = localStorage.getItem(CACHE_FARMS) || ""; } catch (e){ return; }
+    if (!raw || fm.loaded) return;
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e){ o = null; }
+    if (!o) return;
+    fm.items = fmClean(o).items;
+  }
+  function fmById(id){
+    for (var i = 0; i < fm.items.length; i++){
+      if (fm.items[i].id === id) return fm.items[i];
+    }
+    return null;
+  }
+  /* 지도 검색어 — 주소가 있으면 주소, 없으면 넣어 둔 이름으로 찾습니다. */
+  function fmMapBtns(q){
+    if (!q) return "";
+    var e = esc(encodeURIComponent(q));
+    return '<div class="maps">'
+      + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + e + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
+      + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + e + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
+      + '</div>';
+  }
+  /* 농장 주소 — 숫자가 없어도 장소명만 있으면 지도 버튼이 뜽니다. */
+  function fmAddrQuery(f){ return navQuery(f.addr); }
+  /* 거점소독시설 — 주소가 비면 시설 이름으로 찾습니다. */
+  function fmDisQuery(f){
+    var a = navQuery(f.disinfectAddr);
+    if (a) return a;
+    var n = fmS(f.disinfectName);
+    if (!n) return "";
+    return NAV_METHOD.test(n) ? "" : n;
+  }
+  function fmHits(){
+    var q = fmS(fm.q).toLowerCase(), out = [], i, f, hay;
+    for (i = 0; i < fm.items.length; i++){
+      f = fm.items[i];
+      if (!q){ out.push(f); continue; }
+      hay = (f.name + " " + f.ownerName + " " + fmTele(f.ownerPhone) + " " + f.staffName + " "
+           + fmTele(f.staffPhone) + " " + f.addr + " " + f.disinfectName + " " + f.disinfectAddr + " " + f.memo).toLowerCase();
+      if (hay.indexOf(q) >= 0) out.push(f);
+    }
+    return out;
+  }
+  function fmTele(p){
+    var d = digits(p);
+    return d.length >= 7 ? d : "";
+  }
+  function farmCardHtml(f){
+    var aq = fmAddrQuery(f), dq = fmDisQuery(f), html = "";
+    html = '<div class="fcard" data-fid="' + esc(f.id) + '">'
+      + '<div class="fname">🚜 ' + esc(f.name) + '</div>';
+    if (f.ownerName || f.ownerPhone){
+      html += '<div class="frow"><span class="k">👤 대표</span><span class="v">' + esc(f.ownerName || "") + '</span>'
+        + (fmTele(f.ownerPhone) ? '<a class="ftel" href="tel:' + esc(fmTele(f.ownerPhone)) + '">📞 ' + esc(f.ownerPhone) + '</a>' : '')
+        + '</div>';
+    }
+    if (f.staffName || f.staffPhone){
+      html += '<div class="frow"><span class="k">👥 관계자</span><span class="v">' + esc(f.staffName || "") + '</span>'
+        + (fmTele(f.staffPhone) ? '<a class="ftel" href="tel:' + esc(fmTele(f.staffPhone)) + '">📞 ' + esc(f.staffPhone) + '</a>' : '')
+        + '</div>';
+    }
+    if (f.addr){
+      html += '<div class="frow"><span class="k">📍 주소</span><span class="v">' + esc(f.addr) + '</span>'
+        + '<button class="copy" type="button" data-copy="' + esc(f.addr) + '" data-copy-label="농장 주소">📋 복사</button></div>'
+        + fmMapBtns(aq);
+    }
+    if (f.disinfectName || f.disinfectAddr){
+      html += '<div class="fdis"><div class="fh">🧽 근처 거점소독시설</div>'
+        + (f.disinfectName ? '<div class="frow" style="margin-top:4px"><span class="v">' + esc(f.disinfectName) + '</span></div>' : '')
+        + (f.disinfectAddr
+            ? '<div class="frow" style="margin-top:4px"><span class="v">' + esc(f.disinfectAddr) + '</span>'
+              + '<button class="copy" type="button" data-copy="' + esc(f.disinfectAddr) + '" data-copy-label="거점소독시설 주소">📋 복사</button></div>'
+            : '')
+        + fmMapBtns(dq)
+        + '</div>';
+    }
+    if (f.memo) html += '<div class="rnote">📝 ' + esc(f.memo) + '</div>';
+    html += '<div class="fbtns">'
+      + '<button class="fedit" type="button" data-fedit="' + esc(f.id) + '">✏️ 수정</button>'
+      + '<button class="fdel" type="button" data-fdel="' + esc(f.id) + '">🗑️ 삭제</button>'
+      + '</div></div>';
+    return html;
+  }
+  function farmRender(){
+    var box = $("farmList"), info = $("farmInfo"), hits = fmHits(), html = "", i;
+    $("farmQ").className = (fm.items.length >= 5 || fm.q) ? "on" : "";
+    if (!fm.loaded && !fm.items.length){
+      info.textContent = "농장 목록을 불러오는 중이에요…";
+    } else if (fm.q){
+      info.textContent = "‘" + fm.q + "’로 찾은 농장 " + won(hits.length) + "곳 / 전체 " + won(fm.items.length) + "곳";
+    } else {
+      info.textContent = fm.items.length ? "등록한 농장 " + won(fm.items.length) + "곳" : "";
+    }
+    for (i = 0; i < hits.length; i++) html += farmCardHtml(hits[i]);
+    if (!html){
+      html = '<div class="farm-empty"><div class="big">' + (fm.q ? "🔍" : "🚜") + '</div>'
+        + '<div class="t">' + (fm.q ? "찾는 농장이 없어요" : "아직 등록한 농장이 없어요") + '</div>'
+        + '<div class="s">' + (fm.q ? "농장 이름·대표·주소를 다르게 넣어 보세요" : "위 <b>➕ 농장 추가</b>를 눌러 첫 농장을 넣어 주세요") + '</div></div>';
+    }
+    box.innerHTML = html;
+  }
+  function fmTitle(){
+    var f = fm.editId ? fmById(fm.editId) : null;
+    $("fmTitle").textContent = f ? ("✏️ " + f.name + " 고치기") : "➕ 농장 추가";
+    $("fmGo").textContent = f ? "💾 고친 내용 저장" : "💾 농장 저장";
+  }
+  function fmOpenSheet(id){
+    fm.editId = id || "";
+    var f = fm.editId ? fmById(fm.editId) : null;
+    $("fmName").value = f ? f.name : "";
+    $("fmOwnerName").value = f ? f.ownerName : "";
+    $("fmOwnerPhone").value = f ? f.ownerPhone : "";
+    $("fmStaffName").value = f ? f.staffName : "";
+    $("fmStaffPhone").value = f ? f.staffPhone : "";
+    $("fmAddr").value = f ? f.addr : "";
+    $("fmDisName").value = f ? f.disinfectName : "";
+    $("fmDisAddr").value = f ? f.disinfectAddr : "";
+    $("fmMemo").value = f ? f.memo : "";
+    fmTitle();
+    $("fmGo").disabled = false;
+    fm.open = true;
+    $("fmDim").className = "on";
+    $("fmSheet").scrollTop = 0;
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();          /* 뒤로가기 1번으로 이 창만 닫힘 */
+  }
+  function fmCloseSheet(){
+    fm.open = false;
+    fm.editId = "";
+    $("fmDim").className = "";
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function fmCloseSheetUI(){
+    var was = fm.open;
+    fmCloseSheet();
+    if (was) navUnwind();
+  }
+  function fmSave(){
+    if (fm.saving) return;
+    var name = fmS($("fmName").value);
+    if (!name){
+      toast("농장명을 넣어 주세요");
+      try { $("fmName").focus(); } catch (e){}
+      return;
+    }
+    var now = Date.now();
+    var rec = {
+      id: fm.editId || ("f" + now + "_" + rand3()),
+      name: name,
+      ownerName: fmS($("fmOwnerName").value),
+      ownerPhone: fmS($("fmOwnerPhone").value),
+      staffName: fmS($("fmStaffName").value),
+      staffPhone: fmS($("fmStaffPhone").value),
+      addr: fmS($("fmAddr").value),
+      disinfectName: fmS($("fmDisName").value),
+      disinfectAddr: fmS($("fmDisAddr").value),
+      memo: fmS($("fmMemo").value),
+      createdAt: now
+    };
+    var list = [], i, f, isNew = true;
+    for (i = 0; i < fm.items.length; i++){
+      f = fm.items[i];
+      if (f.id === rec.id){ rec.createdAt = f.createdAt || now; list.push(rec); isNew = false; }
+      else list.push(f);
+    }
+    if (isNew) list.unshift(rec);         /* 새로 넣은 농장은 맨 위에 */
+    var cfg = {v: 1, items: list, updated: ggKst()};
+    var set = {};
+    set[FARM_KEY] = JSON.stringify(cfg);
+    fm.saving = true;
+    $("fmGo").disabled = true;
+    $("fmGo").textContent = "💾 저장 중…";
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      fm.saving = false;
+      $("fmGo").disabled = false;
+      if (j && j.ok){
+        fm.items = list;
+        fm.loaded = true;
+        fmCacheWrite();
+        var wasNew = isNew;
+        fmCloseSheetUI();
+        farmRender();
+        toast(wasNew ? ("🚜 " + name + " 농장을 넣었어요") : ("✏️ " + name + " 농장 정보를 고쳤어요"));
+      } else {
+        $("fmGo").textContent = fm.editId ? "💾 고친 내용 저장" : "💾 농장 저장";
+        toast("저장하지 못했어요. 다시 눌러 주세요");
+      }
+    }).catch(function(){
+      fm.saving = false;
+      $("fmGo").disabled = false;
+      $("fmGo").textContent = fm.editId ? "💾 고친 내용 저장" : "💾 농장 저장";
+      toast("저장하지 못했어요. 인터넷을 확인해 주세요");
+    });
+  }
+  function fmAskDelete(id){
+    var f = fmById(id);
+    if (!f) return;
+    state.modal = {kind: "farm", id: id, name: f.name};
+    $("mtitle").textContent = "이 농장을 지울까요?";
+    $("mSub").textContent = f.name + "\n지우면 되돌릴 수 없어요.";
+    $("dim").className = "on";
+    navPushOverlay();
+  }
+  function fmDel(id){
+    if (state.writing) return;
+    var out = [], i, removed = null;
+    for (i = 0; i < fm.items.length; i++){
+      if (fm.items[i].id === id) removed = fm.items[i];
+      else out.push(fm.items[i]);
+    }
+    if (!removed) return;
+    var set = {}, cfg = {v: 1, items: out, updated: ggKst()};
+    set[FARM_KEY] = JSON.stringify(cfg);
+    state.writing = true;
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      state.writing = false;
+      if (j && j.ok){
+        fm.items = out;
+        fmCacheWrite();
+        farmRender();
+        toast("🗑️ " + removed.name + " 농장을 지웠어요");
+      } else {
+        toast("지우지 못했어요. 다시 눌러 주세요");
+      }
+    }).catch(function(){
+      state.writing = false;
+      toast("지우지 못했어요. 다시 눌러 주세요");
+    });
   }
 
   /* ══ 🤝 공구 설정 ═══════════════════════════════════════
@@ -2702,6 +3108,7 @@
   function askDelete(uid, btn){
     state.modal = {uid: uid, btn: btn};
     var o = findOrder(uid);
+    $("mtitle").textContent = "이 주문을 지울까요?";
     $("mSub").textContent = (o ? (o.no || o.id || "") + "\n" : "") + "지우면 되돌릴 수 없어요.";
     $("dim").className = "on";
     navPushOverlay();   /* 뒤로가기로 이 창을 닫을 수 있게 기록 */
@@ -2710,26 +3117,28 @@
   $("mDel").addEventListener("click", function(){
     var m = state.modal;
     closeModalUI();
-    if (m) delOrder(m.uid, m.btn);
+    if (!m) return;
+    if (m.kind === "farm") fmDel(m.id);
+    else delOrder(m.uid, m.btn);
   });
   $("dim").addEventListener("click", function(e){
     if (e.target === $("dim")) closeModalUI();
   });
 
   /* ── 복사 ───────────────────────────────────────── */
-  function copyText(text){
+  function copyText(text, label){
     if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ toast("📋 주소를 복사했어요"); },
-        function(){ fallbackCopy(text); });
-    } else fallbackCopy(text);
+      navigator.clipboard.writeText(text).then(function(){ toast("📋 " + (label || "주소") + "를 복사했어요"); },
+        function(){ fallbackCopy(text, label); });
+    } else fallbackCopy(text, label);
   }
-  function fallbackCopy(text){
+  function fallbackCopy(text, label){
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed"; ta.style.top = "-1000px";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); toast("📋 주소를 복사했어요"); }
+    try { document.execCommand("copy"); toast("📋 " + (label || "주소") + "를 복사했어요"); }
     catch (e){ toast("복사가 안 돼요. 길게 눌러 복사해 주세요"); }
     document.body.removeChild(ta);
   }
@@ -3476,6 +3885,7 @@
   window.addEventListener("popstate", function(e){
     if (navSkip > 0){ navSkip -= 1; return; }   /* ✕ 로 이미 닫은 창 */
     if (os.open){ closeOrderSheet(); return; }  /* 뒤로가기로 주문 넣기 창만 닫기 */
+    if (fm.open){ fmCloseSheet(); return; }     /* 뒤로가기로 농장 창만 닫기 */
     if (state.modal){ closeModal(); return; }   /* 뒤로가기로 삭제창만 닫기 */
     if (gg.open){ ggClose(); return; }          /* 뒤로가기로 공구 설정 창만 닫기 */
     if (nt.open){ ntClose(); return; }          /* 뒤로가기로 공지 관리 창만 닫기 */
@@ -3489,9 +3899,13 @@
     var t = e.target;
     if (!t || !t.classList) return;
     if (t.classList.contains("copy")){
-      copyText(t.getAttribute("data-copy") || "");
+      copyText(t.getAttribute("data-copy") || "", t.getAttribute("data-copy-label") || "");
       return;
     }
+    var fe = t.getAttribute("data-fedit");
+    if (fe){ fmOpenSheet(fe); return; }
+    var fd = t.getAttribute("data-fdel");
+    if (fd){ fmAskDelete(fd); return; }
     var act = t.getAttribute("data-act");
     if (!act) return;
     var uid = t.getAttribute("data-no") || "";
@@ -3584,6 +3998,24 @@
     setFolder(b.getAttribute("data-cf") || "전체");
   });
 
+  /* ── 🚜 농장 ──────────────────────────────────── */
+  $("farmAdd").addEventListener("click", function(){ fmOpenSheet(""); });
+  $("fmX").addEventListener("click", function(){ fmCloseSheetUI(); });
+  $("fmDim").addEventListener("click", function(e){ if (e.target === $("fmDim")) fmCloseSheetUI(); });
+  $("fmGo").addEventListener("click", function(){ fmSave(); });
+  $("fmName").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); this.blur(); }
+  });
+  $("fmMemo").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); fmSave(); }
+  });
+  var fmT = null;
+  $("farmQ").addEventListener("input", function(){
+    var v = this.value || "";
+    if (fmT) clearTimeout(fmT);
+    fmT = setTimeout(function(){ fm.q = v; farmRender(); }, 120);
+  });
+
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && !state.modal && !os.open) load();
   });
@@ -3593,6 +4025,7 @@
   osItemsRead();       /* 사장님이 추가한 품목도 저장해 둔 게 있으면 바로 */
   navInit();
   custCacheRead();     /* 단골 명단은 저장해 둔 게 있으면 탭을 열 때 바로 */
+  fmCacheRead();       /* 농장 목록도 저장해 둔 게 있으면 바로 */
   paintCache();        /* 저장해 둔 주문 목록을 먼저 0.1초 안에 그리고 */
   load();              /* 그다음 최신 데이터를 받아 자연스럽게 갱신 */
   timer = setInterval(function(){
