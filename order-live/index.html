@@ -345,8 +345,11 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 .head .ship{margin:7px 0 0;font-size:15px;font-weight:800;color:var(--green)}
 .livecard{padding:20px 16px 18px}
 .livecard .p-nm{font-size:22px}
-.livecard .p-price{font-size:23px}
-.livecard .p-price small{color:var(--green-d)}
+.livecard .p-buy{flex-wrap:wrap;gap:12px 10px}
+.livecard .p-price{flex:1 1 100%;font-size:23px;white-space:normal;line-height:1.25}
+.livecard .p-price small{margin-top:4px;color:var(--green-d);line-height:1.45;white-space:normal}
+.livecard .qty-label{margin-right:auto;font-size:15px;font-weight:800;color:var(--sub)}
+.livecard .qty{margin-left:auto}
 .livemth{display:flex;align-items:center;gap:8px;margin:0;border:1.5px solid #cfe0c2;background:var(--green-soft);
   border-radius:12px;padding:13px 14px;font-size:16px;font-weight:800;color:var(--green-d)}
 .livemth .lockchip{margin-left:auto}
@@ -359,7 +362,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     <p class="biz">이레팜스</p>
     <div class="liveband"><span class="dot" aria-hidden="true"></span>📺 라이브 특별가 · 1번 방사유정란 40구</div>
     <h1 class="live">1번 방사유정란 40구</h1>
-    <p class="price">22,000원<small>1판 기준</small></p>
+    <p class="price">22,000원<small>1박스(20구×2) 기준</small></p>
     <p class="ship">전국 무료배송 · 배송비 0원</p>
   </header>
 
@@ -377,13 +380,14 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
         <span class="p-badge">📺 라이브 주문</span>
         <div class="p-nm">1번 방사유정란 40구</div>
         <div class="p-chips">
-          <span class="p-chip">40구</span>
+          <span class="p-chip">20구×2 = 40구</span>
           <span class="p-chip">전국 무료배송</span>
           <span class="p-chip">전국 택배</span>
         </div>
         <p class="p-desc">라이브 방송에서 안내한 특별가로 보내드려요. 매일 들어오는 계란이 아니라서, 방송에서 정한 수량만 준비합니다.</p>
         <div class="p-buy">
-          <span class="p-price">₩ 22,000<small>1판 22,000원 · 배송비 0원</small></span>
+          <span class="p-price">₩ 22,000<small>1박스(20구×2=40구) · 22,000원 · 배송비 0원</small></span>
+          <span class="qty-label">수량</span>
           <span class="qty">
             <button type="button" class="qbtn" id="qMinus" aria-label="수량 줄이기" disabled>−</button>
             <input class="qnum" id="qNum" type="text" inputmode="numeric" value="0" aria-label="수량">
@@ -401,7 +405,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 
       <div class="field" style="margin-top:16px">
         <label for="orderMsg">주문 요청사항</label>
-        <textarea class="inp" id="orderMsg" rows="3" placeholder="예) 방송에서 말씀하신 대로 2판 부탁드려요"></textarea>
+        <textarea class="inp" id="orderMsg" rows="3" placeholder="예) 방송에서 말씀하신 대로 2박스 부탁드려요"></textarea>
       </div>
     </section>
 
@@ -640,10 +644,10 @@ function recalc(){
   $("#totalAmt").textContent = won(sub);
   if (qty > 0) $("#err-product").classList.remove("on");
 }
-$("#qMinus").addEventListener("click", function(){ setQty(qty - 1); if (qty > 0) toast(qty + "판 담았어요"); });
+$("#qMinus").addEventListener("click", function(){ setQty(qty - 1); if (qty > 0) toast(qty + "박스 담았어요"); });
 $("#qPlus").addEventListener("click", function(){
   setQty(qty + 1);
-  toast(qty === 1 ? "1판 담았어요! 아래 주소를 입력해 주세요." : qty + "판 담았어요");
+  toast(qty === 1 ? "1박스 담았어요! 아래 주소를 입력해 주세요." : qty + "박스 담았어요");
   if (qty === 1) scrollToShipCard();
 });
 $("#qNum").addEventListener("input", function(){
@@ -655,8 +659,8 @@ $("#qNum").addEventListener("input", function(){
 });
 $("#qNum").addEventListener("blur", function(){ setQty(qty); });
 $("#liveCard").addEventListener("click", function(e){
-  if (e.target.closest(".qty")) return;
-  if (qty <= 0){ setQty(1); toast("1판 담았어요! 아래 주소를 입력해 주세요."); scrollToShipCard(); }
+  if (e.target.closest(".qty, .qty-label")) return;
+  if (qty <= 0){ setQty(1); toast("1박스 담았어요! 아래 주소를 입력해 주세요."); scrollToShipCard(); }
 });
 var shipFlashTimer = null;
 function scrollToShipCard(){
@@ -989,9 +993,9 @@ $("#btnSubmit").addEventListener("click", function(){
   }
 
   if (qty < 1){
-    $("#err-product").textContent = "수량을 1판 이상 골라 주세요.";
+    $("#err-product").textContent = "수량을 1박스 이상 골라 주세요.";
     $("#err-product").classList.add("on");
-    errs.push("수량을 1판 이상 골라 주세요.");
+    errs.push("수량을 1박스 이상 골라 주세요.");
   }
 
   var phone = digits($("#phone").value);
@@ -1122,7 +1126,7 @@ function finish(serverNo, okSend){
   if ($("#gate").value.trim()) lines.push("공동현관 " + $("#gate").value.trim());
   if ($("#shipMsg").value.trim()) lines.push("배송요청 " + $("#shipMsg").value.trim());
   lines.push("");
-  lines.push("· " + PRODUCT_NAME + " × " + qty + " = " + wonNum(total) + "원");
+  lines.push("· " + PRODUCT_NAME + " × " + qty + "박스 = " + wonNum(total) + "원");
   lines.push("");
   lines.push("합계 " + wonNum(total) + "원");
   lines.push("배송비 무료 (0원)");
