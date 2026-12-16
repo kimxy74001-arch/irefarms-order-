@@ -5061,16 +5061,20 @@
     else if (act === "nophone") toast("이 주문엔 전화번호가 없어요");
   });
 
-  /* 🚚 카드의 발송 날짜 칩 — 달력에서 고른 날짜를 바로 저장 */
-  document.addEventListener("change", function(e){
-    var t = e.target;
-    if (!t || !t.getAttribute) return;
-    var uid = t.getAttribute("data-ship");
+  /* 🚚 카드의 발송 날짜 칩 — 달력에서 고른 날짜를 바로 저장
+     (안드로이드 크롬은 input→change, 다른 브라우저는 change만 오기도 해서 둘 다 받습니다) */
+  var shipSaveT = null, shipSaveEl = null;
+  function applyShipInput(el){
+    if (!el || !el.getAttribute) return;
+    var uid = el.getAttribute("data-ship");
     if (!uid) return;
     var o = findOrder(uid);
     if (!o) return;
-    var sent = t.getAttribute("data-kind") === "sent";
-    var v = ymdOf(t.value), patch = {};
+    var sent = el.getAttribute("data-kind") === "sent";
+    var v = ymdOf(el.value);
+    var cur = shipOf(o);
+    if (v === (sent ? cur.sent : cur.due)) return;   /* 같은 날짜면 그냥 넘어감 */
+    var patch = {};
     patch[sent ? "sent" : "due"] = v;
     saveShip(o, patch).then(function(ok){
       render();
@@ -5078,6 +5082,19 @@
       toast(v ? ("🚚 " + (sent ? "발송" : "발송 예정") + " " + ymdText(v) + " 저장했어요")
              : "🚚 발송 날짜를 비웠어요");
     });
+  }
+  function queueShipApply(el, delay){
+    shipSaveEl = el;
+    if (shipSaveT) clearTimeout(shipSaveT);
+    shipSaveT = setTimeout(function(){ applyShipInput(shipSaveEl); }, delay || 0);
+  }
+  document.addEventListener("change", function(e){
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute("data-ship")) queueShipApply(t, 0);
+  });
+  document.addEventListener("input", function(e){
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute("data-ship")) queueShipApply(t, 700);
   });
 
   var tabs = document.querySelectorAll(".tab");
