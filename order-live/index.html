@@ -353,6 +353,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 .livemth{display:flex;align-items:center;gap:8px;margin:0;border:1.5px solid #cfe0c2;background:var(--green-soft);
   border-radius:12px;padding:13px 14px;font-size:16px;font-weight:800;color:var(--green-d)}
 .livemth .lockchip{margin-left:auto}
+.livecard .pcard + .pcard{margin-top:14px}
 </style>
 </head>
 <body>
@@ -360,10 +361,10 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 
   <header class="head">
     <p class="biz">이레팜스</p>
-    <div class="liveband"><span class="dot" aria-hidden="true"></span>📺 라이브 특별가 · 1번 방사유정란 40구</div>
-    <h1 class="live">1번 방사유정란 40구</h1>
-    <p class="price">22,000원<small>1박스(20구×2) 기준</small></p>
-    <p class="ship">전국 무료배송 · 배송비 0원</p>
+    <div class="liveband" id="liveBand"><span class="dot" aria-hidden="true"></span>📺 라이브 특별가 · 1번 방사유정란 40구</div>
+    <h1 class="live" id="liveTitle">1번 방사유정란 40구</h1>
+    <p class="price" id="livePrice">22,000원<small>1박스(20구×2=40구) 기준</small></p>
+    <p class="ship" id="liveShip">전국 무료배송 · 배송비 0원</p>
   </header>
 
   <!-- ══ 주문서 양식 ══════════════════════════════════ -->
@@ -376,11 +377,11 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 
     <!-- 상품 -->
     <section class="card livecard" id="productCard">
-      <div class="pcard has" id="liveCard">
+      <div id="liveProds"><div class="pcard has" data-pid="default">
         <span class="p-badge">📺 라이브 주문</span>
         <div class="p-nm">1번 방사유정란 40구</div>
         <div class="p-chips">
-          <span class="p-chip">20구×2 = 40구</span>
+          <span class="p-chip">1박스(20구×2=40구)</span>
           <span class="p-chip">전국 무료배송</span>
           <span class="p-chip">전국 택배</span>
         </div>
@@ -389,12 +390,12 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
           <span class="p-price">₩ 22,000<small>1박스(20구×2=40구) · 22,000원 · 배송비 0원</small></span>
           <span class="qty-label">수량</span>
           <span class="qty">
-            <button type="button" class="qbtn" id="qMinus" aria-label="수량 줄이기" disabled>−</button>
-            <input class="qnum" id="qNum" type="text" inputmode="numeric" value="0" aria-label="수량">
-            <button type="button" class="qbtn" id="qPlus" aria-label="수량 늘리기">+</button>
+            <button type="button" class="qbtn" data-act="minus" data-pid="default" aria-label="수량 줄이기" disabled>−</button>
+            <input class="qnum" data-pid="default" type="text" inputmode="numeric" value="0" aria-label="수량">
+            <button type="button" class="qbtn" data-act="plus" data-pid="default" aria-label="수량 늘리기">+</button>
           </span>
         </div>
-      </div>
+      </div></div>
       <p class="err" id="err-product"></p>
 
       <div class="sumbox">
@@ -431,8 +432,8 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 
       <div class="field">
         <span class="flabel">받는 방법<span class="req">*</span></span>
-        <div class="livemth">📦 전국 택배 (무료배송)<span class="lockchip">🔒 고정</span></div>
-        <p class="hint">라이브 주문은 전국 택배로만 보내드려요. 매장 픽업·직배달은 없어요.</p>
+        <div class="livemth" id="liveMth">📦 전국 택배 (무료배송)<span class="lockchip">🔒 고정</span></div>
+        <p class="hint" id="liveMthHint">라이브 주문은 전국 택배로 보내드려요. 주소를 정확히 입력해 주세요.</p>
       </div>
 
       <div class="field">
@@ -614,54 +615,240 @@ var ACCOUNT = "카카오뱅크 3333-29-3199485";
 var ACCOUNT_HOLDER = "전영수 이레팜스";
 var TEL = "041-522-7974";
 var STORE_KEY = "irefarms_simple_ship_v1";   /* 손님용 주문서와 같은 배송지 저장 자리 */
-var PRODUCT_NAME = "1번 방사유정란 40구";
-var PRODUCT_PRICE = 22000;
-var METHOD_LABEL = "전국 택배";
+var DEFAULT_BANNER = "라이브 특별가 · 1번 방사유정란 40구";
+var DEFAULT_PROD = {id: "default", name: "1번 방사유정란 40구", price: 22000,
+  unit: "1박스(20구×2=40구)",
+  desc: "라이브 방송에서 안내한 특별가로 보내드려요. 매일 들어오는 계란이 아니라서, 방송에서 정한 수량만 준비합니다.",
+  ship: 0, method: "전국 택배", on: true};
 var LIVE_MARK = "[라이브]";
+/* 라이브 설정은 판데이터 시트의 live_config_v1 한 줄에 있습니다. 손님 화면은 그 한 줄만 읽습니다. */
+var LIVE_SHEET = "1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw";
+var LIVE_GID = "289118173";
+var LIVE_KEY = "live_config_v1";
+var LIVE_METHODS = ["전국 택배", "천안 직배달", "매장 픽업"];
+var lv = {cfg: null, cart: {}};
 
-var qty = 0;
 function $(s){ return document.querySelector(s); }
 function won(n){ return "₩ " + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 function wonNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function digits(s){ return (s || "").replace(/[^0-9]/g, ""); }
-
-/* ── 수량 · 합계 ─────────────────────────────────────── */
-function setQty(v){
+function lvNum(v){ var n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; }
+function lvMethod(m){
+  m = String(m == null ? "" : m).trim();
+  if (LIVE_METHODS.indexOf(m) >= 0) return m;
+  if (m.indexOf("직배달") >= 0 || m.indexOf("배달") >= 0) return "천안 직배달";
+  if (m.indexOf("픽업") >= 0) return "매장 픽업";
+  if (m.indexOf("택배") >= 0) return "전국 택배";
+  return "전국 택배";
+}
+function lvCopyProd(p){ return {id: p.id, name: p.name, price: p.price, unit: p.unit, desc: p.desc, ship: p.ship, method: p.method, on: p.on !== false}; }
+/* 판데이터에서 읽은 설정을 빠짐없는 모양으로 다듬기 */
+function lvClean(o){
+  o = (o && typeof o === "object") ? o : {};
+  var banner = String(o.banner == null ? "" : o.banner).trim() || DEFAULT_BANNER;
+  var out = {v: 1, banner: banner, products: [], updated: String(o.updated == null ? "" : o.updated)};
+  if (!(Object.prototype.toString.call(o.products) === "[object Array]")){
+    out.products = [lvCopyProd(DEFAULT_PROD)];
+    return out;
+  }
+  var seen = {};
+  o.products.forEach(function(it, i){
+    it = it || {};
+    var nm = String(it.name == null ? "" : it.name).trim();
+    if (!nm) return;
+    var id = String(it.id == null ? "" : it.id).trim() || ("p" + (i + 1));
+    while (seen[id]) id = id + "_" + (i + 1);
+    seen[id] = 1;
+    out.products.push({
+      id: id, name: nm, price: lvNum(it.price),
+      unit: String(it.unit == null ? "" : it.unit).trim(),
+      desc: String(it.desc == null ? "" : it.desc).trim(),
+      ship: lvNum(it.ship), method: lvMethod(it.method),
+      on: it.on === false ? false : true
+    });
+  });
+  return out;
+}
+/* 손님 화면에 보여 줄 상품 — 판매중인 것만. 없으면 기본 상품 한 건 */
+function lvShown(){
+  var cfg = lv.cfg, list = [];
+  if (cfg && Object.prototype.toString.call(cfg.products) === "[object Array]"){
+    cfg.products.forEach(function(p){ if (p && p.on !== false && String(p.name || "").trim()) list.push(p); });
+  }
+  if (!list.length) return [lvCopyProd(DEFAULT_PROD)];
+  return list;
+}
+function lvShipLine(p){
+  if (p.ship > 0) return p.method + " · 배송비 " + wonNum(p.ship) + "원";
+  if (p.method === "전국 택배") return "전국 무료배송 · 배송비 0원";
+  return p.method + " · 배송비 0원";
+}
+function lvShipChip(p){
+  if (p.ship > 0) return "배송비 " + wonNum(p.ship) + "원";
+  return p.method === "전국 택배" ? "전국 무료배송" : "무료배송";
+}
+function lvCardHtml(p){
+  var q = lv.cart[p.id] || 0;
+  var chips = "";
+  if (p.unit) chips += '<span class="p-chip">' + esc(p.unit) + '</span>';
+  chips += '<span class="p-chip">' + esc(lvShipChip(p)) + '</span>';
+  chips += '<span class="p-chip">' + esc(p.method) + '</span>';
+  var small = (p.unit ? p.unit + " · " : "") + wonNum(p.price) + "원 · 배송비 " + (p.ship > 0 ? wonNum(p.ship) + "원" : "0원");
+  return '<div class="pcard' + (q > 0 ? ' has' : '') + '" data-pid="' + esc(p.id) + '">'
+    + '<span class="p-badge">📺 라이브 주문</span>'
+    + '<div class="p-nm">' + esc(p.name) + '</div>'
+    + '<div class="p-chips">' + chips + '</div>'
+    + (p.desc ? '<p class="p-desc">' + esc(p.desc) + '</p>' : '')
+    + '<div class="p-buy">'
+    + '<span class="p-price">' + won(p.price) + '<small>' + esc(small) + '</small></span>'
+    + '<span class="qty-label">수량</span>'
+    + '<span class="qty">'
+    + '<button type="button" class="qbtn" data-act="minus" data-pid="' + esc(p.id) + '" aria-label="수량 줄이기"' + (q <= 0 ? ' disabled' : '') + '>−</button>'
+    + '<input class="qnum" type="text" inputmode="numeric" value="' + q + '" data-pid="' + esc(p.id) + '" aria-label="수량">'
+    + '<button type="button" class="qbtn" data-act="plus" data-pid="' + esc(p.id) + '" aria-label="수량 늘리기">+</button>'
+    + '</span></div></div>';
+}
+function lvMthIcon(m){ return m === "천안 직배달" ? "🚚" : (m === "매장 픽업" ? "🏬" : "📦"); }
+function lvRenderMethod(prods){
+  var names = [], freeAll = true;
+  prods.forEach(function(p){
+    if (names.indexOf(p.method) < 0) names.push(p.method);
+    if (p.ship > 0) freeAll = false;
+  });
+  var box = $("#liveMth"), hint = $("#liveMthHint");
+  if (names.length === 1){
+    var m = names[0];
+    box.innerHTML = lvMthIcon(m) + " " + esc(m) + (freeAll ? " (무료배송)" : " (상품별 배송비)") + '<span class="lockchip">🔒 고정</span>';
+    hint.textContent = m === "전국 택배" ? "라이브 주문은 전국 택배로 보내드려요. 주소를 정확히 입력해 주세요."
+      : (m === "천안 직배달" ? "라이브 주문은 천안 직배달로 보내드려요. 받으실 주소를 정확히 입력해 주세요."
+        : "라이브 주문은 매장 픽업으로 준비돼요. 매장 주소: 천안시 서북구 두정역서3길 69, 1층 101호");
+  } else {
+    var parts = [];
+    names.forEach(function(m){ parts.push(lvMthIcon(m) + " " + m); });
+    box.innerHTML = parts.join(" · ") + '<span class="lockchip">🔒 고정</span>';
+    hint.textContent = "상품마다 받는 방법이 달라요. 주문 확인 문자로 안내드려요.";
+  }
+}
+function lvRender(){
+  var cfg = lv.cfg || {banner: DEFAULT_BANNER, products: []};
+  var banner = String(cfg.banner || "").trim() || DEFAULT_BANNER;
+  $("#liveBand").innerHTML = '<span class="dot" aria-hidden="true"></span>📺 ' + esc(banner);
+  var prods = lvShown();
+  var multi = prods.length > 1;
+  var titleEl = $("#liveTitle"), priceEl = $("#livePrice"), shipEl = $("#liveShip");
+  if (!multi){
+    var p0 = prods[0];
+    titleEl.textContent = p0.name;
+    priceEl.innerHTML = won(p0.price) + (p0.unit ? '<small>' + esc(p0.unit) + ' 기준</small>' : '');
+    shipEl.textContent = lvShipLine(p0);
+    document.title = "이레팜스 라이브 주문 · " + p0.name;
+  } else {
+    titleEl.textContent = "라이브 주문 상품";
+    priceEl.innerHTML = prods.length + '개 상품<small>아래에서 원하는 상품만 골라 담아 주세요</small>';
+    shipEl.textContent = "상품마다 가격·배송비·받는 방법이 달라요";
+    document.title = "이레팜스 라이브 주문 · " + prods.length + "개 상품";
+  }
+  var html = "";
+  for (var i = 0; i < prods.length; i++) html += lvCardHtml(prods[i]);
+  $("#liveProds").innerHTML = html;
+  lvRenderMethod(prods);
+  lvRecalc();
+}
+function lvSyncCards(){
+  var cards = document.querySelectorAll("#liveProds .pcard"), i;
+  for (i = 0; i < cards.length; i++){
+    var c = cards[i], pid = c.getAttribute("data-pid"), q = lv.cart[pid] || 0;
+    var inp = c.querySelector(".qnum"), mi = c.querySelector('.qbtn[data-act="minus"]');
+    if (inp) inp.value = q;
+    if (mi) mi.disabled = (q <= 0);
+    c.classList.toggle("has", q > 0);
+  }
+}
+function lvSelected(){
+  var prods = lvShown(), out = [];
+  for (var i = 0; i < prods.length; i++){
+    var p = prods[i], q = lv.cart[p.id] || 0;
+    if (q > 0) out.push({id: p.id, name: p.name, price: p.price, qty: q, ship: p.ship, method: p.method, unit: p.unit, amount: p.price * q});
+  }
+  return out;
+}
+function lvTotals(){
+  var sel = lvSelected(), sub = 0, ship = 0, count = 0;
+  for (var i = 0; i < sel.length; i++){ sub += sel[i].amount; ship += sel[i].ship; count += sel[i].qty; }
+  return {sel: sel, sub: sub, ship: ship, total: sub + ship, count: count};
+}
+function lvMethodInfo(sel){
+  var raw = (sel && sel.length ? sel[0].method : "전국 택배") || "전국 택배";
+  if (raw === "천안 직배달") return {code: "delivery", label: raw};
+  if (raw === "매장 픽업") return {code: "pickup", label: raw};
+  return {code: "parcel", label: "전국 택배"};
+}
+function lvRecalc(){
+  var t = lvTotals();
+  $("#subAmt").textContent = won(t.sub);
+  $("#shipAmt").textContent = t.ship > 0 ? won(t.ship) : "무료 (0원)";
+  $("#totalAmt").textContent = won(t.total);
+  if (t.count > 0) $("#err-product").classList.remove("on");
+}
+function lvSetQty(pid, v){
   v = parseInt(v, 10);
   if (isNaN(v) || v < 0) v = 0;
   if (v > 99) v = 99;
-  qty = v;
-  $("#qNum").value = qty;
-  $("#qMinus").disabled = (qty <= 0);
-  $("#liveCard").classList.toggle("has", qty > 0);
-  recalc();
+  lv.cart[pid] = v;
+  lvSyncCards();
+  lvRecalc();
 }
-function recalc(){
-  var sub = PRODUCT_PRICE * qty;
-  $("#subAmt").textContent = won(sub);
-  $("#shipAmt").textContent = "무료 (0원)";
-  $("#totalAmt").textContent = won(sub);
-  if (qty > 0) $("#err-product").classList.remove("on");
-}
-$("#qMinus").addEventListener("click", function(){ setQty(qty - 1); if (qty > 0) toast(qty + "박스 담았어요"); });
-$("#qPlus").addEventListener("click", function(){
-  setQty(qty + 1);
-  toast(qty === 1 ? "1박스 담았어요! 아래 주소를 입력해 주세요." : qty + "박스 담았어요");
-  if (qty === 1) scrollToShipCard();
+$("#liveProds").addEventListener("click", function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var btn = t.closest(".qbtn");
+  if (btn){
+    var pid = btn.getAttribute("data-pid"), q = lv.cart[pid] || 0;
+    if (btn.getAttribute("data-act") === "minus"){
+      lvSetQty(pid, q - 1);
+      if (q - 1 > 0) toast((q - 1) + "박스 담았어요");
+    } else {
+      lvSetQty(pid, q + 1);
+      toast(q === 0 ? "1박스 담았어요! 아래 주소를 입력해 주세요." : (q + 1) + "박스 담았어요");
+      if (q === 0) scrollToShipCard();
+    }
+    return;
+  }
+  if (t.closest(".qty, .qty-label")) return;
+  var card = t.closest(".pcard");
+  if (card){
+    var pid2 = card.getAttribute("data-pid");
+    if ((lv.cart[pid2] || 0) <= 0){
+      lvSetQty(pid2, 1);
+      toast("1박스 담았어요! 아래 주소를 입력해 주세요.");
+      scrollToShipCard();
+    }
+  }
 });
-$("#qNum").addEventListener("input", function(){
-  var v = this.value.replace(/[^0-9]/g, "");
-  this.value = v;
-  qty = (v === "") ? 0 : Math.min(99, parseInt(v, 10));
-  $("#qMinus").disabled = (qty <= 0);
-  recalc();
+$("#liveProds").addEventListener("input", function(e){
+  var el = e.target;
+  if (!el || !el.classList || !el.classList.contains("qnum")) return;
+  var v = el.value.replace(/[^0-9]/g, "");
+  el.value = v;
+  var pid = el.getAttribute("data-pid");
+  var n = (v === "") ? 0 : Math.min(99, parseInt(v, 10));
+  lv.cart[pid] = n;
+  var card = el.closest(".pcard");
+  if (card){
+    card.classList.toggle("has", n > 0);
+    var mi = card.querySelector('.qbtn[data-act="minus"]');
+    if (mi) mi.disabled = (n <= 0);
+  }
+  lvRecalc();
 });
-$("#qNum").addEventListener("blur", function(){ setQty(qty); });
-$("#liveCard").addEventListener("click", function(e){
-  if (e.target.closest(".qty, .qty-label")) return;
-  if (qty <= 0){ setQty(1); toast("1박스 담았어요! 아래 주소를 입력해 주세요."); scrollToShipCard(); }
-});
+$("#liveProds").addEventListener("blur", function(e){
+  var el = e.target;
+  if (el && el.classList && el.classList.contains("qnum")){
+    var pid = el.getAttribute("data-pid");
+    lvSetQty(pid, lv.cart[pid] || 0);
+  }
+}, true);
 var shipFlashTimer = null;
 function scrollToShipCard(){
   var card = document.getElementById("shipCard");
@@ -670,6 +857,68 @@ function scrollToShipCard(){
   card.classList.add("flash");
   clearTimeout(shipFlashTimer);
   shipFlashTimer = setTimeout(function(){ card.classList.remove("flash"); }, 1500);
+}
+
+/* ── 판데이터(gviz JSONP)에서 live_config_v1 한 줄만 읽기 ── */
+function lvGvizRows(resp){
+  if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) return null;
+  var rows = resp.table.rows, out = [], i, j, c, line;
+  for (i = 0; i < rows.length; i++){
+    c = (rows[i] && rows[i].c) || [];
+    line = [];
+    for (j = 0; j < c.length; j++) line.push((c[j] && c[j].v != null) ? String(c[j].v) : "");
+    out.push(line);
+  }
+  return out;
+}
+function lvApplyConfig(o){
+  if (!o || typeof o !== "object") return;
+  var cfg = lvClean(o);
+  var keep = {};
+  cfg.products.forEach(function(p){ keep[p.id] = 1; });
+  if (cfg.products.length){
+    for (var k in lv.cart){ if (!keep[k]) delete lv.cart[k]; }
+  } else {
+    lv.cart = {};
+  }
+  lv.cfg = cfg;
+  lvRender();
+}
+function lvLoadConfig(){
+  var name = "lvgviz" + String(Math.random()).slice(2, 9);
+  var done = false;
+  var timer = setTimeout(function(){
+    if (done) return;
+    done = true;
+    try { delete window[name]; } catch (e){ window[name] = undefined; }
+    /* 시간이 지나도 기본 상품을 그대로 보여 줍니다 */
+  }, 9000);
+  window[name] = function(resp){
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    try { delete window[name]; } catch (e){ window[name] = undefined; }
+    var rows = lvGvizRows(resp);
+    if (!rows || !rows.length || !rows[0][0]) return;   /* 설정이 없으면 기본 유지 */
+    var o = null;
+    try { o = JSON.parse(rows[0][0]); } catch (e){ o = null; }
+    if (o) lvApplyConfig(o);
+  };
+  var url = "https://docs.google.com/spreadsheets/d/" + LIVE_SHEET + "/gviz/tq"
+    + "?tqx=" + encodeURIComponent("out:json;responseHandler:" + name)
+    + "&gid=" + encodeURIComponent(LIVE_GID)
+    + "&tq=" + encodeURIComponent("select B where A = '" + LIVE_KEY + "'")
+    + "&_=" + Date.now();
+  var sc = document.createElement("script");
+  sc.src = url;
+  sc.async = true;
+  sc.onerror = function(){
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    try { delete window[name]; } catch (e){ window[name] = undefined; }
+  };
+  document.head.appendChild(sc);
 }
 
 /* ── 토스트 ──────────────────────────────────────────── */
@@ -992,7 +1241,8 @@ $("#btnSubmit").addEventListener("click", function(){
     if (sel) mark(sel, errSel, true, msg);
   }
 
-  if (qty < 1){
+  var tot0 = lvTotals();
+  if (tot0.count < 1){
     $("#err-product").textContent = "수량을 1박스 이상 골라 주세요.";
     $("#err-product").classList.add("on");
     errs.push("수량을 1박스 이상 골라 주세요.");
@@ -1055,7 +1305,9 @@ function addrText(){
 var SENT_NO = "";
 function sendOrder(){
   var isCard = $("#payCard").checked;
-  var total = PRODUCT_PRICE * qty;
+  var t = lvTotals();
+  var sel = t.sel;
+  var mi = lvMethodInfo(sel);
   var btn = $("#btnSubmit");
 
   var memo = [];
@@ -1069,10 +1321,10 @@ function sendOrder(){
   var payload = {
     action: "createOrder",
     order_no: SENT_NO,
-    kind: METHOD_LABEL,
-    kindLabel: METHOD_LABEL,
-    method: "parcel",
-    methodLabel: METHOD_LABEL,
+    kind: mi.label,
+    kindLabel: mi.label,
+    method: mi.code,
+    methodLabel: mi.label,
     name: $("#name").value.trim(),
     phone: $("#phone").value.trim(),
     address: addrText(),
@@ -1081,13 +1333,12 @@ function sendOrder(){
     door: $("#gate").value.trim(),
     memo: memo.join(" · "),
     note: memo.join(" · "),
-    items: [{name: PRODUCT_NAME, qty: qty, price: PRODUCT_PRICE,
-             amount: total, spec: "40구"}],
-    boxes: qty,
-    total: total,
-    amount: total,
-    shipFee: 0,
-    shipKind: "",
+    items: sel.map(function(s){ return {name: s.name, qty: s.qty, price: s.price, amount: s.amount, spec: s.unit || ""}; }),
+    boxes: t.count,
+    total: t.total,
+    amount: t.total,
+    shipFee: t.ship,
+    shipKind: t.ship > 0 ? "유료" : "",
     source: "라이브주문서"
   };
 
@@ -1112,7 +1363,10 @@ function sendOrder(){
 var LAST_ORDER_TEXT = "";
 function finish(serverNo, okSend){
   var isCard = $("#payCard").checked;
-  var total = PRODUCT_PRICE * qty;
+  var t = lvTotals();
+  var sel = t.sel;
+  var mi = lvMethodInfo(sel);
+  var total = t.total;
   var no = serverNo || SENT_NO || liveNo();
 
   var payLabel = isCard ? "신용/체크카드 (PG 연동 준비중)" : "계좌이체";
@@ -1121,15 +1375,15 @@ function finish(serverNo, okSend){
   lines.push("주문번호 " + no);
   lines.push("");
   lines.push("이름 " + $("#name").value.trim() + " / " + $("#phone").value.trim());
-  lines.push("받는 방법 " + METHOD_LABEL + " (무료배송)");
+  lines.push("받는 방법 " + mi.label + (t.ship > 0 ? " (배송비 " + wonNum(t.ship) + "원)" : " (무료배송)"));
   lines.push("주소 " + addrText());
   if ($("#gate").value.trim()) lines.push("공동현관 " + $("#gate").value.trim());
   if ($("#shipMsg").value.trim()) lines.push("배송요청 " + $("#shipMsg").value.trim());
   lines.push("");
-  lines.push("· " + PRODUCT_NAME + " × " + qty + "박스 = " + wonNum(total) + "원");
+  sel.forEach(function(s){ lines.push("· " + s.name + " × " + s.qty + "박스 = " + wonNum(s.amount) + "원"); });
   lines.push("");
   lines.push("합계 " + wonNum(total) + "원");
-  lines.push("배송비 무료 (0원)");
+  lines.push("배송비 " + (t.ship > 0 ? wonNum(t.ship) + "원" : "무료 (0원)"));
   lines.push("결제 " + payLabel + (isCard ? "" : " (입금자명 " + $("#depositor").value.trim() + ")"));
   lines.push("계좌 " + ACCOUNT + " 예금주 " + ACCOUNT_HOLDER);
   if ($("#orderMsg").value.trim()) lines.push("요청사항 " + $("#orderMsg").value.trim());
@@ -1180,7 +1434,8 @@ navInit();
 applyPay();
 $("#saveBox").classList.add("sel");
 if (!postcodeCtor()) pwUnlock();
-setQty(0);
+lvRender();          /* 기본 상품(1번 방사유정란 40구)을 먼저 그리고 */
+lvLoadConfig();      /* 판데이터 live_config_v1을 읽어 덮어씁니다 */
 </script>
 </body>
 </html>
