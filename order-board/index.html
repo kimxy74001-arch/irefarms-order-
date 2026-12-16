@@ -348,6 +348,11 @@
     background:#6d28d9;color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
     box-shadow:0 1px 3px rgba(16,24,40,.22)}
 
+  /* 📺 라이브 배지 (카드) — 주문번호 L- 또는 메모 [라이브] 로 들어온 방송 주문 */
+  .liveb{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;
+    background:#c81e1e;color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+    box-shadow:0 1px 3px rgba(16,24,40,.22)}
+
   /* 🤝 공구 설정 · 📢 공지 관리 버튼 (두 칸으로 나란히) */
   #topBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
   #topBtns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -1019,6 +1024,7 @@
       if (!s) continue;
       if (s.indexOf("결제") === 0) continue;
       if (s.indexOf("[공동구매") === 0) continue;   /* 공구 표시는 카드 배지로만 */
+      if (s.indexOf("[라이브") === 0) continue;     /* 📺 라이브 표시도 카드 배지로만 */
       s = s.replace(/^배송요청\s*/, "").replace(/^요청\s*/, "");
       if (s) req.push(s);
     }
@@ -1028,6 +1034,8 @@
     var ggTag = ggm ? ggm[0] : "";
     var ggDate = ggTag.replace(/^\[|\]$/g, "").replace(/^공동구매\s*/, "").replace(/^[·\-\s]+/, "");
     var no = String(o.order_no || "");
+    /* 📺 라이브 주문 — 주문번호가 L-로 시작하거나 메모에 [라이브] 표시가 있으면 */
+    var live = (no.indexOf("L-") === 0 || memo.indexOf("[라이브") >= 0) ? 1 : 0;
     return {
       src: "web",
       uid: "w:" + (no || (o.created_at + "|" + o.name)),
@@ -1046,6 +1054,7 @@
       payText: "",
       channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : "",
       gonggu: ggm ? 1 : 0,
+      live: live,
       items: items,
       req: req,
       dep: dep,
@@ -1312,6 +1321,7 @@
     var mb = METHOD_BADGE[o.method] || METHOD_BADGE.parcel;
     html = '<div class="card" data-no="' + esc(o.uid) + '">'
       + '<div class="crow"><span class="mth mth-' + esc(o.method) + '">' + mb + '</span>'
+      + (o.live ? '<span class="liveb">📺 라이브</span>' : '')
       + (o.gonggu ? '<span class="ggb">🤝 공구</span>' : '')
       + '<span class="when">' + esc(stamp(o.at)) + '</span>'
       + '<span class="no">' + esc(o.src === "board" ? o.id : o.no) + '</span>'
