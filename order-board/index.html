@@ -246,7 +246,7 @@
   /* 토스트 */
   #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
     background:#111827;color:#fff;font-size:16px;font-weight:700;padding:13px 20px;border-radius:14px;
-    max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s;z-index:80}
+    width:max-content;max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s;z-index:80}
   #toast.on{opacity:1;transform:translate(-50%,0)}
 
   /* 삭제 확인 팝업 */
@@ -263,7 +263,7 @@
   #mCancel{background:#eef1f6;color:#374151}
   #mDel{background:#d92d20;color:#fff}
 
-  /* ➕ 못난이 · 거래처 주문 넣기 버튼 (직배달 탭에서만) */
+  /* ➕ 직접 주문 넣기 버튼 (📦 택배 · 🚚 직배달 · 🏬 픽업 탭에서 모두 보임) */
   #btnPartnerOrder{display:block;width:100%;height:60px;margin:0 0 8px;border:0;border-radius:14px;
     background:linear-gradient(180deg,#f97316,#ea7317);color:#fff;font-size:19px;font-weight:900;
     font-family:inherit;letter-spacing:-.6px;box-shadow:0 3px 10px rgba(234,115,23,.35);white-space:nowrap}
@@ -342,6 +342,37 @@
     font-weight:900;font-family:inherit;letter-spacing:-.6px}
   #ordGo:active{background:#0b7d45}
   #ordGo[disabled]{opacity:.6}
+
+  /* 📋 문자·카톡 붙여넣기 자동 채우기 + 받는 방법 선택 */
+  #ordPaste{height:auto;min-height:84px;padding:11px 13px;line-height:1.45;font-size:16px;resize:vertical}
+  #ordPasteGo{display:block;width:100%;height:56px;margin-top:8px;border:0;border-radius:13px;
+    background:linear-gradient(180deg,#0f9d58,#0b8a4c);color:#fff;font-size:18px;font-weight:900;
+    font-family:inherit;letter-spacing:-.5px;box-shadow:0 2px 8px rgba(15,157,88,.28)}
+  #ordPasteGo:active{filter:brightness(.95)}
+  #ordPasteHint.ok{color:#0b7d45}
+  .os-method{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .os-method button{min-height:58px;padding:6px 4px;border:2px solid #dfe3ea;border-radius:13px;background:#fff;
+    color:#4b5563;font-size:16px;font-weight:900;font-family:inherit;letter-spacing:-.6px;line-height:1.2}
+  .os-method button.on[data-mm="parcel"]{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
+  .os-method button.on[data-mm="delivery"]{border-color:#ea7317;background:#fff4e9;color:#b45309}
+  .os-method button.on[data-mm="pickup"]{border-color:#0f9d58;background:#eaf7ef;color:#0b7d45}
+
+  /* 📤 카톡·인앱 브라우저에서 사진 공유가 막혔을 때 뜨는 안내판 */
+  #photoGuide{position:fixed;left:12px;right:12px;bottom:78px;max-width:500px;margin:0 auto;z-index:78;
+    display:none;padding:14px 14px 12px;border-radius:16px;background:#fff;border:2px solid #ea7317;
+    box-shadow:0 10px 30px rgba(15,23,42,.24)}
+  #photoGuide.on{display:block}
+  #photoGuide .pg-h{display:flex;align-items:flex-start;gap:8px}
+  #photoGuide .pg-h b{flex:1 1 auto;min-width:0;font-size:17px;font-weight:900;color:#b45309;letter-spacing:-.4px;line-height:1.3}
+  #pgClose{flex:0 0 auto;width:40px;height:40px;border:0;border-radius:10px;background:#eef1f6;color:#374151;
+    font-size:17px;font-weight:800;font-family:inherit;padding:0}
+  #photoGuide .pg-s{margin:8px 1px 11px;font-size:14.5px;font-weight:700;color:#374151;line-height:1.5;word-break:keep-all}
+  #photoGuide .pg-s b{color:#111827}
+  #photoGuide .pg-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #photoGuide .pg-btns button{min-height:52px;border:0;border-radius:12px;font-size:15.5px;font-weight:900;font-family:inherit}
+  #pgSave{background:#ea7317;color:#fff}
+  #pgCopy{background:#eef1f6;color:#374151}
+  #pgSave:active,#pgCopy:active{filter:brightness(.95)}
 
   /* 🤝 공구 배지 (카드) */
   .ggb{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;
@@ -640,7 +671,7 @@
     <button class="tab" type="button" data-m="farms">🚜 농장</button>
   </div>
 
-  <button id="btnPartnerOrder" type="button" hidden>➕ 못난이 · 거래처 주문 넣기</button>
+  <button id="btnPartnerOrder" type="button" hidden>➕ 직접 주문 넣기</button>
 
   <div id="filters">
     <button class="filt on" type="button" data-f="open" id="f-open">진행 중 (0)</button>
@@ -689,6 +720,18 @@
 </div>
 
 <div id="toast"></div>
+
+<div id="photoGuide" role="dialog" aria-label="사진 공유 안내">
+  <div class="pg-h">
+    <b id="pgTitle">📤 카톡 안에서는 사진 공유가 막혀 있어요!</b>
+    <button id="pgClose" type="button" aria-label="안내 닫기">✕</button>
+  </div>
+  <div class="pg-s" id="pgMsg"></div>
+  <div class="pg-btns">
+    <button id="pgSave" type="button">📥 사진 저장</button>
+    <button id="pgCopy" type="button">📋 문구 다시 복사</button>
+  </div>
+</div>
 
 <input id="photoIn" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
 
@@ -941,13 +984,25 @@
 </div>
 
 <div id="ordDim">
-  <div id="ordSheet" role="dialog" aria-modal="true" aria-label="못난이 · 거래처 주문 넣기">
+  <div id="ordSheet" role="dialog" aria-modal="true" aria-label="직접 주문 넣기">
     <div class="os-head">
-      <b>➕ 못난이 · 거래처 주문</b>
+      <b>➕ 직접 주문 넣기</b>
       <button id="ordX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="os-scroll">
-      <div class="os-lbl first">🥚 못난이계란 거래처</div>
+      <div class="os-lbl first">📋 문자·카톡 내용 붙여넣기</div>
+      <textarea id="ordPaste" class="os-in" rows="3" placeholder="문자·카톡으로 온 주문 내용을 그대로 붙여넣으세요.&#10;예) 홍길동 / 010-1234-5678 / 충남 천안시 서북구 두정역서3길 69 101호 / 1번 40구 2박스 / 문앞 비번 1234*" aria-label="문자·카톡 내용 붙여넣기"></textarea>
+      <button id="ordPasteGo" type="button">✨ 자동으로 채우기</button>
+      <div class="os-hint" id="ordPasteHint">붙여넣으면 이름·전화번호·주소·품목·수량이 저절로 채워져요. 아래에서 꼭 확인하고 고쳐 주세요.</div>
+
+      <div class="os-lbl">🚚 받는 방법</div>
+      <div class="os-method" id="ordMethod" role="group" aria-label="받는 방법">
+        <button type="button" data-mm="parcel" aria-pressed="false">📦 택배</button>
+        <button type="button" data-mm="delivery" aria-pressed="false">🚚 직배달</button>
+        <button type="button" data-mm="pickup" aria-pressed="false">🏬 픽업</button>
+      </div>
+
+      <div class="os-lbl">🥚 못난이계란 거래처</div>
       <div id="ordUg" class="os-chips"><div class="os-hint box">거래처 불러오는 중…</div></div>
       <button id="ordAllToggle" type="button">전체 거래처 보기</button>
       <div id="ordAll" class="os-chips" hidden></div>
@@ -967,8 +1022,8 @@
         </div>
       </div>
 
-      <div class="os-lbl">🏪 거래처 이름 — 없으면 직접 입력</div>
-      <input id="ordName" class="os-in" type="text" placeholder="거래처 이름" autocomplete="off">
+      <div class="os-lbl">👤 받는 분 성함 (거래처 이름도 돼요)</div>
+      <input id="ordName" class="os-in" type="text" placeholder="받는 분 성함 또는 거래처 이름" autocomplete="off">
 
       <div class="os-lbl">🥚 품목</div>
       <div id="ordItems" class="os-chips"></div>
@@ -1003,10 +1058,10 @@
       <div class="os-lbl">📝 메모 (안 넣어도 돼요)</div>
       <input id="ordMemo" class="os-in" type="text" placeholder="예: 12/16(화) 오전까지">
 
-      <div class="os-hint">거래처를 누르면 전화번호·주소가 있으면 저절로 채워져요. 등록하면 🚚 직배달 진행 중에 바로 떠서 배달 사진·배달 완료까지 그대로 쓸 수 있어요.</div>
+      <div class="os-hint">거래처를 누르면 전화번호·주소가 있으면 저절로 채워져요. 위에서 고른 받는 방법 탭으로 바로 들어가고, 주소가 있으면 지도 버튼도 떠요.</div>
     </div>
     <div class="os-foot">
-      <button id="ordGo" type="button">🚚 직배달 주문 등록</button>
+      <button id="ordGo" type="button">주문 등록</button>
     </div>
   </div>
 </div>
@@ -1567,7 +1622,7 @@
     $("regPanel").style.display = isReg ? "block" : "none";
     $("farmPanel").style.display = isFarm ? "block" : "none";
     $("list").style.display = (isReg || isFarm) ? "none" : "block";
-    $("btnPartnerOrder").hidden = isReg || isFarm || state.method !== "delivery";
+    $("btnPartnerOrder").hidden = isReg || isFarm;
     if (isFarm){
       $("empty").style.display = "none";
       farmRender();
@@ -3619,6 +3674,55 @@
     } catch (e){}
   }
 
+  /* 카톡·네이버·인스타 인앱 브라우저인지 */
+  function isInAppBrowser(){
+    try { return /KAKAOTALK|NAVER|Instagram/i.test(navigator.userAgent || ""); } catch (e){ return false; }
+  }
+  function fallbackCopyPlain(text){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e){ return false; }
+  }
+  function copyPlain(text){
+    return new Promise(function(resolve){
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ resolve(true); },
+            function(){ resolve(fallbackCopyPlain(text)); });
+          return;
+        }
+      } catch (e){}
+      resolve(fallbackCopyPlain(text));
+    });
+  }
+  var photoGuideData = null;
+  function hidePhotoGuide(){
+    $("photoGuide").className = "";
+    photoGuideData = null;
+  }
+  /* 사진 공유가 막혔을 때: 다운로드를 강제로 띄우지 않고 문구 복사 + 여는 방법 안내 */
+  function showPhotoGuide(key, url, copied, inApp, o){
+    photoGuideData = {key: key, url: url, text: o ? shareMsg(o) : ""};
+    $("pgTitle").textContent = inApp ? "📤 카톡 안에서는 사진 공유가 막혀 있어요!" : "📤 이 브라우저에서는 사진 공유가 막혀 있어요";
+    var how = inApp
+      ? "오른쪽 위 <b>⋮</b> → <b>'다른 브라우저로 열기(삼성 인터넷·크롬)'</b>로 여시면 바로 공유됩니다.<br>"
+      : "";
+    var copyMsg = copied
+      ? "배달 문구는 복사해 뒀어요. 사진은 아래 <b>📥 사진 저장</b>으로 받아 붙여넣어 주세요."
+      : "아래 <b>📋 문구 다시 복사</b>를 눌러 문구를 복사하고, 사진은 <b>📥 사진 저장</b>으로 받아 붙여넣어 주세요.";
+    $("pgMsg").innerHTML = how + copyMsg;
+    $("photoGuide").className = "on";
+    toast(copied ? "📋 문구를 복사했어요" : "복사가 안 돼요 — 아래 📋 문구 다시 복사를 눌러 주세요");
+  }
+
   /* 사진 + 문구를 카톡·문자 공유창으로 보내기 */
   function sharePhoto(o){
     if (!o) return;
@@ -3626,32 +3730,39 @@
     if (!url){ toast("먼저 배달 사진을 찍어 주세요"); return; }
     var text = shareMsg(o), file = null;
     try { file = dataUrlFile(url, "irefarms_" + (key || "delivery") + ".jpg"); } catch (e){ file = null; }
+    var inApp = isInAppBrowser();
     var canFiles = !!(navigator.share && file && navigator.canShare && navigator.canShare({files: [file]}));
-    if (canFiles){
-      navigator.share({files: [file], title: "이레팜스 배달 완료", text: text}).then(function(){
-        toast("📤 사진과 문구를 보냈어요");
-      }).catch(function(err){
-        if (err && err.name === "AbortError") return;
-        toast("공유창을 못 열었어요 — 📤 사진 다시 공유를 눌러 주세요");
+    if (inApp || !canFiles){
+      /* 카톡·인앱 브라우저나 파일 공유를 못 하는 브라우저에서는
+         "파일을 다운로드하려고 합니다" 창만 뜨고 끝나지 않도록,
+         문구를 먼저 복사한 뒤 여는 방법과 📥 사진 저장 버튼을 안내합니다. */
+      copyPlain(text).then(function(copied){
+        showPhotoGuide(key, url, copied, inApp, o);
       });
       return;
     }
-    if (navigator.share){
-      savePhotoFile(url, key);
-      navigator.share({title: "이레팜스 배달 완료", text: text}).then(function(){
-        toast("문구를 보냈어요 — 저장된 사진을 붙여넣어 주세요");
-      }).catch(function(){});
-      return;
-    }
-    savePhotoFile(url, key);
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText){
-        var pr = navigator.clipboard.writeText(text);
-        if (pr && pr.catch) pr.catch(function(){});
-      }
-    } catch (e){}
-    toast("사진을 저장하고 문구를 복사했어요 — 카톡·문자에 붙여넣어 주세요");
+    navigator.share({files: [file], title: "이레팜스 배달 완료", text: text}).then(function(){
+      toast("📤 사진과 문구를 보냈어요");
+    }).catch(function(err){
+      if (err && err.name === "AbortError") return;
+      copyPlain(text).then(function(copied){
+        showPhotoGuide(key, url, copied, inApp, o);
+      });
+    });
   }
+
+  $("pgClose").addEventListener("click", hidePhotoGuide);
+  $("pgSave").addEventListener("click", function(){
+    if (!photoGuideData) return;
+    savePhotoFile(photoGuideData.url, photoGuideData.key);
+    toast("📥 사진을 저장했어요 — 카톡에 사진으로 붙여넣어 주세요");
+  });
+  $("pgCopy").addEventListener("click", function(){
+    if (!photoGuideData) return;
+    copyPlain(photoGuideData.text).then(function(ok){
+      toast(ok ? "📋 배달 문구를 복사했어요" : "복사가 안 돼요. 길게 눌러 복사해 주세요");
+    });
+  });
 
   $("photoIn").addEventListener("change", function(){
     var f = this.files && this.files[0];
@@ -3675,7 +3786,8 @@
   var OS_BASE = ["못난이계란 (등외란)", "1번 방사 30구", "2번 왕란 30구"];
   var CACHE_ITEMS = "ob_os_items_v1";     /* 사장님이 추가한 품목은 이 브라우저에 기억 */
   var OS_ITEMS = OS_BASE.slice();
-  var os = {open: false, qty: 1, item: OS_ITEMS[0], partner: "", all: false, busy: false};
+  var os = {open: false, qty: 1, item: OS_ITEMS[0], partner: "", all: false, busy: false,
+            method: "delivery", fromPaste: false};
   var partnerBusy = false;
   var npBusy = false;
 
@@ -3895,26 +4007,381 @@
     }).catch(function(){ done("저장하지 못했어요. 다시 눌러 주세요"); });
   }
 
+  /* ── 📋 문자·카톡 붙여넣기 자동 채우기 파서 ─────────── */
+  var PS_STOP = /^(주문|주문서|택배|직배달|배달|픽업|매장픽업|방사|방사유정란|유정란|왕란|특대란|구운계란|구운란|계란|못난이|못난이계란|등외란|수량|금액|주소|배송지|연락처|전화|전화번호|품목|상품|메모|요청|요청사항|공동현관|현관|문앞|문\s*앞|비번|비밀번호|입금|결제|계좌이체|카드|안녕하세요|감사합니다|부탁드려요|부탁드립니다|새벽|오전|오후|내일|오늘|모레|당일|급해요|빠른|배송|직접|방문|수령|고객|고객님|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|천안|아산|청주|수원|성남|용인|고양|부천|안양|안산|화성|평택|오산|시흥|파주|김포|광명|군포|의정부|남양주|하남|이천|안성|당진|논산|계룡|보령|서산|태안|홍성|예산|청양|부여|서천|금산|진천|음성|증평|괴산|단양|제천|충주|보은|옥천|영동)$/;
+  var PS_BAD = /(택배|직배달|배달|픽업|계란|유정란|왕란|특대란|못난이|구운|주소|배송|비번|비밀번호|현관|문앞|요청|메모|금액|수량|주문|결제|입금|안녕|감사|박스|판매)/;
+
+  var PS_ADMIN = /(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(?:특별시|광역시|특별자치시|특별자치도|도)?|(?:천안|아산|청주|수원|성남|용인|고양|부천|안양|안산|화성|평택|오산|시흥|파주|김포|광명|군포|의정부|남양주|하남|이천|안성|당진|논산|계룡|보령|서산|태안|홍성|예산|청양|부여|서천|금산|진천|음성|증평|괴산|단양|제천|충주|보은|옥천|영동)(?:시|군)?/;
+
+  function psCleanName(s){
+    var v = trim(String(s || ""));
+    v = v.replace(/^(?:받는\s*분|받는분|받으실\s*분|성함|이름|주문자|예약자|고객명|수령인)\s*[:：]?\s*/, "");
+    v = v.replace(/^[\[\(\{<"'“”‘’]+|[\]\)\}>"'“”‘’]+$/g, "");
+    v = v.replace(/[.,;:!?~]+$/g, "");
+    v = trim(v).replace(/\s*님$/, "").trim();
+    if (!v) return "";
+    if (v.length < 2 || v.length > 10) return "";
+    if (/\d/.test(v)) return "";
+    if (/[\/|,;:\[\]\(\)\{\}]/.test(v)) return "";
+    if (/\s/.test(v)) return "";
+    if (!/^[가-힣A-Za-z]+$/.test(v)) return "";
+    if (PS_STOP.test(v)) return "";
+    if (PS_BAD.test(v)) return "";
+    return v;
+  }
+
+  function psLooksAddr(v){
+    if (!v) return false;
+    if (/(?:로|길)\s*\d+/.test(v)) return true;
+    if (/(?:번지|호|동\s*\d|\d+\s*동|\d+\s*호|\d+\s*-\s*\d+)/.test(v)) return true;
+    if (/(?:시|군|구)\s+[가-힣]+(?:동|읍|면|가)/.test(v)) return true;
+    return false;
+  }
+
+  function psSplitAddr(s){
+    var v = trim(String(s || ""));
+    v = v.replace(/^[\s:：,\/\-]+/, "").replace(/[\s,;:]+$/, "");
+    var memoParts = [];
+    var parts = v.split(/\s*(?:\/|\|)\s*/);
+    if (parts.length > 1){
+      v = trim(parts[0]);
+      for (var p = 1; p < parts.length; p++){
+        if (trim(parts[p])) memoParts.push(trim(parts[p]));
+      }
+    }
+    var m = v.match(/(?:^|\s)((?:공동현관|현관|문\s*앞|문앞|비번|비밀번호|경비실|택배함|파손|깨지|조심|빨리|급해|오전|오후|내일|오늘|모레|부탁|요청|전화\s*주세요|연락\s*주세요)[\s\S]*)$/);
+    if (m && m.index > 0){
+      var head = trim(v.slice(0, m.index)).replace(/[\s,;:]+$/, "");
+      if (m[1]) memoParts.unshift(trim(m[1]));
+      v = head;
+    }
+    return {addr: v, memo: memoParts.join(" / ")};
+  }
+
+  function psFindAddr(text){
+    var orig = String(text || "");
+    /* 괄호 안 주소의 쉼표 "(두정동, 삼성아파트)" 는 주소 구분자로 자르지 않게 잠시 가립니다 */
+    var s = orig.replace(/\([^)]*\)|（[^）]*）/g, function(m){ return m.replace(/,/g, "\u0001"); });
+    var re = new RegExp("(?:" + PS_ADMIN.source + ")|(?:[가-힣A-Za-z0-9]{2,12}(?:로|길)\\s*\\d+(?:-\\d+)?)", "g");
+    var m;
+    while ((m = re.exec(s))){
+      var start = m.index;
+      var isRoad = /(?:로|길)\s*\d/.test(m[0]);
+      if (isRoad){
+        var before = s.slice(0, start);
+        for (var k = 0; k < 3; k++){
+          var bm = before.match(/([가-힣]{1,8}(?:특별시|광역시|특별자치시|도|시|군|구|동|읍|면))\s+$/);
+          if (!bm) break;
+          start = before.length - bm[0].length;
+          before = s.slice(0, start);
+        }
+      }
+      var tail = s.slice(start);
+      var cut = tail.search(/[\n\/|,]/);
+      if (cut >= 0) tail = tail.slice(0, cut);
+      var cm = tail.search(/\s+(?=(?:공동현관|현관|문\s*앞|문앞|비번|비밀번호|요청|메모|부탁|조심|경비실|택배함|파손|깨지|급해|빨리|오전|오후|내일|오늘|모레|1\s*번|2\s*번|못난이|왕란|방사|구운|계란|유정란|\d+\s*(?:박스|판|개|세트|봉)))/);
+      if (cm >= 0) tail = tail.slice(0, cm);
+      tail = tail.replace(/[\s.,;:]+$/g, "").replace(/\u0001/g, ",");
+      if (tail.length >= 5 && psLooksAddr(tail)) return {addr: tail, raw: orig.slice(start, start + tail.length)};
+      re.lastIndex = m.index + 1;
+    }
+    return null;
+  }
+
+  function psItemKind(name){
+    var n = String(name || "");
+    if (/못난이|등외란/.test(n)) return "ugly";
+    if (/구운/.test(n)) return "roast";
+    if (/왕란|특대란/.test(n)) return "wang";
+    if (/방사|동물복지|자연|유정란/.test(n)) return "bangsa";
+    return "";
+  }
+  function psItemSize(name){
+    var m = String(name || "").match(/(20|30|40)\s*구/);
+    return m ? (m[1] + "구") : "";
+  }
+  function psPickItem(kind, size, text){
+    var i, it, ik, isz, loose = "";
+    for (i = 0; i < OS_ITEMS.length; i++){
+      it = OS_ITEMS[i];
+      ik = psItemKind(it);
+      isz = psItemSize(it);
+      if (kind && ik !== kind) continue;
+      if (size && isz !== size) continue;
+      if (kind && size) return it;
+      if (kind && !size && isz === "30구") return it;
+      if (kind && !loose) loose = it;
+      if (!kind && size && isz === size && (!loose || ik === "bangsa")) loose = it;
+    }
+    if (loose) return loose;
+    if (kind === "ugly") return "못난이계란 (등외란)";
+    if (kind === "roast") return "2번 구운계란 " + (size || "30구");
+    if (kind === "wang") return "2번 왕란 " + (size || "30구");
+    if (kind === "bangsa") return "1번 방사 " + (size || "30구");
+    if (size) return "1번 방사 " + size;
+    return "";
+  }
+
+  function psParseProduct(t){
+    var s = String(t || "");
+    var res = {item:"", qty:0};
+    if (!s) return res;
+    var sizeM = s.match(/(20|30|40)\s*구/);
+    var size = sizeM ? (sizeM[1] + "구") : "";
+    var kind = "";
+    if (/못난이|등외란/.test(s)) kind = "ugly";
+    else if (/구운/.test(s)) kind = "roast";
+    else if (/왕란|특대란/.test(s)) kind = "wang";
+    else if (/방사|동물복지|자연\s*방사|유정란/.test(s)) kind = "bangsa";
+    else if (/1\s*번/.test(s)) kind = "bangsa";
+    else if (/2\s*번/.test(s)) kind = "wang";
+
+    var qm = s.match(/(\d{1,3})\s*(?:박스|판|개|세트|줄|봉지|봉)/);
+    if (qm) res.qty = Math.min(999, Math.max(1, Number(qm[1]) || 0));
+    else {
+      var xm = s.match(/[xX×]\s*(\d{1,3})(?!\d)/);
+      if (xm) res.qty = Math.min(999, Math.max(1, Number(xm[1]) || 0));
+    }
+    if (kind || sizeM){
+      res.item = psPickItem(kind, size, s);
+    }
+    return res;
+  }
+
+  function psIsProductSeg(s){
+    return /(못난이|등외란|구운|왕란|특대란|방사|동물복지|유정란|계란|1\s*번|2\s*번|(?:20|30|40)\s*구)/.test(s) || /\d{1,3}\s*(?:박스|판|개|세트|줄|봉지|봉)/.test(s);
+  }
+  function psMemoish(s){
+    return /(공동현관|현관|문\s*앞|문앞|비번|비밀번호|경비실|택배함|파손|깨지|조심|요청|메모|부탁|전화\s*주세요|연락\s*주세요|빨리|급해|오전|오후|내일|오늘|모레|당일|조금\s*늦|늦게|벨|출입구)/.test(s);
+  }
+
+  function parseOrderPaste(raw){
+    var out = {name:"", phone:"", addr:"", memo:"", item:"", qty:0, method:"", amt:""};
+    var text = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
+    if (!text) return out;
+    var work = text;
+    var memoParts = [];
+    function addMemo(x){
+      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-\s]+|[\/|,;:\-\s]+$/g, "");
+      if (!/[가-힣A-Za-z0-9]/.test(x)) return;
+      if (x && memoParts.indexOf(x) < 0) memoParts.push(x);
+    }
+
+    /* 1) 전화번호 */
+    var phoneRaw = "";
+    var pm = text.match(/(01[016789])\s*[-.]?\s*(\d{3,4})\s*[-.]?\s*(\d{4})(?!\d)/);
+    if (pm){
+      out.phone = pm[1] + "-" + pm[2] + "-" + pm[3];
+      phoneRaw = pm[0];
+    } else {
+      var pl = text.match(/(0[2-6]\d{1,2})\s*[-.]?\s*(\d{3,4})\s*[-.]?\s*(\d{4})(?!\d)/);
+      if (pl){ out.phone = pl[1] + "-" + pl[2] + "-" + pl[3]; phoneRaw = pl[0]; }
+    }
+    if (phoneRaw){
+      work = work.replace(phoneRaw, " ");
+      work = work.replace(/(?:연락처|전화번호|휴대폰\s*번호|휴대폰|휴대전화|폰\s*번호|H\.?P|Tel)\s*[:：]?/ig, " ");
+      work = work.replace(/(?:^|\s)전화\s*[:：]/g, " ");
+    }
+
+    /* 2) 라벨 붙은 칸 */
+    function takeLabel(re){
+      var m = work.match(re);
+      if (!m) return "";
+      var v = trim(m[1] || "");
+      work = work.replace(m[0], " ");
+      return v;
+    }
+    var lblName = takeLabel(/(?:받는\s*분|받는분|받으실\s*분|성함|이름|주문자|예약자|고객명|수령인)\s*[:：]\s*([^\n\/|,]+)/);
+    if (!lblName) lblName = takeLabel(/(?:받는\s*분|받는분|받으실\s*분|성함|이름|주문자|예약자|고객명|수령인)\s+([^\n\/|,]+)/);
+    var lblAddr = takeLabel(/(?:배송지|받는\s*주소|받으실\s*주소|배달\s*주소|도착지|주소지|주소)\s*[:：]\s*([^\n]+)/);
+    var lblMemo = takeLabel(/(?:요청사항|전달사항|남길\s*말|기타\s*사항|메모|요청)\s*[:：]\s*([^\n]+)/);
+    var lblItem = takeLabel(/(?:주문\s*내용|주문\s*상품|상품|품목)\s*[:：]\s*([^\n]+)/);
+    var lblAmt = takeLabel(/(?:결제\s*금액|금액|결제|가격)\s*[:：]\s*([\d,]+)\s*원?/);
+    if (lblMemo) addMemo(lblMemo);
+
+    if (lblName){
+      var nm0 = psCleanName(lblName);
+      if (nm0) out.name = nm0;
+    }
+
+    /* 3) 주소 */
+    if (lblAddr){
+      var sp = psSplitAddr(lblAddr);
+      out.addr = sp.addr;
+      if (sp.memo) addMemo(sp.memo);
+    } else {
+      var fa = psFindAddr(work);
+      if (fa){
+        var sp2 = psSplitAddr(fa.addr);
+        out.addr = sp2.addr;
+        if (sp2.memo) addMemo(sp2.memo);
+        work = work.replace(fa.raw, " ");
+      }
+    }
+
+    /* 4) 받는 방법 힌트 */
+    if (/픽업|매장\s*픽업|직접\s*수령|가지러/.test(work)) out.method = "pickup";
+    else if (/직배달|배달/.test(work)) out.method = "delivery";
+    else if (/택배/.test(work)) out.method = "parcel";
+
+    /* 5) 금액 */
+    if (lblAmt){
+      var am = Number(digits(lblAmt)) || 0;
+      if (am) out.amt = String(am);
+    }
+    if (!out.amt){
+      var amm = work.match(/(\d{1,3}(?:,\d{3})+|\d{4,})\s*원/);
+      if (amm){
+        var am2 = Number(digits(amm[1])) || 0;
+        if (am2 >= 1000){ out.amt = String(am2); work = work.replace(amm[0], " "); }
+      }
+    }
+
+    /* 6) 상품·수량 */
+    var prod = psParseProduct(work + " " + (lblItem || ""));
+    if (prod.item || prod.qty){ out.item = prod.item; out.qty = prod.qty; }
+    /* 이미 읽어 낸 품목·수량·받는 방법·이름 낱말은 남은 글에서 지워 메모에 섞이지 않게 */
+    work = work.replace(/\d{1,3}\s*(?:박스|판|개|세트|줄|봉지|봉)/g, " ");
+    work = work.replace(/(?:20|30|40)\s*구/g, " ");
+    work = work.replace(/[12]\s*번/g, " ");
+    work = work.replace(/(?:못난이\s*(?:계란)?|등외란|구운\s*계란|구운란|왕란|특대란|방사\s*유정란|방사유정란|방사|동물복지\s*유정란|동물복지|자연\s*방사|유정란|계란)/g, " ");
+    work = work.replace(/(?:택배|직배달|배달|픽업|매장\s*픽업|직접\s*수령|가지러)(?:로|으로)?(?:\s*(?:해\s*주세요|해주세요|주세요|부탁해요|부탁드려요|원해요|할게요|주문합니다|주문할게요|입니다))?/g, " ");
+    work = work.replace(/(?:보내\s*주세요|보내주세요|주문\s*드려요|주문드려요|주소는|연락처는|전화번호는|이름은|성함은|품목은|상품은|수량은|금액은|입금\s*합니다|입금합니다)/g, " ");
+    if (out.name) work = work.replace(out.name, " ");
+
+    /* 7) 성함 — 라벨이 없으면 전화번호 옆/앞의 짧은 이름 */
+    if (!out.name){
+      var phm = pm || text.match(/(0[2-6]\d{1,2})\s*[-.]?\s*(\d{3,4})\s*[-.]?\s*(\d{4})(?!\d)/);
+      if (phm && phm.index != null){
+        var before = text.slice(0, phm.index).replace(/[\s\/|,·:：\-]+$/, "");
+        var chunk = (before.split(/[\n\/|,·]+/).pop() || "").trim();
+        var nm = psCleanName(chunk);
+        if (!nm){
+          var toks = chunk.split(/\s+/);
+          if (toks.length) nm = psCleanName(toks[toks.length - 1]);
+        }
+        if (!nm){
+          var after = text.slice(phm.index + phm[0].length).replace(/^[\s\/|,·:：\-]+/, "");
+          var c2 = (after.split(/[\n\/|,·]+/)[0] || "").trim().split(/\s+/)[0] || "";
+          nm = psCleanName(c2);
+        }
+        if (nm) out.name = nm;
+      }
+      if (!out.name){
+        var firstSeg = (text.split(/[\n\/|,·]+/)[0] || "").trim();
+        var nm2 = psCleanName(firstSeg.split(/\s+/)[0] || "");
+        if (nm2) out.name = nm2;
+      }
+      if (out.name) work = work.replace(out.name, " ");
+    }
+
+    /* 8) 남은 조각 → 메모 */
+    var segs = work.split(/\s*(?:\/|\||,|·|\n)+\s*/);
+    for (var i = 0; i < segs.length; i++){
+      var sg = trim(segs[i]);
+      if (!sg) continue;
+      if (out.phone && digits(sg) === digits(out.phone)) continue;
+      if (out.name && sg === out.name) continue;
+      if (lblItem && sg.indexOf(lblItem) >= 0) continue;
+      if (/^(?:안녕하세요|안녕하십니까|감사합니다|감사해요|고맙습니다|부탁드려요|부탁드립니다|수고하세요)[.!~\s]*$/.test(sg)) continue;
+      if (psMemoish(sg)){ addMemo(sg); continue; }
+      if (psIsProductSeg(sg)) continue;
+      if (!out.addr && psLooksAddr(sg)){ out.addr = sg; continue; }
+      if (!out.name){
+        var nm3 = psCleanName(sg);
+        if (nm3){ out.name = nm3; continue; }
+      }
+      if (/^(?:택배|직배달|배달|픽업|매장\s*픽업|직접\s*수령)(?:로|으로)?\s*(?:주세요|부탁해요|부탁드려요|원해요|할게요)?$/.test(sg)) continue;
+      addMemo(sg);
+    }
+
+    if (memoParts.length) out.memo = memoParts.join(" / ").replace(/\s{2,}/g, " ").trim();
+    return out;
+  }
+
+  /* ── 📋 문자·카톡 붙여넣기 → 주문 넣기 칸 채우기 ─── */
+  function defaultOsItem(){
+    return OS_ITEMS.indexOf("1번 방사 30구") >= 0 ? "1번 방사 30구" : OS_ITEMS[0];
+  }
+  function ensureItemChip(name){
+    if (name && OS_ITEMS.indexOf(name) < 0) OS_ITEMS.push(name);
+    setItem(name || defaultOsItem());
+  }
+  function paintOrdMethod(){
+    os.method = (os.method === "parcel" || os.method === "pickup") ? os.method : "delivery";
+    var btns = document.querySelectorAll("#ordMethod [data-mm]"), i, mm;
+    for (i = 0; i < btns.length; i++){
+      mm = btns[i].getAttribute("data-mm");
+      btns[i].className = (mm === os.method) ? "on" : "";
+      btns[i].setAttribute("aria-pressed", mm === os.method ? "true" : "false");
+    }
+    $("ordGo").textContent = os.busy ? "등록 중…" : (METHOD_BADGE[os.method] + " 주문 등록");
+  }
+  function setOrdMethod(mm){
+    if (mm === "parcel" || mm === "delivery" || mm === "pickup"){
+      os.method = mm;
+      paintOrdMethod();
+    }
+  }
+  function applyOrderPaste(raw){
+    var text = trim(String(raw == null ? "" : raw));
+    if (!text){
+      toast("붙여넣을 문자·카톡 내용을 먼저 넣어 주세요");
+      try { $("ordPaste").focus(); } catch (e){}
+      return;
+    }
+    var r = parseOrderPaste(text);
+    var got = [];
+    if (r.name){ $("ordName").value = r.name; os.partner = ""; markChip(); got.push("성함"); }
+    if (r.phone){ $("ordPhone").value = r.phone; got.push("연락처"); }
+    if (r.addr){ $("ordAddr").value = r.addr; got.push("주소"); }
+    if (r.item){ ensureItemChip(r.item); got.push("품목 " + r.item); }
+    if (r.qty){ setQty(r.qty); got.push("수량 " + r.qty + "판"); }
+    if (r.amt){ $("ordAmt").value = r.amt; got.push("금액"); }
+    if (r.memo){ $("ordMemo").value = r.memo; got.push("메모"); }
+    if (r.method){
+      setOrdMethod(r.method);
+      got.push("받는 방법 " + METHOD_BADGE[r.method]);
+    }
+    os.fromPaste = true;
+    var hint = $("ordPasteHint");
+    if (got.length){
+      hint.textContent = "✨ " + got.join(" · ") + " — 자동으로 채웠어요. 아래 칸에서 꼭 확인하고 틀린 곳은 고쳐 주세요.";
+      hint.className = "os-hint ok";
+      toast("✨ 문자 내용으로 칸을 채웠어요 — 확인해 주세요");
+    } else {
+      hint.textContent = "성함·연락처·주소·품목을 찾지 못했어요. 아래 칸에 직접 넣어 주세요.";
+      hint.className = "os-hint";
+      toast("채울 내용을 찾지 못했어요 — 아래 칸에 직접 넣어 주세요");
+    }
+  }
+
   function openOrderSheet(){
     if (os.open || state.writing) return;
     os.open = true;
     os.partner = "";
     os.all = false;
     os.busy = false;
+    os.fromPaste = false;
+    /* 지금 보고 있던 탭(📦 택배 · 🚚 직배달 · 🏬 픽업)을 받는 방법 기본값으로 */
+    os.method = (state.method === "parcel" || state.method === "pickup") ? state.method : "delivery";
+    $("ordPaste").value = "";
+    $("ordPasteHint").textContent = "붙여넣으면 이름·전화번호·주소·품목·수량이 저절로 채워져요. 아래에서 꼭 확인하고 고쳐 주세요.";
+    $("ordPasteHint").className = "os-hint";
     $("ordName").value = "";
     $("ordPhone").value = "";
     $("ordAddr").value = "";
     $("ordAmt").value = "";
     $("ordMemo").value = "";
     setQty(1);
-    setItem(OS_ITEMS[0]);
+    setItem(defaultOsItem());
     npFormShow(false);
     npFormReset();
     paintPartners();
     $("ordDim").className = "on";
     try { document.body.style.overflow = "hidden"; } catch (e){}
     $("ordGo").disabled = false;
-    $("ordGo").textContent = "🚚 직배달 주문 등록";
+    paintOrdMethod();
     navPushOverlay();          /* 뒤로가기 1번으로 이 창만 닫힘 */
     if (!state.partners.length) loadPartnersNow();
   }
@@ -3945,24 +4412,27 @@
   function submitPartnerOrder(btn){
     if (os.busy || state.writing) return;
     var name = trim($("ordName").value);
-    if (!name){ toast("거래처 이름을 넣어 주세요"); return; }
+    if (!name){ toast("받는 분 성함을 넣어 주세요"); try { $("ordName").focus(); } catch (e){} return; }
     var qty = os.qty;
     var amt = Number(digits($("ordAmt").value)) || 0;
     var phone = trim($("ordPhone").value);
     var addr0 = trim($("ordAddr").value);
     var memo = trim($("ordMemo").value);
+    var mm = (os.method === "parcel" || os.method === "pickup") ? os.method : "delivery";
+    var typeText = mm === "parcel" ? "택배" : (mm === "pickup" ? "픽업" : "배달");
+    var channel = os.partner ? "거래처·못난이" : (os.fromPaste ? "문자·카톡" : "직접 입력");
     var now = Date.now();
     var id = now + "_" + rand3();
     var key = "order_" + id;
     var rec = {
       id: id,
-      type: "배달",                       /* 4인 주문·배달판과 같은 이름 — 화면에는 🚚 직배달로 나옴 */
-      channel: "거래처·못난이",
+      type: typeText,                    /* 4인 주문·배달판과 같은 이름: 택배 · 배달 · 픽업 */
+      channel: channel,
       item: os.item + " " + qty + "판",
       qty: qty,
       amount: amt,
       customer: name + (phone ? " " + phone : ""),
-      addr: (addr0 || name) + (memo ? " / " + memo : ""),   /* 주소 뒤에 메모. 주소를 비우면 거래처 이름이 들어가 지도 버튼이 바로 뜽니다 */
+      addr: (addr0 || name) + (memo ? " / " + memo : ""),   /* 주소 뒤에 메모. 주소를 비우면 이름이 들어가 지도 버튼이 바로 뜽니다 */
       pay: amt ? won(amt) + "원" : "",
       status: "접수",
       createdAt: now,
@@ -3977,7 +4447,8 @@
     boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
       os.busy = false;
       state.writing = false;
-      if (btn){ btn.disabled = false; btn.textContent = "🚚 직배달 주문 등록"; }
+      if (btn){ btn.disabled = false; }
+      paintOrdMethod();
       if (!j || !j.ok){ toast("등록하지 못했어요. 다시 눌러 주세요"); return; }
       var row = normBoard(key, rec);
       row.qty = qty;
@@ -3988,15 +4459,16 @@
       });
       if (seen) seen[row.uid] = 1;         /* 내가 넣은 주문은 알림음이 울리지 않게 */
       closeOrderSheetUI();
-      setTab("delivery", "open");
+      setTab(mm, "open");
       cacheWriteOrders(state.orders);
-      toast("🚚 " + name + " · " + os.item + " " + qty + "판 접수했어요");
+      toast(METHOD_BADGE[mm] + " " + name + " · " + os.item + " " + qty + "판 접수했어요");
       flashCard(row.uid);
       load();
     }).catch(function(){
       os.busy = false;
       state.writing = false;
-      if (btn){ btn.disabled = false; btn.textContent = "🚚 직배달 주문 등록"; }
+      if (btn){ btn.disabled = false; }
+      paintOrdMethod();
       toast("등록하지 못했어요. 다시 눌러 주세요");
     });
   }
@@ -4048,6 +4520,15 @@
   $("ordName").addEventListener("input", function(){
     os.partner = "";       /* 직접 입력하면 거래처 고른 것은 풀립니다 */
     markChip();
+  });
+  $("ordPasteGo").addEventListener("click", function(){ applyOrderPaste($("ordPaste").value); });
+  $("ordPaste").addEventListener("paste", function(){
+    var ta = this;
+    setTimeout(function(){ applyOrderPaste(ta.value); }, 40);
+  });
+  $("ordMethod").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-mm]") : null;
+    if (b) setOrdMethod(b.getAttribute("data-mm") || "delivery");
   });
   $("ordGo").addEventListener("click", function(){ submitPartnerOrder(this); });
 
