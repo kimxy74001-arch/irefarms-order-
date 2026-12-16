@@ -136,10 +136,14 @@
 
   /* 직배달 사진 */
   .photo{margin-top:11px;border:1px solid #e6e9ef;border-radius:14px;background:#fbfcfe;padding:9px 9px 10px}
-  .ph-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 8px}
-  .ph-head .pk{font-size:14px;font-weight:800;color:#6b7280;letter-spacing:-.3px}
-  .ph-retake{flex:0 0 auto;height:36px;padding:0 11px;border:1.5px solid #cfd6e2;border-radius:10px;
-    background:#fff;color:#374151;font-size:14px;font-weight:800;font-family:inherit;white-space:nowrap}
+  .ph-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 1px 8px}
+  .ph-head .pk{flex:1 1 auto;min-width:0;font-size:14px;font-weight:800;color:#6b7280;letter-spacing:-.3px}
+  .ph-head .ph-btns{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .ph-retake{flex:0 0 auto;height:34px;padding:0 9px;border:1.5px solid #cfd6e2;border-radius:10px;
+    background:#fff;color:#374151;font-size:13.5px;font-weight:800;font-family:inherit;white-space:nowrap}
+  .ph-del{flex:0 0 auto;height:34px;padding:0 9px;border:1.5px solid #f0b4b4;border-radius:10px;
+    background:#fff5f5;color:#c62828;font-size:13.5px;font-weight:800;font-family:inherit;white-space:nowrap}
+  .ph-del:active{background:#fdeaea}
   .ph-img{display:block;width:100%;height:120px;object-fit:cover;border-radius:11px;background:#eef1f6}
   .ph-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
   .ph-acts button,.ph-acts a{display:flex;align-items:center;justify-content:center;
@@ -1562,8 +1566,10 @@
     if (purl){
       html += '<div class="photo">'
         + '<div class="ph-head"><span class="pk">📷 배달 사진</span>'
+        + '<span class="ph-btns">'
         + (o.open ? '<button class="ph-retake" type="button" data-act="photo" data-no="' + esc(o.uid) + '">📷 다시 찍기</button>' : '')
-        + '</div>'
+        + '<button class="ph-del" type="button" data-act="unphoto" data-no="' + esc(o.uid) + '">🗑️ 사진 지우기</button>'
+        + '</span></div>'
         + '<img class="ph-img" src="' + esc(purl) + '" alt="배달 사진">'
         + '<div class="ph-acts">'
         + '<button class="b-share" type="button" data-act="share" data-no="' + esc(o.uid) + '">📤 사진 다시 공유</button>'
@@ -3606,6 +3612,17 @@
     delete photos[key];
     try { localStorage.removeItem(PHOTO_PREFIX + key); } catch (e){}
   }
+  /* 배달 사진을 지워 찍기 전 상태로 되돌리기 */
+  function removePhoto(uid){
+    var o = findOrder(uid);
+    if (!o) return;
+    var key = photoKey(o);
+    if (!key || !photos[key]){ render(); return; }
+    dropPhoto(key);
+    if (photoGuideData && photoGuideData.key === key) hidePhotoGuide();
+    render();
+    toast("🗑️ 배달 사진을 지웠어요");
+  }
 
   function pickPhoto(uid){
     var o = findOrder(uid);
@@ -4795,6 +4812,7 @@
     else if (act === "back") setStatus(uid, "접수", t);
     else if (act === "del") askDelete(uid, t);
     else if (act === "photo") pickPhoto(uid);
+    else if (act === "unphoto") removePhoto(uid);
     else if (act === "share") sharePhoto(findOrder(uid));
     else if (act === "nophone") toast("이 주문엔 전화번호가 없어요");
   });
