@@ -22,7 +22,7 @@
 [hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16.5px;
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.58;font-size:18px;
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
   word-break:keep-all;overflow-wrap:break-word;
   padding-bottom:40px;
@@ -34,17 +34,17 @@ img{display:block;max-width:100%}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 
 /* ── header ───────────────────────────────────────────── */
-.head{padding:26px 0 18px;text-align:center}
-.head .biz{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.16em;color:var(--green);margin:0 0 6px}
-.head h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em}
-.head .day{margin:8px 0 0;color:var(--sub);font-size:15px;font-weight:600}
+.head{padding:28px 0 20px;text-align:center}
+.head .biz{display:inline-block;font-size:18px;font-weight:800;letter-spacing:.14em;color:var(--green);margin:0 0 6px}
+.head h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.head .day{margin:10px 0 0;color:var(--sub);font-size:20px;font-weight:700}
 .head .day b{color:var(--ink);font-weight:800}
 
 /* ── section card ─────────────────────────────────────── */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:0 0 14px}
 .card.flush{padding:0;overflow:hidden}
 .sec-h{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-.sec-h h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.sec-h h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
 .sec-h .req{font-size:13px;font-weight:800;color:var(--red)}
 .sec-h .sp{flex:1}
 .sec-h .mini{font-size:14px;font-weight:700;color:var(--sub);border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;min-height:40px}
@@ -52,9 +52,9 @@ img{display:block;max-width:100%}
 
 /* ── notice ───────────────────────────────────────────── */
 .notice{background:var(--amber-soft);border-color:#efdfbc}
-.notice h2{font-size:18px;margin:0 0 10px;color:#7b5410}
+.notice h2{font-size:20px;margin:0 0 10px;color:#7b5410}
 .notice ul{margin:0;padding:0;list-style:none}
-.notice li{position:relative;padding:2px 0 2px 15px;font-size:15.5px;color:#5f4a1d;line-height:1.62}
+.notice li{position:relative;padding:3px 0 3px 16px;font-size:17px;color:#5f4a1d;line-height:1.65}
 .notice li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:#c99a3d}
 .notice li b{color:#4a3610}
 .notice li.tel{margin-top:8px;font-weight:800;color:#4a3610}
@@ -83,15 +83,15 @@ img{display:block;max-width:100%}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   min-height:72px;padding:9px 4px;border:2px solid var(--line);border-radius:14px;background:#fff;
   color:var(--sub);font-weight:800;line-height:1.18;letter-spacing:-.02em;-webkit-tap-highlight-color:transparent}
-.tab .tb-ic{font-size:21px;line-height:1}
-.tab .tb-lb{font-size:15.5px;text-align:center}
+.tab .tb-ic{font-size:24px;line-height:1}
+.tab .tb-lb{font-size:17px;text-align:center}
 .tab .tb-n{position:absolute;top:-8px;right:-6px;min-width:24px;height:24px;border-radius:999px;
-  background:var(--red);color:#fff;font-size:13px;font-weight:800;padding:0 7px;
+  background:var(--red);color:#fff;font-size:13.5px;font-weight:800;padding:0 7px;
   display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .tab.on{border-color:var(--green-d);background:var(--green-d);color:#fff;box-shadow:0 3px 12px rgba(35,74,32,.24)}
 .tab.on .tb-n{background:#fff;color:var(--red)}
 .tab:active{transform:translateY(1px)}
-.tab-note{margin:0 0 14px;font-size:14.5px;font-weight:700;color:var(--sub);line-height:1.5}
+.tab-note{margin:0 0 14px;font-size:16.5px;font-weight:700;color:var(--sub);line-height:1.55}
 /* ── 🔗 지금 탭 주소 복사 (대표님이 폰에서 바로 눌러 카톡·밴드에 붙여넣는 버튼) ── */
 .copyrow{display:flex;justify-content:flex-end;margin:-6px 0 14px}
 .copybtn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;
@@ -105,7 +105,7 @@ img{display:block;max-width:100%}
   -webkit-user-select:all;user-select:all}
 .copyout[hidden]{display:none !important}
 .freebar{margin:0 0 14px;border:1.5px solid #bfd8ad;background:var(--green-soft);border-radius:12px;
-  padding:12px 14px;font-size:15.5px;font-weight:800;color:var(--green-d);line-height:1.5}
+  padding:13px 14px;font-size:17.5px;font-weight:800;color:var(--green-d);line-height:1.5}
 
 /* ── 🤝 공동구매 탭 ── */
 .tabs.four{grid-template-columns:repeat(4,1fr);gap:6px}
@@ -146,16 +146,16 @@ ul.prods{margin:0;padding:0;list-style:none}
 .pcard{position:relative;border:1.5px solid var(--line);border-radius:16px;background:#fff;
   padding:18px 15px 16px;margin:0 0 14px}
 .pcard.has{border-color:var(--green);background:#fbfdf8;box-shadow:0 2px 12px rgba(47,93,42,.1)}
-.p-badge{display:inline-block;margin:0 0 8px;font-size:13px;font-weight:800;color:#fff;
-  background:var(--green);border-radius:999px;padding:4px 10px}
+.p-badge{display:inline-block;margin:0 0 8px;font-size:14.5px;font-weight:800;color:#fff;
+  background:var(--green);border-radius:999px;padding:4px 11px}
 .pcard.has .p-badge{background:var(--green-d)}
-.p-nm{font-size:19px;font-weight:800;line-height:1.38;letter-spacing:-.02em;color:var(--ink)}
+.p-nm{font-size:21px;font-weight:800;line-height:1.38;letter-spacing:-.02em;color:var(--ink)}
 .p-chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0}
-.p-chip{font-size:14px;font-weight:800;color:#4a4338;background:#f4f1ea;border:1px solid #e9e2d4;
+.p-chip{font-size:15.5px;font-weight:800;color:#4a4338;background:#f4f1ea;border:1px solid #e9e2d4;
   border-radius:8px;padding:5px 10px}
-.p-desc{margin:9px 0 0;font-size:14.5px;font-weight:600;color:var(--sub);line-height:1.55}
+.p-desc{margin:9px 0 0;font-size:16px;font-weight:600;color:var(--sub);line-height:1.55}
 .p-buy{display:flex;align-items:center;gap:10px;margin-top:15px;padding-top:14px;border-top:1px dashed var(--line)}
-.p-price{flex:1;min-width:0;font-size:20px;font-weight:800;color:var(--ink);line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+.p-price{flex:1;min-width:0;font-size:22px;font-weight:800;color:var(--ink);line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
 .p-price small{display:block;margin-top:2px;font-size:13.5px;font-weight:800;color:var(--amber)}
 .qty{display:flex;align-items:center;flex:none;gap:6px}
 .qbtn{width:56px;height:56px;border:1.5px solid var(--line);background:#fff;border-radius:14px;
@@ -166,7 +166,7 @@ ul.prods{margin:0;padding:0;list-style:none}
 .qnum{width:58px;height:56px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
   text-align:center;font-size:20px;font-weight:800;padding:0}
 .qnum:focus{outline:2px solid var(--green);outline-offset:1px}
-.p-disc{margin:10px 0 0;font-size:14px;font-weight:800;color:var(--amber)}
+.p-disc{margin:10px 0 0;font-size:15.5px;font-weight:800;color:var(--amber)}
 
 /* ── 상품명(상품 정보) 누르면 바로 담기 ───────────────── */
 .pinfo{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px;
@@ -191,14 +191,14 @@ select.inp:disabled{background:#f1ede3;color:var(--green-d);opacity:1;font-weigh
 
 /* ── total ────────────────────────────────────────────── */
 .sumbox{margin-top:14px;border:1.5px solid var(--green);border-radius:14px;background:#fbfdf8;padding:14px}
-.sumrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15.5px;font-weight:700;color:var(--sub);padding:2px 0}
-.sumrow b{font-size:16px;font-weight:800;color:var(--ink)}
+.sumrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;font-weight:700;color:var(--sub);padding:2px 0}
+.sumrow b{font-size:17.5px;font-weight:800;color:var(--ink)}
 .sumrow.dis{color:var(--amber)}
 .sumrow.dis b{color:var(--amber)}
 #shipRow b{color:var(--green-d)}
 .sumtotal{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  margin-top:10px;padding-top:12px;border-top:1.5px dashed #cfe0c2;font-size:17px;font-weight:800;color:var(--green-d)}
-.sumtotal b{font-size:23px;font-weight:800;color:var(--green-d);letter-spacing:-.02em}
+  margin-top:10px;padding-top:12px;border-top:1.5px dashed #cfe0c2;font-size:19px;font-weight:800;color:var(--green-d)}
+.sumtotal b{font-size:25px;font-weight:800;color:var(--green-d);letter-spacing:-.02em}
 
 /* ── 자주 쓰는 문구 칩 (배송관련 요청사항 · 비고) ─────── */
 .memohint{margin:7px 0 0;font-size:13px;font-weight:800;color:var(--sub);line-height:1.45}
@@ -213,11 +213,11 @@ select.inp:disabled{background:#f1ede3;color:var(--green-d);opacity:1;font-weigh
 /* ── fields ───────────────────────────────────────────── */
 .field{margin:0 0 14px}
 .field:last-child{margin-bottom:0}
-.field > label,.flabel{display:block;font-size:15px;font-weight:800;margin:0 0 6px;color:#3a3226}
+.field > label,.flabel{display:block;font-size:16.5px;font-weight:800;margin:0 0 6px;color:#3a3226}
 .field .req{color:var(--red);font-weight:800;margin-left:2px}
-.hint{margin:5px 0 0;font-size:13.5px;color:var(--sub);line-height:1.5}
-.inp{display:block;width:100%;min-height:52px;padding:13px 13px;border:1.5px solid var(--line);border-radius:11px;
-  background:#fff;font-size:16.5px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.hint{margin:5px 0 0;font-size:15.5px;color:var(--sub);line-height:1.55}
+.inp{display:block;width:100%;min-height:54px;padding:13px 13px;border:1.5px solid var(--line);border-radius:11px;
+  background:#fff;font-size:17.5px;color:var(--ink);-webkit-appearance:none;appearance:none}
 .inp::placeholder{color:#a89e8d}
 .inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(47,93,42,.12)}
 .inp[readonly]{background:#f6f3ec;color:#5d5445}
@@ -241,8 +241,8 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .pays{display:grid;gap:9px}
 .pay{display:flex;align-items:center;gap:11px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:14px 13px;min-height:56px}
 .pay input{flex:none;width:22px;height:22px;accent-color:var(--green);margin:0}
-.pay .t{flex:1;font-size:16px;font-weight:800}
-.pay .t small{display:block;font-size:13.5px;font-weight:600;color:var(--sub);margin-top:1px}
+.pay .t{flex:1;font-size:17.5px;font-weight:800}
+.pay .t small{display:block;font-size:15px;font-weight:600;color:var(--sub);margin-top:2px}
 .pay.sel{border-color:var(--green);background:#fbfdf8}
 .paybox{display:none;margin:12px 0 0;border:1px solid #efdfbc;background:var(--amber-soft);border-radius:12px;padding:13px 14px}
 .paybox.on{display:block}
@@ -254,16 +254,16 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .cardhold{display:none;margin:12px 0 0;border:1.5px dashed #b9b0a0;background:#faf8f3;border-radius:12px;padding:16px 14px;text-align:center}
 .cardhold.on{display:block}
 .cardhold .ic{font-size:22px;line-height:1}
-.cardhold .t{margin-top:5px;font-size:15.5px;font-weight:800;color:#4a4338}
-.cardhold .d{margin-top:4px;font-size:14px;color:var(--sub);line-height:1.55}
+.cardhold .t{margin-top:5px;font-size:17px;font-weight:800;color:#4a4338}
+.cardhold .d{margin-top:4px;font-size:15.5px;color:var(--sub);line-height:1.55}
 
 /* ── consent ──────────────────────────────────────────── */
-.terms-txt{margin:0 0 12px;font-size:14.5px;color:#4e4638;line-height:1.62}
+.terms-txt{margin:0 0 12px;font-size:16px;color:#4e4638;line-height:1.65}
 .terms-txt .row{display:flex;gap:6px;padding:2px 0}
 .terms-txt .row span:first-child{flex:none;font-weight:800;color:var(--green-d);min-width:52px}
 .ck{display:flex;align-items:flex-start;gap:11px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:14px 13px;margin-top:4px}
 .ck input{flex:none;width:24px;height:24px;accent-color:var(--green);margin:1px 0 0}
-.ck .t{font-size:16px;font-weight:800}
+.ck .t{font-size:17.5px;font-weight:800}
 .ck.sel{border-color:var(--green);background:#fbfdf8}
 .linkrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .linkrow button{min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;
@@ -403,7 +403,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     <p class="biz">이레팜스</p>
     <h1>링크주문서</h1>
     <p class="day"><b id="today">·</b> 단골 세일가</p>
-    <p style="margin:6px 0 0;font-size:13.5px;font-weight:700;color:#5b5344">천안 왕란 전문점 이레팜스</p>
+    <p style="margin:8px 0 0;font-size:18px;font-weight:800;color:#4a4338">천안 왕란 전문점 이레팜스</p>
   </header>
 
   <!-- ══ 주문서 양식 ══════════════════════════════════ -->
@@ -740,7 +740,7 @@ function parcelKeep(list){
 var LIVE_FAILED = false;   /* 받지 못해 기본 목록으로 보여 주는 중인지 */
 var BASE_TABS = [
   {g:"parcel",   ic:"📦", lb:["전국","택배"],   note:"20구 · 40구 / 전 품목 무료배송 / 주말에는 발송하지 않아요"},
-  {g:"delivery", ic:"🛵", lb:["천안","직배달"], note:"배달 지역: 천안 시내·직산·성거 / 직배달, 시간은 주문 후 협의"},
+  {g:"delivery", ic:"🛵", lb:["천안","직배달"], note:"배달 지역: 천안 시내·직산·성거 / 평일·토요일 오전 10시~오후 4시 직배달"},
   {g:"pickup",   ic:"🏬", lb:["매장","픽업"],   note:"30구 한 판 / 매장에서 바로 받아 가세요"}
 ];
 var TABS = BASE_TABS.slice();
