@@ -229,9 +229,28 @@
   .done .close2{width:100%;margin-top:9px;border:0;background:var(--green-800);color:#fff;border-radius:13px;padding:15px;font-size:15.5px;font-weight:800;cursor:pointer}
   .toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,14px);z-index:120;background:rgba(15,44,35,.95);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:11px 18px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:88vw;text-align:center;line-height:1.5}
   .toast[data-show="1"]{opacity:1;transform:translate(-50%,0)}
+  /* ── 카드결제를 마치고 돌아왔을 때 (?paid=1) ───────────── */
+  .paidbanner{background:#eef4ea;border-bottom:2px solid #9dbb8f;padding:13px 0}
+  .paidbanner .pb-in{display:flex;gap:11px;align-items:flex-start}
+  .paidbanner .pb-ic{font-size:25px;line-height:1.15}
+  .paidbanner b{display:block;font-size:16px;color:var(--green-800);font-weight:900}
+  .paidbanner .pb-no{display:inline-block;margin-top:4px;font-size:13px;font-weight:800;color:#3b4a3e;background:#fff;border:1px solid #c9d9c1;border-radius:8px;padding:2px 9px}
+  .paidbanner p{margin:6px 0 0;font-size:12.5px;color:#4a5a51;line-height:1.55}
 </style>
 </head>
 <body>
+
+<!-- 카드결제를 마치고 돌아오면(?paid=1&orderNo=…) 맨 위에 뜨는 안내 -->
+<div class="paidbanner" id="paidBanner" hidden>
+  <div class="wrap pb-in">
+    <span class="pb-ic" aria-hidden="true">💳</span>
+    <div>
+      <b>카드결제가 접수되었습니다</b>
+      <span class="pb-no" id="paidBannerNo">주문번호 —</span>
+      <p>결제가 끝나면 매장에서 확인하고 문자로 알려드립니다. 결제를 마치지 못하셨다면 다시 주문해 주세요.</p>
+    </div>
+  </div>
+</div>
 
 <div class="notice" role="note">
   <div class="wrap">
@@ -369,8 +388,9 @@
     <div class="fld">
       <label>결제</label>
       <div class="opts" id="shPay">
-        <button type="button" data-pay="transfer" aria-pressed="false">계좌이체</button>
-        <button type="button" data-pay="visit" aria-pressed="false">현장 결제</button>
+        <button type="button" data-pay="card" aria-pressed="false">💳 카드결제<b>카드·간편결제</b></button>
+        <button type="button" data-pay="transfer" aria-pressed="false">계좌이체<b>입금 후 발송</b></button>
+        <button type="button" data-pay="visit" aria-pressed="false">현장 결제<b>받을 때 결제</b></button>
       </div>
       <p class="hint" id="shPayNote" hidden></p>
     </div>
@@ -402,6 +422,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://lite.payapp.kr/public/api/v2/payapp-lite.js"></script>
 <script>
 (function () {
   "use strict";
@@ -411,6 +432,8 @@
 
   var CFG = {
     apiUrl: "https://script.google.com/macros/s/AKfycbzneoHRdqeA51ST1QOwuG0BnZ57znNGqEuCEXZjNuJr4WknUN5GQhdIKbW-x-FRBtAzdw/exec",
+    /* 페이앱 결제통보(feedbackurl)를 받는 주소 — 홈페이지 주문서 Apps Script와 같은 웹앱입니다. */
+    siteWebhook: "https://script.google.com/macros/s/AKfycbzneoHRdqeA51ST1QOwuG0BnZ57znNGqEuCEXZjNuJr4WknUN5GQhdIKbW-x-FRBtAzdw/exec",
     channel: "irefarms",
     tel: "041-522-7974",
     storeName: "이레팜스",
@@ -488,7 +511,7 @@
     parcel:"전국 택배로 보내드립니다. 기본 배송비는 무료이고, 제주·도서산간은 주소를 넣으면 자동으로 더해집니다."
   };
 
-  var state = { products: [], byId: {}, tab: "all", card: null, product: null, mode: "", qty: 1, pay: "transfer", sending: false, loaded: false, loadFailed: false };
+  var state = { products: [], byId: {}, tab: "all", card: null, product: null, mode: "", qty: 1, pay: "transfer", sending: false, loaded: false, loadFailed: false, cardFail: false };
   var DETAIL = { map: { "p1-30p": "p1", "p1-30": "p1", "p1-20": "p1", "p1-40b": "p1", "p2-30p": "p2", "p2-30": "p2", "p2-20": "p2", "p2-40": "p2", "p2xl-20": "p2xl", "p2xl-40": "p2xl", "gb-20": "gb", "gb-40": "gb" } };
 
   function $(id) { return document.getElementById(id); }
@@ -722,13 +745,7 @@
     if ($("shTier")) $("shTier").hidden = true;
 
     var pn = $("shPayNote");
-    if (pn) {
-      var payUrl = storeUrlFor(state.card) || (CFG.pay && CFG.pay.url) || "";
-      if (payUrl) {
-        pn.hidden = false;
-        pn.innerHTML = esc((CFG.pay && CFG.pay.text) || "카드결제(네이버페이)는 스마트스토어에서") + ' <a href="' + esc(payUrl) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">이 상품 카드결제 바로가기 →</a>';
-      } else { pn.hidden = true; pn.innerHTML = ""; }
-    }
+    if (pn) { pn.hidden = true; pn.innerHTML = ""; }
     syncMode();
     openSheetUI();
   }
@@ -765,6 +782,25 @@
   function syncPay() {
     var btns = document.querySelectorAll("#shPay button");
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-pay") === state.pay ? "true" : "false");
+    syncPayNote();
+  }
+
+  /* 결제수단에 따라 결제 칸 아래 안내를 바꿉니다. 카드결제는 페이앱 결제창,
+     스마트스토어 링킬는 보조로 남깁니다. */
+  function syncPayNote() {
+    var pn = $("shPayNote");
+    if (!pn) return;
+    var payUrl = storeUrlFor(state.card) || (CFG.pay && CFG.pay.url) || "";
+    var link = payUrl ? '<a href="' + esc(payUrl) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">스마트스토어에서 결제하기 →</a>' : "";
+    if (state.pay === "card") {
+      pn.hidden = false;
+      pn.innerHTML = "주문하기를 누르면 <b>페이앱(PayApp) 안전 결제창</b>이 열립니다. 카드·네이버페이·카카오페이·토스페이로 결제하실 수 있어요." + (link ? "<br>" + link : "");
+      return;
+    }
+    if (payUrl) {
+      pn.hidden = false;
+      pn.innerHTML = esc((CFG.pay && CFG.pay.text) || "카드결제(네이버페이)는 스마트스토어에서") + " " + link;
+    } else { pn.hidden = true; pn.innerHTML = ""; }
   }
 
   /* 천안 배달 다판 할인 — 상품 카드의 tier(또는 서버가 내려준 deliveryTierFrom/Price)를 씁니다. */
@@ -913,9 +949,63 @@
         toast(String(msg).split("\n")[0]);
         return;
       }
+      /* 카드결제는 주문을 먼저 저장한 뒤 페이앱 결제창으로 넘깁니다. */
+      if (state.pay === "card") { state.cardFail = false; payStart(res.order); return; }
       showDone(res.order);
       loadShop();
     });
+  }
+
+  /* ── 카드결제 (페이앱 PayApp JS 연동) ─────────────────────────────
+     연동 VALUE(linkval)·결제 KEY(requestkey)는 서버에서만 쓰고 이 화면에는 넣지 않습니다. */
+  var PAYAPP_USERID = "hjuho04004";
+  var PAYAPP_SHOP = "이레팜스";
+
+  function payStart(o) {
+    var price = Math.round(num(o.amount) || 0);
+    if (price < 1000) { toast("카드결제는 1,000원부터 가능합니다"); state.cardFail = true; showDone(o); return; }
+    if (typeof PayApp === "undefined") { state.cardFail = true; showDone(o); return; }
+    var goodname = String((state.card && state.card.title) || "이레팜스 유정란");
+    if (state.product && state.product.spec) goodname += " " + state.product.spec;
+    goodname = (goodname + " " + state.qty + "개").replace(/\s+/g, " ").trim();
+    if (goodname.length > 90) goodname = goodname.slice(0, 89) + "…";
+    var base = location.href.split("#")[0].split("?")[0];
+    try {
+      PayApp.setDefault({ userid: PAYAPP_USERID, shopname: PAYAPP_SHOP });
+      PayApp.setTarget("_self");
+      PayApp.setParam({
+        goodname: goodname,
+        price: String(price),
+        recvphone: digits($("fPhone").value),
+        memo: String(o.id),
+        var1: String(o.id),
+        var2: "site",
+        smsuse: "n",
+        openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
+        feedbackurl: CFG.siteWebhook,
+        returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(String(o.id)),
+        skip_cstpage: "n",
+        checkretry: "y",
+        charset: "utf-8"
+      });
+      toast("결제창을 여는 중입니다");
+      PayApp.call();
+    } catch (e) {
+      state.cardFail = true;
+      showDone(o);
+    }
+  }
+
+  /* 카드결제를 마치고 돌아왔을 때 (?paid=1&orderNo=…) 맨 위 안내 */
+  function initPaidBanner() {
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+    if (!q || q.get("paid") !== "1") return;
+    var no = q.get("orderNo") || "";
+    var el = $("paidBanner");
+    if (!el) return;
+    el.hidden = false;
+    $("paidBannerNo").textContent = no ? "주문번호 " + no : "주문번호 확인 중";
   }
 
   function showDone(o) {
@@ -925,6 +1015,12 @@
     if ((o.pay || "transfer") === "visit") {
       accHtml = '<div class="acc"><div class="lb">결제</div><div class="no2">현장 결제</div><div class="nt">' +
         (isPickup ? "매장에서 받으실 때 결제하시면 됩니다." : "받으실 때 기사님께 결제하시면 됩니다.") + '</div></div>';
+    } else if ((o.pay || "transfer") === "card") {
+      accHtml = '<div class="acc"><div class="lb">결제 · 카드결제</div><div class="no2">페이앱 카드결제</div>' +
+        '<div class="nt">' + (state.cardFail
+          ? "결제창을 열지 못했습니다(인터넷 상태 확인). 주문은 접수됐어요. 아래 계좌로 입금하시거나 041-522-7974로 알려 주세요."
+          : "결제를 마치면 매장에서 확인하고 문자로 알려드립니다.") +
+        '</div>' + (state.cardFail ? '<div class="nt">' + esc((acc.bank || "") + " " + (acc.number || "") + (acc.holder ? " (" + acc.holder + ")" : "")) + " · " + won(o.amount) + "원</div>" : '') + '</div>';
     } else {
       accHtml = '<div class="acc"><div class="lb">입금 계좌 · 계좌이체</div><div class="no2">' + esc((acc.bank || "") + " " + (acc.number || "") + (acc.holder ? " (" + acc.holder + ")" : "")) + '</div>' +
         '<div class="nt">입금자명이 다르면 041-522-7974로 알려 주세요. 금액 ' + won(o.amount) + '원' +
@@ -1033,6 +1129,7 @@
     bind();
     render();
     loadShop();
+    initPaidBanner();   /* 💳 카드결제를 마치고 ?paid=1로 돌아왔으면 위에 완료 안내 */
   }
 })();
 </script>

@@ -56,6 +56,14 @@ img{display:block;max-width:100%}
 .notice li b{color:#4a3610}
 .notice li.tel{margin-top:8px;font-weight:800;color:#4a3610}
 
+/* ── 카드결제를 마치고 돌아왔을 때 (?paid=1) ───────────── */
+.paidbanner{display:flex;gap:11px;align-items:flex-start;border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:14px 15px;margin:14px 0 14px}
+.paidbanner .pb-ic{font-size:26px;line-height:1.15}
+.paidbanner b{display:block;font-size:17px;color:var(--green-d);letter-spacing:-.01em}
+.paidbanner .pb-no{display:inline-block;margin:4px 0 0;font-size:14.5px;font-weight:800;color:#3c4a33;background:#fff;border:1px solid #cfdcc4;border-radius:8px;padding:2px 9px}
+.paidbanner p{margin:7px 0 0;font-size:14.5px;color:#4d5a44;line-height:1.55}
+.perr{margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid #e8b9ae;background:#fdf1ee;color:#9d3826;font-size:15px;font-weight:700;line-height:1.5}
+
 /* ── load button (top, like the reference) ────────────── */
 .loadbar{margin:0 0 14px}
 .btn-load{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:54px;
@@ -359,6 +367,16 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 <body>
 <div class="wrap">
 
+  <!-- 카드결제를 마치고 돌아오면(?paid=1&orderNo=…) 위에 뜨는 안내 -->
+  <div class="paidbanner" id="paidBanner" hidden>
+    <div class="pb-ic">💳</div>
+    <div>
+      <b>카드결제가 접수되었습니다</b>
+      <span class="pb-no" id="paidBannerNo">주문번호 —</span>
+      <p>결제가 끝나면 매장에서 확인하고 문자로 알려드려요. 결제를 마치지 못하셨다면 이 화면에서 다시 주문해 주세요.</p>
+    </div>
+  </div>
+
   <header class="head">
     <p class="biz">이레팜스</p>
     <div class="liveband" id="liveBand"><span class="dot" aria-hidden="true"></span>📺 라이브 특별가 · 1번 방사유정란 40구</div>
@@ -480,7 +498,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
       <div class="pays">
         <label class="pay" id="payCardBox">
           <input type="radio" name="pay" value="card" id="payCard">
-          <span class="t">신용/체크카드<small>PG 연동 준비중</small></span>
+          <span class="t">신용/체크카드<small>카드 · 네이버/카카오/토스페이</small></span>
         </label>
         <label class="pay sel" id="payBankBox">
           <input type="radio" name="pay" value="bank" id="payBank" checked>
@@ -504,9 +522,10 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 
       <div class="cardhold" id="cardBox">
         <div class="ic">💳</div>
-        <div class="t">카드결제창이 들어갈 자리입니다</div>
-        <div class="d">PG사 심사가 끝나면 이곳에 카드결제창이 연결됩니다.<br>지금은 주문서를 보내주시면 확인 후 입금 계좌를 문자로 안내드려요.</div>
+        <div class="t">카드 · 네이버페이 · 카카오페이 · 토스페이</div>
+        <div class="d">아래 <b>[💳 카드로 결제하기]</b>를 누르면 페이앱(PayApp) 안전 결제창으로 이동합니다.<br>결제까지 마치시면 주문이 접수되고 확인 문자를 드려요.</div>
       </div>
+      <p class="perr" id="cardErr" hidden></p>
     </section>
 
     <!-- 개인정보 동의 -->
@@ -535,7 +554,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     </div>
 
     <button type="button" class="btn-submit" id="btnSubmit">주문서 제출</button>
-    <p class="sub-note">주문서를 보내면 확인 문자를 드리고, 그때 배송일과 입금을 안내드려요.</p>
+    <p class="sub-note">주문서를 보내면 확인 문자를 드리고, 그때 배송일과 입금을 안내드려요. 카드결제는 결제창에서 결제까지 한 번에 진행됩니다.</p>
   </div>
 
   <!-- ══ 완료 화면 ═════════════════════════════════════ -->
@@ -600,6 +619,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 </div>
 
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://lite.payapp.kr/public/api/v2/payapp-lite.js"></script>
 <script>
 /* ─────────────────────────────────────────────────────────
    이레팜스 📺 라이브 전용 주문서  (order-live)
@@ -1110,8 +1130,11 @@ function applyPay(){
   $("#payBankBox").classList.toggle("sel", !card);
   $("#cardBox").classList.toggle("on", card);
   $("#bankBox").classList.toggle("on", !card);
+  if (card) cardErr("");
   if (!card){ $("#err-depositor").classList.remove("on"); $("#depositor").classList.remove("bad"); }
+  $("#btnSubmit").textContent = submitLabel();
 }
+function submitLabel(){ return $("#payCard").checked ? "💳 카드로 결제하기" : "주문서 제출"; }
 $("#payCard").addEventListener("change", applyPay);
 $("#payBank").addEventListener("change", applyPay);
 
@@ -1146,7 +1169,7 @@ var DOCS = {
   terms: {t:"이용약관", h:
     '<h4>제1조 (목적)</h4><p>이 약관은 이레팜스(이하 "판매자")가 운영하는 라이브 주문서에서 판매하는 유정란·구운계란 등 신선식품의 거래에 관하여 판매자와 구매자 사이의 권리와 의무를 정하는 것을 목적으로 합니다.</p>' +
     '<h4>제2조 (주문과 계약의 성립)</h4><p>구매자가 주문서를 제출하면 판매자가 재고와 생산 일정을 확인한 뒤 문자로 주문을 확정합니다. 확인 문자를 받으신 시점에 매매계약이 성립합니다. 품절이나 생산 차질이 있을 때에는 판매자가 먼저 연락드리며, 구매자는 주문을 취소하거나 일정을 조정할 수 있습니다.</p>' +
-    '<h4>제3조 (가격과 결제)</h4><p>표시된 가격은 부가세를 포함한 금액입니다. 라이브 주문은 전 품목 배송비가 무료(0원)입니다. 결제는 계좌이체 또는 신용·체크카드로 하며, 카드결제는 전자지급결제대행(PG) 연동 준비가 끝난 뒤 제공됩니다.</p>' +
+    '<h4>제3조 (가격과 결제)</h4><p>표시된 가격은 부가세를 포함한 금액입니다. 라이브 주문은 전 품목 배송비가 무료(0원)입니다. 카드결제(네이버페이·카카오페이·토스페이 등 간편결제 포함)는 전자지급결제대행사인 페이앱((주)유디아이디)을 통해 이뤄지고, 결제를 마치면 주문이 접수됩니다. 계좌이체는 주문 확인 문자를 받으신 뒤 입금해 주시면 됩니다.</p>' +
     '<h4>제4조 (배송)</h4><p>라이브 주문은 전국 택배로만 보내드리며 주말에 발송하지 않습니다. 배송지 정보가 잘못되어 생긴 반송·재배송 비용은 구매자가 부담합니다.</p>' +
     '<h4>제5조 (취소와 환불)</h4><p>취소와 환불은 [취소·환불규정]에 따릅니다.</p>' +
     '<h4>제6조 (개인정보)</h4><p>개인정보의 수집과 이용은 [개인정보처리방침]에 따릅니다.</p>' +
@@ -1158,7 +1181,7 @@ var DOCS = {
     '<h4>3. 보유 및 이용 기간</h4><p>계약 또는 청약철회 등에 관한 기록 5년, 대금결제 및 재화 공급에 관한 기록 5년, 소비자 불만 또는 분쟁처리에 관한 기록 3년(「전자상거래 등에서의 소비자보호에 관한 법률」). 기간이 지나면 지체 없이 파기합니다.</p>' +
     '<p>배송지 저장에 체크하신 경우에만 이름·휴대폰번호·주소 등이 고객님 기기의 브라우저(localStorage)에 다음 주문 자동입력용으로 저장되며, [저장된 배송지 삭제]를 누르면 즉시 지워집니다. 이 정보는 판매자 서버로 전송되지 않습니다.</p>' +
     '<h4>4. 제3자 제공</h4><p>수집한 개인정보를 제3자에게 제공하지 않습니다. 다만 택배 발송을 위해 수령인의 이름·휴대폰번호·주소를 택배사에 전달합니다.</p>' +
-    '<h4>5. 처리 위탁</h4><p>현재 개인정보 처리 업무를 위탁하지 않습니다. 카드결제(PG)를 연동하면 결제 처리에 필요한 정보가 해당 PG사에 전달되며, 연동 전에 이 방침을 고쳐 알려드립니다.</p>' +
+    '<h4>5. 처리 위탁</h4><p>카드결제 처리 업무를 전자지급결제대행사인 (주)유디아이디(페이앱)에 위탁합니다. 위탁 업무는 신용·체크카드 및 간편결제(네이버페이·카카오페이·토스페이 등)의 승인·취소 처리이고, 이때 결제에 필요한 정보(주문자 이름, 휴대폰번호, 결제금액, 주문번호)가 결제 승인을 위해 페이앱에 전달됩니다. 그 밖의 개인정보 처리 업무는 위탁하지 않습니다.</p>' +
     '<h4>6. 정보주체의 권리</h4><p>고객님은 언제든지 자신의 개인정보를 조회·정정하거나 삭제·처리정지를 요구할 수 있습니다. 041-522-7974로 연락 주시면 지체 없이 처리합니다.</p>' +
     '<h4>7. 개인정보 보호책임자</h4><p>전영수(이레팜스 대표) · 041-522-7974</p>' +
     '<p class="muted">시행일 2026년 12월 16일</p>'},
@@ -1294,7 +1317,7 @@ function apiPost(payload){
 }
 function payText(isCard){
   return isCard
-    ? "결제 카드결제(PG 준비중)"
+    ? "결제 카드결제(결제대기)"
     : "결제 계좌이체 / 입금자명 " + $("#depositor").value.trim();
 }
 function addrText(){
@@ -1346,22 +1369,88 @@ function sendOrder(){
   btn.textContent = "주문서 보내는 중…";
   function back(){
     btn.disabled = false;
-    btn.textContent = "주문서 제출";
+    btn.textContent = submitLabel();
   }
 
   apiPost(payload).then(function(r){
+    if (isCard){
+      /* 카드결제: 주문을 먼저 저장해 주문번호를 받은 뒤에만 페이앱 결제창을 열니다. */
+      if (r && r.ok && r.order_no){ payStart(String(r.order_no), sel, t.total); return; }
+      back();
+      cardErr("주문을 저장하지 못해 결제창을 열지 않았어요. 잠시 뒤 다시 시도하시거나 " + TEL + "로 전화 주세요.");
+      return;
+    }
     back();
     if (r && r.ok && r.order_no) finish(String(r.order_no), true);
     else finish(SENT_NO, false);
   }).catch(function(){
     back();
+    if (isCard){ cardErr("인터넷 연결이 불안정해 주문을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); return; }
     finish(SENT_NO, false);
   });
 }
 
+/* ── 카드결제 (페이앱 PayApp JS 연동) ─────────────────────────
+   연동 VALUE(linkval)·결제 KEY(requestkey)는 서버(Apps Script)에서만 쓰고 이 화면에는 넣지 않습니다. */
+var PAYAPP_USERID = "hjuho04004";
+var PAYAPP_SHOP = "이레팜스";
+
+function cardErr(txt){
+  var el = $("#cardErr");
+  if (!el) return;
+  el.textContent = txt || "";
+  el.hidden = !txt;
+  if (txt) el.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+/* 결제창에 보일 상품명 (100자 이내) — sel은 [{name, qty, amount}] */
+function goodNameSum(sel){
+  if (!sel || !sel.length) return "이레팜스 유정란";
+  var name = String(sel[0].name || "이레팜스 유정란").replace(/\s+/g, " ").trim();
+  if (sel.length > 1) name += " 외 " + (sel.length - 1) + "건";
+  if (name.length > 90) name = name.slice(0, 89) + "…";
+  return name;
+}
+
+function payStart(orderNo, sel, total){
+  var price = Math.round(Number(total) || 0);
+  if (price < 1000){
+    finish(orderNo, true, "카드결제는 1,000원부터 가능해요. 주문 확인 문자를 받으신 뒤 계좌이체로 입금해 주세요.");
+    return;
+  }
+  if (typeof PayApp === "undefined"){
+    finish(orderNo, true, "카드결제창을 열지 못했어요(인터넷 상태를 확인해 주세요). 주문은 접수됐으니 아래 [문자로 보내기]로 보내 주시면 계좌를 안내드려요.");
+    return;
+  }
+  var base = location.href.split("#")[0].split("?")[0];
+  try {
+    PayApp.setDefault({userid: PAYAPP_USERID, shopname: PAYAPP_SHOP});
+    PayApp.setTarget("_self");
+    PayApp.setParam({
+      goodname: goodNameSum(sel),
+      price: String(price),
+      recvphone: digits($("#phone").value),
+      memo: orderNo,
+      var1: orderNo,
+      var2: "order-live",
+      smsuse: "n",
+      openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
+      feedbackurl: API_URL,
+      returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(orderNo),
+      skip_cstpage: "n",
+      checkretry: "y",
+      charset: "utf-8"
+    });
+    $("#btnSubmit").textContent = "결제창 여는 중…";
+    PayApp.call();
+  } catch (e) {
+    finish(orderNo, true, "카드결제창을 열지 못했어요. 주문은 접수됐으니 아래 [문자로 보내기]로 보내 주시면 계좌를 안내드려요.");
+  }
+}
+
 /* ── 완료 화면 ─────────────────────────────────────── */
 var LAST_ORDER_TEXT = "";
-function finish(serverNo, okSend){
+function finish(serverNo, okSend, noteOverride){
   var isCard = $("#payCard").checked;
   var t = lvTotals();
   var sel = t.sel;
@@ -1369,7 +1458,7 @@ function finish(serverNo, okSend){
   var total = t.total;
   var no = serverNo || SENT_NO || liveNo();
 
-  var payLabel = isCard ? "신용/체크카드 (PG 연동 준비중)" : "계좌이체";
+  var payLabel = isCard ? "신용/체크카드(페이앱)" : "계좌이체";
   var lines = [];
   lines.push("[이레팜스 라이브 주문서]");
   lines.push("주문번호 " + no);
@@ -1393,9 +1482,9 @@ function finish(serverNo, okSend){
   $("#dNo").textContent = no;
   $("#dText").textContent = LAST_ORDER_TEXT;
   $("#smsBtn").setAttribute("href", "sms:0415227974?body=" + encodeURIComponent(LAST_ORDER_TEXT));
-  var payNote = isCard
-    ? "카드결제는 아직 준비 중이에요. 주문 확인 문자를 받으신 뒤 계좌이체로 입금해 주시면 됩니다.<br>입금자명이 다르면 " + TEL + "로 알려 주세요."
-    : "위 계좌로 입금하시고, 입금자명이 다르면 " + TEL + "로 알려 주세요.";
+  var payNote = noteOverride || (isCard
+    ? "카드결제를 마치지 못하셨다면 계좌이체로 입금해 주세요. 입금자명이 다르면 " + TEL + "로 알려 주세요."
+    : "위 계좌로 입금하시고, 입금자명이 다르면 " + TEL + "로 알려 주세요.");
   $("#dNote").innerHTML = okSend
     ? "주문이 매장으로 바로 접수됐어요. 사장님이 확인하고 문자로 연락드립니다.<br>" + payNote
     : "<b>자동 접수가 되지 않았어요.</b> 아래 [문자로 보내기]를 눌러 주문 내용을 보내 주시면 바로 확인해 드립니다.<br>" + payNote;
@@ -1429,6 +1518,19 @@ $("#copyAcct").addEventListener("click", function(){
 });
 $("#again").addEventListener("click", function(){ location.reload(); });
 
+/* ── 카드결제를 마치고 돌아왔을 때 (?paid=1&orderNo=…) ───────── */
+function initPaidBanner(){
+  var q = null;
+  try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+  if (!q || q.get("paid") !== "1") return;
+  var no = q.get("orderNo") || "";
+  var el = $("#paidBanner");
+  if (!el) return;
+  el.hidden = false;
+  $("#paidBannerNo").textContent = no ? "주문번호 " + no : "주문번호 확인 중";
+  try { window.scrollTo({top: 0}); } catch (e) {}
+}
+
 /* ── 시작 ──────────────────────────────────────────── */
 navInit();
 applyPay();
@@ -1436,6 +1538,7 @@ $("#saveBox").classList.add("sel");
 if (!postcodeCtor()) pwUnlock();
 lvRender();          /* 기본 상품(1번 방사유정란 40구)을 먼저 그리고 */
 lvLoadConfig();      /* 판데이터 live_config_v1을 읽어 덮어씁니다 */
+initPaidBanner();    /* 💳 카드결제를 마치고 ?paid=1로 돌아왔으면 완료 안내를 띄웁니다. */
 </script>
 </body>
 </html>
