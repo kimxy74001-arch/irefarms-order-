@@ -5032,9 +5032,14 @@
     if (o && o.payAmt) return String(o.payAmt);
     return "확인 후 안내";
   }
+  function bankCallName(o){
+    var nm = String(o && o.name || "").replace(/\s+/g, " ").replace(/^\[(택배|직배달|픽업)\]\s*/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/^고객\s*/, "").replace(/^\s+|\s+$/g, "");
+    if (!nm) return "고객님";
+    /* 이미 '님'으로 끝나는 이름(예: 실장님)은 '님'을 두 번 붙이지 않습니다 */
+    return /님$/.test(nm) ? nm : nm + "님";
+  }
   function bankMsg(o){
-    var nm = String(o && o.name || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") || "고객";
-    return "[이레팜스] 안녕하세요, " + nm + "님! 주문 확인되었습니다.\n"
+    return "[이레팜스] 안녕하세요, " + bankCallName(o) + "! 주문 확인되었습니다.\n"
       + "상품: " + bankItemsSum(o) + "\n"
       + "입금금액: " + bankAmtText(o) + "\n"
       + "입금계좌: " + BANK_ACCT_LINE + "\n"
