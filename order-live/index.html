@@ -183,6 +183,16 @@ select.inp:disabled{background:#f1ede3;color:var(--green-d);opacity:1;font-weigh
   margin-top:10px;padding-top:12px;border-top:1.5px dashed #cfe0c2;font-size:17px;font-weight:800;color:var(--green-d)}
 .sumtotal b{font-size:23px;font-weight:800;color:var(--green-d);letter-spacing:-.02em}
 
+/* ── 자주 쓰는 문구 칩 (배송관련 요청사항 · 비고) ─────── */
+.memohint{margin:7px 0 0;font-size:13px;font-weight:800;color:var(--sub);line-height:1.45}
+.memochips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 0}
+.memochip{display:inline-flex;align-items:center;min-height:44px;padding:9px 13px;
+  border:1.5px solid var(--line);border-radius:999px;background:#fff;
+  font-size:14.5px;font-weight:800;color:#4a4338;line-height:1.2;
+  -webkit-tap-highlight-color:transparent}
+.memochip:active{background:var(--green-soft)}
+.memochip.on{border-color:var(--green);background:var(--green-soft);color:var(--green-d)}
+
 /* ── fields ───────────────────────────────────────────── */
 .field{margin:0 0 14px}
 .field:last-child{margin-bottom:0}
@@ -423,8 +433,14 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
       </div>
 
       <div class="field" style="margin-top:16px">
-        <label for="orderMsg">주문 요청사항</label>
-        <textarea class="inp" id="orderMsg" rows="3" placeholder="예) 방송에서 말씀하신 대로 2박스 부탁드려요"></textarea>
+        <label for="orderMsg">비고 (주문 요청사항)</label>
+        <textarea class="inp" id="orderMsg" rows="3" placeholder="예) 부재 시 문 앞, 포장/수령 관련 요청사항을 적어 주세요"></textarea>
+        <p class="memohint">자주 쓰는 문구 — 누르면 입력칸에 들어가고, 다시 누르면 빠져요</p>
+        <div class="memochips" id="memoChips">
+          <button type="button" class="memochip" data-phrase="부재 시 문 앞 보관" aria-pressed="false">부재 시 문 앞 보관</button>
+          <button type="button" class="memochip" data-phrase="포장 꼼꼼히 부탁드려요" aria-pressed="false">포장 꼼꼼히 부탁드려요</button>
+          <button type="button" class="memochip" data-phrase="시간 맞춰 연락 주세요" aria-pressed="false">시간 맞춰 연락 주세요</button>
+        </div>
       </div>
     </section>
 
@@ -480,7 +496,14 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
       </div>
       <div class="field">
         <label for="shipMsg">배송관련 요청사항</label>
-        <input class="inp" id="shipMsg" type="text" placeholder="예) 문 앞에 놓아 주세요">
+        <input class="inp" id="shipMsg" type="text" placeholder="예) 문 앞에 놓아 주세요 / 경비실에 맡겨 주세요">
+        <p class="memohint">자주 쓰는 문구 — 누르면 입력칸에 들어가고, 다시 누르면 빠져요</p>
+        <div class="memochips" id="shipChips">
+          <button type="button" class="memochip" data-phrase="문 앞에 놓아 주세요" aria-pressed="false">문 앞에 놓아 주세요</button>
+          <button type="button" class="memochip" data-phrase="경비실에 맡겨 주세요" aria-pressed="false">경비실에 맡겨 주세요</button>
+          <button type="button" class="memochip" data-phrase="배송 전 연락 주세요" aria-pressed="false">배송 전 연락 주세요</button>
+          <button type="button" class="memochip" data-phrase="파손 주의 부탁드려요" aria-pressed="false">파손 주의 부탁드려요</button>
+        </div>
       </div>
 
       <div class="ck" id="saveBox" style="margin-top:2px">
@@ -1086,6 +1109,48 @@ window.addEventListener("load", function(){
   if (!postcodeCtor()) pwUnlock();
 });
 
+/* ── 자주 쓰는 문구 칩 ─────────────────────────────────────
+   누르면 입력칸에 들어가고, 이미 들어 있는 문구를 다시 누르면 빠집니다.
+   직접 타이핑한 글은 지우지 않고 그대로 둡니다. */
+var MEMO_CHIP_SETS = [];
+function setupMemoChips(inputSel, boxSel){
+  var inp = $(inputSel), box = $(boxSel);
+  if (!inp || !box) return;
+  var SEP = " · ";
+  function tidy(v){
+    return v.replace(/^\s*·\s*/, "")
+            .replace(/(\s*·\s*)+/g, SEP)
+            .replace(/\s*·\s*$/, "")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+  }
+  function sync(){
+    var v = inp.value;
+    Array.prototype.forEach.call(box.querySelectorAll(".memochip"), function(b){
+      var on = v.indexOf(b.getAttribute("data-phrase")) >= 0;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  box.addEventListener("click", function(ev){
+    var b = ev.target.closest(".memochip");
+    if (!b) return;
+    var p = b.getAttribute("data-phrase");
+    var v = inp.value;
+    inp.value = v.indexOf(p) >= 0 ? tidy(v.replace(p, "")) : (v.trim() ? v.replace(/\s+$/, "") + SEP + p : p);
+    sync();
+    try { inp.dispatchEvent(new Event("input", {bubbles: true})); } catch (e) {}
+    inp.focus();
+  });
+  inp.addEventListener("input", sync);
+  inp.addEventListener("change", sync);
+  sync();
+  MEMO_CHIP_SETS.push({sync: sync});
+}
+function refreshMemoChips(){
+  MEMO_CHIP_SETS.forEach(function(s){ s.sync(); });
+}
+
 /* ── 배송지 저장/불러오기 (localStorage) ───────────────── */
 function readShip(){
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; }
@@ -1099,6 +1164,7 @@ function fillShip(d){
   if (d.addr2) $("#addr2").value = d.addr2;
   if (d.gate) $("#gate").value = d.gate;
   if (d.shipMsg) $("#shipMsg").value = d.shipMsg;
+  refreshMemoChips();
   return true;
 }
 function loadShip(){
@@ -1176,7 +1242,7 @@ var DOCS = {
     '<h4>제7조 (분쟁의 해결)</h4><p>이 약관에 정하지 않은 사항은 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관계 법령과 일반 상관례에 따릅니다.</p>' +
     '<p class="muted">시행일 2026년 12월 16일 · 이레팜스 대표 전영수 · 041-522-7974</p>'},
   privacy: {t:"개인정보처리방침", h:
-    '<h4>1. 수집하는 개인정보 항목</h4><p>필수: 이름(닉네임), 휴대폰번호, 주소, 결제수단, 계좌이체 시 입금자명<br>선택: 공동현관 비밀번호, 배송관련 요청사항, 주문 요청사항</p>' +
+    '<h4>1. 수집하는 개인정보 항목</h4><p>필수: 이름(닉네임), 휴대폰번호, 주소, 결제수단, 계좌이체 시 입금자명<br>선택: 공동현관 비밀번호, 배송관련 요청사항, 비고(주문 요청사항)</p>' +
     '<h4>2. 수집·이용 목적</h4><p>주문 접수와 확인, 상품 배송 안내, 입금 확인, 교환·환불 및 고객 상담</p>' +
     '<h4>3. 보유 및 이용 기간</h4><p>계약 또는 청약철회 등에 관한 기록 5년, 대금결제 및 재화 공급에 관한 기록 5년, 소비자 불만 또는 분쟁처리에 관한 기록 3년(「전자상거래 등에서의 소비자보호에 관한 법률」). 기간이 지나면 지체 없이 파기합니다.</p>' +
     '<p>배송지 저장에 체크하신 경우에만 이름·휴대폰번호·주소 등이 고객님 기기의 브라우저(localStorage)에 다음 주문 자동입력용으로 저장되며, [저장된 배송지 삭제]를 누르면 즉시 지워집니다. 이 정보는 판매자 서버로 전송되지 않습니다.</p>' +
@@ -1437,6 +1503,7 @@ function payStart(orderNo, sel, total){
       openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
       returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(orderNo),
       skip_cstpage: "n",
+      redirectpay: "1",   /* 중간 확인 화면 없이 카드·간편결제창으로 바로 이동 */
       charset: "utf-8"
     });
     $("#btnSubmit").textContent = "결제창 여는 중…";
@@ -1473,7 +1540,7 @@ function finish(serverNo, okSend, noteOverride){
   lines.push("배송비 " + (t.ship > 0 ? wonNum(t.ship) + "원" : "무료 (0원)"));
   lines.push("결제 " + payLabel + (isCard ? "" : " (입금자명 " + $("#depositor").value.trim() + ")"));
   lines.push("계좌 " + ACCOUNT + " 예금주 " + ACCOUNT_HOLDER);
-  if ($("#orderMsg").value.trim()) lines.push("요청사항 " + $("#orderMsg").value.trim());
+  if ($("#orderMsg").value.trim()) lines.push("비고 " + $("#orderMsg").value.trim());
 
   LAST_ORDER_TEXT = lines.join("\n");
 
@@ -1534,6 +1601,8 @@ navInit();
 applyPay();
 $("#saveBox").classList.add("sel");
 if (!postcodeCtor()) pwUnlock();
+setupMemoChips("#shipMsg", "#shipChips");
+setupMemoChips("#orderMsg", "#memoChips");
 lvRender();          /* 기본 상품(1번 방사유정란 40구)을 먼저 그리고 */
 lvLoadConfig();      /* 판데이터 live_config_v1을 읽어 덮어씁니다 */
 initPaidBanner();    /* 💳 카드결제를 마치고 ?paid=1로 돌아왔으면 완료 안내를 띄웁니다. */

@@ -986,6 +986,7 @@
         openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
         returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(String(o.id)),
         skip_cstpage: "n",
+        redirectpay: "1",   /* 중간 확인 화면 없이 카드·간편결제창으로 바로 이동 */
         charset: "utf-8"
       });
       toast("결제창을 여는 중입니다");

@@ -229,6 +229,15 @@ form label{display:block;font-weight:800;margin:15px 0 6px;font-size:15.5px}
 form input,form textarea{width:100%;font:inherit;font-size:17px;padding:13px 14px;
   border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink)}
 form input:focus,form textarea:focus{outline:none;border-color:var(--green)}
+/* 자주 쓰는 문구 칩 — 누르면 입력칸에 들어가고, 다시 누르면 빠집니다. */
+.memohint{margin:7px 0 0;font-size:13px;font-weight:800;color:var(--sub);line-height:1.45}
+.memochips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 0}
+.memochip{display:inline-flex;align-items:center;min-height:46px;padding:9px 13px;
+  border:1.5px solid var(--line);border-radius:999px;background:#fff;
+  font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.2;
+  -webkit-tap-highlight-color:transparent}
+.memochip:active{background:var(--green-soft)}
+.memochip.on{border-color:var(--green);background:var(--green-soft);color:var(--green-d)}
 .addr-row{display:flex;gap:9px}
 .addr-row input{flex:1;min-width:0}
 .addr-row input[readonly]{background:var(--bg);cursor:pointer}
@@ -448,8 +457,24 @@ form input:focus,form textarea:focus{outline:none;border-color:var(--green)}
           <input id="fDoor" type="text" autocomplete="off"
             placeholder="예: 1234# 또는 경비실에 맡겨주세요" aria-label="공동현관 비밀번호">
           <p class="addr-hint">주소 칸을 누르거나 ‘주소 검색’을 누르면 검색창이 바로 열리고, 고른 주소가 자동으로 채워져요.</p>
-          <label for="fMemo">요청사항 (선택)</label>
-          <textarea id="fMemo" rows="2" placeholder="예: 문 앞에 놓아주세요"></textarea>
+          <label for="fShip">배송관련 요청사항 (선택)</label>
+          <input id="fShip" type="text" autocomplete="off"
+            placeholder="예) 문 앞에 놓아 주세요 / 경비실에 맡겨 주세요" aria-label="배송관련 요청사항">
+          <p class="memohint">자주 쓰는 문구 — 누르면 입력칸에 들어가고, 다시 누르면 빠져요</p>
+          <div class="memochips" id="shipChips">
+            <button type="button" class="memochip" data-phrase="문 앞에 놓아 주세요" aria-pressed="false">문 앞에 놓아 주세요</button>
+            <button type="button" class="memochip" data-phrase="경비실에 맡겨 주세요" aria-pressed="false">경비실에 맡겨 주세요</button>
+            <button type="button" class="memochip" data-phrase="배송 전 연락 주세요" aria-pressed="false">배송 전 연락 주세요</button>
+            <button type="button" class="memochip" data-phrase="파손 주의 부탁드려요" aria-pressed="false">파손 주의 부탁드려요</button>
+          </div>
+          <label for="fMemo">비고 (주문 요청사항)</label>
+          <textarea id="fMemo" rows="2" placeholder="예) 부재 시 문 앞, 포장/수령 관련 요청사항을 적어 주세요"></textarea>
+          <p class="memohint">자주 쓰는 문구 — 누르면 입력칸에 들어가고, 다시 누르면 빠져요</p>
+          <div class="memochips" id="memoChips">
+            <button type="button" class="memochip" data-phrase="부재 시 문 앞 보관" aria-pressed="false">부재 시 문 앞 보관</button>
+            <button type="button" class="memochip" data-phrase="포장 꼼꼼히 부탁드려요" aria-pressed="false">포장 꼼꼼히 부탁드려요</button>
+            <button type="button" class="memochip" data-phrase="시간 맞춰 연락 주세요" aria-pressed="false">시간 맞춰 연락 주세요</button>
+          </div>
         </div>
         <div class="co-sec">
           <h4>결제 방법</h4>
@@ -855,6 +880,44 @@ function goodNameSum(items){
   if(name.length>90) name=name.slice(0,89)+"…";
   return name;
 }
+/* ── 자주 쓰는 문구 칩 — 누르면 입력칸에 들어가고, 다시 누르면 빠집니다.
+   직접 타이핑한 글은 지우지 않고 그대로 둡니다. */
+var MEMO_CHIP_SETS=[];
+function setupMemoChips(inputSel, boxSel){
+  var inp=$(inputSel), box=$(boxSel);
+  if(!inp || !box) return;
+  var SEP=" · ";
+  function tidy(v){
+    return v.replace(/^\s*·\s*/,"")
+            .replace(/(\s*·\s*)+/g,SEP)
+            .replace(/\s*·\s*$/,"")
+            .replace(/\s{2,}/g," ")
+            .trim();
+  }
+  function sync(){
+    var v=inp.value;
+    Array.prototype.forEach.call(box.querySelectorAll(".memochip"),function(b){
+      var on=v.indexOf(b.getAttribute("data-phrase"))>=0;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-pressed",on?"true":"false");
+    });
+  }
+  box.addEventListener("click",function(ev){
+    var b=ev.target.closest(".memochip");
+    if(!b) return;
+    var p=b.getAttribute("data-phrase");
+    var v=inp.value;
+    inp.value = v.indexOf(p)>=0 ? tidy(v.replace(p,"")) : (v.trim() ? v.replace(/\s+$/,"")+SEP+p : p);
+    sync();
+    try{ inp.dispatchEvent(new Event("input",{bubbles:true})); }catch(e){}
+    inp.focus();
+  });
+  inp.addEventListener("input",sync);
+  inp.addEventListener("change",sync);
+  sync();
+  MEMO_CHIP_SETS.push({sync:sync});
+}
+
 /* 결제창으로 떠나기 전에 주문 정보를 이 기기에 잠깐 남겨 둡니다.
    페이앱에서 돌아온 뒤 그 주문에 카드결제 상태를 남기기 위해서예요. */
 var PEND_KEY="b40_pay_pending";
@@ -894,6 +957,7 @@ function payStart(orderNo, items, total, memoText){
          결제 결과는 돌아온 화면(?paid=1)에서 주문에 남깁니다. */
       returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(orderNo),
       skip_cstpage: "n",   /* 매출전표 확인 → returnurl로 GET 이동 */
+      redirectpay: "1",    /* 중간 확인 화면 없이 카드·간편결제창으로 바로 이동 */
       checkretry: "y",
       charset: "utf-8"
     });
@@ -906,7 +970,7 @@ function payStart(orderNo, items, total, memoText){
 }
 
 /* ── 완료 화면 ─────────────────────────────────── */
-function buildOrderText(orderNo, name, phone, addr, memo, pay){
+function buildOrderText(orderNo, name, phone, addr, ship, memo, pay){
   var door=$("#fDoor").value.trim();
   var lines=["[이레팜스 주문] 전국택배 · 1번 방사유정란 40구"];
   if(orderNo) lines.push("주문번호 "+orderNo);
@@ -919,7 +983,8 @@ function buildOrderText(orderNo, name, phone, addr, memo, pay){
   lines.push("연락처: "+phone);
   lines.push("주소: "+addr);
   if(door) lines.push("공동현관 비밀번호: "+door);
-  if(memo) lines.push("요청사항: "+memo);
+  if(ship) lines.push("배송요청: "+ship);
+  if(memo) lines.push("비고: "+memo);
   return lines.join("\n");
 }
 
@@ -930,7 +995,7 @@ function finish(orderNo, saved, note){
   var baseAddr=$("#fAddr").value.trim();
   var detailAddr=$("#fAddrDetail").value.trim();
   var addr=(postcode?"("+postcode+") ":"")+baseAddr+(detailAddr?" "+detailAddr:"");
-  var text=buildOrderText(orderNo, name, phone, addr, $("#fMemo").value.trim(), payMethod());
+  var text=buildOrderText(orderNo, name, phone, addr, $("#fShip").value.trim(), $("#fMemo").value.trim(), payMethod());
   $("#orderText").textContent=text;
   $("#smsOrder").href="sms:0415227974?&body="+encodeURIComponent(text);
   var noEl=$("#doneNo");
@@ -1043,6 +1108,7 @@ $("#coForm").addEventListener("submit",function(ev){
   var detailAddr=$("#fAddrDetail").value.trim();
   var addr=(postcode?"("+postcode+") ":"")+baseAddr+(detailAddr?" "+detailAddr:"");
   var memo=$("#fMemo").value.trim();
+  var ship=$("#fShip").value.trim();
   var card=isCard();
   if(!name) return fail("이름을 적어주세요.");
   if(phone.replace(/[^0-9]/g,"").length<10) return fail("연락처를 정확히 적어주세요.");
@@ -1056,6 +1122,7 @@ $("#coForm").addEventListener("submit",function(ev){
   });
   var memoParts=[];
   memoParts.push(card ? "결제 카드결제(결제대기)" : "결제 계좌이체");
+  if(ship) memoParts.push("배송요청 "+ship);
   if(memo) memoParts.push("요청 "+memo);
 
   var memoText=memoParts.join(" · ");
@@ -1130,6 +1197,8 @@ renderChips();
 renderGrid();
 renderInfo();
 updateSubmitBtn();
+setupMemoChips("#fShip","#shipChips");
+setupMemoChips("#fMemo","#memoChips");
 initPaidBanner();   /* 💳 카드결제를 마치고 ?paid=1로 돌아왔으면 완료 안내를 띄웁니다. */
 </script>
 </body>
