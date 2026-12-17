@@ -386,10 +386,11 @@
     width:max-content;max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s;z-index:80}
   #toast.on{opacity:1;transform:translate(-50%,0)}
 
-  /* ⭐ 순서 저장 상태 — 조작을 막지 않는 작은 글자 */
-  #savestat{position:fixed;left:50%;bottom:78px;transform:translate(-50%,8px);opacity:0;pointer-events:none;
-    background:#fff8e1;color:#92400e;border:1px solid #f5c33b;font-size:14px;font-weight:800;
-    padding:7px 13px;border-radius:999px;white-space:nowrap;transition:opacity .15s,transform .15s;z-index:79}
+  /* ⭐ 순서 저장 상태 — 조작을 막지 않는 작은 글자 (맨 아래 가장자리에 잠깐) */
+  #savestat{position:fixed;left:50%;bottom:6px;transform:translate(-50%,6px);opacity:0;pointer-events:none;
+    background:#fff8e1;color:#92400e;border:1px solid #f5c33b;font-size:13px;font-weight:800;
+    padding:5px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.10);
+    transition:opacity .15s,transform .15s;z-index:79}
   #savestat.on{opacity:1;transform:translate(-50%,0)}
 
   /* 삭제 확인 팝업 */
