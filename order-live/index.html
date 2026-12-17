@@ -1435,10 +1435,8 @@ function payStart(orderNo, sel, total){
       var2: "order-live",
       smsuse: "n",
       openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
-      feedbackurl: API_URL,
       returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(orderNo),
       skip_cstpage: "n",
-      checkretry: "y",
       charset: "utf-8"
     });
     $("#btnSubmit").textContent = "결제창 여는 중…";
