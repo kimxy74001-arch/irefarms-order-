@@ -3755,9 +3755,12 @@
       if (!String(it.name || "").trim()) continue;
       s = sold[String(it.name).trim()] || 0;
       left = Math.max(0, ggNum(it.limit) - s);
+      /* 2026-12-18: 한정 수량을 비워 두었을 때 ‘남은 0판’으로 보여서 다 팔린 것처럼 보이던 것을 고쳤습니다 */
       rows.push('<div style="text-align:left;font-size:15px;font-weight:800;color:#374151;padding:3px 0">'
-        + esc(String(it.name).trim()) + ' — 팔린 ' + s + '판 · 남은 ' + left + '판'
-        + (ggNum(it.limit) ? ' <span style="color:#8a93a3;font-weight:700">/ 한정 ' + ggNum(it.limit) + '판</span>' : '')
+        + esc(String(it.name).trim()) + ' — 팔린 ' + s + '판 · '
+        + (ggNum(it.limit)
+            ? '남은 ' + left + '판 <span style="color:#8a93a3;font-weight:700">/ 한정 ' + ggNum(it.limit) + '판</span>'
+            : '<span style="color:#8a93a3;font-weight:700">한정 없음 (다 팔릴 때까지 주문 받아요)</span>')
         + '</div>');
     }
     return rows.length ? rows.join("") : "공구 품목을 넣으면 지금까지 팔린 수량이 여기에 보여요.";
