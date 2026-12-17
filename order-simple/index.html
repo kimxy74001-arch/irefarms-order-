@@ -88,6 +88,18 @@ img{display:block;max-width:100%}
 .tab.on .tb-n{background:#fff;color:var(--red)}
 .tab:active{transform:translateY(1px)}
 .tab-note{margin:0 0 14px;font-size:14.5px;font-weight:700;color:var(--sub);line-height:1.5}
+/* ── 🔗 지금 탭 주소 복사 (대표님이 폰에서 바로 눌러 카톡·밴드에 붙여넣는 버튼) ── */
+.copyrow{display:flex;justify-content:flex-end;margin:-6px 0 14px}
+.copybtn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;
+  border:1.5px solid #e0d8c8;border-radius:999px;background:#fff;color:#6b5f4d;
+  font-size:13.5px;font-weight:800;font-family:inherit;letter-spacing:-.02em;line-height:1.2;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copybtn:active{filter:brightness(.97)}
+.copybtn.done{border-color:#bfd8ad;background:#f2f8ec;color:#3f6b26}
+.copyout{margin:-6px 0 14px;padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px;
+  font-size:13px;font-weight:700;color:#3a3327;line-height:1.5;word-break:break-all;
+  -webkit-user-select:all;user-select:all}
+.copyout[hidden]{display:none !important}
 .freebar{margin:0 0 14px;border:1.5px solid #bfd8ad;background:var(--green-soft);border-radius:12px;
   padding:12px 14px;font-size:15.5px;font-weight:800;color:var(--green-d);line-height:1.5}
 
@@ -414,6 +426,8 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
       <p class="loadnote" id="prodNote" hidden></p>
       <div class="tabs" id="tabs" role="tablist" aria-label="받는 방법 선택"></div>
       <p class="tab-note" id="tabNote"></p>
+      <div class="copyrow"><button type="button" class="copybtn" id="copyTabUrl" data-m="parcel">🔗 전국택배 링크 복사</button></div>
+      <p class="copyout" id="copyOut" hidden></p>
       <div id="groups"></div>
 
       <div class="sumbox">
@@ -708,6 +722,8 @@ var BASE_TABS = [
 var TABS = BASE_TABS.slice();
 var METHOD_LABEL = {parcel:"전국 택배", delivery:"천안 직배달", pickup:"매장 픽업"};
 var METHOD_SHORT = {parcel:"택배", delivery:"배달", pickup:"픽업"};
+/* 🔗 탭별 주소 복사에 쓰는 이름 — 손님 주문서 탭에 보이는 이름과 같게 */
+var TAB_COPY_NAME = {parcel:"전국택배", delivery:"천안직배달", pickup:"매장픽업", gonggu:"공동구매"};
 var METHOD_HINT = {
   parcel:"20구 · 40구를 택배로 보내드려요. 전 품목 무료배송이고 주말에는 발송하지 않습니다.",
   delivery:"천안 지역으로 직접 배달해 드려요. 주소를 정확히 적어 주세요.",
@@ -1030,6 +1046,81 @@ function ggAdopt(cfg, sold){
   if (method === "gonggu" && (!cfg || !cfg.active)) setMethod("parcel", true);
   else setMethod(method, true);
   refresh();
+  applyUrlTab();     /* ?tab=gonggu 로 들어왔으면 공구 설정을 읽은 지금 그 탭으로 */
+}
+/* ── 🔗 탭별 주소 복사 ─────────────────────────────
+   대표님이 폰에서 눌러 카톡·밴드·당근에 바로 붙여넣을 수 있게
+   지금 고른 탭의 주소(?tab=…)를 클립보드에 넣어 드립니다. */
+function tabCopyBase(){
+  var p = location.pathname.replace(/index\.html$/i, "");
+  return location.origin + p;
+}
+function tabCopyUrl(m){ return tabCopyBase() + "?tab=" + m; }
+function syncCopyBtn(){
+  var b = $("#copyTabUrl");
+  if (!b) return;
+  b.setAttribute("data-m", method);
+  b.textContent = "🔗 " + (TAB_COPY_NAME[method] || "주문서") + " 링크 복사";
+}
+function copyOutShow(url){
+  var el = $("#copyOut");
+  if (!el) return;
+  el.textContent = url;
+  el.hidden = false;
+}
+function copyTabFallback(url){
+  var ta = document.createElement("textarea");
+  ta.value = url;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "0";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try { ta.setSelectionRange(0, url.length); } catch (e) {}
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyTabUrlNow(){
+  var m = method;
+  var url = tabCopyUrl(m);
+  var name = TAB_COPY_NAME[m] || "주문서";
+  var btn = $("#copyTabUrl");
+  function done(ok){
+    if (!ok){ copyOutShow(url); toast("복사가 안 됐어요. 아래 주소를 길게 눌러 복사해 주세요."); return; }
+    var out = $("#copyOut");
+    if (out) out.hidden = true;
+    toast("✅ " + name + " 링크를 복사했어요!");
+    if (btn){
+      btn.classList.add("done");
+      setTimeout(function(){ btn.classList.remove("done"); }, 1600);
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(copyTabFallback(url)); });
+  } else {
+    done(copyTabFallback(url));
+  }
+}
+/* 주소에 ?tab=parcel · ?m=pickup 처럼 받는 방법이 있으면 그 탭으로 바로 열기 */
+function urlTabWant(){
+  var q = null;
+  try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+  if (!q) return "";
+  var v = String(q.get("tab") || q.get("m") || "").toLowerCase();
+  if (["parcel", "delivery", "pickup", "gonggu"].indexOf(v) < 0) return "";
+  return v;
+}
+function applyUrlTab(){
+  var want = pendingUrlTab;
+  if (!want) return false;
+  /* 🤝 공동구매는 공구 설정을 읽어 오고 진행 중일 때만 탭이 있어요 */
+  if (want === "gonggu" && !(ggState.cfg && ggState.cfg.active)) return false;
+  pendingUrlTab = "";
+  if (method !== want) setMethod(want, true);
+  return true;
 }
 function ggLoad(){
   gvizQuery(GG_GID, "select B where A = '" + GG_KEY + "'", function(resp){
@@ -1343,6 +1434,8 @@ document.addEventListener("click", function(e){
     refresh();
     return;
   }
+  var cp = e.target.closest("#copyTabUrl");
+  if (cp){ copyTabUrlNow(); return; }
   var t = e.target.closest(".tab");
   if (t){
     var nm = t.getAttribute("data-m"), was = method;
@@ -1425,6 +1518,7 @@ function scrollToShipCard(){
 
 /* ── 배송방법 · 수령방법 탭 ────────────────────────── */
 var method = "parcel";
+var pendingUrlTab = "";   /* ?tab=gonggu 처럼 주소로 들어온 탭 — 공구 설정을 읽은 뒤에 적용 */
 var toastTimer = null;
 function toast(msg){
   var el = $("#toast");
@@ -1447,6 +1541,7 @@ function applyMethod(){
   $("#err-method").classList.remove("on");
 }
 function setMethod(m, silent){
+  if (!silent) pendingUrlTab = "";   /* 손님이 직접 고른 탭이 주소로 들어온 탭보다 먼저 */
   if (m !== "gonggu" && !METHOD_LABEL[m]) m = "parcel";
   if (m === "gonggu" && !(ggState.cfg && ggState.cfg.active)) m = "parcel";
   var prev = method;
@@ -1474,6 +1569,7 @@ function setMethod(m, silent){
     el.hidden = (el.getAttribute("data-g") !== m);
   });
   $("#tabNote").textContent = tabMeta(m).note;
+  syncCopyBtn();       /* 🔗 링크 복사 버튼 이름을 지금 탭으로 */
   ntRender();          /* 고른 받는 방법에 맞는 공지만 보이게 */
   applyMethod();
   refresh();
@@ -2238,13 +2334,15 @@ function initPaidBanner(){
 navInit();
 renderTabs();
 renderGroups();
-setMethod("parcel", true);
+pendingUrlTab = urlTabWant();   /* ?tab=delivery · ?m=pickup · ?tab=gonggu */
+setMethod((pendingUrlTab && pendingUrlTab !== "gonggu") ? pendingUrlTab : "parcel", true);
 applyPay();
 $("#saveBox").classList.add("sel");
 if (!postcodeCtor()) pwUnlock();
 applyLoadNote();
 setupMemoChips("#shipMsg", "#shipChips");
 setupMemoChips("#orderMsg", "#memoChips");
+syncCopyBtn();    /* 🔗 링크 복사 버튼 이름을 첫 탭으로 */
 loadProducts();   /* 관리자 상품·가격·품절을 불러와 다시 그립니다. */
 ggLoad();         /* 🤝 공동구매 설정(있으면 네 번째 탭)을 불러옵니다. */
 ntLoad();         /* 📢 공지사항(사장님이 고친 공지, 있으면)을 불러옵니다. */

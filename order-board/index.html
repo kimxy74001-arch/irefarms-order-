@@ -603,6 +603,15 @@
     font-family:inherit;text-decoration:none;padding:0 4px}
   .lv-url-b a{border-color:#b91c1c;background:#fff5f5;color:#b91c1c}
   .lv-url-b button:active{background:#f3f4f6}
+  /* 🔗 주문서 링크 복사 (🤝 공구 설정 창 맨 위 · 두 탭 모두 보임) */
+  .os-link{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:12px;margin:0 0 12px}
+  .os-link-t{font-size:13.5px;font-weight:800;color:#8a93a3}
+  .os-link-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 0}
+  .os-link-b button{display:flex;align-items:center;justify-content:center;min-height:54px;padding:6px 8px;
+    border:1.5px solid #dfe3ea;border-radius:13px;background:#f8fafc;color:#374151;
+    font-size:16px;font-weight:900;font-family:inherit;letter-spacing:-.6px}
+  .os-link-b button:active{background:#eef2f7}
+  .os-link-h{margin:8px 0 0;font-size:12.5px;font-weight:700;color:#8a93a3;line-height:1.45}
   .lvi{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:12px;margin:0 0 10px}
   .lvi.off{background:#f8f9fb;border-style:dashed}
   .lvi.off .lvi-nm{color:#8a93a3}
@@ -1010,6 +1019,17 @@
       <div class="gg-tabs" id="ggTabs" role="tablist" aria-label="공구 설정 종류">
         <button type="button" data-m="gonggu" role="tab">🤝 공동구매</button>
         <button type="button" data-m="live" role="tab">📺 라이브 주문서</button>
+      </div>
+
+      <div class="os-link">
+        <div class="os-link-t">🔗 주문서 링크 복사</div>
+        <div class="os-link-b" id="ordLinks">
+          <button type="button" data-ct="parcel">📦 택배</button>
+          <button type="button" data-ct="delivery">🛵 직배달</button>
+          <button type="button" data-ct="pickup">🏬 픽업</button>
+          <button type="button" data-ct="gonggu">🤝 공구</button>
+        </div>
+        <div class="os-link-h">카톡·밴드·당근에 붙여넣으면 그 탭이 바로 열려요.</div>
       </div>
 
       <div id="ggPanelGonggu">
@@ -1455,6 +1475,9 @@
   /* 📺 라이브 주문서 설정 (판데이터 live_config_v1) */
   var LIVE_KEY = "live_config_v1";
   var LIVE_URL = "https://kimxy74001-arch.github.io/irefarms-order-/order-live/";
+  /* 🔗 손님 주문서(order-simple) 탭별 링크 복사 */
+  var ORD_URL = "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/";
+  var ORD_LINK_NAME = {parcel: "택배", delivery: "직배달", pickup: "픽업", gonggu: "공구"};
   /* 📢 공지사항 설정 (판데이터 notice_config_v1) */
   var NOTICE_KEY = "notice_config_v1";
   /* 🚜 농장 목록 (판데이터 farms_v1) */
@@ -6301,6 +6324,13 @@
 
   /* ── 🤝 공구 설정 창 ─────────────────────── */
   $("btnGonggu").addEventListener("click", ggOpen);
+  /* 🔗 주문서 탭별 링크 복사 — 손님에게 보낼 주소를 바로 복사 */
+  $("ordLinks").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-ct]") : null;
+    if (!b) return;
+    var m = b.getAttribute("data-ct");
+    copyText(ORD_URL + "?tab=" + m, (ORD_LINK_NAME[m] || "주문서") + " 주문서 링크");
+  });
   $("ggX").addEventListener("click", ggCloseUI);
   $("ggDim").addEventListener("click", function(e){ if (e.target === $("ggDim")) ggCloseUI(); });
   $("ggActive").addEventListener("click", function(e){
