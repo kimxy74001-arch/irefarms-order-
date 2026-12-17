@@ -388,8 +388,7 @@
     <div class="fld">
       <label>결제</label>
       <div class="opts" id="shPay">
-        <button type="button" data-pay="card" aria-pressed="false">💳 카드결제<b>카드·간편결제</b></button>
-        <button type="button" data-pay="transfer" aria-pressed="false">계좌이체<b>입금 후 발송</b></button>
+        <button type="button" data-pay="card" aria-pressed="false">💳 카드 · 실시간 계좌이체<b>카드·간편결제·계좌이체</b></button>
         <button type="button" data-pay="visit" aria-pressed="false">현장 결제<b>받을 때 결제</b></button>
       </div>
       <p class="hint" id="shPayNote" hidden></p>
@@ -720,7 +719,7 @@
     state.product = p;
     state.mode = modes[0];
     state.qty = 1;
-    state.pay = (modes[0] === "pickup") ? "visit" : "transfer";
+    state.pay = (modes[0] === "pickup") ? "visit" : "card";
 
     $("shProd").innerHTML =
       (card.img ? '<div class="th"><img src="' + card.img + '" width="100" height="100" alt=""></div>'
@@ -743,7 +742,7 @@
     $("shBody").hidden = false;
     $("shFt").hidden = false;
     $("btnSubmit").disabled = false;
-    $("btnSubmit").textContent = "주문하기";
+    $("btnSubmit").textContent = payBtnLabel();
     if ($("shTier")) $("shTier").hidden = true;
 
     var pn = $("shPayNote");
@@ -781,9 +780,13 @@
     syncQty();
   }
 
+  function payBtnLabel() {
+    return state.pay === "card" ? "💳 바로 결제하기" : "주문하기";
+  }
   function syncPay() {
     var btns = document.querySelectorAll("#shPay button");
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-pay") === state.pay ? "true" : "false");
+    var sb = $("btnSubmit"); if (sb) sb.textContent = payBtnLabel();
     syncPayNote();
   }
 
@@ -796,7 +799,7 @@
     var link = payUrl ? '<a href="' + esc(payUrl) + '" target="_blank" rel="noopener" style="color:var(--green-700);font-weight:800;text-decoration:underline">스마트스토어에서 결제하기 →</a>' : "";
     if (state.pay === "card") {
       pn.hidden = false;
-      pn.innerHTML = "주문하기를 누르면 <b>페이앱(PayApp) 안전 결제창</b>이 열립니다. 카드·네이버페이·카카오페이·토스페이로 결제하실 수 있어요." + (link ? "<br>" + link : "");
+      pn.innerHTML = "주문하기를 누르면 <b>페이앱(PayApp) 안전 결제창</b>이 열립니다. 카드·네이버페이·카카오페이·토스페이·실시간 계좌이체로 결제하실 수 있어요." + (link ? "<br>" + link : "");
       return;
     }
     if (payUrl) {
@@ -945,7 +948,7 @@
     };
     apiPost(Object.assign({ action: "submitOrder" }, payload), function (err, res) {
       state.sending = false;
-      btn.disabled = false; btn.textContent = "주문하기";
+      btn.disabled = false; btn.textContent = payBtnLabel();
       if (err || !res || !res.ok) {
         var msg = (res && res.message) || "주문을 보내지 못했습니다. 잠시 후 다시 시도하거나 041-522-7974로 전화해 주세요.";
         toast(String(msg).split("\n")[0]);
@@ -983,7 +986,7 @@
         var1: String(o.id),
         var2: "site",
         smsuse: "n",
-        openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
+        openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay,rbank,myaccount",
         returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(String(o.id)),
         skip_cstpage: "n",
         redirectpay: "1",   /* 중간 확인 화면 없이 카드·간편결제창으로 바로 이동 */

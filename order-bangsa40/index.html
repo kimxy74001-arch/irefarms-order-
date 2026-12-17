@@ -495,14 +495,13 @@ form input:focus,form textarea:focus{outline:none;border-color:var(--green)}
         <div class="co-sec">
           <h4>결제 방법</h4>
           <div class="pay">
-            <label><input type="radio" name="pay" value="계좌이체" checked>계좌이체<small>카카오뱅크 · 전영수</small></label>
-            <label><input type="radio" name="pay" value="카드결제">신용/체크카드<small>카드 · 네이버/카카오/토스페이</small></label>
+            <label style="grid-column:1/-1"><input type="radio" name="pay" value="카드결제" checked>💳 카드 · 간편결제 · 실시간 계좌이체<small>카드 · 네이버/카카오/토스페이 · 실시간 계좌이체 바로 결제</small></label>
           </div>
         </div>
         <div class="sum-box">
           <div><span>상품금액</span><span id="sumItems"></span></div>
           <div><span>배송비</span><span>기본 무료 (제주·도서산간 +5,000원)</span></div>
-          <div><span>결제 방법</span><span id="sumPay">계좌이체</span></div>
+          <div><span>결제 방법</span><span id="sumPay">페이앱 바로결제</span></div>
           <div class="grand"><span>총 상품금액</span><span id="sumTotal"></span></div>
         </div>
         <p class="ship-note">주말에는 택배 발송이 없어요. 파손된 개수만큼 부분 환불해 드리고,
@@ -869,16 +868,16 @@ function digits(s){ return String(s==null?"":s).replace(/[^0-9]/g,""); }
 /* ── 결제 방법 ─────────────────────────────────── */
 function payMethod(){
   var el=document.querySelector('input[name="pay"]:checked');
-  return el ? el.value : "계좌이체";
+  return el ? el.value : "카드결제";
 }
 function isCard(){ return payMethod()==="카드결제"; }
 function updateSubmitBtn(){
   var b=$("#coSubmit");
   if(!b) return;
   var total=won(cartSum());
-  b.textContent = isCard() ? total+" 카드로 결제하기" : total+" 주문하기";
+  b.textContent = "💳 "+total+" 바로 결제하기";
   var sp=$("#sumPay");
-  if(sp) sp.textContent = isCard() ? "신용/체크카드 (페이앱)" : "계좌이체";
+  if(sp) sp.textContent = "카드·간편결제·실시간 계좌이체 (페이앱)";
 }
 document.querySelectorAll('input[name="pay"]').forEach(function(r){
   r.addEventListener("change",updateSubmitBtn);
@@ -978,7 +977,7 @@ function payStart(orderNo, items, total, memoText){
       var1: orderNo,
       var2: "order-bangsa40",
       smsuse: "n",
-      openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
+      openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay,rbank,myaccount",
       /* feedbackurl은 넣지 않습니다. 구글 앱스스크립트(/exec)는 POST에 302로 답하고
          페이앱은 리다이렉트를 따라가지 않아 '고객사 응답 실패(70080)'가 나기 때문입니다.
          결제 결과는 돌아온 화면(?paid=1)에서 주문에 남깁니다. */
@@ -1011,7 +1010,7 @@ function buildOrderText(orderNo, name, phone, addr, ship, memo, pay){
     lines.push("- "+e.p.name+" "+e.qty+"개 · "+won(e.p.price*e.qty));
   });
   lines.push("상품금액: "+won(cartSum())+" (기본 배송비 무료, 제주·도서산간 +5,000원)");
-  lines.push("결제: "+(pay==="카드결제"?"신용/체크카드(페이앱)":"계좌이체"));
+  lines.push("결제: 페이앱(카드·간편결제·실시간 계좌이체)");
   lines.push("이름: "+name);
   lines.push("연락처: "+phone);
   lines.push("주소: "+addr);
@@ -1032,7 +1031,7 @@ function finish(orderNo, saved, note){
   $("#orderText").textContent=text;
   $("#smsOrder").href="sms:0415227974?&body="+encodeURIComponent(text);
   /* 🏦 계좌이체 입금 안내 강조 박스 — 금액·계좌를 크게, 내 폰 문자로 남기기 */
-  var isBank = payMethod() !== "카드결제" || /계좌이체|계좌로 입금|계좌를 안내/.test(String(note||""));
+  var isBank = !saved || payMethod() !== "카드결제" || /계좌이체|계좌로 입금|계좌를 안내/.test(String(note||""));
   var bbox=$("#acctBox");
   if(bbox){
     bbox.hidden=!isBank;

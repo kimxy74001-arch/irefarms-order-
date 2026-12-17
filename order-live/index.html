@@ -536,34 +536,16 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     <section class="card">
       <div class="sec-h"><h2>결제</h2></div>
       <div class="pays">
-        <label class="pay" id="payCardBox">
-          <input type="radio" name="pay" value="card" id="payCard">
-          <span class="t">신용/체크카드<small>카드 · 네이버/카카오/토스페이</small></span>
+        <label class="pay sel" id="payCardBox">
+          <input type="radio" name="pay" value="card" id="payCard" checked>
+          <span class="t">💳 카드 · 간편결제 · 실시간 계좌이체<small>카드 · 네이버/카카오/토스페이 · 실시간 계좌이체 바로 결제</small></span>
         </label>
-        <label class="pay sel" id="payBankBox">
-          <input type="radio" name="pay" value="bank" id="payBank" checked>
-          <span class="t">계좌이체<small>입금 확인 후 발송해 드려요</small></span>
-        </label>
-      </div>
-
-      <div class="paybox on" id="bankBox">
-        <div class="k">입금 계좌</div>
-        <div class="acct">
-          <b>카카오뱅크 3333-29-3199485</b>
-          <button type="button" class="cp" id="copyAcct2">복사</button>
-        </div>
-        <p>예금주: 전영수 이레팜스 · 주문 확인 문자를 받으신 뒤 입금해 주세요.</p>
-        <div class="field" style="margin:12px 0 0">
-          <label for="depositor">입금자명<span class="req">*</span></label>
-          <input class="inp" id="depositor" type="text" placeholder="입금하실 분 성함">
-          <p class="err" id="err-depositor"></p>
-        </div>
       </div>
 
       <div class="cardhold" id="cardBox">
         <div class="ic">💳</div>
-        <div class="t">카드 · 네이버페이 · 카카오페이 · 토스페이</div>
-        <div class="d">아래 <b>[💳 카드로 결제하기]</b>를 누르면 페이앱(PayApp) 안전 결제창으로 이동합니다.<br>결제까지 마치시면 주문이 접수되고 확인 문자를 드려요.</div>
+        <div class="t">페이앱(PayApp) 안전 결제창</div>
+        <div class="d">아래 <b>[💳 바로 결제하기]</b>를 누르면 카드·네이버페이·카카오페이·토스페이·실시간 계좌이체로 바로 결제됩니다.<br>결제까지 마치시면 주문이 접수되고 확인 문자를 드려요.</div>
       </div>
       <p class="perr" id="cardErr" hidden></p>
     </section>
@@ -594,7 +576,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     </div>
 
     <button type="button" class="btn-submit" id="btnSubmit">주문서 제출</button>
-    <p class="sub-note">주문서를 보내면 확인 문자를 드리고, 그때 배송일과 입금을 안내드려요. 카드결제는 결제창에서 결제까지 한 번에 진행됩니다.</p>
+    <p class="sub-note">주문 버튼을 누르면 페이앱(PayApp) 안전 결제창에서 카드·네이버페이·카카오페이·토스페이·실시간 계좌이체로 바로 결제됩니다.</p>
   </div>
 
   <!-- ══ 완료 화면 ═════════════════════════════════════ -->
@@ -864,6 +846,7 @@ function lvRecalc(){
   $("#shipAmt").textContent = t.ship > 0 ? won(t.ship) : "무료 (0원)";
   $("#totalAmt").textContent = won(t.total);
   if (t.count > 0) $("#err-product").classList.remove("on");
+  var sb = $("#btnSubmit"); if (sb) sb.textContent = submitLabel(t.total);
 }
 function lvSetQty(pid, v){
   v = parseInt(v, 10);
@@ -1222,18 +1205,20 @@ $("#delShip").addEventListener("click", function(){
 
 /* ── 결제수단 ──────────────────────────────────────── */
 function applyPay(){
-  var card = $("#payCard").checked;
-  $("#payCardBox").classList.toggle("sel", card);
-  $("#payBankBox").classList.toggle("sel", !card);
-  $("#cardBox").classList.toggle("on", card);
-  $("#bankBox").classList.toggle("on", !card);
+  /* 결제는 페이앱 바로결제 한 가지 — 버튼 문구만 맞춰 줍니다 */
+  var cardEl = $("#payCard");
+  var card = cardEl ? cardEl.checked : true;
+  var box = $("#payCardBox"); if (box) box.classList.toggle("sel", card);
+  var hold = $("#cardBox"); if (hold) hold.classList.toggle("on", card);
   if (card) cardErr("");
-  if (!card){ $("#err-depositor").classList.remove("on"); $("#depositor").classList.remove("bad"); }
-  $("#btnSubmit").textContent = submitLabel();
+  var btn = $("#btnSubmit"); if (btn) btn.textContent = submitLabel();
 }
-function submitLabel(){ return $("#payCard").checked ? "💳 카드로 결제하기" : "주문서 제출"; }
-$("#payCard").addEventListener("change", applyPay);
-$("#payBank").addEventListener("change", applyPay);
+function submitLabel(total){
+  var t = (typeof total === "number") ? total : 0;
+  return t >= 1000 ? "💳 " + wonNum(t) + "원 바로 결제하기" : "💳 바로 결제하기";
+}
+var payCardEl = $("#payCard");
+if (payCardEl) payCardEl.addEventListener("change", applyPay);
 
 /* ── 복사 ──────────────────────────────────────────── */
 function copyText(txt, btn, okLabel){
@@ -1257,7 +1242,8 @@ function copyText(txt, btn, okLabel){
     document.body.removeChild(ta);
   }
 }
-$("#copyAcct2").addEventListener("click", function(){
+var copyAcct2El = $("#copyAcct2");
+if (copyAcct2El) copyAcct2El.addEventListener("click", function(){
   copyText(ACCOUNT + " 예금주 " + ACCOUNT_HOLDER, this, "복사했어요");
 });
 
@@ -1378,10 +1364,7 @@ $("#btnSubmit").addEventListener("click", function(){
   if (!$("#addr1").value.trim()) push("주소를 입력해 주세요.", "#addr1", "#err-addr1");
   if (!$("#addr2").value.trim()) push("상세주소를 입력해 주세요.", "#addr2", "#err-addr2");
 
-  var isCard = $("#payCard").checked;
-  if (!isCard && !$("#depositor").value.trim()){
-    push("입금자명을 입력해 주세요.", "#depositor", "#err-depositor");
-  }
+  /* 결제 — 페이앱 바로결제 단일 방식이라 따로 확인할 항목이 없습니다. */
 
   if (!$("#agree").checked){
     $("#err-agree").textContent = "개인정보 수집 및 이용에 동의해 주세요.";
@@ -1412,10 +1395,8 @@ function apiPost(payload){
     body: JSON.stringify(payload)
   }).then(function(r){ return r.json(); });
 }
-function payText(isCard){
-  return isCard
-    ? "결제 카드결제(결제대기)"
-    : "결제 계좌이체 / 입금자명 " + $("#depositor").value.trim();
+function payText(){
+  return "결제 카드결제(결제대기)";   /* 페이앱 결제창에서 카드·간편결제·실시간 계좌이체를 모두 받습니다 */
 }
 function addrText(){
   var zip = $("#postcode").value.trim();
@@ -1531,7 +1512,7 @@ function payStart(orderNo, sel, total){
       var1: orderNo,
       var2: "order-live",
       smsuse: "n",
-      openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay",
+      openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay,rbank,myaccount",
       returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(orderNo),
       skip_cstpage: "n",
       redirectpay: "1",   /* 중간 확인 화면 없이 카드·간편결제창으로 바로 이동 */
@@ -1560,7 +1541,7 @@ function finish(serverNo, okSend, noteOverride){
   var total = t.total;
   var no = serverNo || SENT_NO || liveNo();
 
-  var payLabel = isCard ? "신용/체크카드(페이앱)" : "계좌이체";
+  var payLabel = "페이앱(카드·간편결제·실시간 계좌이체)";
   var lines = [];
   lines.push("[이레팜스 라이브 주문서]");
   lines.push("주문번호 " + no);
@@ -1575,7 +1556,7 @@ function finish(serverNo, okSend, noteOverride){
   lines.push("");
   lines.push("합계 " + wonNum(total) + "원");
   lines.push("배송비 " + (t.ship > 0 ? wonNum(t.ship) + "원" : "무료 (0원)"));
-  lines.push("결제 " + payLabel + (isCard ? "" : " (입금자명 " + $("#depositor").value.trim() + ")"));
+  lines.push("결제 " + payLabel);
   lines.push("계좌 " + ACCOUNT + " 예금주 " + ACCOUNT_HOLDER);
   if ($("#orderMsg").value.trim()) lines.push("비고 " + $("#orderMsg").value.trim());
 
@@ -1585,7 +1566,7 @@ function finish(serverNo, okSend, noteOverride){
   $("#dText").textContent = LAST_ORDER_TEXT;
   $("#smsBtn").setAttribute("href", "sms:0415227974?body=" + encodeURIComponent(LAST_ORDER_TEXT));
   /* 🏦 계좌이체 입금 안내 강조 박스 — 금액·계좌를 크게, 내 폰 문자로 남기기 */
-  var isBank = !isCard || /계좌이체|계좌로 입금|계좌를 안내/.test(String(noteOverride || ""));
+  var isBank = !isCard || !okSend || /계좌이체|계좌로 입금|계좌를 안내/.test(String(noteOverride || ""));
   var depositBox = $("#depositBox");
   if (depositBox){
     depositBox.hidden = !isBank;
@@ -1598,9 +1579,7 @@ function finish(serverNo, okSend, noteOverride){
       $("#smsMeBtn").setAttribute("href", smsSelfHref($("#phone").value, bankSmsText));
     }
   }
-  var payNote = noteOverride || (isCard
-    ? "카드결제를 마치지 못하셨다면 계좌이체로 입금해 주세요. 입금자명이 다르면 " + TEL + "로 알려 주세요."
-    : "위 계좌로 입금하시고, 입금자명이 다르면 " + TEL + "로 알려 주세요.");
+  var payNote = noteOverride || ("결제를 마치지 못하셨다면 아래 계좌로 입금해 주세요. 입금자명이 다르면 " + TEL + "로 알려 주세요.");
   $("#dNote").innerHTML = okSend
     ? "주문이 매장으로 바로 접수됐어요. 사장님이 확인하고 문자로 연락드립니다.<br>" + payNote
     : "<b>자동 접수가 되지 않았어요.</b> 아래 [문자로 보내기]를 눌러 주문 내용을 보내 주시면 바로 확인해 드립니다.<br>" + payNote;
