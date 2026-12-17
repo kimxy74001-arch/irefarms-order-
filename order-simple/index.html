@@ -654,11 +654,9 @@ var MODE_DESC = {
 };
 
 var BASE_PRODUCTS = [
-  /* ── 📦 전국 택배 (전 품목 무료배송) ── */
-  {id:"a-premium40", g:"parcel",   nm:"1번 동물복지 방사유정란 40구", price:24900, badge:"전국 무료배송", spec:["40구","동물복지 인증"], desc:"동물복지 인증 농장의 고급 상품이에요."},
-  {id:"a-general40", g:"parcel",   nm:"1번 자연방사 유정란 40구",      price:22000, badge:"전국 무료배송", spec:["40구","자연방사"], desc:"산지에서 올라온 자연방사 1번 유정란, 넉넉한 40구예요."},
-  {id:"a-roast20",   g:"parcel",   nm:"2번 동물복지 구운계란 20구",    price:12900, badge:"전국 무료배송", spec:["20구","구운계란"], desc:"껍질째 구워 쫀득하고 고소해요."},
-  {id:"a-roast40",   g:"parcel",   nm:"2번 유정란 구운계란 40구",      price:20000, badge:"전국 무료배송", spec:["40구","구운계란"], desc:"넉넉한 40구, 무료배송으로 보내드려요."},
+  /* ── 📦 전국 택배 (전 품목 무료배송) — 2026-12-17부터 1번 40구 2종만 ── */
+  {id:"p1-40",       g:"parcel",   nm:"1번 동물복지 방사유정란 40구", price:26900, badge:"전국 무료배송", spec:["40구","동물복지 인증"], desc:"동물복지 인증 농장의 고급 상품이에요."},
+  {id:"p1-40b",      g:"parcel",   nm:"1번 방사유정란 40구",          price:22000, badge:"전국 무료배송", spec:["40구","자연방사"], desc:"산지에서 올라온 자연방사 1번 유정란, 넉넉한 40구예요."},
   /* ── 🛵 천안 직배달 ── */
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",           price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
   {id:"d-wang30",    g:"delivery", nm:"2번 왕란 30구",                 price:13000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"한 알 69g 이상 큰 알만 골랐어요."},
@@ -669,7 +667,24 @@ var BASE_PRODUCTS = [
   {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",             price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."}
 ];
 var PRODUCTS = BASE_PRODUCTS.slice();
-var LIVE_LOADED = false;   /* 관리자 정보를 실제로 받았는지 */
+var LIVE_LOADED = false;
+/* 📦 전국 택배 탭은 이 2종만 보여 줍니다(1번 동물복지 방사유정란 40구·1번 방사유정란 40구).
+   시트(이레팜스_택배주문_DB)는 그대로 두고 이 주문서 화면에서만 걸러 냅니다.
+   직배달·매장 픽업 상품과 공동구매 상품은 손대지 않습니다. */
+var PARCEL_KEEP = ["p1-40", "p1-40b"];
+function parcelKeep(list){
+  var out = [];
+  (list || []).forEach(function(p){
+    var m = modesOf(p);
+    if (m.indexOf("parcel") < 0 || PARCEL_KEEP.indexOf(p.id) >= 0){ out.push(p); return; }
+    if (m.length > 1){   /* 다른 방법으로도 파는 상품은 택배에서만 빼 둡니다 */
+      p.modes = m.filter(function(x){ return x !== "parcel"; });
+      if (p.g === "parcel") p.g = p.modes[0];
+      out.push(p);
+    }
+  });
+  return out;
+}   /* 관리자 정보를 실제로 받았는지 */
 var LIVE_FAILED = false;   /* 받지 못해 기본 목록으로 보여 주는 중인지 */
 var BASE_TABS = [
   {g:"parcel",   ic:"📦", lb:["전국","택배"],   note:"20구 · 40구 / 전 품목 무료배송 / 주말에는 발송하지 않아요"},
@@ -793,7 +808,7 @@ function loadProducts(){
       if (!list.length) { liveFail(); return; }
       var picked = false;
       PRODUCTS.forEach(function(p){ if ((qty[p.id] || 0) > 0) picked = true; });
-      PRODUCTS = ggAttach(list);
+      PRODUCTS = ggAttach(parcelKeep(list));
       LIVE_LOADED = true;
       LIVE_FAILED = false;
       resetQty(false);
