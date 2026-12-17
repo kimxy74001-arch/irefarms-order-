@@ -327,6 +327,24 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 .dbtns .b:active{filter:brightness(.95)}
 .dnote{margin:0 0 12px;font-size:13.5px;color:var(--sub);line-height:1.6;text-align:center}
 
+/* ── 🏦 계좌이체 입금 안내 강조 박스 (완료 화면 맨 위) ───── */
+.bankbox{border:2px solid var(--green);background:#f2f8ec;border-radius:16px;padding:14px 14px 13px;margin:0 0 13px}
+.bankbox[hidden]{display:none !important}
+.bankbox .bb-h{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--green-d);letter-spacing:-.01em}
+.bankbox .bb-amt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:9px 0 0;padding:10px 13px;background:#fff;border:1px solid #cfe0c2;border-radius:12px}
+.bankbox .bb-amt span{flex:none;font-size:14px;font-weight:800;color:var(--sub)}
+.bankbox .bb-amt b{font-size:28px;font-weight:900;color:var(--green-d);letter-spacing:-.02em;line-height:1.15}
+.bankbox .bb-acct{margin:8px 0 0;padding:10px 13px;background:#fff;border:1px solid #cfe0c2;border-radius:12px}
+.bankbox .bb-acct span{display:block;font-size:14px;font-weight:800;color:var(--sub)}
+.bankbox .bb-acct b{display:block;margin-top:2px;font-size:19px;font-weight:900;color:var(--ink);letter-spacing:.01em;line-height:1.35}
+.bankbox .bb-acct em{display:block;margin-top:1px;font-style:normal;font-size:15px;font-weight:800;color:var(--green-d)}
+.bankbox .bb-btns{display:grid;gap:8px;margin-top:10px}
+.bankbox .bb-btns .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:6px 10px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:800;color:#3a3327;text-decoration:none;line-height:1.25;text-align:center}
+.bankbox .bb-btns .b.primary{background:var(--green-d);border-color:var(--green-d);color:#fff}
+.bankbox .bb-btns .b:active{filter:brightness(.95)}
+.bankbox .bb-tip{margin:8px 0 0;font-size:13.5px;color:var(--sub);line-height:1.5;text-align:center}
+
 /* ── toast ────────────────────────────────────────────── */
 .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
   max-width:calc(100% - 32px);background:#241f17;color:#fff;font-size:14.5px;font-weight:700;
@@ -572,13 +590,27 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
       <h2>주문서가 접수되었습니다</h2>
       <p>아래 내용은 문자로도 보내실 수 있어요.</p>
     </div>
+    <!-- 🏦 계좌이체 입금 안내 강조 박스 -->
+    <div class="bankbox" id="depositBox" hidden>
+      <div class="bb-h">🏦 계좌이체 입금 안내</div>
+      <div class="bb-amt"><span>입금 금액</span><b id="bankAmt">0원</b></div>
+      <div class="bb-acct">
+        <span>입금 계좌</span>
+        <b>카카오뱅크 3333-29-3199485</b>
+        <em>예금주 전영수 이레팜스</em>
+      </div>
+      <div class="bb-btns">
+        <button type="button" class="b" id="copyAcct">📋 계좌번호 복사</button>
+        <a class="b primary" id="smsMeBtn" href="#">📩 내 폰에 입금계좌 문자 남기기</a>
+      </div>
+      <p class="bb-tip">입금자명이 다르면 041-522-7974로 알려주세요.</p>
+    </div>
     <div class="dcard">
       <div class="dnum"><span>주문번호</span><b id="dNo">—</b></div>
       <pre class="dtext" id="dText"></pre>
     </div>
     <div class="dbtns">
       <button type="button" class="b blue" id="copyOrder">주문 내역 복사</button>
-      <button type="button" class="b" id="copyAcct">계좌번호 복사 (카카오뱅크 3333-29-3199485)</button>
       <a class="b primary" id="smsBtn" href="sms:0415227974">문자로 보내기 · 041-522-7974</a>
       <button type="button" class="b" id="again">새 주문서 쓰기</button>
     </div>
@@ -2047,6 +2079,12 @@ function payStart(orderNo, items, total){
 }
 
 /* ── 완료 화면 ─────────────────────────────────────── */
+/* 내 폰 문자앱에 본문을 채워 열기 (iOS는 &body=, Android는 ?body=) */
+function smsSelfHref(phone, body){
+  var p = digits(phone);
+  var sep = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ? "&" : "?";
+  return "sms:" + p + sep + "body=" + encodeURIComponent(body);
+}
 var LAST_ORDER_TEXT = "";
 function finish(serverNo, okSend, noteOverride){
   var method = $("#method").value;
@@ -2092,6 +2130,20 @@ function finish(serverNo, okSend, noteOverride){
   $("#dNo").textContent = no;
   $("#dText").textContent = LAST_ORDER_TEXT;
   $("#smsBtn").setAttribute("href", "sms:0415227974?body=" + encodeURIComponent(LAST_ORDER_TEXT));
+  /* 🏦 계좌이체 입금 안내 강조 박스 — 금액·계좌를 크게, 내 폰 문자로 남기기 */
+  var isBank = !isCard || /계좌이체|계좌로 입금|계좌를 안내/.test(String(noteOverride || ""));
+  var depositBox = $("#depositBox");
+  if (depositBox){
+    depositBox.hidden = !isBank;
+    if (isBank){
+      var bankAmtTxt = wonNum(total) + "원";
+      $("#bankAmt").textContent = bankAmtTxt;
+      var bankSmsText = "[이레팜스] 주문번호 " + no + "\n입금금액: " + bankAmtTxt
+        + "\n입금계좌: 카카오뱅크 3333-29-3199485 (예금주 전영수)"
+        + "\n* 입금자명이 다르면 041-522-7974로 알려주세요.";
+      $("#smsMeBtn").setAttribute("href", smsSelfHref($("#phone").value, bankSmsText));
+    }
+  }
   var payNote = noteOverride || (isCard
     ? "카드결제를 마치지 못하셨다면 계좌이체로 입금해 주세요. 입금자명이 다르면 " + TEL + "로 알려 주세요."
     : "위 계좌로 입금하시고, 입금자명이 다르면 " + TEL + "로 알려 주세요.");

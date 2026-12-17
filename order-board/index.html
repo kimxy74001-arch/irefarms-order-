@@ -140,8 +140,8 @@
   .mapbtn.kk{background:#fff6cc;color:#4a4100;border:1.5px solid #eeda86}
   .mapbtn:active{filter:brightness(.96)}
   .acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-  .acts button{height:54px;border:0;border-radius:13px;font-size:18px;font-weight:800;font-family:inherit;
-    letter-spacing:-.5px}
+  .acts button,.acts a{display:flex;align-items:center;justify-content:center;height:54px;border:0;border-radius:13px;font-size:18px;font-weight:800;font-family:inherit;
+    letter-spacing:-.5px;text-decoration:none;white-space:nowrap;padding:0 4px}
   .b-ok{background:#0f9d58;color:#fff}
   .b-ok:active{background:#0b7d45}
   .b-back{background:#2563eb;color:#fff}
@@ -802,6 +802,10 @@
   /* 💳 카드결제 — 카드 버튼·완료 배지·결제 시트 */
   .b-pay{background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff}
   .b-pay:active{filter:brightness(.95)}
+  /* 📩 입금문자 — 계좌이체 주문 확인 문자 (acts 2칸 배치) */
+  .acts .b-bank{background:#0f766e;color:#fff}
+  .acts .b-bank:active{background:#115e59}
+  .acts a.b-bank{display:flex}
   .payb{flex:0 0 auto;padding:3px 8px;border-radius:9px;background:#e7f7ee;color:#0b7d45;
     border:1px solid #bfe6cf;font-size:12.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
   .payx{flex:0 0 auto;padding:3px 8px;border-radius:9px;background:#fdeceb;color:#b42318;
@@ -2156,10 +2160,19 @@
       html += '<button class="b-photo span2" type="button" data-act="photo" data-no="' + esc(o.uid) + '">📷 배달 사진 찍기</button>';
     }
     /* 💳 카드결제 — 진행 중이고 아직 결제 표시가 없고 1,000원 이상일 때만 */
-    if (o.open && !o.cardPaid && (Number(o.total || 0) || 0) >= 1000){
-      html += '<button class="b-pay span2" type="button" data-act="pay" data-no="' + esc(o.uid) + '">💳 카드결제</button>';
+    /* 📩 입금문자 — 진행 중이고 아직 💳 카드결제 완료가 아닌 주문 (카드결제와 나란히 2칸) */
+    var bankShow = !!(o.open && !o.cardPaid);
+    var payShow = !!(o.open && !o.cardPaid && (Number(o.total || 0) || 0) >= 1000);
+    if (payShow){
+      html += '<button class="b-pay" type="button" data-act="pay" data-no="' + esc(o.uid) + '">💳 카드결제</button>';
     } else if (o.open && o.cardPaid){
       html += '<button class="b-cancel span2" type="button" data-act="pay" data-no="' + esc(o.uid) + '">💳 카드 결제취소</button>';
+    }
+    if (bankShow){
+      var bankCls = "b-bank" + (payShow ? "" : " span2");
+      html += digits(o.phone)
+        ? '<a class="' + bankCls + '" href="' + esc(bankSmsHref(o)) + '">📩 입금문자</a>'
+        : '<button class="' + bankCls + '" type="button" data-act="bankcopy" data-no="' + esc(o.uid) + '">📩 입금문자</button>';
     }
     html += (o.open
           ? '<button class="b-ok" type="button" data-act="done" data-no="' + esc(o.uid) + '">' + (DONE_LABEL[o.method] || "✅ 완료 처리") + '</button>'
@@ -4999,6 +5012,48 @@
   function smsHref(o){
     return "sms:" + digits(o.phone) + "?body=" + encodeURIComponent(shareMsg(o));
   }
+  /* ── 🏦 입금문자 (계좌이체 주문 확인 안내) ───────────── */
+  var BANK_ACCT_LINE = "카카오뱅크 3333-29-3199485 (예금주 전영수)";
+  function bankItemsSum(o){
+    var its = (o && o.items) || [], out = [], i;
+    for (i = 0; i < its.length; i++){
+      var nm = String(its[i].name || "").replace(/\s+/g, " ").replace(/^\[(택배|직배달|픽업)\]\s*/, "").replace(/^\s+|\s+$/g, "");
+      if (!nm) continue;
+      var q = Number(its[i].qty || 0) || 0;
+      out.push(nm + (q > 0 ? " " + q + "개" : ""));
+    }
+    if (!out.length) return "주문 상품";
+    if (out.length > 2) return out[0] + " 외 " + (out.length - 1) + "건";
+    return out.join(", ");
+  }
+  function bankAmtText(o){
+    var n = Number(o && o.total || 0) || 0;
+    if (n > 0) return won(n) + "원";
+    if (o && o.payAmt) return String(o.payAmt);
+    return "확인 후 안내";
+  }
+  function bankMsg(o){
+    var nm = String(o && o.name || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") || "고객";
+    return "[이레팜스] 안녕하세요, " + nm + "님! 주문 확인되었습니다.\n"
+      + "상품: " + bankItemsSum(o) + "\n"
+      + "입금금액: " + bankAmtText(o) + "\n"
+      + "입금계좌: " + BANK_ACCT_LINE + "\n"
+      + "입금 확인 후 바로 발송 준비해 드릴게요!";
+  }
+  function bankSmsHref(o){
+    var sep = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ? "&" : "?";
+    var p = digits(o && o.phone);
+    /* 주문 시트에 숫자로 저장되며 맨 앞 0이 빠진 번호(예: 1082267974)는 010…으로 되돌립니다 */
+    if (p.length === 10 && p.indexOf("10") === 0) p = "0" + p;
+    return "sms:" + p + sep + "body=" + encodeURIComponent(bankMsg(o));
+  }
+  function bankCopy(uid){
+    var o = findOrder(uid);
+    if (!o) return;
+    copyPlain(bankMsg(o)).then(function(ok){
+      toast(ok ? "📞 전화번호가 없어요 · 입금 안내 문자를 복사했어요 (문자앱에 붙여넣기)" : "📞 전화번호가 없어요 · 이 주문엔 전화번호가 없습니다");
+    });
+  }
   function savePhotoFile(url, key){
     try {
       var a = document.createElement("a");
@@ -6526,6 +6581,7 @@
     else if (act === "unphoto") removePhoto(uid);
     else if (act === "share") sharePhoto(findOrder(uid));
     else if (act === "nophone") toast("이 주문엔 전화번호가 없어요");
+    else if (act === "bankcopy") bankCopy(uid);
   });
 
   /* 창을 닫거나 다른 앱으로 갈 때, 아직 0.7초를 못 기다린 순서가 있으면 바로 저장 시도 */
