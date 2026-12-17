@@ -2855,7 +2855,7 @@
      위탁 판매처와 납품 거래처를 한 목록에 모읍니다.
      저장은 판데이터의 partners_v1 한 줄 — 4인판 명부(inv_partners_v2)는 건드리지 않습니다. */
   var pt = {items: [], open: false, saving: false, editId: "", loaded: false, q: "", tab: "all",
-            formKind: "consign", formFav: false, favBusy: false, busy: false};
+            formKind: "consign", formFav: false, favBusy: false, moveBusy: false, busy: false};
 
   function ptS(v){ return String(v == null ? "" : v).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); }
   function ptKindOf(v){ return ptS(v).toLowerCase() === "delivery" ? "delivery" : "consign"; }
@@ -2957,8 +2957,11 @@
     for (i = 0; i < list.length; i++) (list[i].fav === true ? fav : rest).push(list[i]);
     return fav.concat(rest);
   }
-  function ptCardHtml(p){
+  /* favPos: 지금 화면의 ⭐ 주거래처 안에서 몇 번째인지(0부터), 없으면 -1 / favTot: 주거래처 수 */
+  function ptCardHtml(p, favPos, favTot){
     var on = p.fav === true, kd = ptKindOf(p.kind), tel = ptTele(p.phone), aq = navQuery(p.addr);
+    if (favPos == null) favPos = -1;
+    if (favTot == null) favTot = 0;
     var html = '<div class="pcard' + (on ? " fav" : "") + '" data-pid="' + esc(p.id) + '">'
       + '<div class="pname"><span class="pnm">🏪 ' + esc(p.name) + '</span>'
       + '<span class="pbadge ' + (kd === "delivery" ? "de" : "co") + '">' + ptKindTxt(kd) + '</span>'
@@ -2966,6 +2969,18 @@
       + ' aria-pressed="' + (on ? "true" : "false") + '"'
       + ' aria-label="' + (on ? "주거래처 해제" : "주거래처로 표시") + '"'
       + ' title="' + (on ? "주거래처 해제" : "주거래처로 표시") + '">' + (on ? "⭐" : "☆") + '</button></div>';
+    /* ⭐ 주거래처만 — ▲▼ 로 차례를 바꿉니다. 맨 위는 ▲, 맨 아래는 ▼ 가 꺼집니다. */
+    if (on && favPos >= 0 && favTot > 1){
+      html += '<div class="ford">'
+        + '<span class="fordh">⭐ 순서 <b>' + won(favPos + 1) + '</b> / ' + won(favTot) + '</span>'
+        + '<button class="pup" type="button" data-pup="' + esc(p.id) + '"'
+        + (favPos <= 0 ? ' disabled' : '')
+        + ' aria-label="이 주거래처를 한 칸 위로" title="한 칸 위로">▲ 위로</button>'
+        + '<button class="pdn" type="button" data-pdn="' + esc(p.id) + '"'
+        + (favPos >= favTot - 1 ? ' disabled' : '')
+        + ' aria-label="이 주거래처를 한 칸 아래로" title="한 칸 아래로">▼ 아래로</button>'
+        + '</div>';
+    }
     if (p.item) html += '<div class="prow"><span class="k">📦 품목</span><span class="v">' + esc(p.item) + '</span></div>';
     if (p.person || p.phone){
       html += '<div class="prow"><span class="k">👤 담당</span><span class="v">' + esc(p.person || "") + '</span>'
@@ -3010,7 +3025,18 @@
       info.textContent = c.all ? ("등록한 거래처 " + won(c.all) + "곳 (위탁 " + won(c.consign) + " · 납품 " + won(c.delivery) + ")"
         + (c.fav ? " · ⭐ 주거래처 " + won(c.fav) + "곳" : "")) : "";
     }
-    for (i = 0; i < hits.length; i++) html += ptCardHtml(hits[i]);
+    /* ⭐ 주거래처 차례 번호 — 지금 화면에 보이는 주거래처 기준 */
+    var favIdx = {}, favSeq = [], k, hid;
+    for (k = 0; k < hits.length; k++){
+      hid = hits[k].id;
+      if (hits[k].fav !== true || Object.prototype.hasOwnProperty.call(favIdx, hid)) continue;
+      favIdx[hid] = favSeq.length;
+      favSeq.push(hid);
+    }
+    for (i = 0; i < hits.length; i++){
+      html += ptCardHtml(hits[i],
+        Object.prototype.hasOwnProperty.call(favIdx, hits[i].id) ? favIdx[hits[i].id] : -1, favSeq.length);
+    }
     if (!html){
       if (isFav){
         html = '<div class="pt-empty"><div class="big">⭐</div>'
@@ -3108,6 +3134,58 @@
       ptCacheWrite();
       partnerRender();
       toast("주거래처 표시를 바꾸지 못했어요. 다시 눌러 주세요");
+    });
+  }
+  /* ⭐ 주거래처 차례 바꾸기 — 지금 화면에 보이는 주거래처 안에서 한 칸 위/아래로.
+     partners_v1의 items 배열에서 두 거래처의 자리만 맞바꿔 저장하므로 다른 거래처 칸과 정보는 그대로 남습니다. */
+  function ptFavSeq(){
+    var hits = ptHits(), out = [], i;
+    for (i = 0; i < hits.length; i++) if (hits[i].fav === true) out.push(hits[i].id);
+    return out;
+  }
+  function ptFavMove(id, dir){
+    if (pt.moveBusy) return;
+    var seq = ptFavSeq(), idx = seq.indexOf(id), j = idx + dir, otherId, ia = -1, ib = -1, i, t;
+    if (idx < 0 || j < 0 || j >= seq.length) return;
+    otherId = seq[j];
+    for (i = 0; i < pt.items.length; i++){
+      if (pt.items[i].id === id) ia = i;
+      else if (pt.items[i].id === otherId) ib = i;
+    }
+    if (ia < 0 || ib < 0) return;
+    t = pt.items[ia]; pt.items[ia] = pt.items[ib]; pt.items[ib] = t;   /* 먼저 화면에 반영 */
+    pt.moveBusy = true;
+    ptCacheWrite();
+    partnerRender();
+    boardAuthed({op: "data"}).then(function(j2){
+      if (!j2 || !j2.ok) throw new Error("data failed");
+      var items = ptCfg((j2.kv || {})[PT_KEY]).items, fa = -1, fb = -1, k, tt;
+      /* 서버에 있는 최신 목록 위에서 같은 두 거래처의 자리만 맞바꿈 */
+      for (k = 0; k < items.length; k++){
+        if (items[k].id === id) fa = k;
+        else if (items[k].id === otherId) fb = k;
+      }
+      if (fa < 0 || fb < 0) throw new Error("partner moved by someone else");
+      tt = items[fa]; items[fa] = items[fb]; items[fb] = tt;
+      var set = {};
+      set[PT_KEY] = JSON.stringify({v: 1, items: items, updated: ggKst()});
+      return boardAuthed({op: "kvSet", set: set, del: []}).then(function(r){
+        if (!r || !r.ok) throw new Error("save failed");
+        pt.items = ptClean({v: 1, items: items}).items;   /* 저장된 모양 그대로 다시 반영 */
+        pt.loaded = true;
+        pt.moveBusy = false;
+        ptCacheWrite();
+        partnerRender();
+        toast(dir < 0 ? "▲ 주거래처를 한 칸 올렸어요" : "▼ 주거래처를 한 칸 내렸어요");
+      });
+    }).catch(function(){
+      pt.moveBusy = false;
+      /* 실패하면 서버에 있는 목록을 다시 받아 원래 차례로 되돌립니다 */
+      boardAuthed({op: "data"}).then(function(r2){
+        if (r2 && r2.ok && r2.kv && r2.kv[PT_KEY] != null) ptAdopt(r2.kv[PT_KEY]);
+        partnerRender();
+      }).catch(function(){ partnerRender(); });
+      toast("순서를 바꾸지 못했어요. 다시 눌러 주세요");
     });
   }
   function ptFlip(id){
@@ -5834,6 +5912,10 @@
     if (fd){ fmAskDelete(fd); return; }
     var pe = t.getAttribute("data-pedit");
     if (pe){ ptOpenSheet(pe); return; }
+    var pu = t.getAttribute("data-pup");
+    if (pu){ ptFavMove(pu, -1); return; }
+    var pdn = t.getAttribute("data-pdn");
+    if (pdn){ ptFavMove(pdn, 1); return; }
     var pub = t.getAttribute("data-pfav");
     if (pub){ ptFavToggle(pub); return; }
     var pfl = t.getAttribute("data-pflip");
