@@ -578,6 +578,14 @@
   .gg-seg button.on{border-color:#6d28d9;background:#f4efff;color:#5b21b6}
   .gg-ta{height:auto;min-height:70px;padding:12px 14px;line-height:1.45;resize:vertical;font-size:17px}
   .gg-need{font-size:13px;font-weight:700;color:#8a93a3;letter-spacing:0}
+  /* 📅 공구 날짜 달력 */
+  .gg-date{height:56px;min-height:56px;padding:0 12px;font-size:18px;font-weight:800;
+    -webkit-appearance:none;appearance:none;line-height:1.2}
+  .gg-date::-webkit-date-and-time-value{text-align:left}
+  .gg-date::-webkit-calendar-picker-indicator{opacity:.75;transform:scale(1.25);margin-left:4px}
+  .gg-dprev{margin:10px 0 2px;padding:12px 14px;border:2px dashed #c4b5fd;border-radius:13px;
+    background:#faf7ff;color:#5b21b6;font-size:19px;font-weight:900;letter-spacing:-.4px;text-align:center}
+  .gg-dprev.empty{border-style:dashed;color:#8a93a3;font-size:15px;font-weight:800;background:#fff}
   .ggi{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:12px;margin:0 0 10px}
   .ggi .ggi-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .ggi .ggi-n{flex:1 1 auto;min-width:0;font-size:15px;font-weight:800;color:#6b7280}
@@ -1044,8 +1052,13 @@
         <button type="button" data-v="0">종료 (숨김)</button>
       </div>
 
-      <div class="os-lbl">공구 날짜</div>
-      <input id="ggDate" class="os-in" type="text" placeholder="예: 12/18(목)" autocomplete="off">
+      <div class="os-lbl">📅 공구 시작 날짜</div>
+      <input id="ggStart" class="os-in gg-date" type="date" autocomplete="off">
+
+      <div class="os-lbl">📅 공구 끝나는 날짜 <span class="gg-need">— 비우면 하루 공구</span></div>
+      <input id="ggEnd" class="os-in gg-date" type="date" autocomplete="off">
+
+      <div id="ggDatePrev" class="gg-dprev empty">날짜를 고르면 여기에 보여요</div>
 
       <div class="os-lbl">📝 공구 제목</div>
       <input id="ggTitle" class="os-in" type="text" placeholder="예: 천안 공동구매" autocomplete="off">
@@ -3621,6 +3634,8 @@
       v: 1,
       active: !!o.active,
       date: String(o.date == null ? "" : o.date).trim(),
+      startDate: ggYmd(o.startDate),
+      endDate: ggYmd(o.endDate),
       title: String(o.title == null ? "공동구매" : o.title).trim() || "공동구매",
       notice: String(o.notice == null ? "" : o.notice).trim(),
       methods: [],
@@ -3639,6 +3654,49 @@
       out.items.push({name: nm, price: ggNum(it.price), limit: ggNum(it.limit), max: ggNum(it.max) || 1});
     });
     return out;
+  }
+  /* 📅 공구 기간 — 시작일·끝나는 날짜를 달력에서 고르고, 화면에는 “12/19(금) ~ 12/21(일)”로 보여 줍니다.
+     2026-12-17 추가: 글자로 적던 ‘공구 날짜’를 달력 선택으로 바꾸면서, 예전 글자(“12/19 금”)도
+     올해 날짜로 읽어 달력에 채워 넣습니다. */
+  function ggYmd(v){
+    return ymdOf(String(v == null ? "" : v).trim());
+  }
+  /* “2026-12-19”, “2026-12-21” → “12/19(금) ~ 12/21(일)” (같은 날이면 하루) */
+  function ggDateText(st, en){
+    st = ggYmd(st); en = ggYmd(en);
+    if (!st) return "";
+    var t = ymdText(st);
+    if (en && en !== st) t += " ~ " + ymdText(en);
+    return t;
+  }
+  /* 예전에 글자로 적어 둔 날짜(“12/19 금”, “12/19(금)”)를 올해 날짜로 읽기 */
+  function ggParseDate(s){
+    s = String(s == null ? "" : s).trim();
+    if (!s) return "";
+    var full = ggYmd(s);
+    if (full) return full;
+    var m = /(\d{1,2})\s*[\/.\-]\s*(\d{1,2})/.exec(s);
+    if (!m) return "";
+    var mo = Number(m[1]), d = Number(m[2]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+    return ggYmd(kstToday().slice(0, 4) + ("0" + mo).slice(-2) + ("0" + d).slice(-2));
+  }
+  /* 달력에서 고른 값으로 미리보기 글자 고치기 */
+  function ggDateSync(){
+    var st = ggYmd($("ggStart").value), en = ggYmd($("ggEnd").value), el = $("ggDatePrev");
+    if (!el) return;
+    var t = ggDateText(st, en);
+    el.textContent = t ? "📅 " + t : "날짜를 고르면 여기에 보여요";
+    if (t) el.classList.remove("empty"); else el.classList.add("empty");
+  }
+  /* 날짜를 골랐을 때 — 끝나는 날짜가 시작일보다 빠르면 시작일로 맞춥니다 */
+  function ggDateChanged(which){
+    var st = ggYmd($("ggStart").value), en = ggYmd($("ggEnd").value);
+    if (which === "end" && en){
+      if (!st){ $("ggStart").value = en; st = en; }        /* 끝나는 날짜만 골랐으면 하루 공구 */
+      else if (en < st){ $("ggEnd").value = st; toast("시작일보다 빠른 날짜는 시작일로 맞췄어요"); }
+    }
+    ggDateSync();
   }
   /* 판데이터에서 읽은 공구 설정을 그대로 반영 */
   function ggAdopt(raw){
@@ -3715,7 +3773,13 @@
   function ggOpen(){
     if (!gg.loaded){ toast("공구 설정을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요"); return; }
     gg.draft = gg.cfg.items.map(function(it){ return {name: it.name, price: it.price, limit: it.limit, max: it.max}; });
-    $("ggDate").value = gg.cfg.date;
+    /* 달력 채우기 — 저장된 시작일·끝나는 날짜, 없으면 예전 글자 날짜를 올해 날짜로 읽어서 */
+    var s0 = ggYmd(gg.cfg.startDate) || ggParseDate(gg.cfg.date);
+    var e0 = ggYmd(gg.cfg.endDate);
+    if (s0 && e0 && e0 < s0) e0 = s0;
+    $("ggStart").value = s0;
+    $("ggEnd").value = e0;
+    ggDateSync();
     $("ggTitle").value = gg.cfg.title;
     $("ggNotice").value = gg.cfg.notice;
     ggRenderToggles();
@@ -3748,10 +3812,15 @@
       if (!nm) continue;
       items.push({name: nm, price: ggNum(it.price), limit: ggNum(it.limit), max: ggNum(it.max) || 1});
     }
+    var st = ggYmd($("ggStart").value), en = ggYmd($("ggEnd").value);
+    if (!st && en) st = en;                 /* 끝나는 날짜만 있으면 하루 공구 */
+    if (st && en && en < st) en = st;
     return {
       v: 1,
       active: !!gg.cfg.active,
-      date: $("ggDate").value.trim(),
+      date: ggDateText(st, en),
+      startDate: st,
+      endDate: en,
       title: $("ggTitle").value.trim() || "공동구매",
       notice: $("ggNotice").value.trim(),
       methods: gg.cfg.methods.slice(),
@@ -3771,8 +3840,8 @@
       toast("공구가를 적어 주세요");
       return;
     }
-    if (cfg.active && !cfg.date){
-      toast("공구 날짜를 적어 주세요 (예: 12/18(목))");
+    if (cfg.active && !cfg.startDate){
+      toast("📅 공구 시작 날짜를 골라 주세요");
       return;
     }
     gg.saving = true;
@@ -6380,6 +6449,11 @@
     if (last){ try { last.focus(); } catch (e){} }
   });
   $("ggGo").addEventListener("click", ggSave);
+  /* 📅 달력에서 날짜를 고르면 미리보기가 바로 바뀝니다 */
+  $("ggStart").addEventListener("change", function(){ ggDateChanged("start"); });
+  $("ggStart").addEventListener("input", ggDateSync);
+  $("ggEnd").addEventListener("change", function(){ ggDateChanged("end"); });
+  $("ggEnd").addEventListener("input", ggDateSync);
 
   /* ── 📺 라이브 주문서 설정 ──────────────── */
   $("ggTabs").addEventListener("click", function(e){
