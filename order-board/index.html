@@ -1653,6 +1653,8 @@
     var am = payText.match(/^\s*([\d,]{3,}\s*원)\s*(.*)$/);
     var payAmt = am ? am[1] : "";
     var payNote = am ? am[2].replace(/^[·\-–\s]+/, "") : payText;
+    /* [PAYAPP:번호]는 결제취소용 내부 표시라 화면에서는 숨깁니다 */
+    payNote = payNote.replace(/\s*[·]?\s*\[PAYAPP:[^\]]*\]/g, "").trim();
     /* 💳 카드결제 완료·취소 — 결제칸 안에 같이 적혀 있어도 배지로 따로 보여 줍니다 */
     var cardM = payText.match(/💳 카드결제 완료[^·]*/);
     var cardX = payText.match(/❌ 카드결제[^·]*/);
