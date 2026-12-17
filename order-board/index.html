@@ -3023,7 +3023,7 @@
     ptCacheWrite();
     partnerRender();
     ptPatch(id, function(hit){ hit.kind = want; },
-      "🔄 " + name + " 거래처를 " + ptKindTxt(want) + "로 바꿨어요",
+      "🔄 " + name + " 거래처를 " + ptKindTxt(want) + "으로 바꿨어요",
       function(){ var g = ptById(id); if (g) g.kind = was; ptCacheWrite(); partnerRender(); });
   }
   function ptTitle(){
