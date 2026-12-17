@@ -403,6 +403,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     <p class="biz">이레팜스</p>
     <h1>링크주문서</h1>
     <p class="day"><b id="today">·</b> 단골 세일가</p>
+    <p style="margin:6px 0 0;font-size:13.5px;font-weight:700;color:#5b5344">천안 왕란 전문점 이레팜스</p>
   </header>
 
   <!-- ══ 주문서 양식 ══════════════════════════════════ -->
@@ -546,12 +547,29 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
           <input type="radio" name="pay" value="card" id="payCard" checked>
           <span class="t">💳 카드 · 간편결제 · 실시간 계좌이체<small>카드 · 네이버/카카오/토스페이 · 실시간 계좌이체 바로 결제</small></span>
         </label>
+        <label class="pay" id="payBankBox">
+          <input type="radio" name="pay" value="bank" id="payBank">
+          <span class="t">🏦 무통장 계좌이체<small>입금 확인 후 주문이 확정되며, 확인 문자를 드립니다.</small></span>
+        </label>
       </div>
 
       <div class="cardhold" id="cardBox">
         <div class="ic">💳</div>
         <div class="t">페이앱(PayApp) 안전 결제창</div>
         <div class="d">아래 <b>[💳 바로 결제하기]</b>를 누르면 카드·네이버페이·카카오페이·토스페이·실시간 계좌이체로 바로 결제됩니다.<br>결제까지 마치시면 주문이 접수되고 확인 문자를 드려요.</div>
+      </div>
+      <div class="cardhold" id="bankInputBox" style="text-align:left;display:none">
+        <div class="t" style="margin-bottom:8px">🏦 무통장 계좌이체 안내</div>
+        <div class="d" style="margin-bottom:10px;line-height:1.6">
+          <b>입금 계좌</b> 카카오뱅크 3333-29-3199485<br>
+          <b>예금주</b> 전영수 이레팜스
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label class="lbl" for="depositor">입금자명 <span class="req">필수</span></label>
+          <input class="inp" type="text" id="depositor" placeholder="입금하시는 분 성함을 적어 주세요">
+          <p class="err" id="err-depositor"></p>
+        </div>
+        <div class="d" style="margin:0">입금 확인 후 주문이 확정되며, 확인 문자를 드립니다.</div>
       </div>
       <p class="perr" id="cardErr" hidden></p>
     </section>
@@ -692,12 +710,12 @@ var BASE_PRODUCTS = [
   {id:"p1-40",       g:"parcel",   nm:"1번 동물복지 방사유정란 40구", price:26900, badge:"전국 무료배송", spec:["40구","동물복지 인증"], desc:"동물복지 인증 농장의 고급 상품이에요."},
   {id:"p1-40b",      g:"parcel",   nm:"1번 방사유정란 40구",          price:22000, badge:"전국 무료배송", spec:["40구","자연방사"], desc:"산지에서 올라온 자연방사 1번 유정란, 넉넉한 40구예요."},
   /* ── 🛵 천안 직배달 ── */
+  {id:"d-wang30",    g:"delivery", nm:"2번 왕란 30구",                 price:13000, badge:"직배달 2판부터 판당 12,000원", tier:{from:2, price:12000}, spec:["30구 한 판","왕란 2XL"], desc:"한 알 69g 이상 큰 알만 골랐어요."},
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",           price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
-  {id:"d-wang30",    g:"delivery", nm:"2번 왕란 30구",                 price:13000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"한 알 69g 이상 큰 알만 골랐어요."},
   {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",             price:13000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요."},
   /* ── 🏬 매장 픽업 ── */
-  {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",           price:12000, badge:"", spec:["30구 한 판","방사유정란"], desc:"매장에서 직접 받아 가세요."},
   {id:"p-wang30",    g:"pickup",   nm:"2번 왕란 30구",                 price:10000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"매장에서 직접 받아 가세요."},
+  {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",           price:12000, badge:"", spec:["30구 한 판","방사유정란"], desc:"매장에서 직접 받아 가세요."},
   {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",             price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."}
 ];
 var PRODUCTS = BASE_PRODUCTS.slice();
@@ -722,7 +740,7 @@ function parcelKeep(list){
 var LIVE_FAILED = false;   /* 받지 못해 기본 목록으로 보여 주는 중인지 */
 var BASE_TABS = [
   {g:"parcel",   ic:"📦", lb:["전국","택배"],   note:"20구 · 40구 / 전 품목 무료배송 / 주말에는 발송하지 않아요"},
-  {g:"delivery", ic:"🛵", lb:["천안","직배달"], note:"30구 한 판 / 천안 시내로 직접 배달해 드려요"},
+  {g:"delivery", ic:"🛵", lb:["천안","직배달"], note:"배달 지역: 천안 시내·직산·성거 / 직배달, 시간은 주문 후 협의"},
   {g:"pickup",   ic:"🏬", lb:["매장","픽업"],   note:"30구 한 판 / 매장에서 바로 받아 가세요"}
 ];
 var TABS = BASE_TABS.slice();
@@ -1361,6 +1379,24 @@ function renderGroups(){
       return;
     }
     var items = PRODUCTS.filter(function(p){ return !p.gg && modesOf(p).indexOf(t.g) >= 0; });
+    if (t.g === "delivery" || t.g === "pickup"){
+      items.sort(function(a, b){
+        var aw = /왕란|wang/i.test(String(a.nm || "") + String(a.id || "")) ? 0 : 1;
+        var bw = /왕란|wang/i.test(String(b.nm || "") + String(b.id || "")) ? 0 : 1;
+        return aw - bw;
+      });
+      if (t.g === "delivery"){
+        items.forEach(function(p){
+          var s = String(p.nm || "") + String(p.id || "");
+          if (/왕란|wang/i.test(s)){
+            p.badge = "직배달 2판부터 판당 12,000원";
+            if (!p.tier) p.tier = {from:2, price:12000};
+          } else if (/1번|free30/i.test(s) && !/구운|roast/i.test(s)){
+            if (!p.tier) p.tier = {from:2, price:14000};
+          }
+        });
+      }
+    }
     html += '<div class="grp" id="grp-' + t.g + '" data-g="' + t.g + '"' + (t.g === method ? "" : " hidden") + '>';
     if (t.g === "parcel"){
       html += '<p class="freebar">📦 전국 택배 전 품목 무료배송 · 배송비 0원</p>';
@@ -1398,7 +1434,22 @@ function renderGroups(){
 }
 
 /* 화면(수량·담음 표시·탭 배지·합계) 새로 그리기 */
+function isDeliveryMixItem(p){
+  if (!p || p.gg) return false;
+  var m = modesOf(p);
+  if (m.indexOf("delivery") < 0 && p.g !== "delivery") return false;
+  if (method !== "delivery" && p.g !== "delivery") return false;
+  var s = String(p.nm || "") + String(p.id || "");
+  if (/구운|roast/i.test(s)) return false;
+  return /왕란|wang|1번|free30/i.test(s);
+}
+function deliveryMixQty(){
+  var q = 0;
+  PRODUCTS.forEach(function(p){ if (isDeliveryMixItem(p)) q += (qty[p.id] || 0); });
+  return q;
+}
 function refresh(skipEl){
+  var mixQ = deliveryMixQty();
   document.querySelectorAll("li.pcard").forEach(function(li){
     var id = li.getAttribute("data-id");
     var p = byId(id);
@@ -1410,7 +1461,7 @@ function refresh(skipEl){
     var minus = li.querySelector('[data-act="minus"]');
     if (minus) minus.disabled = (n <= 0);
     var d = li.querySelector(".p-disc");
-    if (d) d.hidden = !(p.tier && n >= p.tier.from);
+    if (d) d.hidden = !(p.tier && n > 0 && (n >= p.tier.from || (isDeliveryMixItem(p) && mixQ >= 2)));
   });
   TABS.forEach(function(t){
     var b = document.querySelector('.tab[data-m="' + t.g + '"]');
@@ -1445,28 +1496,18 @@ function setQty(id, v){
   refresh();
 }
 function recalc(){
-  var sub = 0, dis = 0, disLabel = "";
-  PRODUCTS.forEach(function(p){
-    var n = qty[p.id] || 0;
-    sub += p.price * n;
-    if (p.tier && n >= p.tier.from){
-      var cut = (p.price - p.tier.price) * n;
-      if (cut > 0){
-        dis += cut;
-        disLabel = p.tier.from + "판부터 판당 " + wonNum(p.tier.price) + "원 할인";
-      }
-    }
-  });
-  if (dis > sub) dis = sub;
+  var items = PRODUCTS.filter(function(p){ return (qty[p.id] || 0) > 0; });
+  var amt = calcAmounts(items);
+  var sub = amt.sub, dis = amt.dis, disLabel = amt.disLabel;
   $("#subAmt").textContent = won(sub);
   var effM = (method === "gonggu") ? (ggState.method || "delivery") : method;   /* 공구 탭은 공구에서 고른 받는 방식 기준 */
   $("#shipAmt").textContent = (effM === "parcel") ? "무료 (0원)" : "없음";
-  $("#totalAmt").textContent = won(sub - dis);
+  $("#totalAmt").textContent = won(amt.total);
   $("#disRow").hidden = (dis <= 0);
   $("#disAmt").textContent = "− " + won(dis);
   $("#disRow").querySelector("span").textContent = disLabel || "수량 할인";
   if (dis > 0) $("#err-product").classList.remove("on");
-  var sb = $("#btnSubmit"); if (sb) sb.textContent = submitLabel(sub - dis);
+  var sb = $("#btnSubmit"); if (sb) sb.textContent = submitLabel(amt.total);
 }
 
 document.addEventListener("click", function(e){
@@ -1828,16 +1869,23 @@ $("#delShip").addEventListener("click", function(){
 
 /* ── 결제수단 ──────────────────────────────────────── */
 function applyPay(){
-  /* 결제는 페이앱 바로결제 한 가지 — 버튼 문구만 맞춰 줍니다 */
   var cardEl = $("#payCard");
+  var bankEl = $("#payBank");
   var card = cardEl ? cardEl.checked : true;
-  var box = $("#payCardBox"); if (box) box.classList.toggle("sel", card);
-  var hold = $("#cardBox"); if (hold) hold.classList.toggle("on", card);
+  var bank = bankEl ? bankEl.checked : false;
+  var cbox = $("#payCardBox"); if (cbox) cbox.classList.toggle("sel", card);
+  var bbox = $("#payBankBox"); if (bbox) bbox.classList.toggle("sel", bank);
+  var hold = $("#cardBox"); if (hold) { hold.classList.toggle("on", card); hold.style.display = card ? "" : "none"; }
+  var bhold = $("#bankInputBox"); if (bhold) { bhold.classList.toggle("on", bank); bhold.style.display = bank ? "" : "none"; }
   if (card) cardErr("");
   var btn = $("#btnSubmit"); if (btn) btn.textContent = submitLabel();
 }
 function submitLabel(total){
   var t = (typeof total === "number") ? total : cartTotal();
+  var bankEl = $("#payBank");
+  if (bankEl && bankEl.checked){
+    return t >= 1000 ? "🏦 " + wonNum(t) + "원 무통장 주문 접수" : "🏦 무통장 계좌이체 주문 접수";
+  }
   return t >= 1000 ? "💳 " + wonNum(t) + "원 바로 결제하기" : "💳 바로 결제하기";
 }
 function cartTotal(){
@@ -1846,6 +1894,8 @@ function cartTotal(){
 }
 var payCardEl = $("#payCard");
 if (payCardEl) payCardEl.addEventListener("change", applyPay);
+var payBankEl = $("#payBank");
+if (payBankEl) payBankEl.addEventListener("change", applyPay);
 
 /* ── 복사 ──────────────────────────────────────────── */
 function copyText(txt, btn, okLabel){
@@ -2011,7 +2061,12 @@ $("#btnSubmit").addEventListener("click", function(){
     if (!$("#addr2").value.trim()) push("상세주소를 입력해 주세요.", "#addr2", "#err-addr2");
   }
 
-  /* 4) 결제 — 페이앱 바로결제 단일 방식이라 따로 확인할 항목이 없습니다. */
+  /* 4) 결제 — 무통장 계좌이체 선택 시 입금자명 확인 */
+  if ($("#payBank") && $("#payBank").checked){
+    if (!$("#depositor").value.trim()){
+      push("무통장 입금자명을 입력해 주세요.", "#depositor", "#err-depositor");
+    }
+  }
 
   /* 5) 동의 */
   if (!$("#agree").checked){
@@ -2035,13 +2090,21 @@ $("#btnSubmit").addEventListener("click", function(){
   sendOrder();
 });
 
-/* ── 금액 계산 (2판 이상 1번 방사 30구 할인) ─────────── */
+/* ── 금액 계산 (직배달 왕란·1번 혼합 2판 이상 판당 1,000원 할인) ─────────── */
 function calcAmounts(items){
   var sub = 0, dis = 0, disLabel = "";
+  var mixQty = 0;
+  items.forEach(function(p){
+    if (isDeliveryMixItem(p)) mixQty += (qty[p.id] || 0);
+  });
   items.forEach(function(p){
     var n = qty[p.id];
     sub += p.price * n;
-    if (p.tier && n >= p.tier.from){
+    if (isDeliveryMixItem(p) && mixQty >= 2){
+      var unitDisc = p.tier ? Math.max(0, p.price - p.tier.price) : 1000;
+      dis += unitDisc * n;
+      disLabel = "천안 직배달 2판 이상 할인(판당 1,000원)";
+    } else if (p.tier && n >= p.tier.from){
       var cut = (p.price - p.tier.price) * n;
       if (cut > 0){
         dis += cut;
@@ -2065,7 +2128,11 @@ function apiPost(payload){
   }).then(function(r){ return r.json(); });
 }
 
-function payText(){
+function payText(isCard){
+  if (isCard === false){
+    var dep = $("#depositor") ? $("#depositor").value.trim() : "";
+    return "결제 무통장 계좌이체" + (dep ? "(입금자 " + dep + ")" : "");
+  }
   return "결제 카드결제(결제대기)";   /* 페이앱 결제창에서 카드·간편결제·실시간 계좌이체를 모두 받습니다 */
 }
 
@@ -2221,7 +2288,7 @@ function finish(serverNo, okSend, noteOverride){
   var stamp = "" + d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
   var no = serverNo || ("ALB-" + stamp + "-" + String(Math.floor(1000 + Math.random() * 9000)));
 
-  var payLabel = "페이앱(카드·간편결제·실시간 계좌이체)";
+  var payLabel = isCard ? "페이앱(카드·간편결제·실시간 계좌이체)" : "무통장 계좌이체";
   var lines = [];
   lines.push("[이레팜스 주문서]");
   lines.push("주문번호 " + no);
