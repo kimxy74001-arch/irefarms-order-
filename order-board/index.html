@@ -1103,7 +1103,7 @@
           <div id="lvItems"></div>
           <button id="lvAddItem" type="button">➕ 상품 추가</button>
 
-          <div class="os-hint">💾 라이브 설정 저장을 눌러야 손님 주문서에 반영돼요. 판매중인 상품이 하나도 없으면 손님 화면에는 기본 상품(1번 방사유정란 40구 · 22,000원)이 보여요.</div>
+          <div class="os-hint">💾 라이브 설정 저장을 누르면 손님 주문서에 바로 반영돼요(손님 화면은 30초 안에 따라갑니다). 판매중인 상품이 하나도 없으면 손님 화면에는‘지금은 라이브 상품이 없어요’라고 보입니다.</div>
         </div>
 
         <div id="lvEditor" hidden>
@@ -4005,7 +4005,7 @@
       html += '</div>';
     }
     if (!lv.products.length){
-      html = '<p class="lv-empty">아직 라이브 상품이 없어요.<br>➕ 상품 추가를 눌러 주세요.<br>상품이 없으면 손님 화면에는 기본 상품이 보여요.</p>';
+      html = '<p class="lv-empty">아직 라이브 상품이 없어요.<br>➕ 상품 추가를 눌러 주세요.<br>상품이 하나도 없으면 손님 화면에는 ‘지금은 라이브 상품이 없어요’라고 보입니다.</p>';
     }
     $("lvItems").innerHTML = html;
   }
