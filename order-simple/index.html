@@ -667,7 +667,7 @@ var BASE_PRODUCTS = [
   {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",             price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."}
 ];
 var PRODUCTS = BASE_PRODUCTS.slice();
-var LIVE_LOADED = false;
+var LIVE_LOADED = false;   /* 관리자 정보를 실제로 받았는지 */
 /* 📦 전국 택배 탭은 이 2종만 보여 줍니다(1번 동물복지 방사유정란 40구·1번 방사유정란 40구).
    시트(이레팜스_택배주문_DB)는 그대로 두고 이 주문서 화면에서만 걸러 냅니다.
    직배달·매장 픽업 상품과 공동구매 상품은 손대지 않습니다. */
@@ -684,7 +684,7 @@ function parcelKeep(list){
     }
   });
   return out;
-}   /* 관리자 정보를 실제로 받았는지 */
+}
 var LIVE_FAILED = false;   /* 받지 못해 기본 목록으로 보여 주는 중인지 */
 var BASE_TABS = [
   {g:"parcel",   ic:"📦", lb:["전국","택배"],   note:"20구 · 40구 / 전 품목 무료배송 / 주말에는 발송하지 않아요"},
