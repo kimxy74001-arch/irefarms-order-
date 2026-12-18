@@ -167,6 +167,12 @@ ul.prods{margin:0;padding:0;list-style:none}
   text-align:center;font-size:20px;font-weight:800;padding:0}
 .qnum:focus{outline:2px solid var(--green);outline-offset:1px}
 .p-disc{margin:10px 0 0;font-size:15.5px;font-weight:800;color:var(--amber)}
+/* 픽업 탭의 왕란 — 수량 선택 대신 매장 문의 안내 */
+.pcard.pinquire{border-style:dashed;background:#fffdf7}
+.p-inquire{margin:12px 0 0;padding:12px 14px;border:1.5px solid #efdfbc;border-radius:12px;
+  background:var(--amber-soft);font-size:17.5px;font-weight:800;color:#7b5410;line-height:1.5}
+.p-inquire-tel{margin:8px 0 0;font-size:15.5px;font-weight:700;color:var(--sub)}
+.p-inquire-tel a{font-weight:800;color:var(--green-d);text-decoration:none}
 
 /* ── 상품명(상품 정보) 누르면 바로 담기 ───────────────── */
 .pinfo{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px;
@@ -1379,6 +1385,7 @@ function renderGroups(){
       return;
     }
     var items = PRODUCTS.filter(function(p){ return !p.gg && modesOf(p).indexOf(t.g) >= 0; });
+    var inquiry = [];
     if (t.g === "delivery" || t.g === "pickup"){
       items.sort(function(a, b){
         var aw = /왕란|wang/i.test(String(a.nm || "") + String(a.id || "")) ? 0 : 1;
@@ -1396,17 +1403,30 @@ function renderGroups(){
           }
         });
       }
+      if (t.g === "pickup"){
+        /* 픽업 탭의 왕란은 수량·결제 대신 매장 문의 안내만 보여 줍니다. */
+        inquiry = items.filter(function(p){ return /왕란|wang/i.test(String(p.nm || "") + String(p.id || "")); });
+        items = items.filter(function(p){ return inquiry.indexOf(p) < 0; });
+      }
     }
     html += '<div class="grp" id="grp-' + t.g + '" data-g="' + t.g + '"' + (t.g === method ? "" : " hidden") + '>';
     if (t.g === "parcel"){
       html += '<p class="freebar">📦 전국 택배 전 품목 무료배송 · 배송비 0원</p>';
     }
-    if (!items.length){
+    if (!items.length && !inquiry.length){
       html += '<p class="hint">지금은 이 방법으로 주문할 수 있는 상품이 없어요. 위에서 다른 받는 방법을 골라 주세요.</p>';
       html += '</div>';
       return;
     }
     html += '<ul class="prods">';
+    inquiry.forEach(function(p){
+      html += '<li class="pcard pinquire" data-id="' + esc(p.id) + '">';
+      html += '<div class="p-nm">' + esc(p.nm) + '</div>';
+      if (p.spec && p.spec.length) html += '<div class="p-chips">' + p.spec.map(function(s){ return '<span class="p-chip">' + esc(s) + '</span>'; }).join("") + '</div>';
+      html += '<p class="p-inquire">🏬 픽업은 매장으로 문의주세요</p>';
+      html += '<p class="p-inquire-tel">매장 전화 <a href="tel:' + TEL.replace(/[^0-9]/g, "") + '">' + esc(TEL) + '</a></p>';
+      html += '</li>';
+    });
     items.forEach(function(p){
       var n = qty[p.id] || 0;
       html += '<li class="pcard' + (n > 0 ? ' has' : '') + '" data-id="' + esc(p.id) + '">';
