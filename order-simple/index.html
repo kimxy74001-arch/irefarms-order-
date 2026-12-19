@@ -58,6 +58,12 @@ img{display:block;max-width:100%}
 .notice li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:#c99a3d}
 .notice li b{color:#4a3610}
 .notice li.tel{margin-top:8px;font-weight:800;color:#4a3610}
+/* 공지 맨 위 고정 두 줄 (동적 공지가 바뀌어도 그대로 남는 안내) */
+.notice .nt-top{padding:0 0 10px;margin:0 0 10px;border-bottom:1px dashed #e0c992}
+.notice .nt-top p{margin:0}
+.notice .nt-lead{font-size:19px;font-weight:900;color:#6b4710;letter-spacing:-.02em;line-height:1.4}
+.notice .nt-info{margin-top:5px;font-size:16px;font-weight:700;color:#5f4a1d;line-height:1.55}
+.notice .nt-info .nt-nb{white-space:nowrap}
 
 /* ── 카드결제를 마치고 돌아왔을 때 (?paid=1) ───────────── */
 .paidbanner{display:flex;gap:11px;align-items:flex-start;border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:14px 15px;margin:14px 0 14px}
@@ -418,6 +424,10 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
     <!-- 공지사항 — 사장님이 ‘주문 확인판 → 📢 공지 관리’에서 고친 글이 이 자리에 나옵니다. -->
     <section class="card notice">
       <h2>📢 공지사항</h2>
+      <div class="nt-top" id="noticeTop">
+        <p class="nt-lead">천안 왕란 전문점 이레팜스</p>
+        <p class="nt-info">배달 지역: 천안 시내·직산·성거 / 평일·토요일 <span class="nt-nb">오전 10시~오후 4시</span> 직배달 / 일요일 휴무</p>
+      </div>
       <ul id="noticeList">
         <li>내 가족이 먹는 계란이에요. <b>단골 세일가</b>로 드립니다.</li>
         <li><b>전국 택배 전 품목 무료배송</b> — 20구 · 40구 / 주말 발송 없음 / 배송비 0원</li>
