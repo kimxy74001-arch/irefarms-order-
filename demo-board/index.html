@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2f4f7">
+<meta name="description" content="햇살과일 &amp; 반찬 샘플 데모 — 동네 가게 사장님 주문 확인판 체험용 페이지입니다. 모든 데이터는 이 브라우저에만 저장됩니다.">
+<title>햇살과일 &amp; 반찬 | 주문 확인판 (샘플 데모)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏪%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --ink:#16181d; --sub:#5b6472; --line:#e2e6ee;
+  --green:#0f9d58; --green-d:#0b7a44; --red:#c62828; --blue:#2563eb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.4;font-size:16px;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  word-break:keep-all;overflow-wrap:break-word;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+
+/* ── 체험용 배너 ──────────────────────────────────────── */
+.demo-banner{
+  position:sticky;top:0;z-index:60;background:#1f2937;color:#fde68a;text-align:center;
+  font-size:13px;font-weight:800;letter-spacing:-.02em;padding:10px 10px;line-height:1.35;
+  box-shadow:0 2px 8px rgba(0,0,0,.14);
+}
+
+#wrap{max-width:520px;margin:0 auto;padding:10px 10px 40px}
+
+/* ── 상단 헤더 ────────────────────────────────────────── */
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
+.ttl{display:flex;align-items:center;gap:8px;min-width:0}
+.ttl .logo{font-size:30px;line-height:1;flex:0 0 auto}
+.ttl h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.5px;line-height:1.2;white-space:nowrap}
+.ttl p{margin:1px 0 0;font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.3}
+#btnReset{flex:0 0 auto;height:44px;padding:0 11px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:#374151;font-size:13.5px;font-weight:800;white-space:nowrap}
+
+.cross{
+  display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 0 10px;
+  border-radius:13px;background:#fff;border:2px solid var(--green);color:var(--green-d);
+  font-weight:900;font-size:16px;text-decoration:none;letter-spacing:-.02em;
+}
+.cross:active{background:#edf4e8}
+
+/* ── 탭 (4 + 거래처 1줄) ──────────────────────────────── */
+#tabs{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:8px}
+.tab{
+  grid-column:span 3;position:relative;height:54px;border:2px solid #dfe3ea;border-radius:13px;background:#fff;
+  display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;
+  font-size:13.5px;font-weight:900;color:#5b6472;padding:0 1px;letter-spacing:-1px;
+}
+.tab[data-m="partners"]{grid-column:span 12;height:48px;font-size:15px;letter-spacing:-.4px;gap:4px}
+.tab .badge{
+  flex:0 0 auto;min-width:18px;height:19px;padding:0 4px;border-radius:10px;background:#e5e8ef;color:#5b6472;
+  font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;
+}
+.tab.on{color:#fff;border-color:transparent}
+.tab.on .badge{background:rgba(255,255,255,.28);color:#fff}
+.tab.on[data-m="parcel"]{background:#2563eb}
+.tab.on[data-m="delivery"]{background:#ea7317}
+.tab.on[data-m="pickup"]{background:#0f9d58}
+.tab.on[data-m="supply"]{background:#374151}
+.tab.on[data-m="partners"]{background:#b45309}
+
+/* ── 상태 필터 ────────────────────────────────────────── */
+#filters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.filt{height:44px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--sub);font-size:13.5px;font-weight:800;padding:0 2px;letter-spacing:-.6px;white-space:nowrap}
+.filt.on{background:#111827;border-color:#111827;color:#fff}
+#stamp{margin:0 2px 8px;font-size:12.5px;font-weight:700;color:#8a94a6;display:flex;justify-content:space-between;gap:8px}
+#stamp b{color:#4b5563}
+
+/* ── 주문 카드 ────────────────────────────────────────── */
+.oc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;margin:0 0 10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.oc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px}
+.oc-who{min-width:0}
+.oc-name{font-size:17px;font-weight:900;letter-spacing:-.3px}
+.oc-time{font-size:12px;font-weight:700;color:#8a94a6;margin-left:6px;white-space:nowrap}
+.oc-from{display:inline-block;margin-left:5px;font-size:11px;font-weight:800;color:#1d4ed8;background:#e8f0fe;border-radius:6px;padding:1px 5px;vertical-align:1px}
+.pill{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pill.open{background:#e8f0fe;color:#1d4ed8}
+.pill.done{background:#e6f4ea;color:#137333}
+.pill.cancel{background:#fdecea;color:#b3261e}
+.oc-items{border-top:1px solid #f0f2f6;padding-top:6px}
+.oc-item{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;padding:2px 0;color:#2b313c}
+.oc-item span{min-width:0}
+.oc-item b{flex:0 0 auto;font-weight:800}
+.oc-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed #e1e5ec;margin-top:6px;padding-top:6px;font-weight:900}
+.oc-total span{font-size:14px;color:#4b5563}
+.oc-total b{font-size:19px;letter-spacing:-.3px}
+.oc-meta{font-size:13px;color:#5b6472;margin-top:5px;line-height:1.55;font-weight:600}
+.oc-meta div{display:flex;gap:5px}
+.oc-meta .x{flex:0 0 auto}
+.oc-btns{display:flex;gap:6px;margin-top:9px}
+.btn-done{flex:1 1 auto;min-height:46px;border-radius:11px;border:0;background:var(--green);color:#fff;font-weight:900;font-size:15px;letter-spacing:-.2px}
+.btn-done:active{filter:brightness(.94)}
+.btn-cancel{flex:0 0 auto;min-height:46px;padding:0 12px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:#5b6472;font-weight:800;font-size:13.5px}
+.btn-undo{flex:1 1 auto;min-height:46px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:#374151}
+
+/* ── 빈 화면 ──────────────────────────────────────────── */
+#empty{text-align:center;padding:38px 12px 30px;color:var(--sub)}
+#empty .big{font-size:44px;line-height:1}
+#empty .t{margin-top:8px;font-size:17px;font-weight:900;color:#374151}
+#empty .s{margin-top:4px;font-size:13.5px;font-weight:600}
+
+/* ── 거래처 패널 ──────────────────────────────────────── */
+#ptQ{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 13px;font-size:16px;margin:0 0 8px}
+#ptQ:focus{outline:none;border-color:#b45309;box-shadow:0 0 0 3px rgba(180,83,9,.12)}
+#ptChips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.pchip{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:#5b6472;font-size:13px;font-weight:800}
+.pchip.on{background:#b45309;border-color:#b45309;color:#fff}
+#ptAdd{width:100%;min-height:48px;margin:0 0 8px;border-radius:12px;border:0;background:#b45309;color:#fff;font-weight:900;font-size:15.5px}
+#ptAdd:active{filter:brightness(.95)}
+#ptForm{background:#fff;border:1.5px solid #ecd9c2;border-radius:14px;padding:12px;margin:0 0 10px}
+.field{margin:0 0 10px}
+.field label{display:block;font-size:13px;font-weight:800;color:#374151;margin:0 0 5px}
+.field .req{color:var(--red);margin-left:2px}
+.inp{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15.5px;background:#fff}
+.inp:focus{outline:none;border-color:#b45309;box-shadow:0 0 0 3px rgba(180,83,9,.12)}
+select.inp{padding:0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.favck{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#374151;margin:2px 0 4px}
+.favck input{width:20px;height:20px;accent-color:#b45309;margin:0}
+.err{color:var(--red);font-size:13px;font-weight:700;margin:4px 0 0;min-height:0}
+.pt-form-btns{display:grid;grid-template-columns:1fr 1.6fr;gap:6px;margin-top:9px}
+.btn-ghost{min-height:48px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:#5b6472}
+.btn-main{min-height:48px;border-radius:11px;border:0;background:#111827;color:#fff;font-weight:900;font-size:15px}
+#ptInfo{font-size:12.5px;font-weight:700;color:#8a94a6;margin:0 2px 8px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 8px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.pc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc-name{font-size:16px;font-weight:900;letter-spacing:-.3px}
+.ptag{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.ptag.fruit{background:#fff3e0;color:#b45309}
+.ptag.side{background:#e6f4ea;color:#137333}
+.ptag.etc{background:#eef0f4;color:#4b5563}
+.pc-meta{font-size:13px;color:#5b6472;font-weight:600;margin-top:4px;line-height:1.5}
+.pc-foot{display:flex;justify-content:flex-end;margin-top:6px}
+.pc-del{min-height:38px;padding:0 11px;border-radius:9px;border:1.5px solid var(--line);background:#fff;color:#b3261e;font-size:12.5px;font-weight:800}
+.pt-empty{text-align:center;padding:24px 10px;color:var(--sub);font-size:14px;font-weight:700}
+
+.foot{margin:18px 0 0;text-align:center;font-size:12px;color:#98a1b0;line-height:1.6}
+
+/* ── 토스트 ───────────────────────────────────────────── */
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:80;
+  background:#111827;color:#fff;font-size:14px;font-weight:800;padding:12px 16px;border-radius:12px;
+  max-width:calc(100vw - 32px);text-align:center;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="demo-banner" role="note">※ 체험용 샘플 데모입니다 (실제 주문·저장 없음)</div>
+
+<div id="wrap">
+  <header>
+    <div class="ttl">
+      <span class="logo" aria-hidden="true">🏪</span>
+      <div>
+        <h1>주문 확인판</h1>
+        <p>햇살과일 &amp; 반찬 · 샘플 데모</p>
+      </div>
+    </div>
+    <button id="btnReset" type="button">♻️ 초기화</button>
+  </header>
+
+  <a class="cross" href="../demo-order/">🛒 손님용 주문서 보기 →</a>
+
+  <div id="tabs">
+    <button class="tab on" type="button" data-m="parcel">📦 택배<span class="badge" id="b-parcel">0</span></button>
+    <button class="tab" type="button" data-m="delivery">🚚 직배달<span class="badge" id="b-delivery">0</span></button>
+    <button class="tab" type="button" data-m="pickup">🏬 픽업<span class="badge" id="b-pickup">0</span></button>
+    <button class="tab" type="button" data-m="supply">🏭 납품<span class="badge" id="b-supply">0</span></button>
+    <button class="tab" type="button" data-m="partners">🏪 거래처 검색 · 추가</button>
+  </div>
+
+  <div id="filters">
+    <button class="filt on" type="button" data-f="open" id="f-open">진행 중 (0)</button>
+    <button class="filt" type="button" data-f="done" id="f-done">완료 (0)</button>
+    <button class="filt" type="button" data-f="cancel" id="f-cancel">취소 (0)</button>
+  </div>
+
+  <div id="stamp"><span id="stampL"></span><span id="stampR"></span></div>
+
+  <main id="list"></main>
+  <div id="empty" hidden>
+    <div class="big" id="emptyBig">🍊</div>
+    <div class="t" id="emptyT">주문이 없어요</div>
+    <div class="s" id="emptyS">다른 탭을 눌러 보세요</div>
+  </div>
+
+  <!-- ══ 거래처 패널 ═══════════════════════════════════ -->
+  <section id="partnerPanel" hidden>
+    <input id="ptQ" type="search" placeholder="거래처 이름 · 품목 · 연락처 검색" autocomplete="off" enterkeyhint="search">
+    <div id="ptChips">
+      <button class="pchip on" type="button" data-pf="all">전체</button>
+      <button class="pchip" type="button" data-pf="fruit">🍎 과일</button>
+      <button class="pchip" type="button" data-pf="side">🥗 반찬</button>
+      <button class="pchip" type="button" data-pf="fav">⭐ 주거래처</button>
+    </div>
+    <button id="ptAdd" type="button">➕ 거래처 추가 (체험)</button>
+
+    <div id="ptForm" hidden>
+      <div class="field">
+        <label for="ptName">거래처 이름<span class="req">*</span></label>
+        <input class="inp" id="ptName" type="text" placeholder="예) 새봄마트 (가상 이름)">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="ptType">품목</label>
+          <select class="inp" id="ptType">
+            <option value="fruit">🍎 과일</option>
+            <option value="side">🥗 반찬</option>
+            <option value="etc">📦 기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ptPhone">연락처</label>
+          <input class="inp" id="ptPhone" type="tel" inputmode="tel" placeholder="010-0000-0000">
+        </div>
+      </div>
+      <div class="field">
+        <label for="ptAddr">주소 (선택)</label>
+        <input class="inp" id="ptAddr" type="text" placeholder="예) 햇살시 햇살구 1-2 (가상)">
+      </div>
+      <label class="favck"><input type="checkbox" id="ptFav"> ⭐ 주거래처로 표시</label>
+      <p class="err" id="ptErr"></p>
+      <div class="pt-form-btns">
+        <button class="btn-ghost" id="ptCancel" type="button">취소</button>
+        <button class="btn-main" id="ptSave" type="button">저장 (체험)</button>
+      </div>
+    </div>
+
+    <div id="ptInfo"></div>
+    <div id="ptList"></div>
+  </section>
+
+  <p class="foot">햇살과일 &amp; 반찬은 체험용 가상 브랜드입니다.<br>모든 주문·거래처는 이 기기 브라우저에만 저장되며 서버로 전송되지 않아요.</p>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ORDERS_KEY = "sunny_demo_orders_v1";
+  var PARTNERS_KEY = "sunny_demo_partners_v1";
+
+  /* ── 체험용 가상 주문 샘플 ─────────────────────────── */
+  var SEED_ORDERS = [
+    /* 택배 */
+    { id:"seed-p1", method:"parcel", status:"open", name:"김햇살", phone:"010-0000-0001",
+      addr:"서울시 햇살구 1-2 (가상 주소)",
+      items:[{name:"햇살 사과 3kg", qty:1, price:18000},{name:"매일 반찬 3종 세트", qty:1, price:12000}],
+      subtotal:30000, ship:0, total:30000, pay:"bank", depositor:"김햇살", memo:"문 앞에 놓아 주세요", minsAgo:5 },
+    { id:"seed-p2", method:"parcel", status:"open", name:"이과일", phone:"010-0000-0002",
+      addr:"경기도 햇살시 3-4 (가상 주소)",
+      items:[{name:"햇살 배 3kg", qty:1, price:21000}],
+      subtotal:21000, ship:3000, total:24000, pay:"card", depositor:"", memo:"", minsAgo:18 },
+    { id:"seed-p3", method:"parcel", status:"open", name:"박주부", phone:"010-0000-0003",
+      addr:"인천시 햇살동 5-6 (가상 주소)",
+      items:[{name:"제주 감귤 2kg", qty:2, price:12900}],
+      subtotal:25800, ship:3000, total:28800, pay:"bank", depositor:"박주부", memo:"배송 전 연락 주세요", minsAgo:42 },
+    { id:"seed-p4", method:"parcel", status:"done", name:"오단골", phone:"010-0000-0011",
+      addr:"부산시 햇살구 8-9 (가상 주소)",
+      items:[{name:"햇살 사과 3kg", qty:2, price:18000}],
+      subtotal:36000, ship:0, total:36000, pay:"card", depositor:"", memo:"", minsAgo:220 },
+    /* 직배달 */
+    { id:"seed-d1", method:"delivery", status:"open", name:"최동네", phone:"010-0000-0004",
+      addr:"햇살시 햇살구 동네로 7-8 (가상 주소)",
+      items:[{name:"매일 반찬 3종 세트", qty:2, price:12000}],
+      subtotal:24000, ship:2000, total:26000, pay:"card", depositor:"", memo:"", minsAgo:2 },
+    { id:"seed-d2", method:"delivery", status:"open", name:"정햇살", phone:"010-0000-0005",
+      addr:"햇살시 햇살구 햇살로 9 (가상 주소)",
+      items:[{name:"된장국 밀키트", qty:1, price:6500},{name:"햇살 사과 3kg", qty:1, price:18000}],
+      subtotal:24500, ship:2000, total:26500, pay:"bank", depositor:"정햇살", memo:"덜 맵게 부탁드려요", minsAgo:25 },
+    { id:"seed-d3", method:"delivery", status:"done", name:"한이웃", phone:"010-0000-0006",
+      addr:"햇살시 햇살구 이웃로 10 (가상 주소)",
+      items:[{name:"햇살 배 3kg", qty:1, price:21000}],
+      subtotal:21000, ship:2000, total:23000, pay:"card", depositor:"", memo:"", minsAgo:95 },
+    /* 픽업 */
+    { id:"seed-k1", method:"pickup", status:"open", name:"윤픽업", phone:"010-0000-0007",
+      addr:"매장 픽업 · 햇살과일 & 반찬 햇살점 (가상 매장)",
+      items:[{name:"된장국 밀키트", qty:2, price:6500}],
+      subtotal:13000, ship:0, total:13000, pay:"card", depositor:"", memo:"오후 5시쯤 갈게요", minsAgo:9 },
+    { id:"seed-k2", method:"pickup", status:"open", name:"강손님", phone:"010-0000-0008",
+      addr:"매장 픽업 · 햇살과일 & 반찬 햇살점 (가상 매장)",
+      items:[{name:"햇살 사과 3kg", qty:1, price:18000}],
+      subtotal:18000, ship:0, total:18000, pay:"bank", depositor:"강손님", memo:"", minsAgo:33 },
+    { id:"seed-k3", method:"pickup", status:"done", name:"오단골", phone:"010-0000-0009",
+      addr:"매장 픽업 · 햇살과일 & 반찬 햇살점 (가상 매장)",
+      items:[{name:"매일 반찬 3종 세트", qty:1, price:12000}],
+      subtotal:12000, ship:0, total:12000, pay:"card", depositor:"", memo:"", minsAgo:130 },
+    { id:"seed-k4", method:"pickup", status:"cancel", name:"서취소", phone:"010-0000-0010",
+      addr:"매장 픽업 · 햇살과일 & 반찬 햇살점 (가상 매장)",
+      items:[{name:"제주 감귤 2kg", qty:1, price:12900}],
+      subtotal:12900, ship:0, total:12900, pay:"bank", depositor:"서취소", memo:"", minsAgo:180 },
+    /* 납품 */
+    { id:"seed-s1", method:"supply", status:"open", name:"푸른마트", phone:"010-0000-0101",
+      addr:"햇살시 햇살구 마트로 1 (가상 거래처)",
+      items:[{name:"햇살 사과 3kg", qty:10, price:18000},{name:"매일 반찬 3종 세트", qty:5, price:12000}],
+      subtotal:240000, ship:0, total:240000, pay:"bank", depositor:"푸른마트", memo:"내일 오전 납품", minsAgo:15 },
+    { id:"seed-s2", method:"supply", status:"open", name:"행복식당", phone:"010-0000-0103",
+      addr:"햇살시 햇살구 식당로 3 (가상 거래처)",
+      items:[{name:"매일 반찬 3종 세트", qty:8, price:12000}],
+      subtotal:96000, ship:0, total:96000, pay:"bank", depositor:"행복식당", memo:"주 2회 정기 납품", minsAgo:60 },
+    { id:"seed-s3", method:"supply", status:"done", name:"우리분식", phone:"010-0000-0102",
+      addr:"햇살시 햇살구 분식로 2 (가상 거래처)",
+      items:[{name:"매일 반찬 3종 세트", qty:4, price:12000}],
+      subtotal:48000, ship:0, total:48000, pay:"bank", depositor:"우리분식", memo:"", minsAgo:300 }
+  ];
+
+  /* ── 체험용 가상 거래처 샘플 ───────────────────────── */
+  var SEED_PARTNERS = [
+    { id:"pt-1", name:"푸른마트",     type:"fruit", phone:"010-0000-0101", addr:"햇살시 햇살구 마트로 1 (가상)", fav:true },
+    { id:"pt-2", name:"우리분식",     type:"side",  phone:"010-0000-0102", addr:"햇살시 햇살구 분식로 2 (가상)", fav:false },
+    { id:"pt-3", name:"행복식당",     type:"side",  phone:"010-0000-0103", addr:"햇살시 햇살구 식당로 3 (가상)", fav:true },
+    { id:"pt-4", name:"동네카페",     type:"fruit", phone:"010-0000-0104", addr:"햇살구 카페로 4 (가상)",       fav:false },
+    { id:"pt-5", name:"새봄어린이집", type:"side",  phone:"010-0000-0105", addr:"햇살구 어린이집로 5 (가상)",   fav:false }
+  ];
+
+  var TYPES = {
+    fruit: { lb:"과일", ic:"🍎", cls:"fruit" },
+    side:  { lb:"반찬", ic:"🥗", cls:"side" },
+    etc:   { lb:"기타", ic:"📦", cls:"etc" }
+  };
+  var TAB_META = {
+    parcel:   { lb:"택배",   ic:"📦" },
+    delivery: { lb:"직배달", ic:"🚚" },
+    pickup:   { lb:"픽업",   ic:"🏬" },
+    supply:   { lb:"납품",   ic:"🏭" }
+  };
+  var STATUS_LB = { open:"진행 중", done:"완료", cancel:"취소" };
+
+  var state = {
+    tab: "parcel",
+    filter: "open",
+    ptFilter: "all",
+    ptQuery: "",
+    orders: [],
+    partners: []
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(n){ return Number(n).toLocaleString("ko-KR") + "원"; }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  /* ── 저장소 (localStorage 전용 · 서버 전송 없음) ───── */
+  function readJson(key){
+    try {
+      var raw = window.localStorage.getItem(key);
+      var v = raw ? JSON.parse(raw) : [];
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function writeJson(key, val){
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 저장 불가 시 메모리 상태만 유지 */ }
+  }
+
+  function seedToOrder(t){
+    var o = {};
+    for (var k in t) if (Object.prototype.hasOwnProperty.call(t, k)) o[k] = t[k];
+    o.createdAt = Date.now() - (t.minsAgo || 0) * 60000;
+    delete o.minsAgo;
+    return o;
+  }
+
+  function loadOrders(){
+    var stored = readJson(ORDERS_KEY);
+    var missing = [];
+    for (var i = 0; i < SEED_ORDERS.length; i++){
+      var s = SEED_ORDERS[i];
+      var has = false;
+      for (var j = 0; j < stored.length; j++) if (stored[j] && stored[j].id === s.id){ has = true; break; }
+      if (!has) missing.push(seedToOrder(s));
+    }
+    var all = stored.concat(missing);
+    if (missing.length || stored.length === 0) writeJson(ORDERS_KEY, all);
+    return all;
+  }
+  function saveOrders(){ writeJson(ORDERS_KEY, state.orders); }
+
+  function loadPartners(){
+    var stored = readJson(PARTNERS_KEY);
+    var missing = [];
+    for (var i = 0; i < SEED_PARTNERS.length; i++){
+      var s = SEED_PARTNERS[i];
+      var has = false;
+      for (var j = 0; j < stored.length; j++) if (stored[j] && stored[j].id === s.id){ has = true; break; }
+      if (!has) missing.push(s);
+    }
+    var all = stored.concat(missing);
+    if (missing.length || stored.length === 0) writeJson(PARTNERS_KEY, all);
+    return all;
+  }
+  function savePartners(){ writeJson(PARTNERS_KEY, state.partners); }
+
+  /* ── 시간 표기 ─────────────────────────────────────── */
+  function ago(ts){
+    var m = Math.floor((Date.now() - ts) / 60000);
+    if (m < 1) return "방금 전";
+    if (m < 60) return m + "분 전";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + "시간 전";
+    return Math.floor(h / 24) + "일 전";
+  }
+
+  /* ── 탭 · 필터 ─────────────────────────────────────── */
+  function renderTabs(){
+    var tabs = document.querySelectorAll("#tabs .tab");
+    for (var i = 0; i < tabs.length; i++){
+      tabs[i].classList.toggle("on", tabs[i].getAttribute("data-m") === state.tab);
+    }
+    var ids = ["parcel", "delivery", "pickup", "supply"];
+    for (var k = 0; k < ids.length; k++){
+      var m = ids[k], n = 0;
+      for (var j = 0; j < state.orders.length; j++){
+        if (state.orders[j].method === m && state.orders[j].status === "open") n++;
+      }
+      $("b-" + m).textContent = n;
+    }
+  }
+
+  function renderFilters(){
+    var isPartners = state.tab === "partners";
+    $("filters").hidden = isPartners;
+    $("stamp").hidden = isPartners;
+    if (isPartners) return;
+
+    var counts = { open:0, done:0, cancel:0 };
+    for (var i = 0; i < state.orders.length; i++){
+      var o = state.orders[i];
+      if (o.method === state.tab && counts[o.status] !== undefined) counts[o.status]++;
+    }
+    var fs = ["open", "done", "cancel"];
+    for (var f = 0; f < fs.length; f++){
+      var key = fs[f];
+      var el = $("f-" + key);
+      el.textContent = STATUS_LB[key] + " (" + counts[key] + ")";
+      el.classList.toggle("on", state.filter === key);
+    }
+  }
+
+  /* ── 주문 목록 ─────────────────────────────────────── */
+  function orderCard(o){
+    var html = '<article class="oc" data-id="' + esc(o.id) + '">';
+
+    html += '<div class="oc-top"><div class="oc-who">' +
+              '<span class="oc-name">' + esc(o.name) + '</span>' +
+              '<span class="oc-time">' + ago(o.createdAt) + '</span>' +
+              (o.source === "order-demo" ? '<span class="oc-from">주문서에서 전송</span>' : '') +
+            '</div>' +
+            '<span class="pill ' + o.status + '">' + STATUS_LB[o.status] + '</span></div>';
+
+    html += '<div class="oc-items">';
+    for (var i = 0; i < o.items.length; i++){
+      var it = o.items[i];
+      html += '<div class="oc-item"><span>' + esc(it.name) + ' × ' + it.qty + '</span><b>' + fmt(it.price * it.qty) + '</b></div>';
+    }
+    html += '</div>';
+
+    var calcLine = "";
+    if (o.method === "parcel" || o.method === "delivery"){
+      calcLine = "상품 " + fmt(o.subtotal) + " + " + (o.ship > 0 ? (o.method === "parcel" ? "배송비 " : "직배달비 ") + fmt(o.ship) : (o.method === "parcel" ? "배송비 무료" : "직배달비 무료"));
+    } else if (o.method === "pickup"){
+      calcLine = "픽업비 무료";
+    } else {
+      calcLine = "납품 · 배송비 별도 없음 (샘플)";
+    }
+
+    html += '<div class="oc-total"><span>합계</span><b>' + fmt(o.total) + '</b></div>';
+
+    html += '<div class="oc-meta">' +
+              '<div><span class="x">🧾</span><span>' + calcLine + '</span></div>' +
+              '<div><span class="x">📞</span><span>' + esc(o.phone) + ' · ' + (o.pay === "bank" ? "🏦 계좌이체" : "💳 카드결제") + '</span></div>' +
+              '<div><span class="x">📍</span><span>' + esc(o.addr) + '</span></div>' +
+              (o.memo ? '<div><span class="x">📝</span><span>' + esc(o.memo) + '</span></div>' : '') +
+            '</div>';
+
+    html += '<div class="oc-btns">';
+    if (o.status === "open"){
+      html += '<button class="btn-done" type="button" data-act="done" data-id="' + esc(o.id) + '">✅ 완료 처리</button>';
+      html += '<button class="btn-cancel" type="button" data-act="cancel" data-id="' + esc(o.id) + '">🚫 취소</button>';
+    } else {
+      html += '<button class="btn-undo" type="button" data-act="reopen" data-id="' + esc(o.id) + '">↩️ 진행 중으로 되돌리기</button>';
+    }
+    html += '</div></article>';
+    return html;
+  }
+
+  function renderList(){
+    var isPartners = state.tab === "partners";
+    $("partnerPanel").hidden = !isPartners;
+    $("list").hidden = isPartners;
+    $("empty").hidden = true;
+    if (isPartners){ renderPartners(); return; }
+
+    var rows = [];
+    for (var i = 0; i < state.orders.length; i++){
+      var o = state.orders[i];
+      if (o.method === state.tab && o.status === state.filter) rows.push(o);
+    }
+    rows.sort(function(a, b){ return b.createdAt - a.createdAt; });
+
+    var meta = TAB_META[state.tab];
+    $("stampL").textContent = meta.ic + " " + meta.lb + " · " + STATUS_LB[state.filter] + " " + rows.length + "건";
+    $("stampR").textContent = "탭을 누르면 상태 변경 (체험)";
+
+    if (!rows.length){
+      $("list").innerHTML = "";
+      $("empty").hidden = false;
+      $("emptyBig").textContent = meta.ic;
+      if (state.filter === "open"){
+        $("emptyT").textContent = meta.lb + " 진행 중인 주문이 없어요";
+        $("emptyS").textContent = state.tab === "supply" ? "거래처 탭에서 납품처를 검색해 보세요" : "새 주문이 들어오면 여기에 바로 떠요";
+      } else {
+        $("emptyT").textContent = meta.lb + " '" + STATUS_LB[state.filter] + "' 주문이 없어요";
+        $("emptyS").textContent = "다른 상태 탭을 눌러 확인해 보세요";
+      }
+      return;
+    }
+
+    var html = "";
+    for (var r = 0; r < rows.length; r++) html += orderCard(rows[r]);
+    $("list").innerHTML = html;
+  }
+
+  /* ── 거래처 검색 · 추가 ────────────────────────────── */
+  function partnerCard(p){
+    var t = TYPES[p.type] || TYPES.etc;
+    var html = '<div class="pc" data-pid="' + esc(p.id) + '">';
+    html += '<div class="pc-top"><span class="pc-name">' + (p.fav ? "⭐ " : "") + esc(p.name) + '</span>' +
+            '<span class="ptag ' + t.cls + '">' + t.ic + " " + t.lb + '</span></div>';
+    if (p.phone) html += '<div class="pc-meta">📞 ' + esc(p.phone) + '</div>';
+    if (p.addr)  html += '<div class="pc-meta">📍 ' + esc(p.addr) + '</div>';
+    if (p.custom){
+      html += '<div class="pc-foot"><button class="pc-del" type="button" data-del="' + esc(p.id) + '">삭제</button></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderPartners(){
+    var q = state.ptQuery.trim().toLowerCase();
+    var rows = [];
+    for (var i = 0; i < state.partners.length; i++){
+      var p = state.partners[i];
+      if (state.ptFilter === "fav" && !p.fav) continue;
+      if (state.ptFilter !== "all" && state.ptFilter !== "fav" && p.type !== state.ptFilter) continue;
+      if (q){
+        var t = TYPES[p.type] || TYPES.etc;
+        var hay = (p.name + " " + t.lb + " " + (p.phone || "") + " " + (p.addr || "")).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      rows.push(p);
+    }
+
+    var chips = document.querySelectorAll("#ptChips .pchip");
+    for (var c = 0; c < chips.length; c++){
+      chips[c].classList.toggle("on", chips[c].getAttribute("data-pf") === state.ptFilter);
+    }
+
+    $("ptInfo").textContent = "거래처 " + rows.length + "곳 / 전체 " + state.partners.length + "곳 · 모두 체험용 가상 정보예요";
+
+    if (!rows.length){
+      $("ptList").innerHTML = '<div class="pt-empty">🔍 검색 결과가 없어요.<br>다른 이름이나 품목으로 찾아보거나 ‘➕ 거래처 추가’를 눌러 보세요.</div>';
+      return;
+    }
+    var html = "";
+    for (var r = 0; r < rows.length; r++) html += partnerCard(rows[r]);
+    $("ptList").innerHTML = html;
+  }
+
+  function openPartnerForm(open){
+    $("ptForm").hidden = !open;
+    $("ptErr").textContent = "";
+    if (open){
+      $("ptName").value = "";
+      $("ptPhone").value = "";
+      $("ptAddr").value = "";
+      $("ptType").value = "fruit";
+      $("ptFav").checked = false;
+      $("ptName").focus();
+    }
+  }
+
+  function savePartner(){
+    var name = $("ptName").value.trim();
+    if (!name){ $("ptErr").textContent = "거래처 이름을 입력해 주세요."; $("ptName").focus(); return; }
+    var p = {
+      id: "pt-u-" + Date.now(),
+      name: name,
+      type: $("ptType").value,
+      phone: $("ptPhone").value.trim(),
+      addr: $("ptAddr").value.trim(),
+      fav: $("ptFav").checked,
+      custom: true
+    };
+    state.partners.push(p);
+    savePartners();
+    openPartnerForm(false);
+    state.ptFilter = "all";
+    state.ptQuery = "";
+    $("ptQ").value = "";
+    renderPartners();
+    toast("🏪 거래처를 추가했어요 (체험 · 이 브라우저에만 저장)");
+  }
+
+  /* ── 상태 변경 ─────────────────────────────────────── */
+  function changeStatus(id, act){
+    var o = null;
+    for (var i = 0; i < state.orders.length; i++) if (state.orders[i].id === id){ o = state.orders[i]; break; }
+    if (!o) return;
+    if (act === "done"){
+      o.status = "done";
+      toast("✅ 완료 처리했어요 · ‘완료’ 탭에서 볼 수 있어요");
+    } else if (act === "cancel"){
+      o.status = "cancel";
+      toast("🚫 취소 처리했어요 · ‘취소’ 탭에서 볼 수 있어요");
+    } else if (act === "reopen"){
+      o.status = "open";
+      toast("↩️ 진행 중으로 되돌렸어요");
+    }
+    saveOrders();
+    renderAll();
+  }
+
+  /* ── 토스트 ────────────────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("on"); }, 2200);
+  }
+
+  /* ── 전체 렌더 ─────────────────────────────────────── */
+  function renderAll(){
+    renderTabs();
+    renderFilters();
+    renderList();
+  }
+
+  function resetDemo(){
+    try {
+      window.localStorage.removeItem(ORDERS_KEY);
+      window.localStorage.removeItem(PARTNERS_KEY);
+    } catch (e) { /* ignore */ }
+    state.tab = "parcel";
+    state.filter = "open";
+    state.ptFilter = "all";
+    state.ptQuery = "";
+    $("ptQ").value = "";
+    openPartnerForm(false);
+    state.orders = loadOrders();
+    state.partners = loadPartners();
+    renderAll();
+    toast("♻️ 처음 샘플 상태로 되돌렸어요");
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  /* ── 이벤트 ────────────────────────────────────────── */
+  $("tabs").addEventListener("click", function(ev){
+    var tab = ev.target.closest(".tab");
+    if (!tab) return;
+    state.tab = tab.getAttribute("data-m");
+    if (state.tab === "partners") openPartnerForm(false);
+    renderAll();
+  });
+
+  $("filters").addEventListener("click", function(ev){
+    var f = ev.target.closest(".filt");
+    if (!f) return;
+    state.filter = f.getAttribute("data-f");
+    renderAll();
+  });
+
+  $("list").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button[data-act]");
+    if (!btn) return;
+    changeStatus(btn.getAttribute("data-id"), btn.getAttribute("data-act"));
+  });
+
+  $("btnReset").addEventListener("click", resetDemo);
+
+  $("ptAdd").addEventListener("click", function(){ openPartnerForm($("ptForm").hidden); });
+  $("ptCancel").addEventListener("click", function(){ openPartnerForm(false); });
+  $("ptSave").addEventListener("click", savePartner);
+  $("ptName").addEventListener("input", function(){ $("ptErr").textContent = ""; });
+  $("ptName").addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); savePartner(); } });
+
+  $("ptQ").addEventListener("input", function(){
+    state.ptQuery = this.value;
+    renderPartners();
+  });
+
+  $("ptChips").addEventListener("click", function(ev){
+    var chip = ev.target.closest(".pchip");
+    if (!chip) return;
+    state.ptFilter = chip.getAttribute("data-pf");
+    renderPartners();
+  });
+
+  $("ptList").addEventListener("click", function(ev){
+    var del = ev.target.closest("button[data-del]");
+    if (!del) return;
+    var id = del.getAttribute("data-del");
+    state.partners = state.partners.filter(function(p){ return p.id !== id; });
+    savePartners();
+    renderPartners();
+    toast("거래처를 삭제했어요 (체험)");
+  });
+
+  /* ── 시작 ─────────────────────────────────────────── */
+  state.orders = loadOrders();
+  state.partners = loadPartners();
+  renderAll();
+})();
+</script>
+</body>
+</html>
