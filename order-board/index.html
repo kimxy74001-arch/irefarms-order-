@@ -469,6 +469,42 @@
   #npCancel{background:#eef1f6;color:#374151}
   #npSave{background:#ea7317;color:#fff}
   #npSave[disabled]{opacity:.6}
+  /* 🔍 거래처 검색 · 이름 추천 · 새 납품 업체 명부 저장 (주문 넣기 창) */
+  #ordPtSearchWrap[hidden],#ordPtHits[hidden],#ordPtHitsMsg[hidden],#ordPtSel[hidden],#ordNameHits[hidden],#ordNewPt[hidden],#ordPtQClear[hidden]{display:none !important}
+  .os-search{position:relative}
+  .os-search .os-in{padding-right:54px}
+  #ordPtQClear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:46px;height:46px;
+    border:0;border-radius:12px;background:#eef1f6;color:#374151;font-size:17px;font-weight:900;font-family:inherit;padding:0}
+  #ordPtHits{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+  #ordPtHitsMsg{margin:6px 2px 0;font-size:14px;font-weight:800;color:#6b7280;line-height:1.45;word-break:keep-all}
+  #ordPtSel{margin:8px 2px 0;padding:9px 11px;border-radius:11px;background:#eaf7ef;border:1px solid #bfe6cf;
+    font-size:14.5px;font-weight:900;color:#0b7d45;line-height:1.4;word-break:keep-all}
+  #ordNameHits{margin-top:7px;display:flex;flex-direction:column;gap:6px}
+  .os-hit{display:block;width:100%;min-height:60px;padding:10px 12px;border:2px solid #dfe3ea;border-radius:13px;
+    background:#fff;color:#16181d;text-align:left;font-family:inherit}
+  .os-hit:active{background:#fff4e9;border-color:#ea7317}
+  .os-hit.mini{min-height:52px;padding:8px 11px}
+  .os-hit .h-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:17.5px;font-weight:900;
+    letter-spacing:-.4px;line-height:1.25}
+  .os-hit.mini .h-top{font-size:16.5px}
+  .os-hit .h-top .pbadge{height:26px;font-size:13px}
+  .os-hit .h-sub{margin-top:4px;font-size:13.5px;font-weight:700;color:#6b7280;line-height:1.4;word-break:break-all}
+  /* 🏪 거래처 명부에도 함께 저장 (새 납품 업체) */
+  #ordNewPt{margin-top:8px;padding:11px 12px;background:#fff8f1;border:2px solid #f2d3ae;border-radius:13px}
+  .os-check{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:900;color:#92400e;
+    letter-spacing:-.3px;line-height:1.3}
+  .os-check input{flex:0 0 auto;width:26px;height:26px;min-width:26px;accent-color:#ea7317;margin:0}
+  #ordNewPt .os-lbl{margin-top:11px}
+  #ordSavePtCls{grid-template-columns:repeat(3,1fr)}
+  #ordSavePtCls button{min-height:54px;padding:4px 2px;font-size:13.5px;letter-spacing:-.6px}
+  #ordSavePtCls button.on[data-sc="fresh"]{border-color:#15803d;background:#effaf2;color:#166534}
+  #ordSavePtCls button.on[data-sc="ugly"]{border-color:#be185d;background:#fdf2f8;color:#9d174d}
+  #ordSavePtCls button.on[data-sc="other"]{border-color:#6b7280;background:#f3f4f6;color:#374151}
+  .os-check + .os-lbl{display:block}
+  /* 🏭 납품 주문 넣기 (거래처 카드) */
+  .pord{width:100%;height:56px;margin-bottom:9px;border:0;border-radius:13px;background:#374151;color:#fff;
+    font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.5px}
+  .pord:active{background:#111827}
   /* 🏪 주문 넣기 창 — 유정란/못난이 업체 나눠 보여 주기 · 업체 수정·삭제 */
   .os-sub{font-size:14.5px;font-weight:900;color:#374151;margin:11px 2px 6px;letter-spacing:-.3px}
   .os-sub:first-child{margin-top:0}
@@ -1406,6 +1442,16 @@
         <div class="os-hint">비워 둔 채 등록해도 카드에 📅 주문 날짜는 그대로 떠요. 주말(토·일)은 택배 발송을 하지 않아요.</div>
       </div>
 
+      <div id="ordPtSearchWrap">
+        <div class="os-lbl">🔍 거래처 검색 <span id="ordPtQCnt"></span></div>
+        <div class="os-search">
+          <input id="ordPtQ" class="os-in" type="text" inputmode="search" placeholder="이름 · 품목 · 전화 · 주소로 찾기" autocomplete="off" enterkeyhint="search" aria-label="거래처 검색 (이름·품목·전화·주소)">
+          <button id="ordPtQClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+        <div id="ordPtHits" hidden></div>
+        <div id="ordPtHitsMsg" hidden></div>
+        <div id="ordPtSel" hidden></div>
+      </div>
       <div class="os-lbl">🏪 거래처 · 업체 <span id="ordPtN"></span></div>
       <div id="ordPtPick">
         <div class="os-sub">🥚 유정란 업체 <span id="ordFreshN"></span></div>
@@ -1441,8 +1487,19 @@
         </div>
       </div>
 
-      <div class="os-lbl">👤 받는 분 성함 (거래처 이름도 돼요)</div>
-      <input id="ordName" class="os-in" type="text" placeholder="받는 분 성함 또는 거래처 이름" autocomplete="off">
+      <div class="os-lbl">👤 받는 분 / 업체명 (치면 거래처가 떠요)</div>
+      <input id="ordName" class="os-in" type="text" placeholder="받는 분 성함 또는 업체명" autocomplete="off">
+      <div id="ordNameHits" hidden></div>
+      <div id="ordNewPt" hidden>
+        <label class="os-check" for="ordSavePt"><input id="ordSavePt" type="checkbox" checked><span>🏪 거래처 명부에도 함께 저장</span></label>
+        <div class="os-lbl">🥚 품목 종류 (새 거래처)</div>
+        <div id="ordSavePtCls" class="os-method" role="group" aria-label="새 거래처 품목 종류">
+          <button type="button" data-sc="fresh">🥚 유정란</button>
+          <button type="button" data-sc="ugly">🥚 못난이</button>
+          <button type="button" data-sc="other">📦 위탁·기타</button>
+        </div>
+        <div class="os-hint" id="ordSavePtHint"></div>
+      </div>
 
       <div class="os-lbl">🥚 품목</div>
       <div id="ordItems" class="os-chips"></div>
@@ -3263,7 +3320,7 @@
     if (v === "fresh" || v === "ugly" || v === "other") return v;
     var it = ptS(p && p.item);
     if (/못난이|등외란/.test(it)) return "ugly";
-    if (/유정란|방사|왕란|특대란|구운/.test(it)) return "fresh";
+    if (/유정란|방사|왕란|특대란|특란|구운/.test(it)) return "fresh";
     return "other";
   }
   function ptTypeTxt(t){ return t === "ugly" ? "🥚 못난이" : (t === "fresh" ? "🥚 유정란" : "📦 기타"); }
@@ -3411,6 +3468,7 @@
     }
     if (p.memo) html += '<div class="rnote">📝 ' + esc(p.memo) + '</div>';
     html += '<div class="pbtns">'
+      + (kd === "delivery" ? '<button class="pord" type="button" data-porder="' + esc(p.id) + '">🏭 납품 주문 넣기</button>' : '')
       + '<button class="pflip" type="button" data-pflip="' + esc(p.id) + '">🔄 위탁↔납품 전환</button>'
       + '<div class="pbtns2">'
       + '<button class="pedit" type="button" data-pedit="' + esc(p.id) + '">✏️ 수정</button>'
@@ -5543,21 +5601,147 @@
     if ($("ordPtN")) $("ordPtN").textContent = list.length ? "(" + list.length + "곳)" : "";
     paintOrdPtAdmin();
     markChip();
+    if (os.open){
+      if ($("ordPtHits")) paintOrdPtSearch();
+      if ($("ordNameHits")) paintOrdNameHits();
+    }
   }
   function pickPartner(name){
     var p = ordFindPartner(name);
-    os.partner = name || "";
+    os.partner = p ? p.name : (name || "");
     if (p){
       $("ordName").value = p.name;
       $("ordPhone").value = p.phone || "";
       $("ordAddr").value = p.addr || "";
-      if (p.cls === "ugly") setItem(OS_ITEMS[0]);
+      var pitem = ptS(p.item);
+      if (pitem && OS_ITEMS.indexOf(pitem) >= 0) setItem(pitem);
+      else if (p.cls === "ugly") setItem(OS_ITEMS[0]);
       else if (p.cls === "fresh"){
-        if (/1\s*번/.test(p.item || "") && OS_ITEMS.indexOf("1번 방사 30구") >= 0) setItem("1번 방사 30구");
-        else if (/2\s*번|왕란|특대란/.test(p.item || "") && OS_ITEMS.indexOf("2번 왕란 30구") >= 0) setItem("2번 왕란 30구");
-      }
+        if (/1\s*번/.test(pitem) && OS_ITEMS.indexOf("1번 방사 30구") >= 0) setItem("1번 방사 30구");
+        else if (/2\s*번|왕란|특대란|특란/.test(pitem) && OS_ITEMS.indexOf("2번 왕란 30구") >= 0) setItem("2번 왕란 30구");
+        else if (pitem) ensureItemChip(pitem);
+      } else if (pitem) ensureItemChip(pitem);
+      osPt.q = "";
+      if ($("ordPtQ")) $("ordPtQ").value = "";
+      if ($("ordNameHits")){ $("ordNameHits").hidden = true; $("ordNameHits").innerHTML = ""; }
+      osPt.saveManual = false;
     }
+    paintOrdPtSearch();
+    paintOrdNewPt();
     markChip();
+  }
+  /* ── 🔍 거래처 검색 · 이름 추천 · 새 납품 업체 명부 저장 ─────────
+     거래처 탭과 같은 명부(partners_v1 = pt.items)를 그대로 검색하므로
+     거래처 탭에서 추가·수정·삭제한 내용이 곧바로 검색 결과에도 반영됩니다. */
+  var osPt = {q: "", saveOn: true, saveCls: "", saveManual: false};
+  function ptHay(p){
+    return (p.name + " " + (p.item || "") + " " + (p.phone || "") + " " + (p.addr || "") + " "
+          + (p.person || "") + " " + (p.memo || "") + " "
+          + (ptKindOf(p.kind) === "delivery" ? "납품" : "위탁") + " " + ptTypeTxt(ptTypeOf(p))).toLowerCase();
+  }
+  function ordPtMatches(p, q){
+    var toks = ptS(q).toLowerCase().split(" "), i, t, td, any = false;
+    var hay = ptHay(p), dg = digits(p.phone);
+    for (i = 0; i < toks.length; i++){
+      t = toks[i];
+      if (!t) continue;
+      any = true;
+      td = digits(t);
+      if (hay.indexOf(t) >= 0) continue;
+      if (td.length >= 3 && dg.indexOf(td) >= 0) continue;
+      return false;
+    }
+    return any;
+  }
+  function ptHitHtml(p, mini){
+    var bits = [], kd = ptKindOf(p.kind), cls = p.cls || ptTypeOf(p);
+    if (p.item) bits.push("📦 " + esc(p.item));
+    if (p.phone) bits.push("📞 " + esc(p.phone));
+    if (p.addr) bits.push("📍 " + esc(p.addr));
+    return '<button class="os-hit' + (mini ? " mini" : "") + '" type="button" data-opick="' + esc(p.name) + '">'
+      + '<div class="h-top"><span>🏪 ' + esc(p.name) + '</span>'
+      + '<span class="pbadge ' + (kd === "delivery" ? "de" : "co") + '">' + ptKindTxt(kd) + '</span>'
+      + '<span class="pbadge ' + ptTypeCls(cls) + '">' + ptTypeTxt(cls) + '</span></div>'
+      + (bits.length ? '<div class="h-sub">' + bits.join(" · ") + '</div>' : '')
+      + '</button>';
+  }
+  function paintOrdSel(){
+    var el = $("ordPtSel");
+    if (!el) return;
+    var p = os.partner ? ordFindPartner(os.partner) : null;
+    if (p && os.open){
+      el.hidden = false;
+      el.textContent = "✅ " + p.name + " 선택됨 — 연락처·주소·품목을 채웠어요";
+    } else {
+      el.hidden = true;
+      el.textContent = "";
+    }
+  }
+  function paintOrdPtSearch(){
+    var qEl = $("ordPtQ"), box = $("ordPtHits"), msg = $("ordPtHitsMsg");
+    if (!qEl || !box || !msg) return;
+    var q = ptS(osPt.q), list = ordPartners(), hits = [], h = "", i;
+    if (q){
+      for (i = 0; i < list.length; i++) if (ordPtMatches(list[i], q)) hits.push(list[i]);
+    }
+    var pick = $("ordPtPick");
+    if (pick){
+      pick.hidden = !!os.ptAdmin;
+      pick.style.display = (q && !os.ptAdmin) ? "none" : "";
+    }
+    if ($("ordPtQCnt")) $("ordPtQCnt").textContent = q ? ("· " + won(hits.length) + "곳 찾음") : "";
+    if ($("ordPtQClear")) $("ordPtQClear").hidden = !q;
+    if (!q){
+      box.hidden = true; box.innerHTML = "";
+      msg.hidden = true; msg.textContent = "";
+      paintOrdSel();
+      return;
+    }
+    for (i = 0; i < hits.length; i++) h += ptHitHtml(hits[i], false);
+    box.innerHTML = h;
+    box.hidden = !hits.length;
+    msg.hidden = !!hits.length;
+    msg.textContent = hits.length ? "" : ("‘" + q + "’에 맞는 거래처가 없어요 — 이름을 직접 넣거나 아래 ➕ 새 업체 추가로 넣어 주세요");
+    paintOrdSel();
+  }
+  function paintOrdNameHits(){
+    var box = $("ordNameHits"), inp = $("ordName");
+    if (!box || !inp) return;
+    var raw = trim(inp.value);
+    if (os.partner && raw === os.partner){ box.hidden = true; box.innerHTML = ""; paintOrdNewPt(); return; }
+    if (!raw){ box.hidden = true; box.innerHTML = ""; paintOrdNewPt(); return; }
+    var list = ordPartners(), h = "", n = 0, i;
+    for (i = 0; i < list.length && n < 8; i++){
+      if (list[i].name === raw) continue;
+      if (ordPtMatches(list[i], raw)){ h += ptHitHtml(list[i], true); n++; }
+    }
+    box.innerHTML = h;
+    box.hidden = !n;
+    paintOrdNewPt();
+  }
+  function ordNewPtClsAuto(){ return ptTypeOf({item: os.item, ptype: ""}); }
+  function paintOrdNewPt(){
+    var wrap = $("ordNewPt");
+    if (!wrap) return;
+    var name = trim($("ordName").value);
+    var show = os.open && (os.method === "supply") && !!name && !ordFindPartner(name);
+    if (!show){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    var auto = ordNewPtClsAuto();
+    var cls = osPt.saveManual ? (osPt.saveCls || auto) : auto;
+    var btns = $("ordSavePtCls").querySelectorAll("button[data-sc]"), i, b, on;
+    for (i = 0; i < btns.length; i++){
+      b = btns[i];
+      on = b.getAttribute("data-sc") === cls;
+      b.className = on ? "on" : "";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    $("ordSavePtCls").style.display = osPt.saveOn ? "" : "none";
+    $("ordSavePt").checked = !!osPt.saveOn;
+    var hint = $("ordSavePtHint");
+    hint.textContent = osPt.saveOn
+      ? ("주문을 등록하면 ‘" + name + "’을(를) 🏪 거래처 명부에 🏭 납품 · " + ptTypeTxt(cls) + " · 품목 " + os.item + "로 함께 저장해요. 다음부터 거래처 검색에도 바로 떠요.")
+      : "체크를 끄면 거래처 명부에는 넣지 않고 이 주문만 등록해요.";
   }
   /* 사장님이 추가한 품목 — 브라우저(localStorage)에 기억해 다음에도 칩으로 나옵니다 */
   function osItemsRead(){
@@ -5616,6 +5800,7 @@
   function setItem(name){
     os.item = name || OS_ITEMS[0];
     paintItems();
+    if ($("ordNewPt")) paintOrdNewPt();
   }
   function setQty(n){
     n = Math.floor(Number(n) || 0);
@@ -5778,7 +5963,9 @@
     $("ordPtManage").textContent = os.ptAdmin ? "✅ 업체 관리 끝내기" : "✏️ 업체 수정·삭제";
     $("ordPtManage").className = os.ptAdmin ? "on" : "";
     $("ordPtManage").setAttribute("aria-pressed", os.ptAdmin ? "true" : "false");
+    if ($("ordPtSearchWrap")) $("ordPtSearchWrap").hidden = !!os.ptAdmin;
     paintOrdPtAdmin();
+    paintOrdPtSearch();
   }
 
   /* ── 📋 문자·카톡 붙여넣기 자동 채우기 파서 ─────────── */
@@ -6097,6 +6284,7 @@
       if (os.method === "parcel" && !trim($("ordShip").value)) $("ordShip").value = nextWeekdayYmd();
     }
     $("ordGo").textContent = os.busy ? "등록 중…" : (METHOD_BADGE[os.method] + " 주문 등록");
+    if ($("ordNewPt")) paintOrdNewPt();
   }
   function setOrdMethod(mm){
     if (mm === "parcel" || mm === "delivery" || mm === "pickup" || mm === "supply"){
@@ -6168,7 +6356,18 @@
     paintOrdPay();
     npFormShow(false);
     npFormReset();
+    osPt.q = ""; osPt.saveOn = true; osPt.saveCls = ""; osPt.saveManual = false;
+    $("ordPtQ").value = "";
+    $("ordNameHits").hidden = true; $("ordNameHits").innerHTML = "";
+    $("ordNewPt").hidden = true;
+    $("ordSavePt").checked = true;
+    $("ordPtSearchWrap").hidden = false;
+    var osc = document.querySelector("#ordSheet .os-scroll");
+    if (osc) osc.scrollTop = 0;
     paintPartners();
+    paintOrdPtSearch();
+    paintOrdSel();
+    paintOrdNewPt();
     $("ordDim").className = "on";
     try { document.body.style.overflow = "hidden"; } catch (e){}
     $("ordGo").disabled = false;
@@ -6185,6 +6384,17 @@
     var wasOpen = os.open;
     closeOrderSheet();
     if (wasOpen) navUnwind();
+  }
+  /* 🏪 거래처 카드의 ‘🏭 납품 주문 넣기’ — 그 거래처를 채운 납품 주문 창을 엽니다 */
+  function openOrderForPartner(id){
+    var p = ptById(id);
+    if (!p) return;
+    openOrderSheet();
+    if (!os.open) return;
+    setOrdMethod("supply");
+    pickPartner(p.name);
+    try { $("ordName").scrollIntoView({block: "center"}); } catch (e){}
+    toast("🏭 " + p.name + " 납품 주문을 열었어요 — 품목·수량을 확인해 주세요");
   }
   function rand3(){
     var s = Math.random().toString(36).slice(2, 5);
@@ -6556,7 +6766,7 @@
   function submitPartnerOrder(btn){
     if (os.busy || state.writing) return;
     var name = trim($("ordName").value);
-    if (!name){ toast("받는 분 성함을 넣어 주세요"); try { $("ordName").focus(); } catch (e){} return; }
+    if (!name){ toast("받는 분 / 업체명을 넣어 주세요"); try { $("ordName").focus(); } catch (e){} return; }
     var qty = os.qty;
     var amt = Number(digits($("ordAmt").value)) || 0;
     var phone = trim($("ordPhone").value);
@@ -6566,9 +6776,9 @@
     var typeText = mm === "parcel" ? "택배" : (mm === "pickup" ? "픽업" : (mm === "supply" ? "납품" : "배달"));
     /* 📦 택배일 때만 — 비워 두면 발송 날짜 없이 등록 */
     var shipDue = (mm === "parcel") ? ymdOf($("ordShip").value) : "";
-    var opp = os.partner ? ordFindPartner(os.partner) : null;
+    var opp = os.partner ? ordFindPartner(os.partner) : ordFindPartner(name);
     var ocls = opp ? opp.cls : "";
-    var channel = os.partner ? (ocls === "ugly" ? "거래처·못난이" : (ocls === "fresh" ? "거래처·유정란" : "거래처"))
+    var channel = opp ? (ocls === "ugly" ? "거래처·못난이" : (ocls === "fresh" ? "거래처·유정란" : "거래처"))
       : (os.fromPaste ? "문자·카톡" : "직접 입력");
     var now = Date.now();
     var id = now + "_" + rand3();
@@ -6594,15 +6804,44 @@
     if (shipDue){
       set[shipKeyOf("b:" + id)] = JSON.stringify({uid: "b:" + id, due: shipDue, sent: "", at: now});
     }
+    /* 🏭 납품 · 명부에 없는 새 업체 + ‘거래처 명부에도 함께 저장’ 체크 →
+       서버의 최신 partners_v1 맨 위에 새 거래처(kind: 납품)를 더해 주문과 한 번에 저장합니다. */
+    var addPt = (mm === "supply") && osPt.saveOn && !!name && !opp;
+    var addCls = (osPt.saveManual && osPt.saveCls) ? osPt.saveCls : ordNewPtClsAuto();
+    var pRec = addPt ? {
+      id: "p" + now + "_" + rand3(), name: name, kind: "delivery", ptype: addCls,
+      item: os.item, person: "", phone: phone, addr: addr0, memo: "", fav: false, createdAt: now
+    } : null;
     os.busy = true;
     state.writing = true;
     if (btn){ btn.disabled = true; btn.textContent = "등록 중…"; }
-    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+    var pre = Promise.resolve(null);
+    if (pRec){
+      pre = boardAuthed({op: "data"}).then(function(j0){
+        if (!j0 || !j0.ok) return null;
+        var items = ptCfg((j0.kv || {})[PT_KEY]).items, i, dup = false;
+        for (i = 0; i < items.length; i++){ if (ptS(items[i].name) === name){ dup = true; break; } }
+        if (dup) return null;
+        items.unshift(pRec);
+        set[PT_KEY] = JSON.stringify({v: 1, items: items, updated: ggKst()});
+        return items;
+      }).catch(function(){ return null; });
+    }
+    pre.then(function(items){
+      return boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){ return {j: j, items: items}; });
+    }).then(function(res){
+      var j = res && res.j;
       os.busy = false;
       state.writing = false;
       if (btn){ btn.disabled = false; }
       paintOrdMethod();
       if (!j || !j.ok){ toast("등록하지 못했어요. 다시 눌러 주세요"); return; }
+      if (res.items){
+        pt.items = ptClean({v: 1, items: res.items}).items;
+        pt.loaded = true;
+        ptCacheWrite();
+        if (state.method === "partners") partnerRender();
+      }
       var row = normBoard(key, rec);
       row.qty = qty;
       if (shipDue){
@@ -6623,7 +6862,8 @@
       setTab(mm, "open");
       cacheWriteOrders(state.orders);
       toast(METHOD_BADGE[mm] + " " + name + " · " + os.item + " " + qty + "판 접수했어요"
-        + (shipDue ? " · 🚚 " + ymdText(shipDue) : ""));
+        + (shipDue ? " · 🚚 " + ymdText(shipDue) : "")
+        + (res.items ? " · 🏪 거래처에도 저장" : ""));
       flashCard(row.uid);
       load();
       if (wantCard) payOpen(row, true);
@@ -6702,7 +6942,54 @@
   }
   $("ordName").addEventListener("input", function(){
     os.partner = "";       /* 직접 입력하면 거래처 고른 것은 풀립니다 */
+    osPt.saveManual = false;
     markChip();
+    paintOrdSel();
+    paintOrdNameHits();
+  });
+  $("ordName").addEventListener("focus", function(){
+    if (trim(this.value) && !os.partner) paintOrdNameHits();
+  });
+  $("ordName").addEventListener("focusout", function(){
+    setTimeout(function(){
+      var box = $("ordNameHits");
+      if (box && document.activeElement !== $("ordName")) box.hidden = true;
+    }, 220);
+  });
+  $("ordNameHits").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-opick]") : null;
+    if (b) pickPartner(b.getAttribute("data-opick") || "");
+  });
+  $("ordPtQ").addEventListener("input", function(){
+    osPt.q = this.value || "";
+    paintOrdPtSearch();
+  });
+  $("ordPtQ").addEventListener("keydown", function(e){
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    var hits = document.querySelectorAll("#ordPtHits [data-opick]");
+    if (hits.length === 1) pickPartner(hits[0].getAttribute("data-opick") || "");
+  });
+  $("ordPtQClear").addEventListener("click", function(){
+    $("ordPtQ").value = "";
+    osPt.q = "";
+    paintOrdPtSearch();
+    try { $("ordPtQ").focus(); } catch (e){}
+  });
+  $("ordPtHits").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-opick]") : null;
+    if (b) pickPartner(b.getAttribute("data-opick") || "");
+  });
+  $("ordSavePt").addEventListener("change", function(){
+    osPt.saveOn = !!this.checked;
+    paintOrdNewPt();
+  });
+  $("ordSavePtCls").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-sc]") : null;
+    if (!b) return;
+    osPt.saveCls = b.getAttribute("data-sc") || "fresh";
+    osPt.saveManual = true;
+    paintOrdNewPt();
   });
   $("ordPasteGo").addEventListener("click", function(){ applyOrderPaste($("ordPaste").value); });
   $("ordPaste").addEventListener("paste", function(){
@@ -7016,6 +7303,8 @@
     if (fb){ fmFavToggle(fb.getAttribute("data-ffav")); return; }
     var fd = t.getAttribute("data-fdel");
     if (fd){ fmAskDelete(fd); return; }
+    var pord = t.getAttribute("data-porder");
+    if (pord){ openOrderForPartner(pord); return; }
     var pe = t.getAttribute("data-pedit");
     if (pe){ ptOpenSheet(pe); return; }
     var pu = t.getAttribute("data-pup");
