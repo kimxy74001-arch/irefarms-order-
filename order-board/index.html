@@ -2108,15 +2108,25 @@
   var ADDR_STOP_RE = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함|문\s*앞|문앞|파손|깨지|요청|메모|부탁)/;
   var DOOR_HINT_RE = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함)/;
   var PHONE_TOKEN_RE = /(?:^|\s)(?:01[016789]|0[2-6]\d{1,2})\s*[-.\s]?\s*\d{3,4}\s*[-.\s]?\s*\d{4}(?!\d)/;
-  var DETAIL_ONLY_RE = /^(?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?$|^\d+\s*동$|^\d+\s*층$/;
+  var DETAIL_ONLY_RE = /^(?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?$|^\d+\s*-\s*\d+\s*호(?:\s*\d+\s*층)?$|^\d+\s*동$|^\d+\s*층$/;
 
   function addrTidyDetail(s){
-    return String(s || "").replace(/\s+/g, " ").replace(/(\d+동)\s*(\d+호)/, "$1 $2").trim();
+    return String(s || "").replace(/\s+/g, " ")
+      /* "701-1502호"처럼 동·호를 붙임표로 쓴 것 → "701동 1502호" */
+      .replace(/^(\d{1,4})\s*-\s*(\d{1,4})\s*호(?:\s*(\d+)\s*층)?$/, function(_, a, b, c){ return a + "동 " + b + "호" + (c ? " " + c + "층" : ""); })
+      .replace(/(\d+동)\s*(\d+호)/, "$1 $2").trim();
   }
   /* 도로명 붙여쓰기 — "불당 21로 40" · "성성 2길 15" → "불당21로 40" · "성성2길 15"
      (네이버·카카오·티맵 검색과 📋 복사에 그대로 쓰기 좋게) */
   function addrJoinRoad(s){
     return String(s == null ? "" : s).replace(/([가-힣]{1,5})[ \t]+(\d{1,4}(?:로|길))(?=[ \t]*\d)/g, "$1$2");
+  }
+  /* "휴먼시아 a 701-1502호"의 'a'·'아파트'는 아파트를 줄여 쓴 말이라 주소에서 뺌
+     (기본 주소가 지도 검색에 깨끗하게 들어가도록) */
+  function addrDropAptNoise(s){
+    return String(s == null ? "" : s)
+      .replace(/\s+(?:[aA]|아파트|APT|apt)(?=\s+\d+(?:\s*-\s*\d+)?\s*호|\s+\d+\s*동)/g, "")
+      .replace(/([가-힣A-Za-z0-9])\s+(?:[aA]|아파트|APT|apt)\s*$/, "$1").trim();
   }
   /* 공동현관 비밀번호처럼 보이는 글인지 ("현관 앞에 놓아 주세요" 같은 부탁은 아님) */
   function addrLooksLikeDoor(s){
@@ -2144,6 +2154,7 @@
     s = s.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
     for (var n = 0; n < 3 && ADDR_LABEL_RE.test(s); n++) s = s.replace(ADDR_LABEL_RE, "").trim();
     s = addrJoinRoad(s);
+    s = addrDropAptNoise(s);
     s = s.replace(/^\(\s*(?:우\s*)?\d{5}\s*\)\s*/, "");
     s = s.replace(/\s*\(\s*(?:우\s*)?\d{5}\s*\)\s*$/, "");
     /* 주소 뒤에 이어 붙은 공동현관 비번·요청 메모는 잘라 냄 */
@@ -2167,7 +2178,7 @@
     s = s.replace(/[.!~]+$/, "").trim();
     /* 끝에 붙은 동·호수·층은 상세주소로 따로 */
     for (var k = 0; k < 4; k++){
-      var m = s.match(/(?:^|\s)((?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?|\d+\s*동|\d+\s*층|\d+\s*호수)\s*$/);
+      var m = s.match(/(?:^|\s)((?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?|\d+\s*-\s*\d+\s*호(?:\s*\d+\s*층)?|\d+\s*동|\d+\s*층|\d+\s*호수)\s*$/);
       if (!m) break;
       var rest = s.slice(0, m.index).replace(/[\s,·\-–]+$/, "").trim();
       if (rest.length < 2 || !/[가-힣A-Za-z]/.test(rest)) break;
@@ -6129,8 +6140,13 @@
     v = v.replace(/^[^가-힣A-Za-z0-9]+/, "").replace(/[^가-힣A-Za-z0-9]+$/, "");
     v = v.replace(/^[\[\(\{<"'“”‘’]+|[\]\)\}>"'“”‘’]+$/g, "");
     v = v.replace(/[.,;:!?~]+$/g, "");
+    var hadNim = /\s*님$/.test(v);
     v = trim(v).replace(/\s*님$/, "").trim();
+    /* "김영배목사님" → "김영배" 처럼 이름 뒤에 붙은 직함은 뗌 */
+    if (hadNim) v = v.replace(/(?:목사|사모|집사|장로|전도사|선교사|신부|수녀|스님|선생|원장|대표|사장|부장|과장|팀장|실장|주무관|교사|강사)$/, "").trim();
     if (!v) return "";
+    /* "입니다"·"이에요" 같은 문장 꼬리말은 이름이 아님 */
+    if (/^(?:입니다|이에요|이예요|이요|입니당|입니더|합니다|함니다|해요|하세요|주세요|드립니다|드려요|였어요|이었어요)$/.test(v)) return "";
     if (v.length < 2 || v.length > 10) return "";
     if (/\d/.test(v)) return "";
     if (/[\/|,;:\[\]\(\)\{\}]/.test(v)) return "";
@@ -6182,8 +6198,9 @@
     }
     v = v.replace(/\s+/g, " ");
     v = addrJoinRoad(v);
-    v = v.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
     v = v.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+    v = addrDropAptNoise(v);
+    v = v.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
     return {addr: v, memo: memoParts};
   }
 
@@ -6402,7 +6419,9 @@
       if (phm && phm.index != null){
         var before = text.slice(0, phm.index).replace(/[\s\/|,·:：\-]+$/, "");
         var chunk = (before.split(/[\n\/|,·]+/).pop() || "").trim();
-        if (PS_RECEIPT_RE.test(chunk)) chunk = "";
+        /* 영수증 줄이나 주소·비번·품목처럼 숫자가 든 줄에서는 이름을 뽑지 않음
+           ("… 701-1502호 입니다"의 '입니다'가 이름으로 잡히던 문제) */
+        if (PS_RECEIPT_RE.test(chunk) || /\d/.test(chunk)) chunk = "";
         var nm = psCleanName(chunk);
         if (!nm){
           var toks = chunk.split(/\s+/);
@@ -6438,7 +6457,9 @@
       var sg = trim(segs[i]);
       if (!sg) continue;
       if (out.phone && digits(sg) === digits(out.phone)) continue;
-      if (out.name && sg === out.name) continue;
+      if (out.name && (sg === out.name || psCleanName(sg) === out.name)) continue;
+      /* 이름 뒤에 따로 떨어진 "목사님"·"사모님" 같은 호칭 조각도 메모로 남기지 않음 */
+      if (out.name && /^(?:목사|사모|집사|장로|전도사|선교사|신부|수녀|스님|선생|원장|대표|사장|부장|과장|팀장|실장|주무관|교사|강사)님$/.test(sg)) continue;
       if (lblItem && sg.indexOf(lblItem) >= 0) continue;
       if (/^(?:안녕하세요|안녕하십니까|감사합니다|감사해요|고맙습니다|부탁드려요|부탁드립니다|수고하세요)[.!~\s]*$/.test(sg)) continue;
       if (/^주소\s*보내(?:드립니다|드려요|드림|요|겠습니다)?[.!~\s]*$/.test(sg)) continue;
