@@ -2126,7 +2126,8 @@
       v = String(parts[i] || "").replace(/\s+/g, " ").replace(/^[·|\-–,\s]+|[·|,\s]+$/g, "");
       if (!v) continue;
       t = v.replace(/^(?:공동\s*현관|공동\s*비번|현관\s*문|현관|출입\s*문|도어락)\s*/i, "")
-           .replace(/^(?:비번|비밀\s*번호|비밀번호|열쇠|번호|키|패스워드|pw)\s*[:：]?\s*/i, "").trim();
+           .replace(/^(?:비번|비밀\s*번호|비밀번호|열쇠|번호|키|패스워드|pw)\s*[:：]?\s*/i, "")
+           .replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
       out.push(t || v);
     }
     return out.join(" / ");
