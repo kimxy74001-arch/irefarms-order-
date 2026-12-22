@@ -121,6 +121,16 @@
   .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:600}
   .copy{margin-left:auto;flex:0 0 auto;height:36px;padding:0 11px;border:1.5px solid #cfd6e2;border-radius:10px;
     background:#f8fafc;color:#1f2937;font-size:14px;font-weight:800;font-family:inherit}
+  /* 🔐 공동현관 비밀번호 — 주소·메모에 묻히지 않게 큰 배지로 따로 */
+  .doorbox{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;
+    border-radius:13px;background:#fff4cf;border:2.5px solid #f0a000;box-shadow:0 1px 3px rgba(180,110,0,.16)}
+  .doorbox .dico{font-size:22px;line-height:1}
+  .doorbox .dlab{font-size:15px;font-weight:900;color:#7a4700;letter-spacing:-.3px}
+  .doorbox .dval{font-size:24px;font-weight:900;color:#1b1200;letter-spacing:.5px;line-height:1.25;
+    word-break:break-all;background:#fffdf5;border-radius:9px;padding:3px 9px;border:1.5px solid #f3d27a}
+  .doorbox.long .dval{font-size:18px;letter-spacing:0}
+  .line.adet{color:#6b7280}
+  .line.adet .v{font-weight:700}
   /* 📦 택배 카드 — 📅 주문 날짜 · 🚚 발송 날짜 칩 */
   .dts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
   .dchip{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 11px;
@@ -265,6 +275,9 @@
   .ftel:active{background:#dbe7ff}
   .fdis{margin-top:11px;border-top:1px dashed #e6e9ef;padding-top:10px}
   .fdis .fh{font-size:15px;font-weight:900;color:#0b5f56;margin-bottom:1px}
+  .fdis .frow.froad{margin-top:5px;font-size:14.5px;color:#6b7280}
+  .fdis .frow.froad .k{font-size:13px;color:#94a3b8}
+  .fdis .frow.froad .v{font-weight:600}
   .fbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
   .fbtns button{height:54px;border:0;border-radius:13px;font-size:17px;font-weight:900;font-family:inherit;
     letter-spacing:-.5px}
@@ -1538,6 +1551,10 @@
       <div class="os-lbl">📍 주소 (비우면 거래처 이름으로 지도 검색)</div>
       <input id="ordAddr" class="os-in" type="text" placeholder="배달 주소">
 
+      <div class="os-lbl">🔐 공동현관 비밀번호 (안 넣어도 돼요)</div>
+      <input id="ordDoor" class="os-in" type="text" placeholder="예: #1234* · 경비 열쇠 1234 종" autocomplete="off">
+      <div class="os-hint">여기 넣은 비밀번호는 주문 카드에 큰 🔐 배지로 따로 보여요. 주소 칸에 같이 적어도 카드에서 자동으로 떼어 냅니다.</div>
+
       <div class="os-lbl">📝 메모 (안 넣어도 돼요)</div>
       <input id="ordMemo" class="os-in" type="text" placeholder="예: 12/16(화) 오전까지">
 
@@ -1860,7 +1877,7 @@
       name: name,
       phone: ph,
       address: parts[0] ? String(parts[0]).replace(/^\s+|\s+$/g, "") : "",
-      door: "",
+      door: String(o.door || ""),
       total: total,
       payText: payText,
       payAmt: payAmt,
@@ -2084,12 +2101,80 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  /* 길안내에 넣을 주소만 골라내기 (공동현관·메모 제거) */
+  /* ── 주소 정리 — 복사·길안내에는 깨끗한 기본 주소만 ──────────────
+     "주소:" 라벨, (우편번호), 괄호 안 동·호수, 공동현관 비밀번호, 배송 메모,
+     전화번호가 섞여도 복사·길안내에는 도로명/지번 기본 주소만 들어가게 합니다. */
+  var ADDR_LABEL_RE = /^(?:배송지|받는\s*주소|받으실\s*주소|배달\s*주소|도착지|주소지|도로명\s*주소|지번\s*주소|주소)\s*[:：]\s*/;
+  var ADDR_STOP_RE = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함|문\s*앞|문앞|파손|깨지|요청|메모|부탁)/;
+  var DOOR_HINT_RE = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함)/;
+  var PHONE_TOKEN_RE = /(?:^|\s)(?:01[016789]|0[2-6]\d{1,2})\s*[-.\s]?\s*\d{3,4}\s*[-.\s]?\s*\d{4}(?!\d)/;
+  var DETAIL_ONLY_RE = /^(?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?$|^\d+\s*동$|^\d+\s*층$/;
+
+  function addrTidyDetail(s){
+    return String(s || "").replace(/\s+/g, " ").replace(/(\d+동)\s*(\d+호)/, "$1 $2").trim();
+  }
+  /* 공동현관 비밀번호처럼 보이는 글인지 ("현관 앞에 놓아 주세요" 같은 부탁은 아님) */
+  function addrLooksLikeDoor(s){
+    s = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    if (!s || !DOOR_HINT_RE.test(s)) return false;
+    return /[#*]|열쇠|비번|비밀\s*번호|도어락|출입|초인종|호출|누르|눌러|\d{2,}/.test(s);
+  }
+  /* 배지에 보여 줄 비밀번호 글 — 앞의 "공동현관"·"비번" 같은 말은 떼어 냄 */
+  function addrDoorVal(s){
+    var parts = String(s == null ? "" : s).split(/\s+\/\s+/), out = [], i, v, t;
+    for (i = 0; i < parts.length; i++){
+      v = String(parts[i] || "").replace(/\s+/g, " ").replace(/^[·|\-–,\s]+|[·|,\s]+$/g, "");
+      if (!v) continue;
+      t = v.replace(/^(?:공동\s*현관|공동\s*비번|현관\s*문|현관|출입\s*문|도어락)\s*/i, "")
+           .replace(/^(?:비번|비밀\s*번호|비밀번호|열쇠|번호|키|패스워드|pw)\s*[:：]?\s*/i, "").trim();
+      out.push(t || v);
+    }
+    return out.join(" / ");
+  }
+  /* 주소 한 줄 → 길안내·복사용 기본 주소(base)와 동·호수 상세주소(detail) */
+  function parseAddrInfo(raw){
+    var orig = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n");
+    var s = orig.split(/\n/)[0].split(/\s+\/\s+/)[0];
+    s = s.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+    for (var n = 0; n < 3 && ADDR_LABEL_RE.test(s); n++) s = s.replace(ADDR_LABEL_RE, "").trim();
+    s = s.replace(/^\(\s*(?:우\s*)?\d{5}\s*\)\s*/, "");
+    s = s.replace(/\s*\(\s*(?:우\s*)?\d{5}\s*\)\s*$/, "");
+    /* 주소 뒤에 이어 붙은 공동현관 비번·요청 메모는 잘라 냄 */
+    var dm = s.search(ADDR_STOP_RE);
+    if (dm > 0) s = s.slice(0, dm).replace(/[\s,·|]+$/, "");
+    var pm = s.match(PHONE_TOKEN_RE);
+    if (pm && pm.index > 3) s = s.slice(0, pm.index).replace(/[\s,·|]+$/, "");
+    var det = [];
+    /* 괄호: 동·호수만 들어 있으면 상세주소로, 우편번호·동 이름 나열이면 잡음으로 뺌 */
+    function takeParen(all, inner){
+      var t = String(inner || "").replace(/\s+/g, " ").trim();
+      if (DETAIL_ONLY_RE.test(t)){ det.push(addrTidyDetail(t)); return " "; }
+      if (/\d|동|호|층|우|,|·/.test(t)) return " ";
+      return all;
+    }
+    s = s.replace(/\(([^()]*)\)/g, takeParen).replace(/（([^（）]*)）/g, takeParen);
+    s = s.replace(/\s*,\s*/g, " ").replace(/\s+/g, " ").trim();
+    s = s.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
+    /* 끝에 붙은 동·호수·층은 상세주소로 따로 */
+    for (var k = 0; k < 4; k++){
+      var m = s.match(/(?:^|\s)((?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?|\d+\s*동|\d+\s*층|\d+\s*호수)\s*$/);
+      if (!m) break;
+      var rest = s.slice(0, m.index).replace(/[\s,·\-–]+$/, "").trim();
+      if (rest.length < 2 || !/[가-힣A-Za-z]/.test(rest)) break;
+      det.unshift(addrTidyDetail(m[1]));
+      s = rest;
+    }
+    /* ", 다동" · ", 2동" 처럼 쉼표 뒤에 붙은 동 표기 */
+    var wm = s.match(/^(.+?),\s*((?:\d+|[가-힣A-Za-z])+동)\s*$/);
+    if (wm && wm[1].length >= 2){ det.unshift(addrTidyDetail(wm[2])); s = wm[1].replace(/[\s,\-–]+$/, "").trim(); }
+    /* 끝에 남은 우편번호 5자리 */
+    s = s.replace(/\s+\d{5}\s*$/, "").trim();
+    if (!s) s = orig.replace(/\s+/g, " ").trim();
+    return {base: s, detail: det.join(" ")};
+  }
+  /* 길안내에 넣을 주소만 골라내기 (라벨·상세주소·공동현관·메모 제거) */
   function mapAddr(a){
-    var s = String(a || "").split(/\s+\/\s+/)[0];
-    s = s.replace(/\s*[·|]\s*(공동현관|현관|비번|비밀번호|경비|문\s*앞|출입|요청|배송|받는).*$/, "");
-    s = s.replace(/공동현관.*$/, "");
-    return s.replace(/\s+/g, " ").replace(/^[·|\s]+|[·|\s]+$/g, "");
+    return parseAddrInfo(a).base;
   }
   /* 지도 검색어 — 길안내에 넣을 주소를 그대로 씁니다.
      주소가 아니라 배송 방법만 적힌 칸('산지 직송 택배' 등)에는 버튼을 만들지 않습니다. */
@@ -2098,6 +2183,34 @@
     var s = mapAddr(a);
     if (!s) return "";
     return NAV_METHOD.test(s) ? "" : s;
+  }
+  /* 주문 카드에 보여 줄 주소·상세주소·공동현관 비밀번호·요청 메모를 한 번에 정리 */
+  function orderAddrView(o){
+    o = o || {};
+    var rawParts = String(o.address || "").split(/\s+\/\s+/);
+    /* 주소 칸 안에 공동현관 비번·메모가 붙어 있어도 기본 주소와 따로 정리 */
+    var sp0 = psSplitAddr(rawParts[0] || "");
+    var info = parseAddrInfo(sp0.addr);
+    var doors = [], req = [], i, p, dv;
+    function addDoor(x){
+      x = String(x == null ? "" : x).replace(/\s+/g, " ").trim();
+      if (x && doors.indexOf(x) < 0) doors.push(x);
+    }
+    /* 주문서에서 따로 받은 공동현관 칸 — 주소가 잘못 들어온 값은 거름 */
+    if (o.door){
+      dv = String(o.door).replace(/\s+/g, " ").trim();
+      if (addrLooksLikeDoor(dv)) addDoor(dv);
+      else if (/\d|[#*]/.test(dv) && !/(?:로|길)\s*\d/.test(dv) && !/(?:특별시|광역시|특별자치시|도|시|군|구)\s+[가-힣]/.test(dv)) addDoor(dv);
+    }
+    var tails = sp0.memo.concat(rawParts.slice(1), o.req || []);
+    for (i = 0; i < tails.length; i++){
+      p = String(tails[i] == null ? "" : tails[i]).replace(/\s+/g, " ").trim();
+      if (!p) continue;
+      if (addrLooksLikeDoor(p)){ addDoor(p); continue; }
+      if (!info.detail && DETAIL_ONLY_RE.test(p)){ info.detail = addrTidyDetail(p); continue; }
+      req.push(p);
+    }
+    return {base: info.base, detail: info.detail, door: doors.join(" / "), req: req};
   }
 
   /* ── 알림음 (Web Audio로 직접 만듦 — 외부 mp3 없음) ────── */
@@ -2283,10 +2396,16 @@
     if (o.channel){
       html += '<div class="line"><span class="k">🧾 주문</span><span class="v">' + esc(o.channel) + '</span></div>';
     }
-    if (o.method !== "pickup" && o.address){
-      var nav = navQuery(o.address);
-      html += '<div class="line"><span class="k">📍 주소</span><span class="v">' + esc(o.address) + '</span>'
-        + '<button class="copy" type="button" data-copy="' + esc(o.address) + '">📋 복사</button></div>';
+    /* 주소·상세주소·공동현관 비밀번호·요청 메모를 깔끔하게 분리해서 보여 줍니다 */
+    var av = orderAddrView(o);
+    if (o.method !== "pickup" && av.base){
+      var nav = navQuery(av.base);
+      html += '<div class="line"><span class="k">📍 주소</span><span class="v">' + esc(av.base) + '</span>'
+        + '<button class="copy" type="button" data-copy="' + esc(av.base) + '" data-copy-label="주소">📋 복사</button></div>';
+      if (av.detail){
+        html += '<div class="line adet"><span class="k">🏢 상세주소</span><span class="v">' + esc(av.detail) + '</span>'
+          + '<button class="copy" type="button" data-copy="' + esc(av.detail) + '" data-copy-label="상세주소">📋 복사</button></div>';
+      }
       if (nav){
         html += '<div class="maps">'
           + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
@@ -2294,14 +2413,18 @@
           + '</div>';
       }
     }
-    if (o.method !== "pickup" && o.door){
-      html += '<div class="line"><span class="k">🔑 공동현관</span><span class="v">' + esc(o.door) + '</span></div>';
+    if (o.method !== "pickup" && av.door){
+      var dval = addrDoorVal(av.door);
+      html += '<div class="doorbox' + (dval.length > 26 ? " long" : "") + '" role="note" aria-label="공동현관 비밀번호">'
+        + '<span class="dico" aria-hidden="true">🔐</span>'
+        + '<span class="dlab">공동현관 비밀번호</span>'
+        + '<b class="dval">' + esc(dval) + '</b></div>';
     }
     if (o.method === "pickup" && o.pickup){
       html += '<div class="line"><span class="k">🗓 받는 때</span><span class="v">' + esc(o.pickup) + '</span></div>';
     }
-    if (o.req.length){
-      html += '<div class="line"><span class="k">' + (o.src === "board" ? "📝 메모" : "📝 요청") + '</span><span class="v">' + esc(o.req.join(" / ")) + '</span></div>';
+    if (av.req.length){
+      html += '<div class="line"><span class="k">' + (o.src === "board" ? "📝 메모" : "📝 요청") + '</span><span class="v">' + esc(av.req.join(" / ")) + '</span></div>';
     }
     if (o.dep){
       html += '<div class="line"><span class="k">💰 입금자명</span><span class="v">' + esc(o.dep) + '</span></div>';
@@ -2716,6 +2839,7 @@
     for (i = 0; i < n; i++){
       r = regHits[i];
       nav = navQuery(r.addr);
+      var ra = r.addr ? parseAddrInfo(r.addr) : {base: "", detail: ""};
       tag = "";
       var tm = String(r.note || "").match(/^\[([^\]]+)\]/);
       if (tm) tag = tm[1];
@@ -2725,8 +2849,12 @@
         + (tag ? '<span class="rtag">' + esc(tag) + '</span>' : '') + '</div>'
         + (r.phone ? '<div class="rrow"><a class="tel" href="tel:' + esc(digits(r.phone)) + '">📞 ' + esc(r.phone) + '</a></div>' : '')
         + (r.addr
-            ? '<div class="rrow"><span class="k">📍</span><span class="v">' + esc(r.addr) + '</span>'
-              + '<button class="copy" type="button" data-copy="' + esc(r.addr) + '">📋 복사</button></div>'
+            ? '<div class="rrow"><span class="k">📍</span><span class="v">' + esc(ra.base || r.addr) + '</span>'
+              + '<button class="copy" type="button" data-copy="' + esc(ra.base || r.addr) + '" data-copy-label="주소">📋 복사</button></div>'
+              + (ra.detail
+                  ? '<div class="rrow"><span class="k">🏢</span><span class="v">' + esc(ra.detail) + '</span>'
+                    + '<button class="copy" type="button" data-copy="' + esc(ra.detail) + '" data-copy-label="상세주소">📋 복사</button></div>'
+                  : '')
             : '')
         + (nav
             ? '<div class="maps">'
@@ -2964,7 +3092,7 @@
       f = fm.items[i];
       if (!q){ out.push(f); continue; }
       hay = (f.name + " " + f.ownerName + " " + fmTele(f.ownerPhone) + " " + f.staffName + " "
-           + fmTele(f.staffPhone) + " " + f.addr + " " + f.disinfectName + " " + f.disinfectAddr + " " + f.memo).toLowerCase();
+           + fmTele(f.staffPhone) + " " + f.addr + " " + f.disinfectName + " " + f.disinfectAddr + " " + (f.disinfectRoad || "") + " " + f.memo).toLowerCase();
       if (hay.indexOf(q) >= 0) out.push(f);
     }
     return out;
@@ -3018,6 +3146,7 @@
             ? '<div class="frow" style="margin-top:4px"><span class="v">' + esc(f.disinfectAddr) + '</span>'
               + '<button class="copy" type="button" data-copy="' + esc(f.disinfectAddr) + '" data-copy-label="거점소독시설 주소">📋 복사</button></div>'
             : '')
+        + (f.disinfectRoad ? '<div class="frow froad"><span class="k">도로명</span><span class="v">' + esc(f.disinfectRoad) + '</span></div>' : '')
         + fmMapBtns(dq)
         + '</div>';
     }
@@ -3228,10 +3357,16 @@
       fav: fm.formFav === true,
       createdAt: now
     };
-    var list = [], i, f, isNew = true;
+    var list = [], i, f, isNew = true, k;
     for (i = 0; i < fm.items.length; i++){
       f = fm.items[i];
-      if (f.id === rec.id){ rec.createdAt = f.createdAt || now; list.push(rec); isNew = false; }
+      if (f.id === rec.id){
+        rec.createdAt = f.createdAt || now;
+        /* 화면에서 고치지 않는 추가 칸(예: 도로명 참고 주소)은 그대로 살립니다 */
+        for (k in f){ if (Object.prototype.hasOwnProperty.call(f, k) && !Object.prototype.hasOwnProperty.call(rec, k)) rec[k] = f[k]; }
+        list.push(rec);
+        isNew = false;
+      }
       else list.push(f);
     }
     if (isNew) list.unshift(rec);         /* 새로 넣은 농장은 맨 위에 */
@@ -5999,9 +6134,13 @@
     return false;
   }
 
+  /* 주소 뒤에 따라붙는 공동현관·요청 낱말 — 여기서부터는 주소가 아닙니다 */
+  var PS_ADDR_STOP = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함|문\s*앞|문앞|파손|깨지|조심|빨리|급해요?|오전|오후|내일|오늘|모레|부탁|요청|전화\s*주세요|연락\s*주세요)/;
+
   function psSplitAddr(s){
     var v = trim(String(s || ""));
-    v = v.replace(/^[\s:：,\/\-]+/, "").replace(/[\s,;:]+$/, "");
+    v = v.replace(/^[\s:：,\/\-·]+/, "").replace(/[\s,;:·]+$/, "");
+    v = v.replace(/^\(\s*(?:우\s*)?\d{5}\s*\)\s*/, "");
     var memoParts = [];
     var parts = v.split(/\s*(?:\/|\|)\s*/);
     if (parts.length > 1){
@@ -6010,13 +6149,22 @@
         if (trim(parts[p])) memoParts.push(trim(parts[p]));
       }
     }
-    var m = v.match(/(?:^|\s)((?:공동현관|현관|문\s*앞|문앞|비번|비밀번호|경비실|택배함|파손|깨지|조심|빨리|급해|오전|오후|내일|오늘|모레|부탁|요청|전화\s*주세요|연락\s*주세요)[\s\S]*)$/);
-    if (m && m.index > 0){
-      var head = trim(v.slice(0, m.index)).replace(/[\s,;:]+$/, "");
-      if (m[1]) memoParts.unshift(trim(m[1]));
-      v = head;
+    /* 띄어쓰기 없이 붙어도(…101호공동현관비번1234) 공동현관·메모 부분은 떼어 냅니다 */
+    var m = v.search(PS_ADDR_STOP);
+    if (m > 0){
+      var tailPart = trim(v.slice(m)).replace(/^[\s,;:·\-]+/, "");
+      if (tailPart) memoParts.unshift(tailPart);
+      v = trim(v.slice(0, m)).replace(/[\s,;:·\-]+$/, "");
     }
-    return {addr: v, memo: memoParts.join(" / ")};
+    /* 주소 안에 전화번호가 섞여 있으면 거기서 자름 */
+    var pm = v.match(PHONE_TOKEN_RE);
+    if (pm && pm.index > 3){
+      var tailPh = trim(v.slice(pm.index));
+      if (tailPh) memoParts.push(tailPh);
+      v = trim(v.slice(0, pm.index)).replace(/[\s,;:·\-]+$/, "");
+    }
+    v = v.replace(/\s+/g, " ").replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
+    return {addr: v, memo: memoParts};
   }
 
   function psFindAddr(text){
@@ -6040,9 +6188,11 @@
       var tail = s.slice(start);
       var cut = tail.search(/[\n\/|,]/);
       if (cut >= 0) tail = tail.slice(0, cut);
-      var cm = tail.search(/\s+(?=(?:공동현관|현관|문\s*앞|문앞|비번|비밀번호|요청|메모|부탁|조심|경비실|택배함|파손|깨지|급해|빨리|오전|오후|내일|오늘|모레|1\s*번|2\s*번|못난이|왕란|방사|구운|계란|유정란|\d+\s*(?:박스|판|개|세트|봉)))/);
-      if (cm >= 0) tail = tail.slice(0, cm);
-      tail = tail.replace(/[\s.,;:]+$/g, "").replace(/\u0001/g, ",");
+      var cm = tail.search(PS_ADDR_STOP);
+      if (cm > 0) tail = tail.slice(0, cm);
+      var cm2 = tail.search(/\s+(?=(?:1\s*번|2\s*번|못난이|왕란|방사|구운|계란|유정란|\d+\s*(?:박스|판|개|세트|봉)))/);
+      if (cm2 > 0) tail = tail.slice(0, cm2);
+      tail = tail.replace(/[\s.,;:·]+$/g, "").replace(/\u0001/g, ",");
       if (tail.length >= 5 && psLooksAddr(tail)) return {addr: tail, raw: orig.slice(start, start + tail.length)};
       re.lastIndex = m.index + 1;
     }
@@ -6117,15 +6267,26 @@
   }
 
   function parseOrderPaste(raw){
-    var out = {name:"", phone:"", addr:"", memo:"", item:"", qty:0, method:"", amt:""};
+    var out = {name:"", phone:"", addr:"", door:"", memo:"", item:"", qty:0, method:"", amt:""};
     var text = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
     if (!text) return out;
     var work = text;
-    var memoParts = [];
+    var memoParts = [], doorParts = [];
     function addMemo(x){
-      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-\s]+|[\/|,;:\-\s]+$/g, "");
+      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-·\s]+|[\/|,;:\-·\s]+$/g, "");
       if (!/[가-힣A-Za-z0-9]/.test(x)) return;
       if (x && memoParts.indexOf(x) < 0) memoParts.push(x);
+    }
+    function addDoor(x){
+      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-·\s]+|[\/|,;:\-·\s]+$/g, "");
+      if (!/[가-힣A-Za-z0-9]/.test(x)) return;
+      if (x && doorParts.indexOf(x) < 0) doorParts.push(x);
+    }
+    /* 주소 뒤에 붙은 조각 → 공동현관 비밀번호면 door, 아니면 memo */
+    function addTail(x){
+      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-·\s]+|[\/|,;:\-·\s]+$/g, "");
+      if (!x) return;
+      if (addrLooksLikeDoor(x)) addDoor(x); else addMemo(x);
     }
 
     /* 1) 전화번호 */
@@ -6158,7 +6319,7 @@
     var lblMemo = takeLabel(/(?:요청사항|전달사항|남길\s*말|기타\s*사항|메모|요청)\s*[:：]\s*([^\n]+)/);
     var lblItem = takeLabel(/(?:주문\s*내용|주문\s*상품|상품|품목)\s*[:：]\s*([^\n]+)/);
     var lblAmt = takeLabel(/(?:결제\s*금액|금액|결제|가격)\s*[:：]\s*([\d,]+)\s*원?/);
-    if (lblMemo) addMemo(lblMemo);
+    if (lblMemo) addTail(lblMemo);
 
     if (lblName){
       var nm0 = psCleanName(lblName);
@@ -6169,13 +6330,13 @@
     if (lblAddr){
       var sp = psSplitAddr(lblAddr);
       out.addr = sp.addr;
-      if (sp.memo) addMemo(sp.memo);
+      for (var si = 0; si < sp.memo.length; si++) addTail(sp.memo[si]);
     } else {
       var fa = psFindAddr(work);
       if (fa){
         var sp2 = psSplitAddr(fa.addr);
         out.addr = sp2.addr;
-        if (sp2.memo) addMemo(sp2.memo);
+        for (var sj = 0; sj < sp2.memo.length; sj++) addTail(sp2.memo[sj]);
         work = work.replace(fa.raw, " ");
       }
     }
@@ -6205,7 +6366,7 @@
     /* 이미 읽어 낸 품목·수량·받는 방법·이름 낱말은 남은 글에서 지워 메모에 섞이지 않게 */
     work = work.replace(/\d{1,3}\s*(?:박스|판|개|세트|줄|봉지|봉)/g, " ");
     work = work.replace(/(?:20|30|40)\s*구/g, " ");
-    work = work.replace(/[12]\s*번/g, " ");
+    work = work.replace(/[12]\s*번(?=\s*(?:$|[\/|,·]|유정란|방사|왕란|계란|특대란|구|동물복지|자연|\d+\s*(?:구|박스|판|개)))/g, " ");
     work = work.replace(/(?:못난이\s*(?:계란)?|등외란|구운\s*계란|구운란|왕란|특대란|방사\s*유정란|방사유정란|방사|동물복지\s*유정란|동물복지|자연\s*방사|유정란|계란)/g, " ");
     work = work.replace(/(?:택배|직배달|배달|납품|픽업|매장\s*픽업|직접\s*수령|가지러)(?:로|으로)?(?:\s*(?:해\s*주세요|해주세요|주세요|부탁해요|부탁드려요|원해요|할게요|주문합니다|주문할게요|입니다))?/g, " ");
     work = work.replace(/(?:보내\s*주세요|보내주세요|주문\s*드려요|주문드려요|주소는|연락처는|전화번호는|이름은|성함은|품목은|상품은|수량은|금액은|입금\s*합니다|입금합니다)/g, " ");
@@ -6246,6 +6407,8 @@
       if (out.name && sg === out.name) continue;
       if (lblItem && sg.indexOf(lblItem) >= 0) continue;
       if (/^(?:안녕하세요|안녕하십니까|감사합니다|감사해요|고맙습니다|부탁드려요|부탁드립니다|수고하세요)[.!~\s]*$/.test(sg)) continue;
+      if (/^\(?\s*(?:우\s*)?\d{5}\s*\)?$/.test(sg)) continue;   /* 우편번호만 남은 조각 */
+      if (addrLooksLikeDoor(sg)){ addDoor(sg); continue; }
       if (psMemoish(sg)){ addMemo(sg); continue; }
       if (psIsProductSeg(sg)) continue;
       if (!out.addr && psLooksAddr(sg)){ out.addr = sg; continue; }
@@ -6257,6 +6420,13 @@
       addMemo(sg);
     }
 
+    /* 주소 칸에 아직 공동현관 비번이 붙어 있으면 한 번 더 떼어 냄 */
+    if (out.addr){
+      var spF = psSplitAddr(out.addr);
+      out.addr = spF.addr;
+      for (var sf = 0; sf < spF.memo.length; sf++) addTail(spF.memo[sf]);
+    }
+    if (doorParts.length) out.door = doorParts.join(" / ").replace(/\s{2,}/g, " ").trim();
     if (memoParts.length) out.memo = memoParts.join(" / ").replace(/\s{2,}/g, " ").trim();
     return out;
   }
@@ -6304,6 +6474,7 @@
     if (r.name){ $("ordName").value = r.name; os.partner = ""; markChip(); got.push("성함"); }
     if (r.phone){ $("ordPhone").value = r.phone; got.push("연락처"); }
     if (r.addr){ $("ordAddr").value = r.addr; got.push("주소"); }
+    if (r.door){ $("ordDoor").value = r.door; got.push("🔐 공동현관 비번"); }
     if (r.item){ ensureItemChip(r.item); got.push("품목 " + r.item); }
     if (r.qty){ setQty(r.qty); got.push("수량 " + r.qty + "판"); }
     if (r.amt){ $("ordAmt").value = r.amt; got.push("금액"); }
@@ -6347,6 +6518,7 @@
     $("ordName").value = "";
     $("ordPhone").value = "";
     $("ordAddr").value = "";
+    $("ordDoor").value = "";
     $("ordAmt").value = "";
     $("ordMemo").value = "";
     $("ordShip").value = "";
@@ -6772,6 +6944,17 @@
     var phone = trim($("ordPhone").value);
     var addr0 = trim($("ordAddr").value);
     var memo = trim($("ordMemo").value);
+    var door0 = trim($("ordDoor") ? $("ordDoor").value : "");
+    /* 주소 칸에 공동현관 비번을 같이 적었어도 저장할 때 따로 떼어 둡니다 */
+    if (addr0 && PS_ADDR_STOP.test(addr0)){
+      var cutA = psSplitAddr(addr0);
+      addr0 = cutA.addr;
+      for (var ci = 0; ci < cutA.memo.length; ci++){
+        if (addrLooksLikeDoor(cutA.memo[ci])){
+          if (door0.indexOf(cutA.memo[ci]) < 0) door0 = (door0 ? door0 + " / " : "") + cutA.memo[ci];
+        } else memo = memo ? memo + " / " + cutA.memo[ci] : cutA.memo[ci];
+      }
+    }
     var mm = (os.method === "parcel" || os.method === "pickup" || os.method === "supply") ? os.method : "delivery";
     var typeText = mm === "parcel" ? "택배" : (mm === "pickup" ? "픽업" : (mm === "supply" ? "납품" : "배달"));
     /* 📦 택배일 때만 — 비워 두면 발송 날짜 없이 등록 */
@@ -6792,6 +6975,7 @@
       amount: amt,
       customer: name + (phone ? " " + phone : ""),
       addr: (addr0 || name) + (memo ? " / " + memo : ""),   /* 주소 뒤에 메모. 주소를 비우면 이름이 들어가 지도 버튼이 바로 뜽니다 */
+      door: door0,                       /* 🔐 공동현관 비밀번호는 메모·주소와 따로 */
       pay: amt ? won(amt) + "원" : "",
       status: "접수",
       createdAt: now,
