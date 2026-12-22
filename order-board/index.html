@@ -2155,6 +2155,9 @@
     s = s.replace(/\(([^()]*)\)/g, takeParen).replace(/（([^（）]*)）/g, takeParen);
     s = s.replace(/\s*,\s*/g, " ").replace(/\s+/g, " ").trim();
     s = s.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
+    /* 끝에 붙은 "입니다"·"이에요" 같은 말은 주소가 아니므로 뺌 */
+    s = s.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+    s = s.replace(/[.!~]+$/, "").trim();
     /* 끝에 붙은 동·호수·층은 상세주소로 따로 */
     for (var k = 0; k < 4; k++){
       var m = s.match(/(?:^|\s)((?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?|\d+\s*동|\d+\s*층|\d+\s*호수)\s*$/);
@@ -6164,6 +6167,7 @@
       v = trim(v.slice(0, pm.index)).replace(/[\s,;:·\-]+$/, "");
     }
     v = v.replace(/\s+/g, " ").replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
+    v = v.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
     return {addr: v, memo: memoParts};
   }
 
