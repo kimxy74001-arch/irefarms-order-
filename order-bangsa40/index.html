@@ -8,6 +8,19 @@
 <title>이레팜스 | 1번 방사유정란 40구 · 19,800원</title>
 <meta name="apple-mobile-web-app-title" content="이레팜스 40구 주문">
 <meta name="application-name" content="이레팜스 40구 주문">
+<!-- ⚡ 결제 전환 속도: 결제창·주문저장·주소검색 서버에 미리 연결해 둡니다 (dns-prefetch + preconnect) -->
+<link rel="preconnect" href="https://lite.payapp.kr">
+<link rel="dns-prefetch" href="https://lite.payapp.kr">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://t1.daumcdn.net">
+<link rel="dns-prefetch" href="https://t1.daumcdn.net">
+<link rel="preconnect" href="https://t1.kakaocdn.net">
+<link rel="dns-prefetch" href="https://t1.kakaocdn.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -287,7 +300,23 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .btn-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;border:0;border-radius:14px;
   background:var(--green-d);color:#fff;font-size:19px;font-weight:800;letter-spacing:.01em;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .btn-submit:active{filter:brightness(.93)}
+.btn-submit:disabled{opacity:.95;cursor:progress}
+.btn-submit.busy::before{content:"";flex:none;width:18px;height:18px;margin-right:9px;border:3px solid rgba(255,255,255,.38);
+  border-top-color:#fff;border-radius:50%;animation:paySpin .8s linear infinite}
 .sub-note{margin:9px 0 0;text-align:center;font-size:13.5px;color:var(--sub);line-height:1.55}
+
+/* ── ⚡ 결제 진행 오버레이 (버튼을 누르면 바로 뜸) ──────────── */
+.pay-ov{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
+  background:rgba(24,20,12,.52);padding:20px}
+.pay-ov.on{display:flex}
+.pay-box{width:100%;max-width:340px;background:#fff;border-radius:18px;padding:26px 20px 22px;text-align:center;
+  box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.pay-spin{width:48px;height:48px;margin:0 auto 14px;border:5px solid #e6dfd0;border-top-color:var(--green-d);
+  border-radius:50%;animation:paySpin .8s linear infinite}
+@keyframes paySpin{to{transform:rotate(360deg)}}
+.pay-title{margin:0;font-size:20px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.4}
+.pay-sub{margin:7px 0 0;font-size:14.5px;font-weight:700;color:var(--sub);line-height:1.5}
+@media (prefers-reduced-motion:reduce){ .pay-spin,.btn-submit.busy::before{animation-duration:2.4s} }
 
 /* ── footer ───────────────────────────────────────────── */
 .foot{margin:22px 0 0;padding:18px 2px 8px;border-top:1px solid var(--line)}
@@ -667,6 +696,15 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 <!-- ══ 토스트 ═════════════════════════════════════════ -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- ══ ⚡ 결제 진행 오버레이 (바로 결제하기를 누르면 즉시 표시) ══ -->
+<div class="pay-ov" id="payOverlay" role="alert" aria-live="assertive" aria-hidden="true">
+  <div class="pay-box">
+    <div class="pay-spin" aria-hidden="true"></div>
+    <p class="pay-title" id="payTitle">결제창으로 이동 중...</p>
+    <p class="pay-sub" id="paySub">잠시만 기다려 주세요. 화면을 닫지 마세요.</p>
+  </div>
+</div>
+
 <!-- ══ 약관 모달 ══════════════════════════════════════ -->
 <div class="modal" id="modal" aria-hidden="true">
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -676,8 +714,11 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
   </div>
 </div>
 
-<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
-<script src="https://lite.payapp.kr/public/api/v2/payapp-lite.js"></script>
+<!-- ⚡ 주소검색·페이앱 스크립트는 화면(주문서 버튼)을 막지 않도록 백그라운드로 받아 둡니다.
+     - 주소검색(defer): 화면 파싱이 끝난 직후 실행(load 전). 못 받으면 직접 입력으로 자동 전환.
+     - 페이앱(async): 다운로드되는 대로 실행. 결제 버튼을 누를 때 아직이면 최대 8초까지 기다렸다가 엽니다. -->
+<script id="postcodeJs" src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
+<script id="payappLite" src="https://lite.payapp.kr/public/api/v2/payapp-lite.js" async></script>
 <script>
 /* ─────────────────────────────────────────────────────────
    이레팜스 링크주문서
@@ -1702,11 +1743,42 @@ function pwFail(msg){
   toast(msg);
   $("#postcode").focus();
 }
+/* ⚡ 주소검색 스크립트는 백그라운드(defer)로 받으므로, 아직 안 왔으면 잠깐(최대 6초) 기다렸다가 엽니다.
+   정말 못 받았을 때만 직접 입력으로 전환합니다. */
+var pwWaiting = false;
+function postcodeWhenReady(cb){
+  if (postcodeCtor()){ cb(true); return; }
+  var el = document.getElementById("postcodeJs");
+  var done = false, started = Date.now();
+  function finish(ok){
+    if (done) return;
+    done = true;
+    if (el){ el.removeEventListener("load", onLoad); el.removeEventListener("error", onErr); }
+    cb(ok);
+  }
+  function onLoad(){ finish(!!postcodeCtor()); }
+  function onErr(){ finish(false); }
+  if (el){ el.addEventListener("load", onLoad); el.addEventListener("error", onErr); }
+  (function poll(){
+    if (done) return;
+    if (postcodeCtor()){ finish(true); return; }
+    if (Date.now() - started >= 6000){ finish(false); return; }
+    setTimeout(poll, 100);
+  })();
+}
 function pwOpen(){
-  if (pwIsOpen()) return;
+  if (pwIsOpen() || pwWaiting) return;
   var Ctor = postcodeCtor();
   if (!Ctor){
-    pwFail("주소 검색을 불러오지 못했어요. 우편번호와 주소를 직접 입력해 주세요.");
+    pwWaiting = true;
+    var lm = $("#loadMsg");
+    if (lm){ lm.textContent = "주소 검색을 불러오는 중이에요…"; lm.classList.add("on"); }
+    postcodeWhenReady(function(ok){
+      pwWaiting = false;
+      if (lm) lm.classList.remove("on");
+      if (ok && postcodeCtor()) pwOpen();
+      else pwFail("주소 검색을 불러오지 못했어요. 우편번호와 주소를 직접 입력해 주세요.");
+    });
     return;
   }
   var layer = $("#pwLayer"), host = $("#pwHost");
@@ -2122,6 +2194,24 @@ function apiPost(payload){
   }).then(function(r){ return r.json(); });
 }
 
+/* ── ⚡ Apps Script 서버 미리 깨우기 (읽기 전용 ping) ──────────────
+   주문 저장(createOrder)이 첫 요청일 때 서버가 잠들어 있으면 응답이 몇 초 더 늦어집니다.
+   화면이 다 뜬 뒤(load) 조용히 GET ?action=ping(주문·시트에 아무것도 쓰지 않는 읽기 전용)을
+   보내 서버와 연결을 미리 데워 둡니다. 폼에 오래 머물러도 끊기지 않게 3분이 지나면 한 번 더 보냅니다. */
+var WARM_AT = 0;
+function warmupApi(){
+  var now = Date.now();
+  if (now - WARM_AT < 180000) return;
+  WARM_AT = now;
+  try {
+    fetch(API_URL + (API_URL.indexOf("?") >= 0 ? "&" : "?") + "action=ping&_=" + now, {credentials: "omit"})
+      .then(function(r){ return r.text(); }).catch(function(){});
+  } catch (e) {}
+}
+if (document.readyState === "complete") setTimeout(warmupApi, 300);
+else window.addEventListener("load", function(){ setTimeout(warmupApi, 300); });
+document.addEventListener("focusin", warmupApi, true);
+
 function payText(isCard){
   if (isCard === false){
     var dep = $("#depositor") ? $("#depositor").value.trim() : "";
@@ -2176,11 +2266,23 @@ function sendOrder(){
     source: "링크주문서"
   };
 
+  /* ⚡ 누른 즉시 버튼 잠금 + 화면 가운데 로딩 오버레이 표시 (네트워크 응답을 기다리기 전에 바로) */
   btn.disabled = true;
-  btn.textContent = "주문서 보내는 중…";
+  btn.classList.add("busy");
+  btn.setAttribute("aria-busy", "true");
+  if (isCard){
+    btn.textContent = "결제창으로 이동 중...";
+    setPayBusy("결제창으로 이동 중...", "주문을 접수한 뒤 페이앱 결제창으로 이동해요. 잠시만 기다려 주세요.");
+  } else {
+    btn.textContent = "주문 접수 중...";
+    setPayBusy("주문 접수 중...", "주문서를 매장으로 보내는 중이에요. 잠시만 기다려 주세요.");
+  }
   function back(){
     btn.disabled = false;
+    btn.classList.remove("busy");
+    btn.removeAttribute("aria-busy");
     btn.textContent = submitLabel();
+    hidePayBusy();
   }
 
   apiPost(payload).then(function(r){
@@ -2200,6 +2302,53 @@ function sendOrder(){
     if (isCard){ cardErr("인터넷 연결이 불안정해 주문을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); return; }
     finish("", false);
   });
+}
+
+/* ── ⚡ 결제 진행 표시(오버레이) · 페이앱 스크립트 대기 ─────────────
+   ‘바로 결제하기’를 누른 즉시 버튼을 잠그고 화면 가운데에 “결제창으로 이동 중...”을 띄웁니다.
+   페이앱 스크립트는 화면을 막지 않도록 백그라운드(async)로 미리 받아 두고,
+   누른 시점에 아직 도착하지 않았으면 최대 8초까지 기다렸다가 결제창을 엽니다. */
+var PAYAPP_WAIT_MS = 8000;
+function payappLoaded(){ return (typeof window.PayApp !== "undefined" && typeof window.PayApp.call === "function"); }
+function whenPayappReady(cb){
+  if (payappLoaded()){ cb(true); return; }
+  var el = document.getElementById("payappLite");
+  var done = false, timer = null, started = Date.now();
+  function finish(ok){
+    if (done) return;
+    done = true;
+    if (timer) clearTimeout(timer);
+    if (el){ el.removeEventListener("load", onLoad); el.removeEventListener("error", onErr); }
+    cb(ok);
+  }
+  function onLoad(){ finish(payappLoaded()); }
+  function onErr(){ finish(false); }
+  if (el){ el.addEventListener("load", onLoad); el.addEventListener("error", onErr); }
+  (function poll(){
+    if (done) return;
+    if (payappLoaded()){ finish(true); return; }
+    if (Date.now() - started >= PAYAPP_WAIT_MS){ finish(false); return; }
+    timer = setTimeout(poll, 100);
+  })();
+}
+function setPayBusy(title, sub){
+  var ov = $("#payOverlay");
+  if (!ov) return;
+  if (title != null && $("#payTitle")) $("#payTitle").textContent = title;
+  if (sub != null && $("#paySub")) $("#paySub").textContent = sub;
+  ov.classList.add("on");
+  ov.setAttribute("aria-hidden", "false");
+}
+function hidePayBusy(){
+  var ov = $("#payOverlay");
+  if (!ov) return;
+  ov.classList.remove("on");
+  ov.setAttribute("aria-hidden", "true");
+}
+function resetPayBusy(){
+  var btn = $("#btnSubmit");
+  if (btn){ btn.disabled = false; btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); btn.textContent = submitLabel(); }
+  hidePayBusy();
 }
 
 /* ── 카드결제 (페이앱 PayApp JS 연동) ─────────────────────────
@@ -2235,10 +2384,18 @@ function payStart(orderNo, items, total){
     finish(orderNo, true, "카드결제는 1,000원부터 가능해요. 주문 확인 문자를 받으신 뒤 계좌이체로 입금해 주세요.");
     return;
   }
-  if (typeof PayApp === "undefined"){
-    finish(orderNo, true, "카드결제창을 열지 못했어요(인터넷 상태를 확인해 주세요). 주문은 접수됐으니 아래 [문자로 보내기]로 보내 주시면 계좌를 안내드려요.");
-    return;
-  }
+  if (payappLoaded()){ payappOpen(orderNo, items, price); return; }
+  /* ⚡ 아직 페이앱 스크립트가 안 왔으면 잠깐 기다렸다가 연다(보통 createOrder가 끝나기 전에 이미 도착) */
+  setPayBusy("결제창 준비 중...", "페이앱 결제 모듈을 불러오는 중이에요. 잠시만 기다려 주세요.");
+  whenPayappReady(function(ok){
+    if (!payappLoaded()){
+      finish(orderNo, true, "카드결제창을 열지 못했어요(인터넷 상태를 확인해 주세요). 주문은 접수됐으니 아래 [문자로 보내기]로 보내 주시면 계좌를 안내드려요.");
+      return;
+    }
+    payappOpen(orderNo, items, price);
+  });
+}
+function payappOpen(orderNo, items, price){
   var base = location.href.split("#")[0].split("?")[0];
   try {
     PayApp.setDefault({userid: PAYAPP_USERID, shopname: PAYAPP_SHOP});
@@ -2258,7 +2415,9 @@ function payStart(orderNo, items, total){
       charset: "utf-8"
     });
     saveDraft();   /* 페이앱 결제창으로 넘어가기 직전 마지막 저장 */
-    $("#btnSubmit").textContent = "결제창 여는 중…";
+    var btn = $("#btnSubmit");
+    if (btn) btn.textContent = "결제창 여는 중...";
+    setPayBusy("결제창으로 이동 중...", "페이앱 결제창을 여는 중이에요. 잠시만 기다려 주세요.");
     PayApp.call();
   } catch (e) {
     finish(orderNo, true, "카드결제창을 열지 못했어요. 주문은 접수됐으니 아래 [문자로 보내기]로 보내 주시면 계좌를 안내드려요.");
@@ -2274,6 +2433,10 @@ function smsSelfHref(phone, body){
 }
 var LAST_ORDER_TEXT = "";
 function finish(serverNo, okSend, noteOverride){
+  /* ⚡ 결제 오버레이·버튼 잠금 해제 (실패·계좌이체 완료 등 어떤 경로로 finish에 와도 원상복구) */
+  var fb = $("#btnSubmit");
+  if (fb){ fb.disabled = false; fb.classList.remove("busy"); fb.removeAttribute("aria-busy"); }
+  hidePayBusy();
   var method = $("#method").value;
   var isCard = $("#payCard").checked;
   var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
@@ -2533,6 +2696,8 @@ function initDraft(){
   document.addEventListener("input", function(){ saveDraft(); });
   document.addEventListener("change", function(){ saveDraft(); });
   window.addEventListener("pageshow", function(){
+    /* 결제창에 갔다가 뒤로 돌아와 화면이 그대로 복원(bfcache)된 경우에도 버튼·오버레이를 원래대로 */
+    resetPayBusy();
     if (isPaidReturn()) clearDraft(); else restoreDraft();
   });
 }
@@ -2544,7 +2709,7 @@ renderGroups();
 setMethod("parcel", true);
 applyPay();
 $("#saveBox").classList.add("sel");
-if (!postcodeCtor()) pwUnlock();
+/* 주소검색 스크립트는 defer로 받으므로 준비 여부 확인은 window load 핸들러에서 합니다. */
 applyLoadNote();
 setupMemoChips("#shipMsg", "#shipChips");
 setupMemoChips("#orderMsg", "#memoChips");
