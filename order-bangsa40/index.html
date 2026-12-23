@@ -690,6 +690,7 @@ var ACCOUNT = "카카오뱅크 3333-29-3199485";
 var ACCOUNT_HOLDER = "이레팜스";
 var TEL = "041-522-7974";
 var STORE_KEY = "irefarms_simple_ship_v1";
+var DRAFT_KEY = "order_bangsa40_draft_v1";   /* 🔁 입력 중인 내용 임시저장(sessionStorage) — 뒤로가기 복원용 */
 
 /* ── 상품·가격·품절은 이레팜스 홈페이지 관리자(site/admin.html)와 같은 시트에서 읽어 옵니다.
    관리자에서 가격을 바꾸거나 품절을 걸거나 상품을 켜면 이 주문서도 새로 열 때 그대로 따라갑니다.
@@ -861,6 +862,7 @@ function loadProducts(){
       renderGroups();
       setMethod(method, true);
       applyLoadNote();
+      restoreDraft();   /* 🔁 상품 목록을 새로 그린 뒤에도 임시저장한 입력값·수량을 다시 살립니다 */
       if (picked) toast("상품·가격을 매장에서 새로 불러왔어요. 담아 둔 수량을 다시 확인해 주세요.");
     })
     .catch(function(){
@@ -1488,6 +1490,7 @@ function setQty(id, v){
   if (v > 99) v = 99;
   qty[id] = v;
   refresh();
+  saveDraft();
 }
 function recalc(){
   var items = PRODUCTS.filter(function(p){ return (qty[p.id] || 0) > 0; });
@@ -1580,6 +1583,7 @@ function pickProduct(id){
   if ((qty[id] || 0) <= 0){   /* 이미 담겨 있으면 수량은 그대로 둡니다 */
     qty[id] = 1;
     refresh();
+    saveDraft();
   }
   toast("상품을 담았어요! 아래 정보를 입력해 주세요.");
   /* 상품명을 눌러 내려간 화면도 뒤로가기 한 단계로 기록해 둡니다. */
@@ -1718,6 +1722,7 @@ function pwOpen(){
         $("#addr1").value = data.roadAddress || data.jibunAddress || "";
         mark("#postcode", "#err-postcode", false);
         mark("#addr1", "#err-addr1", false);
+        saveDraft();   /* 우편번호 선택 직후 바로 임시저장 */
         pwDismiss();
         setTimeout(function(){
           var a2 = $("#addr2");
@@ -1800,6 +1805,7 @@ function setupMemoChips(inputSel, boxSel){
     var v = inp.value;
     inp.value = v.indexOf(p) >= 0 ? tidy(v.replace(p, "")) : (v.trim() ? v.replace(/\s+$/, "") + SEP + p : p);
     sync();
+    saveDraft();   /* 문구 칩 클릭도 바로 임시저장 */
     try { inp.dispatchEvent(new Event("input", {bubbles: true})); } catch (e) {}
     inp.focus();
   });
@@ -1847,6 +1853,7 @@ $("#loadInline").addEventListener("click", loadShip);
 
 $("#delShip").addEventListener("click", function(){
   localStorage.removeItem(STORE_KEY);
+  clearDraft();   /* 저장된 배송지 삭제 시 임시저장도 함께 비웁니다 */
   var msg = $("#loadMsg");
   msg.textContent = "저장된 배송지를 지웠어요.";
   msg.classList.add("on");
@@ -1999,6 +2006,7 @@ function clearAllErrors(){
 function digits(s){ return (s || "").replace(/[^0-9]/g, ""); }
 
 $("#btnSubmit").addEventListener("click", function(){
+  saveDraft();   /* 결제·제출 버튼을 누른 순간의 입력값을 한 번 더 저장 */
   clearAllErrors();
   var errs = [];
   function push(msg, sel, errSel){
@@ -2249,6 +2257,7 @@ function payStart(orderNo, items, total){
       redirectpay: "1",   /* 중간 확인 화면 없이 카드·간편결제창으로 바로 이동 */
       charset: "utf-8"
     });
+    saveDraft();   /* 페이앱 결제창으로 넘어가기 직전 마지막 저장 */
     $("#btnSubmit").textContent = "결제창 여는 중…";
     PayApp.call();
   } catch (e) {
@@ -2344,6 +2353,9 @@ function finish(serverNo, okSend, noteOverride){
     } catch (e) {}
   }
 
+  /* 무통장 입금 주문이 끝까지 완료됐을 때만 임시저장을 비웁니다 (카드결제는 ?paid=1 확인 시 비움) */
+  if (!isCard) clearDraft();
+
   $("#orderForm").style.display = "none";
   $("#doneView").classList.add("on");
   window.scrollTo({top: 0, behavior: "smooth"});
@@ -2420,12 +2432,109 @@ function initPaidBanner(){
   try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
   var paid = q ? q.get("paid") : "";
   if (paid !== "1") return;
+  clearDraft();   /* 결제 완료(?paid=1) 확인 시 임시저장 비움 */
   var no = q ? (q.get("orderNo") || "") : "";
   var el = $("#paidBanner");
   if (!el) return;
   el.hidden = false;
   $("#paidBannerNo").textContent = no ? "주문번호 " + no : "주문번호 확인 중";
   try { window.scrollTo({top: 0}); } catch (e) {}
+}
+
+/* ── 입력값 임시저장 (sessionStorage) ───────────────────────────
+   페이앱 결제창으로 넘어갔다가 브라우저 뒤로가기로 돌아와도 입력했던 내용이
+   그대로 남아 있도록, 탭이 열려 있는 동안만(sessionStorage) 임시 저장합니다.
+   · 저장: 입력·변경, 수량 ±, 자주 쓰는 문구 칩, 우편번호 선택, 제출·결제 버튼 직전
+   · 복원: 처음 열 때(DOMContentLoaded) 및 pageshow(뒤로가기·새로고침) — ?paid=1 완료 화면 제외
+   · 삭제: ?paid=1 결제완료 확인 시, 무통장 입금 주문 완료 시, ‘저장된 배송지 삭제’ 클릭 시
+   이미 저장된 배송지(localStorage)보다 지금 작성 중인 임시저장(sessionStorage)을 우선 적용합니다. */
+var DRAFT_FIELDS = ["phone", "name", "postcode", "addr1", "addr2", "gate", "shipMsg", "orderMsg", "depositor"];
+function isPaidReturn(){
+  try { return (new URLSearchParams(location.search)).get("paid") === "1"; }
+  catch (e) { return /[?&]paid=1(&|$)/.test(location.search || ""); }
+}
+function saveDraft(){
+  if (isPaidReturn()) return;   /* ?paid=1 결제완료 화면에서는 새로 저장하지 않음 */
+  try {
+    var d = {v: 1, qty: {}, chips: [], pay: "card", agree: false, saveShip: false, at: Date.now()};
+    PRODUCTS.forEach(function(p){ d.qty[p.id] = qty[p.id] || 0; });
+    document.querySelectorAll(".memochip.on").forEach(function(b){ d.chips.push(b.getAttribute("data-phrase") || ""); });
+    DRAFT_FIELDS.forEach(function(id){
+      var el = document.getElementById(id);
+      d[id] = el ? el.value : "";
+    });
+    var bankEl = $("#payBank");
+    d.pay = (bankEl && bankEl.checked) ? "bank" : "card";
+    var ag = $("#agree"); d.agree = !!(ag && ag.checked);
+    var sv = $("#saveShip"); d.saveShip = !!(sv && sv.checked);
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  } catch (e) {}
+}
+function readDraft(){
+  try {
+    var raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    var d = JSON.parse(raw);
+    return (d && typeof d === "object") ? d : null;
+  } catch (e) { return null; }
+}
+function clearDraft(){
+  try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {}
+}
+function restoreDraft(){
+  var d = readDraft();
+  if (!d) return false;
+  try {
+    /* 1) 수량 */
+    if (d.qty && typeof d.qty === "object"){
+      Object.keys(d.qty).forEach(function(id){
+        if (byId(id)) qty[id] = Math.max(0, Math.min(99, parseInt(d.qty[id], 10) || 0));
+      });
+      refresh();
+    }
+    /* 2) 입력칸 — 저장된 배송지(localStorage)보다 지금 쓰던 임시저장이 우선 */
+    DRAFT_FIELDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && typeof d[id] === "string") el.value = d[id];
+    });
+    /* 3) 결제수단 */
+    var cardEl = $("#payCard"), bankEl = $("#payBank");
+    if (d.pay === "bank" && bankEl){
+      bankEl.checked = true; if (cardEl) cardEl.checked = false;
+    } else if (d.pay === "card" && cardEl){
+      cardEl.checked = true; if (bankEl) bankEl.checked = false;
+    }
+    applyPay();
+    /* 4) 개인정보 동의·배송지 저장 체크 */
+    if (typeof d.agree === "boolean" && $("#agree")){
+      $("#agree").checked = d.agree;
+      $("#agreeBox").classList.toggle("sel", d.agree);
+    }
+    if (typeof d.saveShip === "boolean" && $("#saveShip")){
+      $("#saveShip").checked = d.saveShip;
+      $("#saveBox").classList.toggle("sel", d.saveShip);
+    }
+    /* 5) 자주 쓰는 문구 칩 */
+    refreshMemoChips();
+    if (Object.prototype.toString.call(d.chips) === "[object Array]" && d.chips.length){
+      document.querySelectorAll(".memochip").forEach(function(b){
+        var on = d.chips.indexOf(b.getAttribute("data-phrase")) >= 0;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    applyMethod();
+    recalc();
+    return true;
+  } catch (e) { return false; }
+}
+function initDraft(){
+  if (!isPaidReturn()) restoreDraft();   /* ?paid=1 결제완료 화면이 아니면 임시저장 복원 */
+  document.addEventListener("input", function(){ saveDraft(); });
+  document.addEventListener("change", function(){ saveDraft(); });
+  window.addEventListener("pageshow", function(){
+    if (isPaidReturn()) clearDraft(); else restoreDraft();
+  });
 }
 
 /* ── 시작 ──────────────────────────────────────────── */
@@ -2439,6 +2548,7 @@ if (!postcodeCtor()) pwUnlock();
 applyLoadNote();
 setupMemoChips("#shipMsg", "#shipChips");
 setupMemoChips("#orderMsg", "#memoChips");
+initDraft();       /* 🔁 뒤로가기·새로고침에도 입력값 그대로 복원 */
 initPaidBanner(); /* 💳 카드결제를 마치고 ?paid=1로 돌아왔으면 완료 안내를 띄웁니다. */
 </script>
 </body>
