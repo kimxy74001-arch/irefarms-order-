@@ -56,13 +56,13 @@
   @keyframes bellPulse{0%,100%{box-shadow:0 10px 28px rgba(15,23,42,.35)}
     50%{box-shadow:0 12px 30px rgba(239,68,68,.9),0 0 0 3px rgba(239,68,68,.45)}}
 
-  /* 탭 — 390px 폰에서도 글자가 꺾이지 않게 12칸으로 나눠
-     윗줄 📦 택배 · 🚚 직배달 · 🏬 픽업 · 🏭 납품 (네 칸) / 아랫줄 📒 단골 · 🚜 농장 · 🏪 거래처 (세 칸) */
+  /* 탭 — 2026-12-24: 9개를 3칸×3줄 큰 버튼(높이 60px)으로 정리
+     1줄 🚚 택배 · 🛵 배달 · 🏬 픽업 / 2줄 🏭 납품 · 📦 재고 · 📄 서류·제안서 / 3줄 📒 단골 · 🚜 농장 · 🏪 거래처 */
   #tabs{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:8px}
-  .tab{grid-column:span 3;position:relative;height:56px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;
-    display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;
-    font-size:13.5px;font-weight:800;color:#5b6472;font-family:inherit;padding:0 1px;letter-spacing:-1.1px}
-  .tab[data-m="regular"],.tab[data-m="farms"],.tab[data-m="partners"]{grid-column:span 4;font-size:15px;letter-spacing:-.8px}
+  .tab{grid-column:span 4;position:relative;height:60px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;
+    display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;
+    font-size:16px;font-weight:900;color:#4b5563;font-family:inherit;padding:0 2px;letter-spacing:-.8px}
+  .tab[data-m="docs"]{font-size:15px;letter-spacing:-1px}
   .tab .badge{flex:0 0 auto;min-width:18px;height:19px;padding:0 3px;border-radius:10px;background:#e5e8ef;color:#5b6472;
     font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
   .tab.on{color:#fff;border-color:transparent}
@@ -71,6 +71,8 @@
   .tab.on[data-m="delivery"]{background:#ea7317}
   .tab.on[data-m="pickup"]{background:#0f9d58}
   .tab.on[data-m="supply"]{background:#374151}
+  .tab.on[data-m="stock"]{background:#be123c}
+  .tab.on[data-m="docs"]{background:#0284c7}
   .tab.on[data-m="regular"]{background:#6d28d9}
   .tab.on[data-m="farms"]{background:#0f766e}
   .tab.on[data-m="partners"]{background:#b45309}
@@ -1010,6 +1012,198 @@
   #payCancelNo{background:#eef1f6;color:#374151}
   #payCancelYes{background:#d92d20;color:#fff}
   #payCancelYes[disabled]{opacity:.6}
+  /* ══ 📁 품목별 폴더 재고 v2 (2026-12-24) — 유정란(특대란·왕란 통합 풀) · 구운계란 · 못난이계란 × 채널 × 창고/매장 ══
+     이 앱은 뒤에 붙는 전역 큰글씨 규칙(div,span,button{font-size:18px!important; padding:14px 20px!important})이 있어
+     폴더 보드 안쪽은 자체 크기를 !important 로 고정한다. 버튼 높이는 모두 54px 이상. */
+  .ifb-wrap {
+    background: var(--card);
+    border: 1.5px solid var(--accent);
+    border-radius: 18px;
+    padding: 12px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .ifb-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ifb-title { font-size: 16px !important; line-height: 1.35 !important; font-weight: 900; }
+  .ifb-title small { font-weight: 700; font-size: 12px !important; color: var(--muted); margin-left: 4px; }
+  .ifb-ctx { margin-left: auto; font-size: 12px !important; line-height: 1.35 !important; font-weight: 800; color: var(--accent); }
+  .ifb-locs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .ifb-loc {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    min-height: 56px !important; padding: 6px 12px !important;
+    border: 1.5px solid var(--border); border-radius: 14px;
+    background: var(--bg); color: var(--text); font-family: inherit;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ifb-loc-l { font-size: 15px !important; line-height: 1.3 !important; font-weight: 800; }
+  .ifb-loc-n { font-size: 20px !important; line-height: 1.3 !important; font-weight: 900; }
+  .ifb-loc[data-ifb-loc="창고"].on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .ifb-loc[data-ifb-loc="매장"].on { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .ifb-folders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ifb-folder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    min-height: 58px !important; padding: 3px 4px !important;
+    border: 1.5px solid var(--border); border-radius: 14px;
+    background: var(--card); color: var(--text); font-family: inherit;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ifb-folder.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .ifb-f-ic { font-size: 16px !important; line-height: 1.15 !important; }
+  .ifb-f-nm { font-size: 14px !important; line-height: 1.25 !important; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+  .ifb-f-qty { font-size: 12px !important; line-height: 1.25 !important; font-weight: 800; color: var(--muted); }
+  .ifb-folder.on .ifb-f-qty { color: var(--accent); }
+  .ifb-body { margin-top: 10px; }
+  .ifb-pools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .ifb-pool {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    min-height: 60px !important; padding: 4px 4px !important;
+    border: 1.5px solid var(--border); border-radius: 14px;
+    background: var(--bg); color: var(--text); font-family: inherit;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ifb-pool.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .ifb-pool-nm { font-size: 17px !important; line-height: 1.25 !important; font-weight: 900; letter-spacing: -0.02em; }
+  .ifb-pool-qty { font-size: 13px !important; line-height: 1.25 !important; font-weight: 800; color: var(--muted); }
+  .ifb-pool.on .ifb-pool-qty { color: var(--accent); }
+  .ifb-totals { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px !important; line-height: 1.4 !important; font-weight: 700; color: var(--muted); margin: 0 2px 8px; }
+  .ifb-total-main { font-size: 15px !important; line-height: 1.35 !important; font-weight: 900; color: var(--text); }
+  .ifb-total-sub { font-size: 12px !important; line-height: 1.35 !important; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px !important; }
+  .ifb-channels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ifb-ch {
+    display: flex; flex-direction: column; gap: 4px;
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 8px 10px 9px;
+  }
+  .ifb-ch.ifb-ch-in { border-color: var(--blue); background: var(--blue-soft); }
+  .ifb-ch.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .ifb-ch-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+  .ifb-ch-name { font-size: 15px !important; line-height: 1.3 !important; font-weight: 900; white-space: nowrap; }
+  .ifb-ch-num { font-size: 20px !important; line-height: 1.25 !important; font-weight: 900; white-space: nowrap; }
+  .ifb-ch-num.neg { color: var(--amber); }
+  .ifb-gchips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ifb-gchip {
+    font-size: 11.5px !important; line-height: 1.3 !important; font-weight: 800;
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+    padding: 2px 6px !important; color: var(--muted); white-space: nowrap;
+  }
+  .ifb-gchip.on { border-color: var(--amber); color: var(--amber); }
+  .ifb-ch-btn {
+    min-height: 54px !important; width: 100%; margin-top: 2px; padding: 4px 4px !important;
+    border: none; border-radius: 12px;
+    font-family: inherit; font-size: 16px !important; line-height: 1.25 !important; font-weight: 900;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .ifb-ch-btn.in { background: var(--blue); color: #fff; }
+  .ifb-ch-btn.out { background: var(--amber); color: #fff; }
+  .ifb-ch-btn:active { transform: translateY(1px); }
+  .ifb-form {
+    margin-top: 10px; padding: 12px; border-radius: 14px;
+    background: var(--card); border: 2px solid var(--accent);
+  }
+  .ifb-form-head { font-size: 15px !important; line-height: 1.35 !important; font-weight: 900; margin-bottom: 4px; color: var(--accent); }
+  .ifb-lbl { display: block; font-size: 13px !important; line-height: 1.35 !important; font-weight: 800; color: var(--muted); margin: 8px 0 4px; }
+  .ifb-form-locs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ifb-form-loc {
+    min-height: 54px !important; padding: 4px !important; border: 1.5px solid var(--border); border-radius: 12px;
+    background: var(--bg); color: var(--text); font-family: inherit; font-size: 16px !important; font-weight: 900;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ifb-form-loc[data-ifb-floc="창고"].on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .ifb-form-loc[data-ifb-floc="매장"].on { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .ifb-form-grades { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ifb-form-grade {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 58px !important; padding: 4px !important; border: 1.5px solid var(--border); border-radius: 12px;
+    background: var(--bg); color: var(--text); font-family: inherit; font-size: 17px !important; font-weight: 900;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ifb-form-grade.on { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .ifb-form-grade small { font-size: 11.5px !important; font-weight: 800; color: var(--muted); }
+  .ifb-form-grade.on small { color: var(--amber); }
+  .ifb-qty-row { display: flex; gap: 8px; }
+  .ifb-qty-inp { flex: 1; min-height: 54px !important; font-size: 22px !important; font-weight: 900; text-align: center; }
+  .ifb-qchips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+  .ifb-qchip { min-height: 54px !important; padding: 2px 2px !important; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-family: inherit; font-weight: 800; font-size: 14px !important; line-height: 1.2 !important; cursor: pointer; white-space: nowrap; }
+  .ifb-inp { width: 100%; min-height: 54px !important; font-size: 17px !important; }
+  .ifb-farmchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ifb-farmchip { min-height: 54px !important; padding: 4px 10px !important; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 13.5px !important; line-height: 1.25 !important; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .ifb-farmchip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .ifb-save-note { font-size: 11.5px !important; line-height: 1.4 !important; color: var(--muted); margin-top: 8px; }
+  .ifb-form-acts { display: flex; gap: 8px; margin-top: 10px; }
+  .ifb-cancel { flex: 1; min-height: 54px !important; padding: 4px !important; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 15px !important; font-weight: 800; cursor: pointer; }
+  .ifb-save { flex: 2; min-height: 54px !important; padding: 4px !important; border: none; border-radius: 12px; color: #fff; font-family: inherit; font-size: 17px !important; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .ifb-save.in { background: var(--blue); }
+  .ifb-save.out { background: var(--amber); }
+  .ifb-save:disabled { opacity: 0.45; }
+  .ifb-msg { font-size: 13px !important; line-height: 1.4 !important; font-weight: 800; color: var(--green); margin: 8px 2px 0; }
+  .ifb-msg:empty { display: none; }
+  .ifb-msg.warn { color: var(--red); }
+  .ifb-hint { font-size: 11.5px !important; line-height: 1.45 !important; color: var(--muted); margin: 8px 2px 0; }
+  .ifb-note { color: var(--amber); font-weight: 700; margin-top: 4px; }
+  .ifb-note:empty { display: none; }
+
+  /* 📦 재고 탭 전용 (order-board) — 변수·입력칸·최근 내역 */
+  #stockPanel {
+    display: none;
+    --bg: #f2f4f7; --card: #ffffff; --text: #16181d; --muted: #6b7280; --border: #dfe3ea;
+    --accent: #be123c; --accent-soft: #ffe4e6; --green: #16a34a; --green-soft: #dcfce7;
+    --blue: #2563eb; --blue-soft: #dbeafe; --amber: #d97706; --amber-soft: #fef3c7;
+    --red: #dc2626; --shadow: 0 2px 10px rgba(0,0,0,.04);
+  }
+  .ifb-inp, .ifb-qty-inp { width: 100%; padding: 0 12px; border: 2px solid var(--border); border-radius: 12px;
+    background: #fff; color: var(--text); font-family: inherit; outline: none; -webkit-appearance: none; appearance: none; }
+  .ifb-inp:focus, .ifb-qty-inp:focus { border-color: var(--accent); background: #fff7f8; }
+  .ifb-qty-inp { flex: 1; width: auto; padding: 0 8px; }
+  .ifb-logwrap { background: var(--card); border: 1.5px solid #e6e9ef; border-radius: 18px; padding: 12px;
+    margin-bottom: 14px; box-shadow: var(--shadow); }
+  .ifb-log-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .ifb-log-head b { font-size: 16px !important; font-weight: 900; }
+  .ifb-log-head small { font-size: 12px !important; font-weight: 700; color: var(--muted); }
+  .ifb-log-item { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid #eef1f5; padding: 10px 0; }
+  .ifb-log-item:first-child { border-top: 0; padding-top: 2px; }
+  .ifb-log-main { flex: 1 1 auto; min-width: 0; }
+  .ifb-log-t { font-size: 15px !important; font-weight: 900; line-height: 1.35 !important;
+    word-break: keep-all; overflow-wrap: anywhere; }
+  .ifb-log-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .ifb-log-d { flex: 0 0 auto; font-size: 18px !important; font-weight: 900; line-height: 1.35 !important; white-space: nowrap; }
+  .ifb-log-d.in { color: var(--blue); }
+  .ifb-log-d.out { color: var(--amber); }
+  .ifb-log-s { font-size: 12px !important; font-weight: 700; color: var(--muted); line-height: 1.45 !important;
+    margin-top: 3px; word-break: keep-all; overflow-wrap: anywhere; }
+  .ifb-log-acts { display: flex; gap: 5px; }
+  .ifb-log-acts button { min-height: 54px !important; padding: 0 9px !important; border-radius: 12px; font-family: inherit;
+    font-size: 14px !important; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .ifb-more { display: block; width: 100%; min-height: 54px !important; margin-top: 8px; padding: 4px !important;
+    border: 2px solid #cfd6e2 !important; border-radius: 12px; background: #f8fafc; color: #374151;
+    font-family: inherit; font-size: 15px !important; font-weight: 900; cursor: pointer; }
+  .ifb-edit { background: #eef2ff; border: 2px solid #c7d2fe !important; color: #1d4ed8; }
+  .ifb-del { background: #fff; border: 2px solid #f0b4b4 !important; color: #c62828; }
+  .ifb-del.confirm { background: #dc2626; border-color: #dc2626 !important; color: #fff; }
+  .ifb-log-empty { text-align: center; padding: 22px 10px; font-size: 14px !important; font-weight: 700 !important;
+    color: var(--muted); line-height: 1.5; }
+  /* 📄 서류·제안서 탭 */
+  #docsPanel { display: none; }
+  .doc-intro { font-size: 14px; font-weight: 700; color: #374151; line-height: 1.5; background: #f0fdf4;
+    border: 1.5px solid #bbf7d0; border-radius: 14px; padding: 11px 12px; margin-bottom: 6px; word-break: keep-all; }
+  .doc-sec { font-size: 17px; font-weight: 900; margin: 14px 2px 8px; letter-spacing: -.4px; }
+  .doc-card { background: #fff; border: 1px solid #e6e9ef; border-radius: 16px; padding: 13px 14px; margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.07); }
+  .doc-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 8px;
+    background: #e0f2fe; color: #0369a1; font-size: 13px; font-weight: 900; white-space: nowrap; }
+  .doc-title { font-size: 18px; font-weight: 900; line-height: 1.3; margin-top: 6px; letter-spacing: -.4px;
+    word-break: keep-all; overflow-wrap: anywhere; }
+  .doc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .doc-btns a, .doc-btns button { display: flex; align-items: center; justify-content: center; min-height: 54px;
+    border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 900; text-decoration: none;
+    white-space: nowrap; padding: 0 4px; cursor: pointer; }
+  .doc-open { background: #0284c7; color: #fff; }
+  .doc-open:active { background: #0369a1; }
+  .doc-copy { background: #eef2ff; color: #1d4ed8; border: 2px solid #c7d2fe !important; }
+  .doc-empty { background: #fff; border: 1.5px dashed #cfd6e2; border-radius: 16px; padding: 18px 14px;
+    font-size: 14px; font-weight: 700; color: #6b7280; line-height: 1.55; text-align: center; }
+  .doc-shortcut { display: flex; align-items: center; justify-content: center; min-height: 58px; border-radius: 14px;
+    background: #f3f8ff; border: 2px solid #bfdbfe !important; color: #1d4ed8; font-size: 17px; font-weight: 900;
+    text-decoration: none; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -1033,10 +1227,12 @@
   </div>
 
   <div id="tabs">
-    <button class="tab on" type="button" data-m="parcel">📦 택배<span class="badge" id="b-parcel">0</span></button>
-    <button class="tab" type="button" data-m="delivery">🚚 직배달<span class="badge" id="b-delivery">0</span></button>
+    <button class="tab on" type="button" data-m="parcel">🚚 택배<span class="badge" id="b-parcel">0</span></button>
+    <button class="tab" type="button" data-m="delivery">🛵 배달<span class="badge" id="b-delivery">0</span></button>
     <button class="tab" type="button" data-m="pickup">🏬 픽업<span class="badge" id="b-pickup">0</span></button>
     <button class="tab" type="button" data-m="supply">🏭 납품<span class="badge" id="b-supply">0</span></button>
+    <button class="tab" type="button" data-m="stock">📦 재고</button>
+    <button class="tab" type="button" data-m="docs">📄 서류·제안서</button>
     <button class="tab" type="button" data-m="regular">📒 단골</button>
     <button class="tab" type="button" data-m="farms">🚜 농장</button>
     <button class="tab" type="button" data-m="partners">🏪 거래처</button>
@@ -1092,6 +1288,46 @@
     </div>
     <div id="ptInfo"></div>
     <div id="ptList"></div>
+  </div>
+
+  <!-- 📦 재고 탭 — 4인판 ‘📁 품목별 재고 v2’ 그대로 (유정란 특대란·왕란 / 구운계란 / 못난이계란 × 창고·매장 × 채널) -->
+  <div id="stockPanel">
+    <div id="invFolderBoard" class="ifb-wrap">
+      <div class="ifb-top">
+        <strong class="ifb-title">📦 재고 <small>창고·매장 따로 · 누르면 입·출고</small></strong>
+        <span class="ifb-ctx" id="ifbCtx"></span>
+      </div>
+      <div class="ifb-locs" id="ifbLocTabs">
+        <button type="button" class="ifb-loc on" data-ifb-loc="창고"><span class="ifb-loc-l">📦 창고</span><span class="ifb-loc-n" id="ifbLocWh">0판</span></button>
+        <button type="button" class="ifb-loc" data-ifb-loc="매장"><span class="ifb-loc-l">🏠 매장</span><span class="ifb-loc-n" id="ifbLocSt">0판</span></button>
+      </div>
+      <div class="ifb-folders" id="ifbFolders">
+        <button type="button" class="ifb-folder on" data-ifb-group="유정란"><span class="ifb-f-ic">📁</span><span class="ifb-f-nm">유정란</span><span class="ifb-f-qty" data-ifb-gq="유정란">0판</span></button>
+        <button type="button" class="ifb-folder" data-ifb-group="구운계란"><span class="ifb-f-ic">🥚</span><span class="ifb-f-nm">구운계란</span><span class="ifb-f-qty" data-ifb-gq="구운계란">0판</span></button>
+        <button type="button" class="ifb-folder" data-ifb-group="못난이계란"><span class="ifb-f-ic">🥚</span><span class="ifb-f-nm">못난이계란</span><span class="ifb-f-qty" data-ifb-gq="못난이계란">0판</span></button>
+      </div>
+      <div id="ifbBody" class="ifb-body">
+        <div class="ifb-pools" id="ifbPools" style="display:none;"></div>
+        <div class="ifb-totals" id="ifbTotals"></div>
+        <div class="ifb-channels" id="ifbChannels"></div>
+        <div class="ifb-hint">채널 칸 합계 + 미분류 = ‘전체’ · 기존 기록(채널 미지정)은 ‘미분류’로 보여요.</div>
+        <div class="ifb-hint ifb-note" id="ifbUnmatched"></div>
+        <div id="ifbForm" class="ifb-form" style="display:none;"></div>
+        <div id="ifbMsg" class="ifb-msg"></div>
+      </div>
+    </div>
+
+    <div class="ifb-logwrap">
+      <div class="ifb-log-head"><b>🧾 최근 입·출고 내역</b><small>최신 40건 · ✏️ 수정 / 삭제</small></div>
+      <div id="ifbLogEdit" class="ifb-form" style="display:none;"></div>
+      <div id="ifbLogList" class="ifb-logs"></div>
+    </div>
+  </div>
+
+  <!-- 📄 서류·제안서 탭 — 확인된 공개(가림 완료) 링크만 (renderDocs) -->
+  <div id="docsPanel">
+    <div class="doc-intro">손님·거래처에 보낼 수 있게 <b>농장명·난각번호·농장주소·개인 성명을 가린</b> 서류만 모았어요. 확인된 공개 링크만 있습니다.</div>
+    <div id="docsList"></div>
   </div>
 
   <main id="list"></main>
@@ -1956,6 +2192,8 @@
       }
       /* 🚚 발송 날짜(ship_)도 같이 반영 */
       shipAdopt(kv);
+      /* 📦 재고(invlog_*)도 같이 반영 — 4인판과 같은 KV */
+      stockAdopt(kv);
       return out;
     });
   }
@@ -2557,13 +2795,26 @@
     var isReg = state.method === "regular";
     var isFarm = state.method === "farms";
     var isPt = state.method === "partners";
-    var noList = isReg || isFarm || isPt;
+    var isStock = state.method === "stock";
+    var isDocs = state.method === "docs";
+    var noList = isReg || isFarm || isPt || isStock || isDocs;
     $("filters").style.display = noList ? "none" : "grid";
     $("regPanel").style.display = isReg ? "block" : "none";
     $("farmPanel").style.display = isFarm ? "block" : "none";
     $("partnerPanel").style.display = isPt ? "block" : "none";
+    $("stockPanel").style.display = isStock ? "block" : "none";
+    $("docsPanel").style.display = isDocs ? "block" : "none";
     $("list").style.display = noList ? "none" : "block";
     $("btnPartnerOrder").hidden = noList;
+    if (isStock){
+      $("empty").style.display = "none";
+      stockRender();
+      return;
+    }
+    if (isDocs){
+      $("empty").style.display = "none";
+      return;
+    }
     if (isPt){
       $("empty").style.display = "none";
       partnerRender();
@@ -7972,12 +8223,949 @@
     ptClassSet(b.getAttribute("data-c"));
   });
 
+  /* ══════════════════════════════════════════════════════════════════════
+     📦 재고 탭 — 4인 주문·배달판 ‘📁 품목별 재고 v2’ 그대로 통합 (2026-12-24)
+     · 유정란 = 통합 풀 2개(특대란 · 왕란) · 구운계란 · 못난이계란 × 창고/매장 × 채널
+     · 특대란 = 1번 방사유정란·2번 방사유정란 등 특대란 계열 합산 / 왕란 = "유정란 왕란" 단독
+     · 옛 ‘1번 유정란 왕란’·‘2번 왕란 (30구)’·번호 없는 옛 ‘특대란’ 기록은 합계에서 빼고 최근 내역에만 표시
+     · 저장은 기존 invlog_* 키 그대로 kvSet — 4인판(hub/app.html?room=stock)과 같은 데이터를 실시간으로 씀
+     ══════════════════════════════════════════════════════════════════════ */
+  var IFB_GROUPS = ["유정란", "구운계란", "못난이계란"];
+  var IFB_POOLS = ["특대란", "왕란"];
+  var IFB_GRADES = ["1번란", "2번란"];
+  var IFB_CH = {
+    "유정란": ["입고", "배달", "택배", "픽업", "납품"],
+    "구운계란": ["입고", "배달", "택배", "픽업", "납품"],
+    "못난이계란": ["입고", "배달", "픽업"]
+  };
+  var IFB_CH_ICON = { "입고": "📥", "배달": "🛵", "택배": "📦", "픽업": "🏬", "납품": "🏭" };
+  var IFB_POOL_ITEM = { "특대란": "1번 방사유정란", "왕란": "유정란 왕란" };
+  var IFB_CANON_ITEM = { "구운계란": "구운계란 (30구)", "못난이계란": "못난이계란" };
+  var CACHE_STOCK = "ob_cache_stock_v1";
+  var stock = { logs: {}, loaded: false };
+  var ifbGroup = "유정란";
+  var ifbPool = "특대란";
+  var ifbLoc = "창고";
+  var ifbFormCh = null;
+  var ifbFormLoc = "창고";
+  var ifbFormGrade = "1번란";
+  var ifbEditingId = null;
+  var ifbEditKind = "입고";
+  var ifbConfirmDelId = null;
+
+  /* ── 재고 기록(invlog_*) 읽기·저장 — 판데이터 KV 그대로 ─────────── */
+  function stockCacheWrite(){
+    try { localStorage.setItem(CACHE_STOCK, JSON.stringify(stock.logs)); } catch (e){}
+  }
+  function stockCacheRead(){
+    var raw = "", o;
+    try { raw = localStorage.getItem(CACHE_STOCK) || ""; } catch (e){ return; }
+    if (!raw || stock.loaded) return;
+    try { o = JSON.parse(raw); } catch (e){ return; }
+    if (o && typeof o === "object") stock.logs = o;
+  }
+  /* kv 전체에서 invlog_* 만 뽑아 둔다 (op:"data" 응답의 kv) */
+  function stockAdopt(kv){
+    var out = {}, k, r;
+    for (k in kv){
+      if (k.indexOf("invlog_") !== 0) continue;
+      try { r = JSON.parse(kv[k]); } catch (e){ continue; }
+      if (!r || !r.id) continue;
+      r._k = k;
+      out[r.id] = r;
+    }
+    stock.logs = out;
+    stock.loaded = true;
+    stockCacheWrite();
+    if (state.method === "stock") stockRender();
+  }
+  function loadInvLogs(){
+    var arr = [], id;
+    for (id in stock.logs){
+      if (Object.prototype.hasOwnProperty.call(stock.logs, id)) arr.push(stock.logs[id]);
+    }
+    arr.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+    return arr;
+  }
+  function stockKvSave(key, rec, isDel){
+    var set = {}, del = [];
+    if (isDel) del.push(key); else set[key] = JSON.stringify(rec);
+    return boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
+      return !!(j && j.ok);
+    }).catch(function(){ return false; });
+  }
+
+  /* ── 품목 이름으로 통합 풀 자동 매칭 (4인판 v2와 동일) ───────────── */
+  function ifbBucket(itemName){
+    var s = String(itemName || "");
+    if (s.indexOf("구운계란") >= 0) return { group: "구운계란", pool: "" };
+    if (s.indexOf("못난이") >= 0) return { group: "못난이계란", pool: "" };
+    if (s.indexOf("왕란") >= 0){
+      if (s.indexOf("1번") >= 0 || s.indexOf("2번") >= 0) return { group: "유정란", pool: "", legacyWang: true };
+      return { group: "유정란", pool: "왕란" };
+    }
+    if (s.indexOf("특대란") >= 0){
+      if (s.indexOf("1번") >= 0 || s.indexOf("2번") >= 0) return { group: "유정란", pool: "특대란" };
+      return { group: "유정란", pool: "", legacySpecial: true };
+    }
+    if (s.indexOf("1번") >= 0 || s.indexOf("2번") >= 0) return { group: "유정란", pool: "특대란" };
+    return null;
+  }
+  function ifbRecBucket(rec){
+    var b = ifbBucket(rec && rec.item), g, st;
+    if (b) return b;
+    g = rec && rec.group ? String(rec.group) : "";
+    if (IFB_GROUPS.indexOf(g) < 0) return null;
+    if (g === "유정란"){
+      st = rec && rec.subtype ? String(rec.subtype) : "";
+      if (IFB_POOLS.indexOf(st) >= 0) return { group: "유정란", pool: st };
+      return null;
+    }
+    return { group: g, pool: "" };
+  }
+  function ifbRecLoc(rec){ return rec && rec.loc === "매장" ? "매장" : "창고"; }
+  function ifbNet(rec){ return rec && rec.kind === "입고" ? (Number(rec.qty) || 0) : -(Number(rec.qty) || 0); }
+  function ifbFmtQty(n){ return Number(n || 0).toLocaleString("ko-KR") + "판"; }
+  function ifbNum(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function ifbFmtNet(n){ n = Number(n || 0); return (n > 0 ? "+" : "-") + Math.abs(n).toLocaleString("ko-KR"); }
+  function ifbLogTime(ts){
+    var d = new Date(Number(ts) || 0);
+    if (isNaN(d.getTime())) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + " " +
+      ("0" + k.getUTCHours()).slice(-2) + ":" + ("0" + k.getUTCMinutes()).slice(-2);
+  }
+  function ifbCurChannels(){ return IFB_CH[ifbGroup] || IFB_CH["유정란"]; }
+  function ifbCanonItem(){
+    if (ifbGroup === "유정란") return IFB_POOL_ITEM[ifbPool] || "1번 방사유정란";
+    return IFB_CANON_ITEM[ifbGroup] || ifbGroup;
+  }
+  function ifbCtxName(){
+    return ifbGroup === "유정란" ? ("유정란 › " + ifbPool) : ifbGroup;
+  }
+
+  function ifbCalcLite(){
+    var groupTotals = {}, pools = {}, legacyCount = 0, legacyNet = 0;
+    var legacySpecial = { count: 0, net: 0 };
+    var legacyWang = { count: 0, net: 0, byItem: {} };
+    IFB_GROUPS.forEach(function(g){ groupTotals[g] = { "창고": 0, "매장": 0 }; });
+    pools["특대란"] = { "창고": 0, "매장": 0 };
+    pools["왕란"] = { "창고": 0, "매장": 0 };
+    loadInvLogs().forEach(function(l){
+      var b = ifbRecBucket(l), loc, net, nm;
+      if (!b){ legacyCount++; legacyNet += ifbNet(l); return; }
+      loc = ifbRecLoc(l); net = ifbNet(l);
+      if (b.legacySpecial){ legacySpecial.count++; legacySpecial.net += net; return; }
+      if (b.legacyWang){
+        legacyWang.count++; legacyWang.net += net;
+        nm = String(l.item || "");
+        legacyWang.byItem[nm] = (legacyWang.byItem[nm] || 0) + net;
+        return;
+      }
+      groupTotals[b.group][loc] += net;
+      if (b.group === "유정란" && b.pool) pools[b.pool][loc] += net;
+    });
+    return { groupTotals: groupTotals, pools: pools, legacyCount: legacyCount, legacyNet: legacyNet,
+             legacySpecial: legacySpecial, legacyWang: legacyWang };
+  }
+
+  function ifbCalcCurrent(){
+    var channels = ifbCurChannels();
+    var res = { total: 0, unclassified: 0, ch: {}, grade: {} };
+    channels.forEach(function(c){
+      res.ch[c] = 0;
+      res.grade[c] = { "1번란": 0, "2번란": 0, "": 0 };
+    });
+    loadInvLogs().forEach(function(l){
+      var b = ifbRecBucket(l), net, c, g;
+      if (!b || b.group !== ifbGroup) return;
+      if (ifbGroup === "유정란" && b.pool !== ifbPool) return;
+      if (ifbRecLoc(l) !== ifbLoc) return;
+      net = ifbNet(l);
+      res.total += net;
+      c = String(l.channel || "");
+      if (c && channels.indexOf(c) >= 0){
+        res.ch[c] += net;
+        g = (l.grade === "1번란" || l.grade === "2번란") ? l.grade : "";
+        res.grade[c][g] += net;
+      } else {
+        res.unclassified += net;
+      }
+    });
+    return res;
+  }
+
+  /* 입고 농장 빠른 선택 — 주문확인판 농장(farms_v1) 즐겨찾기 먼저 */
+  function ifbFavFarms(){
+    var out = [], i, x;
+    for (i = 0; i < fm.items.length; i++){
+      x = fm.items[i];
+      if (x && x.fav && x.name) out.push(x.name);
+    }
+    for (i = 0; i < fm.items.length; i++){
+      x = fm.items[i];
+      if (x && x.name && out.indexOf(x.name) < 0) out.push(x.name);
+    }
+    return out;
+  }
+
+  function ifbMsg(text, warn){
+    var el = $("ifbMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("warn", !!warn);
+  }
+  function ifbCloseForm(){
+    ifbFormCh = null;
+    var f = $("ifbForm");
+    if (f){ f.style.display = "none"; f.textContent = ""; }
+  }
+  function ifbUpdateSaveLabel(){
+    var save = $("ifbSave"), q, isIn, gradeTxt, note;
+    if (!save || !ifbFormCh) return;
+    isIn = ifbFormCh === "입고";
+    q = Number(($("ifbQty") || {}).value || 0) || 0;
+    gradeTxt = (!isIn && ifbGroup === "유정란") ? (" " + ifbFormGrade) : "";
+    save.textContent = (isIn ? "＋ " : "－ ") + q.toLocaleString("ko-KR") + "판" + gradeTxt + (isIn ? " 입고하기" : " 출고하기");
+    save.disabled = !(q > 0);
+    note = $("ifbSaveNote");
+    if (note){
+      note.textContent = "저장 품목: " + ifbCanonItem() + " · " + ifbCtxName() + " · " + ifbFormLoc + " · " + ifbFormCh +
+        ((!isIn && ifbGroup === "유정란") ? (" · " + ifbFormGrade) : "");
+    }
+  }
+
+  function ifbRenderForm(){
+    var box = $("ifbForm"), ch, isIn, grade;
+    if (!box || !ifbFormCh) return;
+    ch = ifbFormCh;
+    isIn = ch === "입고";
+    grade = ifbGroup === "유정란" && !isIn;
+    box.textContent = "";
+    box.style.display = "block";
+    box.setAttribute("data-ifb-form-ch", ch);
+
+    var head = document.createElement("div");
+    head.className = "ifb-form-head";
+    head.textContent = IFB_CH_ICON[ch] + " " + ifbCtxName() + " · " + ch + (isIn ? " (+) 기록" : " (-) 기록");
+    box.appendChild(head);
+
+    /* 창고 / 매장 — 큰 버튼 두 개 */
+    var locLbl = document.createElement("span");
+    locLbl.className = "ifb-lbl";
+    locLbl.textContent = "어디에 있나요?";
+    box.appendChild(locLbl);
+    var locRow = document.createElement("div");
+    locRow.className = "ifb-form-locs";
+    ["창고", "매장"].forEach(function(l){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ifb-form-loc" + (l === ifbFormLoc ? " on" : "");
+      b.setAttribute("data-ifb-floc", l);
+      b.textContent = l === "창고" ? "📦 창고" : "🏠 매장";
+      b.addEventListener("click", function(){
+        ifbFormLoc = l;
+        var xs = locRow.querySelectorAll("[data-ifb-floc]"), i;
+        for (i = 0; i < xs.length; i++) xs[i].classList.toggle("on", xs[i].getAttribute("data-ifb-floc") === l);
+        ifbUpdateSaveLabel();
+      });
+      locRow.appendChild(b);
+    });
+    box.appendChild(locRow);
+
+    /* 출고(유정란) — 1번란 / 2번란 큰 선택 버튼. 어느 것을 골라도 지금 통합 풀에서 − 차감 */
+    if (grade){
+      var gLbl = document.createElement("span");
+      gLbl.className = "ifb-lbl";
+      gLbl.textContent = "1번란 / 2번란 (등급 선택)";
+      box.appendChild(gLbl);
+      var gRow = document.createElement("div");
+      gRow.className = "ifb-form-grades";
+      IFB_GRADES.forEach(function(g){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "ifb-form-grade" + (g === ifbFormGrade ? " on" : "");
+        b.setAttribute("data-ifb-fgrade", g);
+        b.textContent = g;
+        var sm = document.createElement("small");
+        sm.textContent = "− " + ifbPool;
+        b.appendChild(sm);
+        b.addEventListener("click", function(){
+          ifbFormGrade = g;
+          var xs = gRow.querySelectorAll("[data-ifb-fgrade]"), i;
+          for (i = 0; i < xs.length; i++) xs[i].classList.toggle("on", xs[i].getAttribute("data-ifb-fgrade") === g);
+          ifbUpdateSaveLabel();
+        });
+        gRow.appendChild(b);
+      });
+      box.appendChild(gRow);
+    }
+
+    /* 수량 */
+    var qLbl = document.createElement("span");
+    qLbl.className = "ifb-lbl";
+    qLbl.textContent = "수량 (판)";
+    box.appendChild(qLbl);
+    var qRow = document.createElement("div");
+    qRow.className = "ifb-qty-row";
+    var qInp = document.createElement("input");
+    qInp.type = "number";
+    qInp.min = "1";
+    qInp.step = "1";
+    qInp.setAttribute("inputmode", "numeric");
+    qInp.id = "ifbQty";
+    qInp.className = "ifb-qty-inp";
+    qInp.placeholder = "예: 10";
+    qInp.value = "1";
+    qInp.addEventListener("input", ifbUpdateSaveLabel);
+    qRow.appendChild(qInp);
+    box.appendChild(qRow);
+    var chips = document.createElement("div");
+    chips.className = "ifb-qchips";
+    [1, 5, 10, 30, 50].forEach(function(n){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ifb-qchip";
+      b.textContent = n + "판";
+      b.addEventListener("click", function(){
+        var i = $("ifbQty");
+        if (i){ i.value = String(n); ifbUpdateSaveLabel(); }
+      });
+      chips.appendChild(b);
+    });
+    box.appendChild(chips);
+
+    /* 농장 / 거래처 (선택) */
+    var pLbl = document.createElement("span");
+    pLbl.className = "ifb-lbl";
+    pLbl.textContent = isIn ? "농장 (선택)" : "거래처 · 받는 곳 (선택)";
+    box.appendChild(pLbl);
+    var pInp = document.createElement("input");
+    pInp.id = "ifbPartner";
+    pInp.className = "ifb-inp";
+    pInp.placeholder = isIn ? "예: 단원농장" : "예: 양산 통통과일";
+    box.appendChild(pInp);
+    if (isIn){
+      var fw = document.createElement("div");
+      fw.className = "ifb-farmchips";
+      ifbFavFarms().slice(0, 6).forEach(function(nm){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "ifb-farmchip";
+        b.textContent = nm;
+        b.addEventListener("click", function(){
+          var i = $("ifbPartner"), xs;
+          if (!i) return;
+          i.value = i.value.replace(/^\s+|\s+$/g, "") === nm ? "" : nm;
+          xs = fw.querySelectorAll(".ifb-farmchip");
+          for (var k = 0; k < xs.length; k++) xs[k].classList.toggle("on", xs[k].textContent === i.value.replace(/^\s+|\s+$/g, ""));
+        });
+        fw.appendChild(b);
+      });
+      box.appendChild(fw);
+    }
+
+    /* 메모 (선택) */
+    var mLbl = document.createElement("span");
+    mLbl.className = "ifb-lbl";
+    mLbl.textContent = "메모 (선택)";
+    box.appendChild(mLbl);
+    var mInp = document.createElement("input");
+    mInp.id = "ifbMemo";
+    mInp.className = "ifb-inp";
+    mInp.placeholder = isIn ? "예: 새벽 상차 완료" : "예: 2판은 문앞";
+    box.appendChild(mInp);
+
+    var note = document.createElement("div");
+    note.className = "ifb-save-note";
+    note.id = "ifbSaveNote";
+    box.appendChild(note);
+
+    var acts = document.createElement("div");
+    acts.className = "ifb-form-acts";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ifb-cancel";
+    cancel.id = "ifbCancel";
+    cancel.textContent = "닫기";
+    cancel.addEventListener("click", function(){ ifbCloseForm(); stockRender(); });
+    var save = document.createElement("button");
+    save.type = "button";
+    save.className = "ifb-save " + (isIn ? "in" : "out");
+    save.id = "ifbSave";
+    save.addEventListener("click", ifbSave);
+    acts.appendChild(cancel);
+    acts.appendChild(save);
+    box.appendChild(acts);
+
+    ifbUpdateSaveLabel();
+  }
+
+  function ifbOpenForm(ch){
+    if (ifbFormCh === ch){ ifbCloseForm(); stockRender(); return; }
+    ifbFormCh = ch;
+    ifbFormLoc = ifbLoc;
+    ifbFormGrade = "1번란";
+    ifbMsg("", false);
+    stockRender();
+    ifbRenderForm();
+  }
+
+  /* 저장 — 기존 invlog_* 와 같은 칸(id·kind·item·qty·partner·memo·by·ts)에 channel·group·subtype(풀)·loc·grade 를 더한다. */
+  function ifbSave(){
+    var qEl, qty, ch, loc, pEl, mEl, partner, memo, kind, item, id, rec, saveBtn, gTxt, label;
+    if (!ifbFormCh) return;
+    qEl = $("ifbQty");
+    qty = Number(qEl ? qEl.value : 0);
+    if (!qty || qty <= 0 || Math.floor(qty) !== qty){
+      ifbMsg("수량을 1 이상의 숫자로 넣어 주세요.", true);
+      return;
+    }
+    saveBtn = $("ifbSave");
+    if (saveBtn && saveBtn.disabled) return;
+    if (saveBtn) saveBtn.disabled = true;
+    ch = ifbFormCh;
+    loc = ifbFormLoc === "매장" ? "매장" : "창고";
+    pEl = $("ifbPartner"); mEl = $("ifbMemo");
+    partner = String(pEl ? pEl.value : "").replace(/^\s+|\s+$/g, "");
+    memo = String(mEl ? mEl.value : "").replace(/^\s+|\s+$/g, "");
+    kind = ch === "입고" ? "입고" : "출고";
+    item = ifbCanonItem();
+    id = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 5);
+    rec = {
+      id: id, kind: kind, item: item, qty: qty, partner: partner, memo: memo,
+      by: BOARD_NAME, ts: Date.now(), channel: ch, group: ifbGroup, loc: loc
+    };
+    if (ifbGroup === "유정란"){
+      rec.subtype = ifbPool;
+      if (kind === "출고") rec.grade = ifbFormGrade;
+    }
+    gTxt = (kind === "출고" && ifbGroup === "유정란") ? (" · " + ifbFormGrade) : "";
+    label = ifbCtxName() + " · " + ch + " " + qty.toLocaleString("ko-KR") + "판 " + kind + " (" + loc + gTxt + ")";
+    stockKvSave("invlog_" + id, rec).then(function(ok){
+      if (!ok){
+        if (saveBtn) saveBtn.disabled = false;
+        ifbMsg("저장하지 못했어요 — 인터넷을 확인하고 다시 눌러 주세요.", true);
+        return;
+      }
+      rec._k = "invlog_" + id;
+      stock.logs[id] = rec;
+      stockCacheWrite();
+      ifbLoc = loc;
+      ifbCloseForm();
+      stockRender();
+      ifbMsg("✅ " + label + " 저장했어요 · 품목: " + item, false);
+    });
+  }
+
+  function ifbRenderChannels(){
+    var chWrap = $("ifbChannels"), cur, channels;
+    if (!chWrap) return;
+    cur = ifbCalcCurrent();
+    channels = ifbCurChannels();
+    chWrap.textContent = "";
+    channels.forEach(function(ch){
+      var v = cur.ch[ch] || 0, isIn = ch === "입고";
+      var card = document.createElement("div");
+      card.className = "ifb-ch" + (isIn ? " ifb-ch-in" : "") + (ifbFormCh === ch ? " on" : "");
+      card.setAttribute("data-ifb-ch", ch);
+      var head = document.createElement("div");
+      head.className = "ifb-ch-head";
+      var nm = document.createElement("span");
+      nm.className = "ifb-ch-name";
+      nm.textContent = IFB_CH_ICON[ch] + " " + ch;
+      var num = document.createElement("span");
+      num.className = "ifb-ch-num" + (v < 0 ? " neg" : "");
+      num.textContent = ifbFmtQty(v);
+      head.appendChild(nm); head.appendChild(num); card.appendChild(head);
+      if (!isIn && ifbGroup === "유정란"){
+        var gRow = document.createElement("div");
+        gRow.className = "ifb-gchips";
+        var gv = cur.grade[ch] || { "1번란": 0, "2번란": 0, "": 0 };
+        IFB_GRADES.forEach(function(g){
+          var chip = document.createElement("span");
+          chip.className = "ifb-gchip" + (gv[g] ? " on" : "");
+          chip.setAttribute("data-ifb-gchip", g);
+          chip.textContent = g + " " + ifbFmtNet(gv[g]);
+          gRow.appendChild(chip);
+        });
+        if (gv[""]){
+          var chip2 = document.createElement("span");
+          chip2.className = "ifb-gchip on";
+          chip2.setAttribute("data-ifb-gchip", "미지정");
+          chip2.textContent = "등급 미지정 " + ifbFmtNet(gv[""]);
+          gRow.appendChild(chip2);
+        }
+        card.appendChild(gRow);
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ifb-ch-btn " + (isIn ? "in" : "out");
+      btn.setAttribute("data-ifb-open", ch);
+      btn.textContent = isIn ? "＋ 입고 기록" : "－ 출고 기록";
+      btn.addEventListener("click", function(){ ifbOpenForm(ch); });
+      card.appendChild(btn);
+      chWrap.appendChild(card);
+    });
+  }
+
+  function renderFolderBoard(){
+    var wrap = $("invFolderBoard"), calc, curPool, curBk, whEl, stEl, ctx, poolWrap, cur, totEl, um, channels, f;
+    if (!wrap) return;
+    calc = ifbCalcLite();
+    curPool = (ifbGroup === "유정란") ? (calc.pools[ifbPool] || { "창고": 0, "매장": 0 }) : null;
+    curBk = curPool || calc.groupTotals[ifbGroup] || { "창고": 0, "매장": 0 };
+    whEl = $("ifbLocWh"); stEl = $("ifbLocSt");
+    if (whEl) whEl.textContent = ifbFmtQty(curBk["창고"]);
+    if (stEl) stEl.textContent = ifbFmtQty(curBk["매장"]);
+    var locBtns = document.querySelectorAll("#ifbLocTabs [data-ifb-loc]"), i;
+    for (i = 0; i < locBtns.length; i++) locBtns[i].classList.toggle("on", locBtns[i].getAttribute("data-ifb-loc") === ifbLoc);
+    var foldBtns = document.querySelectorAll("#ifbFolders [data-ifb-group]");
+    for (i = 0; i < foldBtns.length; i++){
+      var g = foldBtns[i].getAttribute("data-ifb-group");
+      foldBtns[i].classList.toggle("on", g === ifbGroup);
+      var q = foldBtns[i].querySelector("[data-ifb-gq]");
+      if (q) q.textContent = ifbFmtQty(calc.groupTotals[g][ifbLoc]);
+    }
+    ctx = $("ifbCtx");
+    if (ctx) ctx.textContent = ifbCtxName() + " · " + ifbLoc;
+
+    /* 유정란은 통합 풀 2개(특대란 · 왕란)만 고르기 */
+    poolWrap = $("ifbPools");
+    if (poolWrap){
+      poolWrap.textContent = "";
+      if (ifbGroup === "유정란"){
+        poolWrap.style.display = "grid";
+        IFB_POOLS.forEach(function(p){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "ifb-pool" + (p === ifbPool ? " on" : "");
+          b.setAttribute("data-ifb-pool", p);
+          var nm = document.createElement("span");
+          nm.className = "ifb-pool-nm";
+          nm.textContent = p;
+          var qt = document.createElement("span");
+          qt.className = "ifb-pool-qty";
+          qt.setAttribute("data-ifb-pq", p);
+          var bk = calc.pools[p] || { "창고": 0, "매장": 0 };
+          qt.textContent = ifbFmtQty(bk[ifbLoc]);
+          b.appendChild(nm); b.appendChild(qt);
+          b.addEventListener("click", function(){
+            ifbPool = p;
+            ifbCloseForm();
+            ifbMsg("", false);
+            stockRender();
+          });
+          poolWrap.appendChild(b);
+        });
+      } else {
+        poolWrap.style.display = "none";
+      }
+    }
+
+    cur = ifbCalcCurrent();
+    totEl = $("ifbTotals");
+    if (totEl){
+      totEl.textContent = "";
+      var s1 = document.createElement("span");
+      s1.className = "ifb-total-main";
+      s1.textContent = "전체 " + ifbFmtQty(cur.total);
+      var s2 = document.createElement("span");
+      s2.className = "ifb-total-sub";
+      s2.textContent = "미분류(채널 미지정 기존 기록) " + ifbFmtQty(cur.unclassified);
+      totEl.appendChild(s1); totEl.appendChild(s2);
+    }
+    um = $("ifbUnmatched");
+    if (um){
+      var notes = [];
+      if (ifbGroup === "유정란"){
+        if (calc.legacyWang.count){
+          var wn = calc.legacyWang.byItem;
+          var orderN = ["1번 유정란 왕란", "2번 왕란 (30구)"];
+          var names = Object.keys(wn).sort(function(a, b){
+            var ia = orderN.indexOf(a), ib = orderN.indexOf(b);
+            return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+          });
+          var parts = names.map(function(nm){
+            return nm.replace(/\s*\(30구\)\s*/, "") + "(" + ifbNum(wn[nm]) + ")";
+          });
+          var wt = (calc.pools["왕란"]["창고"] || 0) + (calc.pools["왕란"]["매장"] || 0);
+          var line = "옛 " + parts.join("·") + "은 왕란(" + ifbNum(wt) + ") 합계에서 제외";
+          if (calc.legacySpecial.count) line += " · 옛 특대란(" + ifbNum(calc.legacySpecial.net) + ")은 아래 최근 내역에서 확인";
+          notes.push(line);
+        } else if (calc.legacySpecial.count){
+          notes.push("옛 특대란(" + ifbNum(calc.legacySpecial.net) + ")은 아래 최근 내역에서 확인");
+        }
+      }
+      um.textContent = notes.join(" ");
+    }
+
+    channels = ifbCurChannels();
+    if (ifbFormCh && channels.indexOf(ifbFormCh) < 0) ifbCloseForm();
+    ifbRenderChannels();
+    if (ifbFormCh){
+      f = $("ifbForm");
+      if (f && f.style.display === "none") ifbRenderForm();
+    }
+  }
+
+  /* ── 최근 입·출고 내역 (처음 10건 · 더 보기로 40건까지 · 수정/삭제) ── */
+  var ifbLogLimit = 10;
+  function renderLogList(){
+    var box = $("ifbLogList"), logs, shown;
+    if (!box) return;
+    box.textContent = "";
+    logs = loadInvLogs();
+    if (!logs.length){
+      var emp = document.createElement("div");
+      emp.className = "ifb-log-empty";
+      emp.textContent = "아직 입·출고 내역이 없어요. 위에서 📥 입고 · 출고 기록을 눌러 남겨 보세요.";
+      box.appendChild(emp);
+      return;
+    }
+    shown = logs.slice(0, ifbLogLimit);
+    shown.forEach(function(l){
+      var row = document.createElement("div");
+      row.className = "ifb-log-item";
+      row.setAttribute("data-ifb-log", l.id);
+      var main = document.createElement("div");
+      main.className = "ifb-log-main";
+      var tt = document.createElement("div");
+      tt.className = "ifb-log-t";
+      tt.textContent = l.item + (l.partner ? " · " + l.partner : "");
+      main.appendChild(tt);
+      var sub = document.createElement("div");
+      sub.className = "ifb-log-s";
+      var meta = [];
+      meta.push(ifbLogTime(l.ts));
+      if (l.by) meta.push(l.by);
+      if (l.channel){
+        meta.push((l.loc || "창고") + " " + l.channel + (l.subtype ? " · " + l.subtype : "") + (l.grade ? " · " + l.grade : ""));
+      } else if (l.loc === "매장"){
+        meta.push("매장");
+      }
+      if (l.memo) meta.push(l.memo);
+      sub.textContent = meta.join(" · ");
+      main.appendChild(sub);
+      row.appendChild(main);
+      var side = document.createElement("div");
+      side.className = "ifb-log-side";
+      var dd = document.createElement("div");
+      dd.className = "ifb-log-d " + (l.kind === "입고" ? "in" : "out");
+      dd.textContent = (l.kind === "입고" ? "+" : "-") + Number(l.qty || 0).toLocaleString("ko-KR");
+      side.appendChild(dd);
+      var acts = document.createElement("div");
+      acts.className = "ifb-log-acts";
+      var eb = document.createElement("button");
+      eb.type = "button";
+      eb.className = "ifb-edit";
+      eb.setAttribute("data-ifb-edit", l.id);
+      eb.textContent = "✏️ 수정";
+      eb.addEventListener("click", function(){ ifbOpenEdit(l); });
+      var db = document.createElement("button");
+      db.type = "button";
+      db.className = "ifb-del" + (ifbConfirmDelId === l.id ? " confirm" : "");
+      db.setAttribute("data-ifb-del", l.id);
+      db.textContent = ifbConfirmDelId === l.id ? "진짜 삭제?" : "삭제";
+      db.addEventListener("click", function(){
+        if (ifbConfirmDelId === l.id){
+          ifbConfirmDelId = null;
+          ifbDelete(l);
+        } else {
+          ifbConfirmDelId = l.id;
+          renderLogList();
+        }
+      });
+      acts.appendChild(eb); acts.appendChild(db);
+      side.appendChild(acts);
+      row.appendChild(side);
+      box.appendChild(row);
+    });
+    if (logs.length > shown.length){
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "ifb-more";
+      more.id = "ifbLogMore";
+      more.textContent = "＋ 최근 내역 더 보기 (" + (logs.length - shown.length) + "건)";
+      more.addEventListener("click", function(){
+        ifbLogLimit = Math.min(40, ifbLogLimit + 20);
+        renderLogList();
+      });
+      box.appendChild(more);
+    }
+  }
+
+  function ifbCloseEdit(){
+    ifbEditingId = null;
+    var box = $("ifbLogEdit");
+    if (box){ box.style.display = "none"; box.textContent = ""; }
+  }
+
+  function ifbRenderEdit(rec){
+    var box = $("ifbLogEdit");
+    if (!box) return;
+    ifbEditKind = rec.kind === "입고" ? "입고" : "출고";
+    box.textContent = "";
+    box.style.display = "block";
+    box.setAttribute("data-ifb-edit-id", rec.id);
+
+    var head = document.createElement("div");
+    head.className = "ifb-form-head";
+    head.textContent = "✏️ " + rec.item + " · " + rec.kind + " 기록 수정";
+    box.appendChild(head);
+
+    var kLbl = document.createElement("span");
+    kLbl.className = "ifb-lbl";
+    kLbl.textContent = "종류";
+    box.appendChild(kLbl);
+    var kRow = document.createElement("div");
+    kRow.className = "ifb-form-grades";
+    ["입고", "출고"].forEach(function(k){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ifb-form-grade" + (k === ifbEditKind ? " on" : "");
+      b.setAttribute("data-ifb-ekind", k);
+      b.textContent = k === "입고" ? "📥 입고 (+)" : "📤 출고 (−)";
+      b.addEventListener("click", function(){
+        ifbEditKind = k;
+        var xs = kRow.querySelectorAll("[data-ifb-ekind]"), i;
+        for (i = 0; i < xs.length; i++) xs[i].classList.toggle("on", xs[i].getAttribute("data-ifb-ekind") === k);
+      });
+      kRow.appendChild(b);
+    });
+    box.appendChild(kRow);
+
+    var qLbl = document.createElement("span");
+    qLbl.className = "ifb-lbl";
+    qLbl.textContent = "수량 (판)";
+    box.appendChild(qLbl);
+    var qInp = document.createElement("input");
+    qInp.type = "number"; qInp.min = "1"; qInp.step = "1";
+    qInp.setAttribute("inputmode", "numeric");
+    qInp.id = "ifbEditQty";
+    qInp.className = "ifb-qty-inp";
+    qInp.value = String(rec.qty || "");
+    box.appendChild(qInp);
+
+    var pLbl = document.createElement("span");
+    pLbl.className = "ifb-lbl";
+    pLbl.textContent = "농장 · 거래처 (선택)";
+    box.appendChild(pLbl);
+    var pInp = document.createElement("input");
+    pInp.id = "ifbEditPartner";
+    pInp.className = "ifb-inp";
+    pInp.value = rec.partner || "";
+    box.appendChild(pInp);
+
+    var mLbl = document.createElement("span");
+    mLbl.className = "ifb-lbl";
+    mLbl.textContent = "메모 (선택)";
+    box.appendChild(mLbl);
+    var mInp = document.createElement("input");
+    mInp.id = "ifbEditMemo";
+    mInp.className = "ifb-inp";
+    mInp.value = rec.memo || "";
+    box.appendChild(mInp);
+
+    var note = document.createElement("div");
+    note.className = "ifb-save-note";
+    note.textContent = "품목·채널·위치(" + (rec.loc || "창고") + (rec.channel ? " " + rec.channel : "") +
+      (rec.subtype ? " · " + rec.subtype : "") + (rec.grade ? " · " + rec.grade : "") + ")는 그대로 둬요.";
+    box.appendChild(note);
+
+    var acts = document.createElement("div");
+    acts.className = "ifb-form-acts";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ifb-cancel";
+    cancel.textContent = "닫기";
+    cancel.addEventListener("click", function(){ ifbCloseEdit(); renderLogList(); });
+    var save = document.createElement("button");
+    save.type = "button";
+    save.className = "ifb-save in";
+    save.id = "ifbEditSave";
+    save.textContent = "수정 저장";
+    save.addEventListener("click", function(){ ifbEditSave(rec); });
+    acts.appendChild(cancel); acts.appendChild(save);
+    box.appendChild(acts);
+  }
+
+  function ifbOpenEdit(rec){
+    ifbCloseForm();
+    ifbConfirmDelId = null;
+    ifbMsg("", false);
+    ifbEditingId = rec.id;
+    renderLogList();
+    ifbRenderEdit(rec);
+    var box = $("ifbLogEdit");
+    if (box && box.scrollIntoView){
+      try { box.scrollIntoView({behavior: "smooth", block: "start"}); } catch (e){}
+    }
+  }
+
+  function ifbEditSave(rec){
+    var qEl = $("ifbEditQty"), qty = Number(qEl ? qEl.value : 0);
+    if (!qty || qty <= 0 || Math.floor(qty) !== qty){
+      ifbMsg("수량을 1 이상의 숫자로 넣어 주세요.", true);
+      return;
+    }
+    var saveBtn = $("ifbEditSave");
+    if (saveBtn && saveBtn.disabled) return;
+    if (saveBtn) saveBtn.disabled = true;
+    var next = {}, k;
+    for (k in rec){ if (k !== "_k" && Object.prototype.hasOwnProperty.call(rec, k)) next[k] = rec[k]; }
+    next.kind = ifbEditKind;
+    next.qty = qty;
+    next.partner = String(($("ifbEditPartner") || {}).value || "").replace(/^\s+|\s+$/g, "");
+    next.memo = String(($("ifbEditMemo") || {}).value || "").replace(/^\s+|\s+$/g, "");
+    var key = rec._k || ("invlog_" + rec.id);
+    stockKvSave(key, next).then(function(ok){
+      if (!ok){
+        if (saveBtn) saveBtn.disabled = false;
+        ifbMsg("수정을 저장하지 못했어요 — 인터넷을 확인하고 다시 눌러 주세요.", true);
+        return;
+      }
+      next._k = key;
+      stock.logs[rec.id] = next;
+      stockCacheWrite();
+      ifbCloseEdit();
+      stockRender();
+      ifbMsg("✅ " + next.item + " · " + next.kind + " " + next.qty.toLocaleString("ko-KR") + "판으로 수정했어요", false);
+    });
+  }
+
+  function ifbDelete(rec){
+    var key = rec._k || ("invlog_" + rec.id);
+    stockKvSave(key, null, true).then(function(ok){
+      if (!ok){
+        ifbMsg("삭제하지 못했어요 — 인터넷을 확인하고 다시 눌러 주세요.", true);
+        return;
+      }
+      delete stock.logs[rec.id];
+      stockCacheWrite();
+      if (ifbEditingId === rec.id) ifbCloseEdit();
+      stockRender();
+      ifbMsg("🗑 " + rec.item + " · " + rec.kind + " " + Number(rec.qty || 0).toLocaleString("ko-KR") + "판 기록을 삭제했어요", false);
+    });
+  }
+
+  function stockRender(){
+    renderFolderBoard();
+    renderLogList();
+  }
+
+  function stockInit(){
+    var locBtns = document.querySelectorAll("#ifbLocTabs [data-ifb-loc]"), i;
+    for (i = 0; i < locBtns.length; i++){
+      locBtns[i].addEventListener("click", function(){
+        ifbLoc = this.getAttribute("data-ifb-loc");
+        ifbCloseForm();
+        ifbMsg("", false);
+        stockRender();
+      });
+    }
+    var foldBtns = document.querySelectorAll("#ifbFolders [data-ifb-group]");
+    for (i = 0; i < foldBtns.length; i++){
+      foldBtns[i].addEventListener("click", function(){
+        var g = this.getAttribute("data-ifb-group");
+        ifbGroup = g;
+        if (g === "유정란" && IFB_POOLS.indexOf(ifbPool) < 0) ifbPool = "특대란";
+        ifbCloseForm();
+        ifbMsg("", false);
+        stockRender();
+      });
+    }
+  }
+
+  /* ══ 📄 서류·제안서 탭 — 확인된 공개(가림 완료) 링크만 ══════════════
+     출처: 구글 드라이브 ‘이레팜스_자료보관함/공개자료’ (링크 있는 사람 보기 · 2026-12-18 가림본 교체)
+     ※ 확인되지 않은 서류·링크는 넣지 않는다. 사업자등록증 등 아직 공개 링크가 없는 서류는 안내만 둔다. */
+  var DOC_VIEW = "https://drive.google.com/file/d/";
+  var DOCS = [
+    { sec: "📄 제안서·견적서 (거래처·도매용)", items: [
+      { t: "1번 방사유정란 30구 납품제안서", b: "납품제안 · 2026-12-07", files: [["PDF", "1HvuNl792rgsdGlp4Oo2p_8h1XhAboejf"]] },
+      { t: "2번 특대란 납품·공구 제안서", b: "납품·공구 · 2026-12-07", files: [["PDF", "13r07dGliBxtF7youLsT6EHXdWnPy5ROv"]] },
+      { t: "1번 동물복지 방사유정란 제안서", b: "제안서 · 2026-12-02", files: [["PDF", "1rHfrGKvme7RRndC7fX7rn5nBlzQAzBVN"]] },
+      { t: "2번 왕란 맘카페·공구 제안서", b: "제안서 · 2026-12-02", files: [["PDF", "1ThEMzXYR89vDoKe9d4qheYIjISuiDV2F"]] },
+      { t: "라이브·공동구매 제안서", b: "제안서 · 2026-12-02", files: [["PDF", "1kKLLhc4qVEExIL8Lwovbox5zpL5SI20h"]] },
+      { t: "1번 동물복지 방사유정란 40구 견적서", b: "견적서 · 2026-12-02", files: [["PDF", "1LFp7w6Fgk5QdgYrYmxbtYsYW7QkcLmip"]] },
+      { t: "2번 왕란 20구·40구 견적서", b: "견적서 · 2026-12-02", files: [["PDF", "13bN8_rXV_eqET4OUALde9K0q6huWnKjX"]] }
+    ]},
+    { sec: "🖼️ 상세페이지 (시험성적서·인증서 포함)", items: [
+      { t: "1번 동물복지 방사유정란 40구", b: "최신 · 2026-12-07", files: [["PDF", "1IZNc5FtUqzGTWURTEVBS8xUftngsjFtF"], ["JPG", "1GpBz6hTToYcHjS1DclAkOGhhyyZ78c_P"]] },
+      { t: "1번 방사유정란 택배 20구·40구", b: "최신 · 2026-12-07", files: [["PDF", "1SpxFb4cMWCpcLr99GJEMyNZVRm54q9d0"], ["JPG", "1yCZ1qL2FLBovfQwtdSUxS46q60Ufmt33"]] },
+      { t: "2번 동물복지 유정란 왕란 (가격삭제본)", b: "가격삭제본 · 2026-12-02", files: [["PDF", "1zbKnSzN0rHUm6qhO9-dLWaHpYzZ4GBk-"], ["JPG", "10I5GpHnZpXzfzk0o7o14R1H0vLSfol_H"]] },
+      { t: "2번 동물복지 유정란 특대란 (60~68g)", b: "최신 · 2026-12-07", files: [["PDF", "1sYS4ZCeocF0sS3A33EaqFJDYLuEME8nw"], ["JPG", "1d1aMOQ8vidRLm7bMUzHufPMfpu5i8IrN"]] }
+    ]}
+  ];
+  function docUrl(id){ return DOC_VIEW + id + "/view"; }
+  function renderDocs(){
+    var wrap = $("docsList");
+    if (!wrap) return;
+    wrap.textContent = "";
+    DOCS.forEach(function(sec){
+      var h = document.createElement("div");
+      h.className = "doc-sec";
+      h.textContent = sec.sec;
+      wrap.appendChild(h);
+      sec.items.forEach(function(it){
+        var card = document.createElement("div");
+        card.className = "doc-card";
+        var b = document.createElement("span");
+        b.className = "doc-badge";
+        b.textContent = it.b;
+        card.appendChild(b);
+        var t = document.createElement("div");
+        t.className = "doc-title";
+        t.textContent = it.t;
+        card.appendChild(t);
+        it.files.forEach(function(f){
+          var row = document.createElement("div");
+          row.className = "doc-btns";
+          var a = document.createElement("a");
+          a.className = "doc-open";
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.href = docUrl(f[1]);
+          a.textContent = "👁 " + f[0] + " 열기";
+          var c = document.createElement("button");
+          c.type = "button";
+          c.className = "copy doc-copy";
+          c.setAttribute("data-copy", docUrl(f[1]));
+          c.setAttribute("data-copy-label", it.t + " " + f[0] + " 링크");
+          c.textContent = "📋 링크 복사";
+          row.appendChild(a); row.appendChild(c);
+          card.appendChild(row);
+        });
+        wrap.appendChild(card);
+      });
+    });
+    var h2 = document.createElement("div");
+    h2.className = "doc-sec";
+    h2.textContent = "🏢 사업자등록증·기타 서류";
+    wrap.appendChild(h2);
+    var em = document.createElement("div");
+    em.className = "doc-empty";
+    em.innerHTML = "사업자등록증·식용란수집판매업 등 나머지 서류는 아직 공개 링크로 정리 전이에요.<br>확인되지 않은 링크는 넣지 않았어요. 보관함에 올라오면 여기에 추가됩니다.";
+    wrap.appendChild(em);
+    var sc = document.createElement("a");
+    sc.className = "doc-shortcut";
+    sc.target = "_blank";
+    sc.rel = "noopener";
+    sc.href = "https://script.google.com/macros/s/AKfycbxijwcPmM9851vFeQv59-WxhytTok_Xq-gaWM42uxfkvkAhFwkt_FtZSvpcTewDgrAB/exec";
+    sc.textContent = "📚 자료·문자 보관함 전체 보기";
+    wrap.appendChild(sc);
+  }
+
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open) load();
   });
 
   loadPhotos();
   shipCacheRead();     /* 발송 날짜도 저장해 둔 게 있으면 바로 */
+  stockCacheRead();    /* 📦 재고 기록도 저장해 둔 게 있으면 바로 */
+  stockInit();         /* 📦 재고 탭 버튼 연결 */
+  renderDocs();        /* 📄 서류·제안서 탭 목록 */
   partnerCacheRead();  /* 거래처 명부는 저장해 둔 게 있으면 바로 */
   osItemsRead();       /* 사장님이 추가한 품목도 저장해 둔 게 있으면 바로 */
   navInit();
