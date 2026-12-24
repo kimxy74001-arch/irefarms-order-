@@ -293,6 +293,10 @@
   .frow{display:flex;gap:6px;align-items:flex-start;margin-top:9px;font-size:16px;color:#374151;line-height:1.4}
   .frow .k{flex:0 0 auto;font-weight:800;color:#4b5563;white-space:nowrap}
   .frow .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:700}
+  /* 🌍 외국인 담당자 줄 — 이름이 길면 단어 중간에서 안 끄고, 전화 버튼은 다음 줄 오른쪽으로 내립니다 */
+  .frow.frow-f{flex-wrap:wrap}
+  .frow.frow-f .v{word-break:keep-all;overflow-wrap:anywhere}
+  .frow.frow-f .ftel{margin-left:auto}
   .ftel{display:inline-flex;align-items:center;margin-left:5px;font-size:16px;font-weight:900;
     color:#1d4ed8;text-decoration:none;background:#eef4ff;border-radius:10px;padding:5px 9px;white-space:nowrap}
   .ftel:active{background:#dbe7ff}
@@ -3450,7 +3454,7 @@
         + '</div>';
     }
     if (f.foreignName || f.foreignPhone){
-      html += '<div class="frow"><span class="k">🌍 외국인 담당자</span><span class="v">' + esc(f.foreignName || "") + '</span>'
+      html += '<div class="frow frow-f"><span class="k">🌍 외국인 담당자</span><span class="v">' + esc(f.foreignName || "") + '</span>'
         + (fmTele(f.foreignPhone) ? '<a class="ftel" href="tel:' + esc(fmTele(f.foreignPhone)) + '">📞 ' + esc(f.foreignPhone) + '</a>' : '')
         + '</div>';
     }
