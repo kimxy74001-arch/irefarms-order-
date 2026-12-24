@@ -261,6 +261,27 @@
     background:#fff;color:#a16207;font-size:16px;font-weight:900;font-family:inherit;letter-spacing:-.5px}
   .ford button:active:not(:disabled){transform:scale(.96)}
   .ford button:disabled{opacity:1;border-color:#e6e9ef;background:#f4f5f7;color:#c3c9d4}
+  /* 👆 순서 바꾸기 — 핸들(≡ 끌기) 잡고 끌어다 놓기. 핸들에만 touch-action:none */
+  .ford .fdrag{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:52px;height:52px;padding:0 7px;border-radius:11px;
+    background:linear-gradient(180deg,#12836a,#0f766e);color:#fff;line-height:1;
+    font-size:23px;font-weight:900;font-family:inherit;letter-spacing:0;white-space:nowrap;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    cursor:grab;box-shadow:0 2px 6px rgba(15,118,110,.30)}
+  .ford .fdrag .fgl{font-size:11px;font-weight:800;letter-spacing:-.3px;margin-top:1px;opacity:.95}
+  .ford .fdrag:active{cursor:grabbing;filter:brightness(.94)}
+  /* 끌고 있는 동안 — 원래 자리는 빈 자리(placeholder), 손가락 밑에는 뜬 카드 */
+  body.fmdrag-on{user-select:none;-webkit-user-select:none;cursor:grabbing}
+  .fcard.fdrag-src{position:relative;border:2px dashed #0f766e;background:#ecfdf5;
+    box-shadow:inset 0 0 0 2px rgba(15,118,110,.10)}
+  .fcard.fdrag-src > *{visibility:hidden}
+  .fcard.fdrag-src::after{content:"⬇ 여기에 놓기";position:absolute;left:0;right:0;top:50%;
+    transform:translateY(-50%);text-align:center;font-size:16px;font-weight:900;color:#0f766e;
+    letter-spacing:-.4px;pointer-events:none}
+  .fcard.fdrag-ghost{position:fixed !important;z-index:9999;margin:0 !important;
+    pointer-events:none;border:2px solid #0f766e;background:#fff;opacity:.97;overflow:hidden;
+    box-shadow:0 16px 36px rgba(16,24,40,.32),0 0 0 2px rgba(15,118,110,.35);
+    will-change:transform}
   /* 전체 / ⭐ 주거래처 필터 칩 */
   #farmChips{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 10px}
   .fchip{height:56px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;color:#374151;font-size:18px;
@@ -1915,13 +1936,15 @@
       else if (!lv.loaded) lvAdopt({});
       if (kv[NOTICE_KEY]) ntAdopt(kv[NOTICE_KEY]);
       else if (!nt.loaded) ntAdopt({});
-      if (kv[FARM_KEY]) fmAdopt(kv[FARM_KEY]);
-      else if (!fm.loaded) fmAdopt({});
-      else if (fm.loaded && fm.items.length){
-        /* 서버에서 농장 목록이 통째로 비었으면 이 브라우저에 남은 것도 비웁니다 */
-        fm.items = [];
-        fmCacheWrite();
-        if (state.method === "farms") farmRender();
+      if (!fmDrag.active){
+        if (kv[FARM_KEY]) fmAdopt(kv[FARM_KEY]);
+        else if (!fm.loaded) fmAdopt({});
+        else if (fm.loaded && fm.items.length){
+          /* 서버에서 농장 목록이 통째로 비었으면 이 브라우저에 남은 것도 비웁니다 */
+          fm.items = [];
+          fmCacheWrite();
+          if (state.method === "farms") farmRender();
+        }
       }
       if (kv[PT_KEY]) ptAdopt(kv[PT_KEY]);
       else if (!pt.loaded) ptAdopt({});
@@ -3131,7 +3154,7 @@
     return d.length >= 7 ? d : "";
   }
   /* favPos: 지금 화면의 ⭐ 주거래처 안에서 몇 번째인지(0부터), 없으면 -1 / favTot: 주거래처 수 */
-  function farmCardHtml(f, favPos, favTot){
+  function farmCardHtml(f, favPos, favTot, canDrag){
     var aq = fmAddrQuery(f), dq = fmDisQuery(f), html = "", on = f.fav === true;
     if (favPos == null) favPos = -1;
     if (favTot == null) favTot = 0;
@@ -3141,10 +3164,13 @@
       + ' aria-pressed="' + (on ? "true" : "false") + '"'
       + ' aria-label="' + (on ? "주거래처 해제" : "주거래처로 표시") + '"'
       + ' title="' + (on ? "주거래처 해제" : "주거래처로 표시") + '">' + (on ? "⭐" : "☆") + '</button></div>';
-    /* ⭐ 주거래처만 — ▲▼ 로 차례를 바꿉니다. 맨 위는 ▲, 맨 아래는 ▼ 가 꺼집니다. */
+    /* ⭐ 주거래처만 — 핸들(≡ 끌기)을 끌어다 놓거나 ▲▼ 로 차례를 바꿉니다. 맨 위는 ▲, 맨 아래는 ▼ 가 꺼집니다. */
     if (on && favPos >= 0 && favTot > 1){
       html += '<div class="ford">'
         + '<span class="fordh">⭐ 순서 <b>' + won(favPos + 1) + '</b> / ' + won(favTot) + '</span>'
+        + (canDrag ? '<span class="fdrag" role="button" tabindex="0" data-fdrag="' + esc(f.id) + '"'
+            + ' aria-label="' + esc(f.name) + ' 농장을 꾹 누르고 끌어서 순서 바꾸기"'
+            + ' title="꾹 누르고 끌어서 순서 바꾸기">≡<span class="fgl">끌기</span></span>' : '')
         + '<button class="fup" type="button" data-fup="' + esc(f.id) + '"'
         + (favPos <= 0 ? ' disabled' : '')
         + ' aria-label="이 주거래처를 한 칸 위로" title="한 칸 위로">▲ 위로</button>'
@@ -3198,8 +3224,10 @@
     return fav.concat(rest);
   }
   function farmRender(){
+    if (fmDrag.active) return;          /* 끌고 있는 동안에는 다시 그리지 않습니다 */
     var box = $("farmList"), info = $("farmInfo"), all = fmHits(), hits, html = "", i;
     var n = fm.items.length, nf = fmFavCount(), byFav = fm.tab === "fav";
+    var canDrag = !fmS(fm.q);           /* 검색 중에는 핸들을 숨겨 순서가 꼬이지 않게 */
     $("farmQ").className = (fm.items.length >= 5 || fm.q) ? "on" : "";
     $("farmChipAll").textContent = "전체 (" + won(n) + ")";
     $("farmChipFav").textContent = "⭐ 주거래처 (" + won(nf) + ")";
@@ -3229,7 +3257,7 @@
     }
     for (i = 0; i < hits.length; i++){
       html += farmCardHtml(hits[i],
-        Object.prototype.hasOwnProperty.call(favIdx, hits[i].id) ? favIdx[hits[i].id] : -1, favSeq.length);
+        Object.prototype.hasOwnProperty.call(favIdx, hits[i].id) ? favIdx[hits[i].id] : -1, favSeq.length, canDrag);
     }
     if (!html){
       if (byFav){
@@ -3325,6 +3353,149 @@
     var out = [], i;
     for (i = 0; i < fm.items.length; i++) if (fm.items[i].fav === true) out.push(fm.items[i].id);
     return out;
+  }
+  /* ── 👆 농장 ⭐ 순서 — 손가락(포인터)으로 끌어다 놓기 ───────────
+     핸들(≡ 끌기)을 잡고 끌면 카드가 손가락을 따라 떠오르고, 원래 자리는 빈 자리(placeholder)로 남아
+     끼워질 위치를 보여 줍니다. 화면 위·아래 끝에 닿으면 requestAnimationFrame으로 자동 스크롤합니다.
+     · touch-action:none 은 핸들에만 있어서, 카드의 나머지를 문지르면 평소처럼 페이지가 스크롤됩니다.
+     · 놓을 때는 ▲▼ 버튼과 똑같이 fm.items의 ⭐ 자리만 새 순서로 바꾸고 fmSeqQ/favSave(favWeave)로 저장합니다.
+     · 검색어가 있으면 핸들이 없어 끌 수 없고, 끄는 동안 서버 새로고침이 목록을 다시 그리지 않습니다. */
+  var fmDrag = {active: false, pid: -1, id: "", el: null, handle: null, ghost: null, anchor: null,
+                origNext: null, startY: 0, lastY: 0, raf: 0};
+  /* ⭐ 순서 줄(핸들)이 있는 카드만 — 지금 DOM 차례대로 */
+  function fmDragCards(box, skipEl){
+    var out = [], cs = box.querySelectorAll(".fcard"), i, c;
+    for (i = 0; i < cs.length; i++){
+      c = cs[i];
+      if (c === skipEl) continue;
+      if (!c.querySelector(".fdrag")) continue;
+      out.push(c);
+    }
+    return out;
+  }
+  /* 손가락 위치가 몇 번째 자리(다른 카드들 중)에 끼는지 — 카드 가운데를 지나는 순간 바뀝니다 */
+  function fmDragIndexAt(clientY, box, ph){
+    var others = fmDragCards(box, ph), i, r;
+    for (i = 0; i < others.length; i++){
+      r = others[i].getBoundingClientRect();
+      if (clientY > r.top + r.height / 2) continue;
+      return i;
+    }
+    return others.length;
+  }
+  function fmDragPlace(clientY){
+    var box = $("farmList"), ph = fmDrag.el;
+    if (!box || !ph) return;
+    var others = fmDragCards(box, ph), idx = fmDragIndexAt(clientY, box, ph);
+    /* ⭐ 카드 무리 끝을 넘지 않게 — 맨 끝자리는 ⭐ 무리 바로 다음 카드(anchor) 앞 */
+    var ref = idx < others.length ? others[idx] : fmDrag.anchor;
+    if (ref === ph) return;
+    if (ref){
+      if (ph.nextElementSibling !== ref) box.insertBefore(ph, ref);
+    } else if (ph.nextElementSibling !== null){
+      box.appendChild(ph);
+    }
+  }
+  function fmDragTick(){
+    var d = fmDrag;
+    if (!d.active){ d.raf = 0; return; }
+    var y = d.lastY, vh = window.innerHeight || 844, edge = 100, delta = 0;
+    if (y < edge) delta = -Math.min(26, Math.max(4, Math.ceil((edge - y) * 0.4)));
+    else if (y > vh - edge) delta = Math.min(26, Math.max(4, Math.ceil((y - (vh - edge)) * 0.4)));
+    if (delta){
+      var before = window.pageYOffset || document.documentElement.scrollTop || 0;
+      window.scrollBy(0, delta);
+      var after = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (after !== before) fmDragPlace(d.lastY);
+    }
+    d.raf = requestAnimationFrame(fmDragTick);
+  }
+  function fmDragStart(handle, e){
+    var box = $("farmList"), card = handle.closest ? handle.closest(".fcard") : null;
+    if (!box || !card || fmDrag.active) return;
+    if (fmS(fm.q)) return;               /* 검색 중에는 순서를 바꾸지 않습니다 */
+    var rect = card.getBoundingClientRect(), favs = fmDragCards(box, null), i, fv;
+    if (favs.length < 2) return;
+    fv = false;
+    for (i = 0; i < favs.length; i++) if (favs[i] === card) fv = true;
+    if (!fv) return;
+    fmDrag.active = true;
+    fmDrag.pid = e.pointerId;
+    fmDrag.id = card.getAttribute("data-fid") || "";
+    fmDrag.el = card; fmDrag.handle = handle;
+    fmDrag.startY = e.clientY; fmDrag.lastY = e.clientY;
+    fmDrag.origNext = card.nextElementSibling;
+    fmDrag.anchor = favs[favs.length - 1].nextElementSibling;
+    var ghost = card.cloneNode(true);
+    ghost.className = "fcard" + (card.classList.contains("fav") ? " fav" : "") + " fdrag-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.removeAttribute("data-fid");
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    ghost.style.width = rect.width + "px";
+    ghost.style.height = rect.height + "px";
+    document.body.appendChild(ghost);
+    fmDrag.ghost = ghost;
+    card.classList.add("fdrag-src");
+    document.body.classList.add("fmdrag-on");
+    try { handle.setPointerCapture(e.pointerId); } catch (err){}
+    vibrate(12);
+    if (fmDrag.raf) cancelAnimationFrame(fmDrag.raf);
+    fmDrag.raf = requestAnimationFrame(fmDragTick);
+  }
+  function fmDragMove(e){
+    var d = fmDrag;
+    if (!d.active || e.pointerId !== d.pid) return;
+    d.lastY = e.clientY;
+    if (d.ghost) d.ghost.style.transform = "translate3d(0," + Math.round(e.clientY - d.startY) + "px,0)";
+    fmDragPlace(e.clientY);
+  }
+  function fmDragFinish(cancel){
+    var d = fmDrag;
+    if (!d.active) return;
+    d.active = false;                    /* 먼저 꺼야 farmRender가 다시 그립니다 */
+    if (d.raf){ cancelAnimationFrame(d.raf); d.raf = 0; }
+    var el = d.el, ghost = d.ghost, box = $("farmList");
+    if (el){
+      if (cancel){
+        /* 터치가 끊기면 원래 자리로 깨끗이 되돌립니다 */
+        if (d.origNext && d.origNext.parentNode === el.parentNode) el.parentNode.insertBefore(el, d.origNext);
+        else if (!d.origNext && el.parentNode) el.parentNode.appendChild(el);
+      }
+      el.classList.remove("fdrag-src");
+    }
+    if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    document.body.classList.remove("fmdrag-on");
+    try { if (d.handle && d.handle.releasePointerCapture) d.handle.releasePointerCapture(d.pid); } catch (err){}
+    var order = [], i;
+    if (!cancel && box){
+      var cs = box.querySelectorAll(".fcard");
+      for (i = 0; i < cs.length; i++){
+        if (cs[i].querySelector(".fdrag")) order.push(cs[i].getAttribute("data-fid") || "");
+      }
+    }
+    d.el = null; d.ghost = null; d.handle = null; d.anchor = null; d.origNext = null; d.pid = -1; d.id = "";
+    if (!cancel && order.length){
+      var prev = fmFavSeq(), byId = {}, slots = [], i2;
+      for (i2 = 0; i2 < fm.items.length; i2++){
+        byId[fm.items[i2].id] = fm.items[i2];
+        if (fm.items[i2].fav === true) slots.push(i2);
+      }
+      if (slots.length === order.length && prev.join("|") !== order.join("|")){
+        /* ▲▼(fmFavMove)와 같은 자리 바꾸기 — ⭐ 자리만 새 차례로, 비즐겨찾기 농장 칸은 그대로 */
+        var next = fm.items.slice();
+        for (i2 = 0; i2 < slots.length; i2++){
+          if (byId[order[i2]]) next[slots[i2]] = byId[order[i2]];
+        }
+        fm.items = next;
+        fmCacheWrite();
+        farmRender();
+        favTouch(fmSeqQ, fmSeqCfg());  /* 저장은 마지막으로 놓은 뒤 0.7초에 한 번 — ▲▼와 같은 저장 큐 */
+        vibrate(10);
+        return;
+      }
+    }
+    if (box) farmRender();             /* 차례가 그대로면 화면만 말끔히 되돌립니다 */
   }
   function fmTitle(){
     var f = fm.editId ? fmById(fm.editId) : null;
@@ -7730,6 +7901,30 @@
     farmRender();
   });
   $("fmFavBtn").addEventListener("click", function(){ fmFavSet(!fm.formFav); });
+  /* 👆 농장 ⭐ 순서 — 핸들에서 시작한 포인터만 잡아 끌어다 놓기(터치는 Pointer Events) */
+  $("farmList").addEventListener("pointerdown", function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var h = t.closest(".fdrag");
+    if (!h) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.preventDefault) e.preventDefault();
+    fmDragStart(h, e);
+  });
+  document.addEventListener("pointermove", function(e){
+    if (!fmDrag.active || e.pointerId !== fmDrag.pid) return;
+    if (e.cancelable) e.preventDefault();
+    fmDragMove(e);
+  }, {passive: false});
+  document.addEventListener("pointerup", function(e){
+    if (!fmDrag.active || e.pointerId !== fmDrag.pid) return;
+    fmDragFinish(false);
+  });
+  document.addEventListener("pointercancel", function(e){
+    if (!fmDrag.active || e.pointerId !== fmDrag.pid) return;
+    fmDragFinish(true);
+  });
+  window.addEventListener("blur", function(){ if (fmDrag.active) fmDragFinish(true); });
 
   /* ── 🏪 거래처 ─────────────────────────────────── */
   $("ptAdd").addEventListener("click", function(){ ptOpenSheet(""); });
@@ -7787,7 +7982,7 @@
   timer = setInterval(function(){
     /* 설정 창·주문 입력창·결제창을 열어 놓고 고치는 중에는 새로고침하지 않습니다
        (고친 값이 서버 값으로 조용히 되돌아가던 원인) */
-    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open) return;
+    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active) return;
     load();
   }, 30000);
 })();
