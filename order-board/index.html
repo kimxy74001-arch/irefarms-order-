@@ -293,8 +293,9 @@
   .frow{display:flex;gap:6px;align-items:flex-start;margin-top:9px;font-size:16px;color:#374151;line-height:1.4}
   .frow .k{flex:0 0 auto;font-weight:800;color:#4b5563;white-space:nowrap}
   .frow .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:700}
-  /* 🌍 외국인 담당자 줄 — 이름이 길면 단어 중간에서 안 끄고, 전화 버튼은 다음 줄 오른쪽으로 내립니다 */
+  /* 🌍 외국인·추가 연락처 줄 — 이름이 길면 단어 중간에서 안 끄고, 전화 버튼은 다음 줄 오른쪽으로 내립니다 */
   .frow.frow-f{flex-wrap:wrap}
+  .frow.frow-f .k{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
   .frow.frow-f .v{word-break:keep-all;overflow-wrap:anywhere}
   .frow.frow-f .ftel{margin-left:auto}
   .ftel{display:inline-flex;align-items:center;margin-left:5px;font-size:16px;font-weight:900;
@@ -1613,10 +1614,10 @@
       <div class="os-lbl">📞 관계자 연락처</div>
       <input id="fmStaffPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
 
-      <div class="os-lbl">🌍 외국인 담당자 이름 (안 넣어도 돼요)</div>
-      <input id="fmForeignName" class="os-in" type="text" placeholder="예: 외국인 오란담당자" autocomplete="off">
+      <div class="os-lbl">🌍 외국인·추가 연락처 이름 (안 넣어도 돼요)</div>
+      <input id="fmForeignName" class="os-in" type="text" placeholder="예: 외국인 오란담당자 · 사장님 · 회사" autocomplete="off">
 
-      <div class="os-lbl">📞 외국인 담당자 연락처</div>
+      <div class="os-lbl">📞 외국인·추가 연락처</div>
       <input id="fmForeignPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
 
       <div class="os-lbl">📍 농장 주소</div>
@@ -3454,7 +3455,11 @@
         + '</div>';
     }
     if (f.foreignName || f.foreignPhone){
-      html += '<div class="frow frow-f"><span class="k">🌍 외국인 담당자</span><span class="v">' + esc(f.foreignName || "") + '</span>'
+      /* 이름에 '외국인'이 있으면 🌍 이름(외국인 담당자·외국인 오란담당자·외국인),
+         '사장님'·'회사' 같은 추가 연락처이면 ☎️ 이름, 이름 없이 번호만 있으면 🌍 외국인 담당자 */
+      var fnm = fmS(f.foreignName);
+      var flbl = !fnm ? "🌍 외국인 담당자" : (fnm.indexOf("외국인") >= 0 ? "🌍 " + fnm : "☎️ " + fnm);
+      html += '<div class="frow frow-f"><span class="k">' + esc(flbl) + '</span>'
         + (fmTele(f.foreignPhone) ? '<a class="ftel" href="tel:' + esc(fmTele(f.foreignPhone)) + '">📞 ' + esc(f.foreignPhone) + '</a>' : '')
         + '</div>';
     }
