@@ -275,6 +275,8 @@
   .ftel:active{background:#dbe7ff}
   .fdis{margin-top:11px;border-top:1px dashed #e6e9ef;padding-top:10px}
   .fdis .fh{font-size:15px;font-weight:900;color:#0b5f56;margin-bottom:1px}
+  /* 거점소독 주소 — 괄호 참고 도로명이 공간에서 끊기도록(한글 단어 중간에서 안 끊기게) */
+  .fdis .frow .v.fdisv{word-break:keep-all;overflow-wrap:anywhere}
   .fdis .frow.froad{margin-top:5px;font-size:14.5px;color:#6b7280}
   .fdis .frow.froad .k{font-size:13px;color:#94a3b8}
   .fdis .frow.froad .v{font-weight:600}
@@ -3107,6 +3109,12 @@
     if (!n) return "";
     return NAV_METHOD.test(n) ? "" : n;
   }
+  /* 복사 버튼에 넣을 거점소독 주소 — 화면에 괄호로 함께 보이는 참고 도로명(예: "(문화로 390)")은
+     빼고 지도·네비 검색에 넣을 기본 주소만 돌려줍니다. */
+  function fmDisCopy(f){
+    var a = fmS(f.disinfectAddr);
+    return navQuery(a) || a;
+  }
   function fmHits(){
     var q = fmS(fm.q).toLowerCase(), out = [], i, f, hay;
     for (i = 0; i < fm.items.length; i++){
@@ -3164,8 +3172,8 @@
       html += '<div class="fdis"><div class="fh">🧽 근처 거점소독시설</div>'
         + (f.disinfectName ? '<div class="frow" style="margin-top:4px"><span class="v">' + esc(f.disinfectName) + '</span></div>' : '')
         + (f.disinfectAddr
-            ? '<div class="frow" style="margin-top:4px"><span class="v">' + esc(f.disinfectAddr) + '</span>'
-              + '<button class="copy" type="button" data-copy="' + esc(f.disinfectAddr) + '" data-copy-label="거점소독시설 주소">📋 복사</button></div>'
+            ? '<div class="frow" style="margin-top:4px"><span class="v fdisv">' + esc(f.disinfectAddr) + '</span>'
+              + '<button class="copy" type="button" data-copy="' + esc(fmDisCopy(f)) + '" data-copy-label="거점소독시설 주소">📋 복사</button></div>'
             : '')
         + (f.disinfectRoad ? '<div class="frow froad"><span class="k">도로명</span><span class="v">' + esc(f.disinfectRoad) + '</span></div>' : '')
         + fmMapBtns(dq)
