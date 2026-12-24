@@ -1609,6 +1609,12 @@
       <div class="os-lbl">📞 관계자 연락처</div>
       <input id="fmStaffPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
 
+      <div class="os-lbl">🌍 외국인 담당자 이름 (안 넣어도 돼요)</div>
+      <input id="fmForeignName" class="os-in" type="text" placeholder="예: 외국인 오란담당자" autocomplete="off">
+
+      <div class="os-lbl">📞 외국인 담당자 연락처</div>
+      <input id="fmForeignPhone" class="os-in" type="tel" inputmode="tel" placeholder="예: 010-1234-5678">
+
       <div class="os-lbl">📍 농장 주소</div>
       <input id="fmAddr" class="os-in" type="text" placeholder="예: 천안시 동남구 두정동 123-4" autocomplete="off">
       <div class="os-hint">주소를 넣으면 카드에 🧭 네이버지도 · 🗺️ 카카오맵 버튼이 같이 떠요.</div>
@@ -3318,6 +3324,8 @@
         ownerPhone: fmS(it.ownerPhone),
         staffName: fmS(it.staffName),
         staffPhone: fmS(it.staffPhone),
+        foreignName: fmS(it.foreignName),
+        foreignPhone: fmS(it.foreignPhone),
         addr: fmS(it.addr),
         disinfectName: fmS(it.disinfectName),
         disinfectAddr: fmS(it.disinfectAddr),
@@ -3395,7 +3403,8 @@
       f = fm.items[i];
       if (!q){ out.push(f); continue; }
       hay = (f.name + " " + f.ownerName + " " + fmTele(f.ownerPhone) + " " + f.staffName + " "
-           + fmTele(f.staffPhone) + " " + f.addr + " " + f.disinfectName + " " + f.disinfectAddr + " " + (f.disinfectRoad || "") + " " + f.memo).toLowerCase();
+           + fmTele(f.staffPhone) + " " + f.foreignName + " " + fmTele(f.foreignPhone) + " "
+           + f.addr + " " + f.disinfectName + " " + f.disinfectAddr + " " + (f.disinfectRoad || "") + " " + f.memo).toLowerCase();
       if (hay.indexOf(q) >= 0) out.push(f);
     }
     return out;
@@ -3438,6 +3447,11 @@
     if (f.staffName || f.staffPhone){
       html += '<div class="frow"><span class="k">👥 관계자</span><span class="v">' + esc(f.staffName || "") + '</span>'
         + (fmTele(f.staffPhone) ? '<a class="ftel" href="tel:' + esc(fmTele(f.staffPhone)) + '">📞 ' + esc(f.staffPhone) + '</a>' : '')
+        + '</div>';
+    }
+    if (f.foreignName || f.foreignPhone){
+      html += '<div class="frow"><span class="k">🌍 외국인 담당자</span><span class="v">' + esc(f.foreignName || "") + '</span>'
+        + (fmTele(f.foreignPhone) ? '<a class="ftel" href="tel:' + esc(fmTele(f.foreignPhone)) + '">📞 ' + esc(f.foreignPhone) + '</a>' : '')
         + '</div>';
     }
     if (f.addr){
@@ -3769,6 +3783,8 @@
     $("fmOwnerPhone").value = f ? f.ownerPhone : "";
     $("fmStaffName").value = f ? f.staffName : "";
     $("fmStaffPhone").value = f ? f.staffPhone : "";
+    $("fmForeignName").value = f ? (f.foreignName || "") : "";
+    $("fmForeignPhone").value = f ? (f.foreignPhone || "") : "";
     $("fmAddr").value = f ? f.addr : "";
     $("fmDisName").value = f ? f.disinfectName : "";
     $("fmDisAddr").value = f ? f.disinfectAddr : "";
@@ -3809,6 +3825,8 @@
       ownerPhone: fmS($("fmOwnerPhone").value),
       staffName: fmS($("fmStaffName").value),
       staffPhone: fmS($("fmStaffPhone").value),
+      foreignName: fmS($("fmForeignName").value),
+      foreignPhone: fmS($("fmForeignPhone").value),
       addr: fmS($("fmAddr").value),
       disinfectName: fmS($("fmDisName").value),
       disinfectAddr: fmS($("fmDisAddr").value),
