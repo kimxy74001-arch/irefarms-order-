@@ -659,6 +659,11 @@
     background:#c81e1e;color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
     box-shadow:0 1px 3px rgba(16,24,40,.22)}
 
+  /* 🌿 성성호수연합 배지 (카드) — 성성호수연합 전용 주문서로 들어온 주문 */
+  .ssb{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;
+    background:#1f7a4c;color:#fff;font-size:15px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+    box-shadow:0 1px 3px rgba(16,24,40,.22)}
+
   /* 🤝 공구 설정 · 📢 공지 관리 버튼 (두 칸으로 나란히) */
   #topBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
   #topBtns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -830,6 +835,68 @@
   /* 🥚 상품·단가 관리 (버튼은 두 칸 아래 한 줄 전체) */
   #btnProducts{grid-column:1 / -1;border-color:#0f766e;background:#ecfdf5;color:#0b5f56}
   #btnProducts:active{background:#d7f5ec}
+
+  /* 🌿 성성호수연합 주문서 관리 (버튼은 한 줄 전체) */
+  #topBtns #btnSeongseong{grid-column:1 / -1;border-color:#1f7a4c;background:#effaf1;color:#175c39}
+  #topBtns #btnSeongseong:active{background:#d9f2e0}
+  #ssDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
+  #ssDim.on{display:block}
+  #ssSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
+  #ssSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
+    background:#fff;border-bottom:1px solid #e6e9ef}
+  #ssSheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ssX{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
+    font-size:21px;font-weight:800;font-family:inherit;padding:0}
+  #ssSheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+  #ssSheet .os-foot{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;
+    border-top:1px solid #e6e9ef}
+  #ssSave{width:100%;height:62px;border:0;border-radius:15px;background:#1f7a4c;color:#fff;font-size:20px;
+    font-weight:900;font-family:inherit;letter-spacing:-.6px}
+  #ssSave:active{background:#175c39}
+  #ssSave[disabled]{opacity:.6}
+  .ss-linkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ss-linkrow button,.ss-linkrow a{display:flex;align-items:center;justify-content:center;min-height:56px;
+    border-radius:13px;font-family:inherit;font-size:16px;font-weight:900;text-decoration:none;cursor:pointer;
+    padding:0 6px;text-align:center;line-height:1.25}
+  #ssCopyLink{background:#effaf1;color:#175c39;border:2px solid #a7d8b8}
+  #ssOpen{background:#1f7a4c;color:#fff;border:0}
+  .ss-url{margin:8px 0 12px;padding:8px 10px;border:1.5px dashed #cfd6e2;border-radius:10px;background:#fff;
+    font-size:12.5px;font-weight:700;color:#4b5563;word-break:break-all;-webkit-user-select:all;user-select:all}
+  .ss-note-card{background:#fff;border:1px solid #e6e9ef;border-radius:16px;padding:13px;margin:0 0 10px}
+  .ss-note-card .os-lbl{margin-top:0}
+  .ss-item{background:#fff;border:1px solid #e6e9ef;border-radius:16px;padding:13px 13px 12px;margin:0 0 10px}
+  .ss-item.off{background:#f7f8fa}
+  .ss-item .ss-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .ss-item .ss-n{flex:1 1 auto;min-width:0;font-size:16px;font-weight:900;color:#175c39;letter-spacing:-.4px}
+  .ss-item .ss-n small{font-weight:800;color:#b42318;margin-left:4px}
+  .ss-item .ss-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .ss-f{position:relative}
+  .ss-f span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;
+    font-weight:800;color:#8a93a3;pointer-events:none}
+  .ss-f .os-in{padding-right:30px}
+  .ss-item .os-in{height:54px;font-size:17px}
+  .ss-tog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .ss-tog button{min-height:52px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#6b7280;
+    font-size:15.5px;font-weight:900;font-family:inherit;letter-spacing:-.4px;padding:0 6px}
+  .ss-tog button.on{border-color:#1f7a4c;background:#effaf1;color:#175c39}
+  .ss-tog button.sold-on{border-color:#d92d20;background:#fdeceb;color:#b42318}
+  .ss-acts{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .ss-acts button{min-height:50px;border:2px solid #cfd6e2;border-radius:12px;background:#eef1f6;color:#1f2937;
+    font-size:15.5px;font-weight:900;font-family:inherit;padding:0 2px;white-space:nowrap}
+  .ss-acts button:disabled{opacity:.35}
+  .ss-acts .ss-del{border-color:#f0c2be;background:#fff;color:#b42318}
+  .ss-acts .ss-del-ask{border-color:#d92d20;background:#d92d20;color:#fff}
+  .ss-delbox{margin-top:9px;padding:11px 12px;background:#fff6f5;border:2px solid #f0c2be;border-radius:13px}
+  .ss-delbox p{margin:0 0 9px;font-size:15px;font-weight:800;color:#8a2b20;line-height:1.45;word-break:keep-all}
+  .ss-del2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ss-del2 button{height:52px;border:0;border-radius:12px;font-size:16px;font-weight:900;font-family:inherit}
+  .ss-del2 .no{background:#eef1f6;color:#374151}
+  .ss-del2 .yes{background:#d92d20;color:#fff}
+  #ssAdd{display:block;width:100%;height:58px;margin:4px 0 12px;border:2px dashed #1f7a4c;border-radius:14px;
+    background:#effaf1;color:#175c39;font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
+  #ssAdd:active{background:#d9f2e0}
+  .ss-dirty{margin:8px 0 4px;font-size:13.5px;font-weight:800;color:#b45309;text-align:center}
   #prDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
   #prDim.on{display:block}
   #prSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
@@ -1229,6 +1296,7 @@
     <button id="btnGonggu" type="button">🤝 공구 설정<span class="tb2" id="ggSub">꺼짐</span></button>
     <button id="btnNotice" type="button">📢 공지 관리<span class="tb2" id="ntSub">기본 공지 그대로</span></button>
     <button id="btnProducts" type="button">🥚 상품·단가 관리<span class="tb2" id="prSub">손님 화면에 바로 반영</span></button>
+    <button id="btnSeongseong" type="button">🌿 성성호수연합 주문서<span class="tb2" id="ssSub">품목·가격 관리</span></button>
   </div>
 
   <div id="tabs">
@@ -1588,6 +1656,35 @@
   </div>
 </div>
 
+<div id="ssDim">
+  <div id="ssSheet" role="dialog" aria-modal="true" aria-label="성성호수연합 주문서 관리">
+    <div class="os-head">
+      <b>🌿 성성호수연합 주문서</b>
+      <button id="ssX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div class="ss-linkrow">
+        <button id="ssCopyLink" type="button">🔗 손님 주문서 링크 복사</button>
+        <a id="ssOpen" href="https://kimxy74001-arch.github.io/irefarms-order-/order-seongseong/" target="_blank" rel="noopener">👁 미리보기 열기</a>
+      </div>
+      <div class="ss-url" id="ssUrl">https://kimxy74001-arch.github.io/irefarms-order-/order-seongseong/</div>
+
+      <div class="ss-note-card">
+        <div class="os-lbl">🛵 천안 직배달 탭 상단 안내 1줄 (비우면 안 보여요)</div>
+        <input id="ssDeliveryNote" class="os-in" type="text" maxlength="60" placeholder="예: 두정동 · 성성동 · 업성동 · 부성동 1판도 배달!" autocomplete="off">
+      </div>
+
+      <div id="ssList"></div>
+      <button id="ssAdd" type="button">➕ 새 품목 추가</button>
+      <div class="os-hint">여기서 고친 품목·가격은 <b>성성호수연합 손님 주문서</b>에 바로 반영돼요. 다른 주문서와 주문 확인판의 9개 탭은 그대로예요.</div>
+      <div class="ss-dirty" id="ssDirty" hidden>저장하지 않은 변경이 있어요 · 아래 💾 저장을 눌러 주세요</div>
+    </div>
+    <div class="os-foot">
+      <button id="ssSave" type="button">💾 저장 (손님 화면에 즉시 반영)</button>
+    </div>
+  </div>
+</div>
+
 <div id="fmDim">
   <div id="fmSheet" role="dialog" aria-modal="true" aria-label="농장 추가·수정">
     <div class="os-head">
@@ -1916,6 +2013,9 @@
   var FARM_KEY = "farms_v1";
   /* 🏪 거래처 명부 (판데이터 partners_v1) — 4인판 명부(inv_partners_v2)와는 다른 키 */
   var PT_KEY = "partners_v1";
+  /* 🌿 성성호수연합 전용 주문서 (판데이터 seongseong_menu_v1) */
+  var SS_KEY = "seongseong_menu_v1";
+  var SS_ORDER_URL = "https://kimxy74001-arch.github.io/irefarms-order-/order-seongseong/";
   var CACHE_PT = "ob_cache_pt_v1";
   /* 탭마다 다른 완료 버튼 이름 */
   var DONE_LABEL = {parcel: "📦 택배 발송 완료", delivery: "🚚 배달 완료", pickup: "🏬 픽업 완료", supply: "🏭 납품 완료"};
@@ -2036,6 +2136,8 @@
     /* 💳 카드결제 완료·취소 표시는 요청사항이 아니라 배지로만 보여 줍니다 */
     var cardM = memo.match(/💳 카드결제 완료[^·]*/);
     var cardX = memo.match(/❌ 카드결제[^·]*/);
+    /* 🌿 성성호수연합 전용 주문서로 들어온 주문인지 — 메모에 [성성호수연합] 표시 */
+    var ssTag = memo.indexOf("[성성호수연합]") >= 0 ? 1 : 0;
     var dep = "";
     var dm = memo.match(/입금자명\s*([^\s·,]+)/);
     if (dm) dep = dm[1];
@@ -2050,6 +2152,7 @@
       if (s.indexOf("[PAYAPP:") === 0) continue;
       if (s.indexOf("[공동구매") === 0) continue;   /* 공구 표시는 카드 배지로만 */
       if (s.indexOf("[라이브") === 0) continue;     /* 📺 라이브 표시도 카드 배지로만 */
+      if (s.indexOf("[성성호수연합]") === 0) continue;  /* 🌿 성성호수연합 표시도 카드 배지로만 */
       s = s.replace(/^배송요청\s*/, "").replace(/^요청\s*/, "");
       if (s) req.push(s);
     }
@@ -2082,9 +2185,10 @@
       cardX: cardX ? trim(cardX[0]) : "",
       mulNo: (memo.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       payText: "",
-      channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : "",
+      channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : ""),
       gonggu: ggm ? 1 : 0,
       live: live,
+      seongseong: ssTag,
       items: items,
       req: req,
       dep: dep,
@@ -2183,6 +2287,8 @@
       else if (!lv.loaded) lvAdopt({});
       if (kv[NOTICE_KEY]) ntAdopt(kv[NOTICE_KEY]);
       else if (!nt.loaded) ntAdopt({});
+      if (kv[SS_KEY]) ssAdopt(kv[SS_KEY]);
+      else if (!ss.loaded) ssAdopt(ssBase());
       if (!fmDrag.active){
         if (kv[FARM_KEY]) fmAdopt(kv[FARM_KEY]);
         else if (!fm.loaded) fmAdopt({});
@@ -2662,6 +2768,7 @@
       + '<div class="crow"><span class="mth mth-' + esc(o.method) + '">' + mb + '</span>'
       + (o.live ? '<span class="liveb">📺 라이브</span>' : '')
       + (o.gonggu ? '<span class="ggb">🤝 공구</span>' : '')
+      + (o.seongseong ? '<span class="ssb">🌿 성성호수연합</span>' : '')
       + (o.cardPaid ? '<span class="payb">💳 결제완료</span>' : '')
       + (o.cardX && !o.cardPaid ? '<span class="payx">❌ 결제취소</span>' : '')
       + (o.method === "parcel" ? '' : '<span class="when">' + esc(stamp(o.at)) + '</span>')
@@ -7731,6 +7838,267 @@
   $("ordShipToday").addEventListener("click", function(){ $("ordShip").value = kstToday(); });
   $("ordShipNext").addEventListener("click", function(){ $("ordShip").value = nextWeekdayYmd(); });
 
+  /* ══ 🌿 성성호수연합 전용 주문서 관리 ═══════════════════════
+     손님용 주문서(order-seongseong)의 품목·가격을 판데이터 KV
+     seongseong_menu_v1 한 줄에 저장합니다. 손님 화면은 그 한 줄만 읽습니다. */
+  var SS_NOTE_DEF = "두정동 · 성성동 · 업성동 · 부성동 1판도 배달!";
+  var ss = {open: false, loaded: false, saving: false, dirty: false, delAsk: "",
+            items: [], deliveryNote: SS_NOTE_DEF, updated: ""};
+
+  function ssNum(v){ var n = Number(String(v == null ? "" : v).replace(/[^0-9]/g, "")); return isNaN(n) ? 0 : n; }
+  function ssKst(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2) +
+      " " + ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2);
+  }
+  function ssClean(o){
+    if (typeof o === "string"){ try { o = JSON.parse(o); } catch (e){ o = null; } }
+    o = (o && typeof o === "object") ? o : {};
+    var out = {v: 1, updated: String(o.updated == null ? "" : o.updated),
+      deliveryNote: (o.deliveryNote === undefined) ? SS_NOTE_DEF : String(o.deliveryNote).replace(/\s+/g, " ").trim().slice(0, 60),
+      items: []};
+    var list = Object.prototype.toString.call(o.items) === "[object Array]" ? o.items : [];
+    list.forEach(function(it, i){
+      it = it || {};
+      var nm = String(it.name == null ? "" : it.name).replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!nm) return;
+      var dp = ssNum(it.deliveryPrice), dt = ssNum(it.deliveryTier);
+      out.items.push({
+        id: String(it.id == null ? "" : it.id).replace(/[^0-9A-Za-z_-]/g, "").slice(0, 40) || ("ss-" + Date.now() + "-" + i),
+        name: nm,
+        desc: String(it.desc == null ? "" : it.desc).replace(/\s+/g, " ").trim().slice(0, 80),
+        deliveryOn: it.deliveryOn === false ? false : true,
+        deliveryPrice: dp,
+        deliveryTier: (dt > 0 && dt < dp) ? dt : 0,
+        pickupOn: it.pickupOn === false ? false : true,
+        pickupPrice: ssNum(it.pickupPrice),
+        soldOut: it.soldOut === true
+      });
+    });
+    return out;
+  }
+  function ssBase(){
+    return ssClean({v: 1, updated: "", deliveryNote: SS_NOTE_DEF, items: [
+      {id: "ss-30", name: "1번 방사유정란 30구", desc: "", deliveryOn: true, deliveryPrice: 15000,
+       deliveryTier: 14000, pickupOn: true, pickupPrice: 12000, soldOut: false},
+      {id: "ss-gift40", name: "1번 방사유정란 40구", desc: "올리브유 구성 · 직배달·매장픽업 전용",
+       deliveryOn: true, deliveryPrice: 0, deliveryTier: 0, pickupOn: true, pickupPrice: 20000, soldOut: false}
+    ]});
+  }
+  /* 저장된 메뉴 반영 (30초 새로고침이 편집 중인 초안을 덮어쓰지 않음) */
+  function ssAdopt(raw, force){
+    if (ss.saving && !force) return;
+    if (!force && ss.open) return;
+    var cfg = ssClean(raw);
+    ss.loaded = true;
+    ss.items = cfg.items.map(function(it){
+      return {id: it.id, name: it.name, desc: it.desc, deliveryOn: it.deliveryOn, deliveryPrice: it.deliveryPrice,
+        deliveryTier: it.deliveryTier, pickupOn: it.pickupOn, pickupPrice: it.pickupPrice, soldOut: it.soldOut};
+    });
+    ss.deliveryNote = cfg.deliveryNote;
+    ss.updated = cfg.updated;
+    ss.dirty = false;
+    ss.delAsk = "";
+    ssSyncBadge();
+    if (ss.open) ssRender();
+  }
+  function ssSyncBadge(dirty){
+    var b = $("ssSub");
+    if (!b) return;
+    var n = ss.loaded ? ss.items.length : 0;
+    b.textContent = ss.open
+      ? (n + "개 품목" + (dirty ? " · 저장 전" : ""))
+      : (ss.loaded ? ("품목 " + n + "개 · 가격 관리") : "품목·가격 관리");
+  }
+  function ssMarkDirty(){
+    ss.dirty = true;
+    ssSyncBadge(true);
+    $("ssDirty").hidden = false;
+  }
+  function ssRender(){
+    var html = "", i, it, n = ss.items.length;
+    for (i = 0; i < n; i++){
+      it = ss.items[i];
+      var ask = (ss.delAsk === it.id);
+      html += '<div class="ss-item' + ((!it.deliveryOn && !it.pickupOn) ? ' off' : '') + '" data-i="' + i + '" data-id="' + esc(it.id) + '">'
+        + '<div class="ss-hd"><span class="ss-n">🥚 품목 ' + (i + 1) + (it.soldOut ? ' <small>품절</small>' : '') + '</span></div>'
+        + '<div class="os-lbl">품목 이름</div>'
+        + '<input class="os-in" type="text" data-f="name" data-i="' + i + '" value="' + esc(it.name) + '" placeholder="예: 1번 방사유정란 40구" autocomplete="off" maxlength="60">'
+        + '<div class="os-lbl">설명·구성 (짧게)</div>'
+        + '<input class="os-in" type="text" data-f="desc" data-i="' + i + '" value="' + esc(it.desc) + '" placeholder="예: 올리브유 구성 · 직배달·매장픽업 전용" autocomplete="off" maxlength="80">'
+        + '<div class="os-lbl">💰 직배달 1판 가격 (0이면 손님 화면에 ‘가격 준비 중’)</div>'
+        + '<div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="deliveryPrice" data-i="' + i + '" value="' + esc(it.deliveryPrice) + '" placeholder="예: 15000" autocomplete="off"><span>원</span></div>'
+        + '<div class="ss-2">'
+        + '  <div><div class="os-lbl">직배달 2판+ 할인가 (0=미적용)</div>'
+        + '  <div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="deliveryTier" data-i="' + i + '" value="' + esc(it.deliveryTier) + '" placeholder="예: 14000" autocomplete="off"><span>원</span></div></div>'
+        + '  <div><div class="os-lbl">🏬 매장픽업 가격</div>'
+        + '  <div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="pickupPrice" data-i="' + i + '" value="' + esc(it.pickupPrice) + '" placeholder="예: 12000" autocomplete="off"><span>원</span></div></div>'
+        + '</div>'
+        + '<div class="ss-tog">'
+        + '  <button type="button" data-t="deliveryOn" data-i="' + i + '" class="' + (it.deliveryOn ? 'on' : '') + '" aria-pressed="' + (it.deliveryOn ? 'true' : 'false') + '">🛵 직배달 ' + (it.deliveryOn ? '노출' : '숨김') + '</button>'
+        + '  <button type="button" data-t="pickupOn" data-i="' + i + '" class="' + (it.pickupOn ? 'on' : '') + '" aria-pressed="' + (it.pickupOn ? 'true' : 'false') + '">🏬 픽업 ' + (it.pickupOn ? '노출' : '숨김') + '</button>'
+        + '</div>'
+        + '<div class="ss-tog" style="grid-template-columns:1fr">'
+        + '  <button type="button" data-t="soldOut" data-i="' + i + '" class="' + (it.soldOut ? 'sold-on' : '') + '" aria-pressed="' + (it.soldOut ? 'true' : 'false') + '">' + (it.soldOut ? '🔴 품절 켜짐 · 누르면 풀기' : '⚪ 품절 아님 · 누르면 품절') + '</button>'
+        + '</div>'
+        + '<div class="ss-acts">'
+        + '  <button type="button" data-a="up" data-i="' + i + '"' + (i <= 0 ? ' disabled' : '') + '>▲ 위</button>'
+        + '  <button type="button" data-a="down" data-i="' + i + '"' + (i >= n - 1 ? ' disabled' : '') + '>▼ 아래</button>'
+        + '  <button type="button" data-a="copy" data-i="' + i + '">📋 복제</button>'
+        + '  <button type="button" data-a="del" data-i="' + i + '" class="ss-del' + (ask ? ' ss-del-ask' : '') + '">' + (ask ? '🗑️ 정말 삭제?' : '🗑️ 삭제') + '</button>'
+        + '</div>'
+        + (ask ? '<div class="ss-delbox"><p>‘' + esc(it.name) + '’을(를) 목록에서 지울까요? 아래 [정말 삭제]를 한 번 더 누르면 지워지고, 💾 저장해야 손님 화면에서도 빠져요.</p><div class="ss-del2"><button type="button" class="no" data-a="delno" data-i="' + i + '">그만두기</button><button type="button" class="yes" data-a="delyes" data-i="' + i + '">정말 삭제</button></div></div>' : '')
+        + '</div>';
+    }
+    if (!n) html = '<p class="doc-empty">품목이 없어요. <b>➕ 새 품목 추가</b>로 첫 품목을 넣어 주세요.</p>';
+    $("ssList").innerHTML = html;
+    $("ssDeliveryNote").value = ss.deliveryNote;
+    $("ssDirty").hidden = !ss.dirty;
+    ssSyncBadge(ss.dirty);
+  }
+  function ssOpen(){
+    ss.open = true;
+    ss.delAsk = "";
+    $("ssDim").classList.add("on");
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    ssSyncBadge();
+    ssRender();
+    $("ssSheet").scrollTop = 0;
+    $("btnSeongseong").scrollIntoView({block: "center"});
+    navPushOverlay();
+    boardAuthed({op: "data"}).then(function(j){
+      if (j && j.ok && ss.open && !ss.dirty){
+        if (j.kv && j.kv[SS_KEY] != null) ssAdopt(j.kv[SS_KEY], true);
+      }
+    }, function(){});
+  }
+  function ssClose(){
+    ss.open = false;
+    ss.delAsk = "";
+    $("ssDim").classList.remove("on");
+    ssSyncBadge();
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function ssCloseUI(){
+    var was = ss.open;
+    ssClose();
+    if (was) navUnwind();
+  }
+  function ssCollect(){
+    var items = [], i, it;
+    for (i = 0; i < ss.items.length; i++){
+      it = ss.items[i];
+      var nm = String(it.name || "").trim();
+      if (!nm) continue;
+      var dp = ssNum(it.deliveryPrice), dt = ssNum(it.deliveryTier);
+      items.push({
+        id: it.id, name: nm.slice(0, 60),
+        desc: String(it.desc || "").trim().slice(0, 80),
+        deliveryOn: !!it.deliveryOn, deliveryPrice: dp,
+        deliveryTier: (dt > 0 && dt < dp) ? dt : 0,
+        pickupOn: !!it.pickupOn, pickupPrice: ssNum(it.pickupPrice),
+        soldOut: !!it.soldOut
+      });
+    }
+    return {v: 1, updated: ssKst(),
+      deliveryNote: String($("ssDeliveryNote").value || "").replace(/\s+/g, " ").trim().slice(0, 60),
+      items: items};
+  }
+  function ssSave(){
+    if (ss.saving) return;
+    var cfg = ssCollect();
+    if (!cfg.items.length){ toast("품목을 1개 이상 넣어 주세요"); return; }
+    for (var i = 0; i < cfg.items.length; i++){
+      var it = cfg.items[i];
+      if (!it.deliveryOn && !it.pickupOn){ toast("‘" + it.name + "’은(는) 직배달·픽업 중 한 곳은 노출해 주세요"); return; }
+    }
+    ss.saving = true;
+    $("ssSave").disabled = true;
+    var set = {};
+    set[SS_KEY] = JSON.stringify(cfg);
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      ss.saving = false;
+      $("ssSave").disabled = false;
+      if (j && j.ok){
+        ssAdopt(cfg, true);
+        toast("💾 성성호수연합 주문서를 저장했어요 · 손님 화면에 바로 반영돼요");
+        ssCloseUI();
+      } else {
+        toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요");
+      }
+    }).catch(function(){
+      ss.saving = false;
+      $("ssSave").disabled = false;
+      toast("저장하지 못했어요. 인터넷 상태를 확인하고 다시 눌러 주세요");
+    });
+  }
+
+  /* ── 🌿 성성호수연합 주문서 관리 창 ─────────────── */
+  $("btnSeongseong").addEventListener("click", ssOpen);
+  $("ssX").addEventListener("click", ssCloseUI);
+  $("ssDim").addEventListener("click", function(e){ if (e.target === $("ssDim")) ssCloseUI(); });
+  $("ssCopyLink").addEventListener("click", function(){ copyText(SS_ORDER_URL, "성성호수연합 주문서 링크"); });
+  $("ssDeliveryNote").addEventListener("input", function(){ ss.deliveryNote = this.value; ssMarkDirty(); });
+  $("ssList").addEventListener("input", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var f = el.getAttribute("data-f"), i = Number(el.getAttribute("data-i"));
+    if (!f || isNaN(i) || !ss.items[i]) return;
+    ss.items[i][f] = el.value;
+    ssMarkDirty();
+  });
+  $("ssList").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button[data-a],button[data-t]") : null;
+    if (!b) return;
+    var i = Number(b.getAttribute("data-i"));
+    if (isNaN(i) || !ss.items[i]) return;
+    var a = b.getAttribute("data-a");
+    if (a === "up" && i > 0){
+      var tmp = ss.items[i - 1]; ss.items[i - 1] = ss.items[i]; ss.items[i] = tmp;
+      ss.delAsk = ""; ssMarkDirty(); ssRender();
+      return;
+    }
+    if (a === "down" && i < ss.items.length - 1){
+      var tmp2 = ss.items[i + 1]; ss.items[i + 1] = ss.items[i]; ss.items[i] = tmp2;
+      ss.delAsk = ""; ssMarkDirty(); ssRender();
+      return;
+    }
+    if (a === "copy"){
+      var src = ss.items[i];
+      ss.items.splice(i + 1, 0, {id: "ss-" + Date.now(), name: src.name + " (복사)", desc: src.desc,
+        deliveryOn: src.deliveryOn, deliveryPrice: src.deliveryPrice, deliveryTier: src.deliveryTier,
+        pickupOn: src.pickupOn, pickupPrice: src.pickupPrice, soldOut: false});
+      ss.delAsk = ""; ssMarkDirty(); ssRender();
+      return;
+    }
+    if (a === "del"){
+      ss.delAsk = (ss.delAsk === ss.items[i].id) ? "" : ss.items[i].id;
+      ssRender();
+      return;
+    }
+    if (a === "delno"){ ss.delAsk = ""; ssRender(); return; }
+    if (a === "delyes"){
+      ss.items.splice(i, 1);
+      ss.delAsk = ""; ssMarkDirty(); ssRender();
+      toast("목록에서 지웠어요 · 💾 저장을 눌러야 손님 화면에서도 빠져요");
+      return;
+    }
+    var t = b.getAttribute("data-t");
+    if (t){
+      ss.items[i][t] = !ss.items[i][t];
+      ssMarkDirty(); ssRender();
+    }
+  });
+  $("ssAdd").addEventListener("click", function(){
+    ss.items.push({id: "ss-" + Date.now(), name: "", desc: "", deliveryOn: true, deliveryPrice: 0, deliveryTier: 0,
+      pickupOn: true, pickupPrice: 0, soldOut: false});
+    ss.delAsk = ""; ssMarkDirty(); ssRender();
+    var box = $("ssList").querySelectorAll(".ss-item");
+    var last = box.length ? box[box.length - 1].querySelector('input[data-f="name"]') : null;
+    if (last){ try { last.focus(); } catch (e){} try { last.scrollIntoView({block: "center", behavior: "smooth"}); } catch (e2){} }
+  });
+  $("ssSave").addEventListener("click", ssSave);
+
   /* ── 🤝 공구 설정 창 ─────────────────────── */
   $("btnGonggu").addEventListener("click", ggOpen);
   /* 🔗 주문서 탭별 링크 복사 — 손님에게 보낼 주소를 바로 복사 */
@@ -7988,6 +8356,7 @@
     if (gg.open){ ggClose(); return; }          /* 뒤로가기로 공구 설정 창만 닫기 */
     if (nt.open){ ntClose(); return; }          /* 뒤로가기로 공지 관리 창만 닫기 */
     if (pr.open){ prClose(); return; }          /* 뒤로가기로 상품·단가 관리 창만 닫기 */
+    if (ss.open){ ssClose(); return; }          /* 뒤로가기로 성성호수연합 주문서 창만 닫기 */
     var st = e.state;
     if (!st || st.board !== 1) return;          /* 주문판 밖으로 나가는 뒤로가기 */
   });
