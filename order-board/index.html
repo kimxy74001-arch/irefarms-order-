@@ -3410,6 +3410,11 @@
     }
     d.raf = requestAnimationFrame(fmDragTick);
   }
+  /* 끄는 동안 브라우저 스크롤 앵커링이 자동 스크롤과 싸우지 않게 잠시 끕니다 */
+  function fmDragAnchor(off){
+    try { document.documentElement.style.overflowAnchor = off ? "none" : ""; } catch (err){}
+    try { document.body.style.overflowAnchor = off ? "none" : ""; } catch (err){}
+  }
   function fmDragStart(handle, e){
     var box = $("farmList"), card = handle.closest ? handle.closest(".fcard") : null;
     if (!box || !card || fmDrag.active) return;
@@ -3438,6 +3443,7 @@
     fmDrag.ghost = ghost;
     card.classList.add("fdrag-src");
     document.body.classList.add("fmdrag-on");
+    fmDragAnchor(true);
     try { handle.setPointerCapture(e.pointerId); } catch (err){}
     vibrate(12);
     if (fmDrag.raf) cancelAnimationFrame(fmDrag.raf);
@@ -3490,12 +3496,14 @@
         fm.items = next;
         fmCacheWrite();
         farmRender();
+        fmDragAnchor(false);
         favTouch(fmSeqQ, fmSeqCfg());  /* 저장은 마지막으로 놓은 뒤 0.7초에 한 번 — ▲▼와 같은 저장 큐 */
         vibrate(10);
         return;
       }
     }
     if (box) farmRender();             /* 차례가 그대로면 화면만 말끔히 되돌립니다 */
+    fmDragAnchor(false);
   }
   function fmTitle(){
     var f = fm.editId ? fmById(fm.editId) : null;
