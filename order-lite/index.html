@@ -2070,6 +2070,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (!g) return {status: "none"};
     var age = Date.now() - (Number(g.ts) || 0);
     if (g.fail){
+      /* 예전 버전이 남긴 "못 찾음" 캐시(v 없음)는 버리고 다시 찾게 함 (이제 Photon fallback 이 있음) */
+      if (!g.v && age > 60 * 1000) return {status: "none"};
       if (g.err && age > 60 * 1000) return {status: "none"};
       if (!g.err && age > 12 * 3600 * 1000) return {status: "none"};
       return {status: "fail", approx: g.approx || null};
@@ -2095,13 +2097,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (!job) return;
     rt.qBusy = true;
     rtGeoLookup(job.q).then(function(res){
+      if (res) res.v = 2;
       rt.geo[job.k] = res;
       rtGeoSaveSoon();
       rt.qBusy = false;
       rtSyncUi();
       rtKickQ();
     }, function(){
-      rt.geo[job.k] = {fail: 1, err: 1, ts: Date.now()};
+      rt.geo[job.k] = {fail: 1, err: 1, ts: Date.now(), v: 2};
       rtGeoSaveSoon();
       rt.qBusy = false;
       rtSyncUi();
@@ -2250,6 +2253,27 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       b = bs[i];
       k = b.getAttribute("data-rtk");
       ix = rtIndexOf(k);
+      if (ix < 0){
+        /* 예전 버전에서 담아 둔 항목(동·호 뗀 주소)은 카드의 새 주소(동·호 포함)로 올리면서 같은 곳으로 맞춤 */
+        var aNew = b.getAttribute("data-rta") || "", j, it;
+        for (j = 0; j < rt.items.length; j++){
+          it = rt.items[j];
+          if (!it || !it.a || it.a === aNew) continue;
+          if (it.k.indexOf("order|") === 0 && aNew && aNew.indexOf(it.a) === 0){
+            it.a = aNew; it.g = b.getAttribute("data-rtg") || aNew; it.k = k;
+            if (!it.ph) it.ph = b.getAttribute("data-rtph") || "";
+            if (!it.dr) it.dr = b.getAttribute("data-rtdr") || "";
+            rtSave();
+            ix = j;
+            break;
+          }
+        }
+      }
+      if (ix >= 0){
+        var cur = rt.items[ix];
+        if (cur && !cur.ph && b.getAttribute("data-rtph")){ cur.ph = b.getAttribute("data-rtph"); rtSave(); }
+        if (cur && !cur.dr && b.getAttribute("data-rtdr")){ cur.dr = b.getAttribute("data-rtdr"); rtSave(); }
+      }
       lb = b.getAttribute("data-rtlb") || "경로";
       b.className = "rtadd" + (ix >= 0 ? " on" : "");
       b.setAttribute("aria-pressed", ix >= 0 ? "true" : "false");
@@ -2385,7 +2409,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (!st) return;
     var g = rt.geo[rtGeoKey(st)], ap = g && g.approx;
     if (!ap){ toast("동·면 위치도 못 찾았어요"); return; }
-    rt.geo[rtGeoKey(st)] = {lat: ap.lat, lng: ap.lng, prec: "area", label: ap.label || "", ts: Date.now(), manual: 1};
+    rt.geo[rtGeoKey(st)] = {lat: ap.lat, lng: ap.lng, prec: "area", label: ap.label || "", ts: Date.now(), manual: 1, v: 2};
     rtGeoSaveSoon();
     rtSyncUi();
     toast("≈ 대략 위치로 넣었어요 — 참고용으로만 써 주세요");
