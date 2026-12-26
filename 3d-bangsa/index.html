@@ -125,6 +125,40 @@ nav{position:fixed;inset:0 0 auto 0;z-index:40;height:78px;display:flex;align-it
 .cta-txt b{font-size:18px;font-weight:750;letter-spacing:-.01em}
 .cta-txt span{font-size:14px;color:rgba(245,239,230,.62);word-break:keep-all}
 .cta-card .btn2{margin-top:0;margin-left:auto}
+/* ---------- community: Kakao open chat cards + Naver band + unified hub ---------- */
+.comm{margin-top:clamp(64px,10vh,110px);padding-top:clamp(40px,6vh,64px);border-top:1px solid rgba(245,239,230,.16)}
+.comm-head .eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.2em;font-weight:700;color:var(--amber)}
+.comm-head .eyebrow:before{content:"";width:30px;height:1px;background:currentColor;opacity:.85}
+.comm-head h3{margin-top:16px;font-family:var(--kr);font-weight:800;font-size:clamp(28px,3vw,44px);line-height:1.14;letter-spacing:-.02em;color:#F6EFE3;word-break:keep-all;text-wrap:balance}
+.comm-head p{margin-top:12px;font-size:16px;line-height:1.6;font-weight:500;color:rgba(245,239,230,.7);word-break:keep-all;max-width:48ch}
+.comm-grid{margin-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.comm-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kc-card{display:flex;flex-direction:column;border-radius:24px;background:#fffbe6;border:2.5px solid #f2d400;padding:22px 20px 20px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.kc-tag{display:inline-flex;align-self:flex-start;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.04em;background:#FEE500;color:#3a2c00}
+.kc-card h4{margin-top:12px;font-size:clamp(22px,1.9vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#6a5210;word-break:keep-all;text-wrap:balance}
+.kc-card .kc-line{margin-top:8px;font-size:16.5px;font-weight:800;line-height:1.4;color:#8a6d00;word-break:keep-all;text-wrap:balance}
+.kc-card .kc-desc{margin-top:8px;font-size:14.5px;line-height:1.55;font-weight:500;color:#5b5a4a;word-break:keep-all}
+.kc-qr{margin-top:16px;display:flex;justify-content:center}
+.kc-qr img{display:block;width:min(240px,62vw);height:auto;aspect-ratio:1/1;background:#fff;border-radius:18px;padding:10px;box-shadow:0 6px 18px rgba(90,70,0,.12)}
+.kc-btn{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:16px;border-radius:14px;padding:14px 16px;background:#FEE500;color:#191919;font-size:17px;font-weight:800;letter-spacing:-.01em;text-decoration:none;text-align:center;word-break:keep-all;transition:transform .2s,background .2s}
+.kc-btn:hover{transform:translateY(-2px);background:#ffed4f}
+.kc-note{margin-top:10px;font-size:12.5px;font-weight:600;color:#7c7657;text-align:center;word-break:keep-all}
+.kc-card.band{border-color:#00c73c;background:#f2fbf4}
+.kc-card.band h4{color:#0b5b2c}
+.kc-card.band .kc-line{color:#127a3c}
+.kc-card.band .kc-tag{background:#00c73c;color:#fff}
+.kc-card.band .kc-btn{background:#00c73c;color:#fff}
+.kc-card.band .kc-btn:hover{background:#00b036}
+.band-art{flex:1;display:flex;align-items:center;justify-content:center;margin-top:16px;min-height:190px;border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(0,60,20,.08)}
+.band-art b{font-family:var(--fr);font-size:clamp(34px,3.4vw,52px);font-weight:800;letter-spacing:-.01em;color:#00a83a;font-variation-settings:"SOFT" 100,"opsz" 72}
+.hub-btn{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 24px;border-radius:24px;background:linear-gradient(135deg,#F6EFE3,#E9D9B8);color:#17140d;text-decoration:none;transition:transform .2s}
+.hub-btn:hover{transform:translateY(-2px)}
+.hub-btn .hub-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hub-btn small{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#7a5c12}
+.hub-btn b{font-size:clamp(19px,1.8vw,24px);font-weight:800;letter-spacing:-.02em;word-break:keep-all}
+.hub-btn .hub-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:14px;background:#173D30;color:#FFFDF6;font-size:15.5px;font-weight:800;white-space:nowrap}
+.hub-go i{width:16px;height:1.5px;background:currentColor;position:relative;display:block;flex:none}
+.hub-go i:after{content:"";position:absolute;right:0;top:-3.5px;width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
 footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px;color:rgba(245,239,230,.42)}
 
 .nogl .stage{background:radial-gradient(70% 60% at 50% 60%,#2a1c10,var(--night))}
@@ -164,6 +198,16 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
   .ship.two{grid-template-columns:1fr}
   .ship .sh{padding:18px 20px}
   .after .btn2{padding:17px 28px;font-size:15px}
+  .comm{margin-top:56px;padding-top:40px}
+  .comm-grid,.comm-grid.two{grid-template-columns:1fr;gap:14px}
+  .kc-card{padding:18px 16px 16px;border-radius:22px}
+  .kc-card h4{font-size:23px}
+  .kc-card .kc-line{font-size:16px}
+  .kc-qr img{width:min(240px,66vw)}
+  .kc-btn{min-height:58px;font-size:16.5px}
+  .band-art{min-height:150px}
+  .hub-btn{padding:18px}
+  .hub-btn .hub-go{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.grain{display:none}}
 </style>
@@ -174,7 +218,7 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
 <body>
 <nav>
   <a class="logo" href="#"><b>IREFARMS</b><small>이레팜스 유정란</small></a>
-  <div class="links"><a href="#story">이야기</a><a href="#order">제품</a><a href="#delivery">배송</a></div>
+  <div class="links"><a href="#story">이야기</a><a href="#order">제품</a><a href="#delivery">배송</a><a href="#community">오픈톡</a></div>
   <a class="pill" href="https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/" target="_blank" rel="noopener"><span>주문 · 가격 보기</span></a>
 </nav>
 
@@ -230,7 +274,6 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
   </div>
   <h2><small>이레팜스 유정란</small>Fresh every<br>morning.</h2>
   <div class="list">
-    <a class="row" href="../3d-welfare-bangsa/"><b>1번 동물복지 방사유정란</b><span>넓은 방사 환경 · 동물복지 인증</span><em>보기 →</em></a>
     <div class="row cur"><b>1번 방사유정란</b><span>매일의 신선함 · 깔끔하고 고소한 맛</span><em>지금 보는 중</em></div>
     <a class="row" href="../3d-welfare/"><b>2번 동물복지유정란</b><span>큼직하고 든든한 한 알 · 온 가족용</span><em>보기 →</em></a>
     <a class="row" href="../3d-bangsa-gift/"><b>1번 방사유정란 선물세트</b><span>소중한 분께 전하는 건강한 마음</span><em>보기 →</em></a>
@@ -246,6 +289,46 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
     <div class="cta-txt"><b>1번 방사유정란</b><span>40구 특대란 주문 · 문의 041-522-7974</span></div>
     <a class="btn2" href="https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/" target="_blank" rel="noopener">주문 · 가격 보기 <i class="arr"></i></a>
   </div>
+  <section class="comm" id="community">
+    <div class="comm-head">
+      <div class="eyebrow">오픈톡방 · 밴드</div>
+      <h3>오픈톡방 · 밴드 바로가기</h3>
+      <p>전국 오픈톡방과 천안 직배달·픽업 오픈톡방, 네이버 밴드까지 한 곳에서 바로 들어가세요.</p>
+    </div>
+    <div class="comm-grid">
+      <div class="kc-card">
+        <span class="kc-tag">카카오톡 오픈톡방</span>
+        <h4>전국 택배 오픈톡방</h4>
+        <div class="kc-line">오픈톡방 들어오시면 할인 혜택 드려요</div>
+        <p class="kc-desc">오픈톡방에서만 드리는 단골 할인 혜택과 행사 소식을 가장 먼저 받아보세요.</p>
+        <div class="kc-qr"><img src="./qr_nation.png" alt="전국 택배 오픈톡방 QR 코드" width="800" height="800" loading="lazy" decoding="async"></div>
+        <a class="kc-btn" href="https://open.kakao.com/o/g33G3sci" target="_blank" rel="noopener">전국 택배 오픈톡방 들어가기</a>
+        <div class="kc-note">QR을 찍거나 버튼을 눌러 바로 들어오세요</div>
+      </div>
+      <div class="kc-card">
+        <span class="kc-tag">카카오톡 오픈톡방</span>
+        <h4>천안 직배달·픽업 오픈톡방</h4>
+        <div class="kc-line">오픈톡방 들어오시면 할인 혜택 드려요</div>
+        <p class="kc-desc">천안 직배달·매장 픽업 소식과 오픈톡방에서만 드리는 단골 할인 혜택을 가장 먼저 받아보세요.</p>
+        <div class="kc-qr"><img src="./qr_cheonan.png" alt="천안 직배달·픽업 오픈톡방 QR 코드" width="800" height="800" loading="lazy" decoding="async"></div>
+        <a class="kc-btn" href="https://open.kakao.com/o/gJSr4Rli" target="_blank" rel="noopener">천안 오픈톡방 들어가기</a>
+        <div class="kc-note">QR을 찍거나 버튼을 눌러 바로 들어오세요</div>
+      </div>
+      <div class="kc-card band">
+        <span class="kc-tag">NAVER BAND</span>
+        <h4>네이버 밴드</h4>
+        <div class="kc-line">이레팜스 소식을 밴드에서도</div>
+        <p class="kc-desc">이레팜스의 새 소식과 행사 안내를 네이버 밴드에서도 가장 먼저 받아보세요.</p>
+        <div class="band-art" aria-hidden="true"><b>BAND</b></div>
+        <a class="kc-btn" href="https://band.us/@jirehfarms" target="_blank" rel="noopener">네이버 밴드 바로가기</a>
+        <div class="kc-note">밴드 가입 후 새 소식을 받아보세요</div>
+      </div>
+    </div>
+    <a class="hub-btn" href="../order-hub/">
+      <span class="hub-txt"><small>상품 고르고 바로 주문·결제</small><b>전체 상품 한눈에 보기</b></span>
+      <span class="hub-go">주문·결제 바로가기 <i></i></span>
+    </a>
+  </section>
   <footer><span>© 이레팜스 IREFARMS</span><span>3D: three.js (MIT) · 계란은 코드로 그렸습니다</span></footer>
 </section>
 
