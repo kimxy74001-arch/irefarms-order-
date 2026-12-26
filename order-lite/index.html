@@ -90,10 +90,20 @@ input,textarea{font-family:inherit;}
 .dlab{font-size:16px; font-weight:900; color:#7a4d00;}
 .dval{font-size:32px; font-weight:900; letter-spacing:.5px; line-height:1.15; word-break:break-all;}
 .doorbox.long .dval{font-size:22px;}
-.acts{display:flex; gap:10px; margin-top:16px;}
-.rtadd{flex:none; height:60px; padding:0 20px; border-radius:17px; border:2px solid #b9d5f0; background:#eef6ff;
+/* 카드 버튼 두 줄 — 1줄: 🧭 네비 + ＋ 경로 / 2줄: ✏️ 수정 + ✅ 완료 */
+.acts{display:flex; flex-direction:column; gap:8px; margin-top:16px;}
+.acts-nav{display:flex; gap:8px;}
+.acts-main{display:flex; gap:8px;}
+.navgo{flex:1; min-width:0; height:60px; padding:0 8px; border-radius:17px; border:2px solid #1a73e8; background:#1a73e8;
+  color:#fff; font-size:20px; font-weight:900; white-space:nowrap; box-shadow:0 2px 0 #14528f;}
+.navgo:active{background:#14528f; transform:translateY(1px); box-shadow:none;}
+.navgo.busy{opacity:.6;}
+.rtadd{flex:1; min-width:0; height:60px; padding:0 8px; border-radius:17px; border:2px solid #b9d5f0; background:#eef6ff;
   color:#14528f; font-size:19px; font-weight:900; white-space:nowrap;}
-.rtadd.on{background:#1a73e8; border-color:#1a73e8; color:#fff;}
+.rtadd.on{background:#14528f; border-color:#14528f; color:#fff;}
+.editbtn{flex:none; height:60px; padding:0 14px; border-radius:17px; border:2px solid #cdbdf3; background:#f4f0ff;
+  color:#4a2f8f; font-size:19px; font-weight:900; white-space:nowrap;}
+.editbtn:active{background:#e7deff;}
 .donebtn{flex:1; min-width:0; height:60px; border:0; border-radius:17px; background:var(--green); color:#fff;
   font-size:23px; font-weight:900; letter-spacing:-.2px; box-shadow:0 3px 0 #0a6a3c; padding:0 8px;}
 .donebtn:active{background:var(--green-d); box-shadow:0 1px 0 #0a6a3c; transform:translateY(1px);}
@@ -206,11 +216,48 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rtmisc button{height:52px; border-radius:14px; border:1.5px solid #cfd9e3; background:#f8fafc; font-size:15px; font-weight:800; color:#26425f;}
 .rtmisc button.arm{background:#b42318; border-color:#b42318; color:#fff;}
 
+/* 경로 서랍 맨 위 — 기본 내비 앱 고르기 */
+.navpick{display:flex; align-items:center; gap:7px; margin:2px 0 6px; padding:7px 9px; border-radius:14px; background:#f4f7fa; border:1px solid #e3eaf1;}
+.navpick-l{font-size:14px; font-weight:900; color:#3d4b59; white-space:nowrap; margin-right:auto;}
+.navpick button{flex:none; min-height:44px; padding:0 12px; border-radius:12px; border:2px solid #cfd9e3; background:#fff;
+  font-size:15px; font-weight:900; color:#3d4b59; white-space:nowrap;}
+.navpick button.on.nv{background:#03c75a; border-color:#03c75a; color:#fff;}
+.navpick button.on.kk{background:#fee500; border-color:#e0c800; color:#3b1e1e;}
+.navpk-note{font-size:12.5px; font-weight:700; color:#5b6b7c; padding:0 4px 6px; line-height:1.4;}
+.navpk-note b{color:#14528f;}
+
+/* 📋 복붙 넣기 — 이전 배달 기록 안내 1줄 */
+.pshist{margin-top:8px; padding:8px 10px; border-radius:12px; background:#eef6ff; color:#14528f; font-weight:800;}
+.pshist.ok{background:#e6f4ec; color:#0a6a3c;}
+
+/* ✏️ 주문 수정 시트 */
+.ednote{margin-top:10px; padding:9px 11px; border-radius:12px; background:#eef1f5; color:#4a5a6b; font-size:13px; font-weight:700; line-height:1.45;}
+.ednote.warn{background:#fff4c2; color:#5c3a00;}
+.edhist{margin-top:14px; padding:10px; border-radius:16px; border:1.5px dashed #b9c9dc; background:#f8fbff;}
+.edhist-h{font-size:15px; font-weight:900; color:#26425f;}
+.edhist-s{display:flex; gap:6px; margin-top:8px;}
+.edhist-s input{flex:1; min-width:0; height:48px; padding:0 11px; border-radius:12px; border:1.5px solid #cfd9e3; background:#fff;
+  font-size:17px; font-weight:700; color:var(--ink);}
+.edhist-s input:focus{outline:none; border-color:#1a73e8; box-shadow:0 0 0 3px rgba(26,115,232,.14);}
+.edhist-s button{flex:none; height:48px; padding:0 14px; border-radius:12px; border:0; background:#1a73e8; color:#fff; font-size:16px; font-weight:900;}
+.edhist-msg{margin-top:7px; font-size:13px; font-weight:700; color:#5b6b7c; line-height:1.4;}
+.edhist-hits{display:flex; flex-direction:column; gap:6px; margin-top:7px;}
+.edhit{display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:52px; padding:9px 11px; text-align:left;
+  border-radius:13px; border:1.5px solid #b9d5f0; background:#fff;}
+.edhit:active{background:#eaf3ff;}
+.edhit-nm{font-size:15.5px; font-weight:900; color:#14202b;}
+.edhit-ad{font-size:14px; font-weight:700; color:#26425f; line-height:1.35; word-break:break-word;}
+.edhit-tg{font-size:12px; font-weight:800; color:#5b6b7c;}
+.sheet-bd.edbd{padding-bottom:20px;}
+
 @media (max-width:360px){
   .tab .tl{font-size:17px;}
   .c-name{font-size:21px;}
   .pastebtn{font-size:19px;}
   .donebtn{font-size:20px;}
+  .navgo{font-size:18px;}
+  .rtadd,.editbtn{font-size:17px;}
+  .editbtn{padding:0 10px;}
 }
 </style>
 </head>
@@ -256,6 +303,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   <div class="sheet-bd">
     <textarea id="psText" rows="3" placeholder="문자·카톡 내용을 그대로 붙여넣으세요&#10;예) 12월26일 토요일 / 1번란 5판 / 청당2길118 … / 공동현관 0512 / 당근 항상기쁘게" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
     <div id="psHint" class="pshint">붙여넣으면 이름·품목·수량·주소·공동현관을 자동으로 채워요.</div>
+    <div id="psHist" class="pshint pshist" hidden></div>
     <div class="fgrid">
       <label class="fld fld-full"><span>이름</span><input id="psName" type="text" placeholder="이름" autocomplete="off"></label>
       <label class="fld fld-full"><span>연락처</span><input id="psPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"></label>
@@ -276,6 +324,39 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     </div>
   </div>
   <div class="sheet-ft"><button id="psSave" class="savebtn" type="button">✅ 저장</button></div>
+</section>
+
+<!-- ✏️ 주문 수정 시트 (#edDim.on 이면 열림) -->
+<div id="edDim" class="dim"></div>
+<section id="editSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="sheet-hd">
+    <h2 id="edTitle">✏️ 주문 수정</h2>
+    <button id="edX" class="xbtn" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheet-bd edbd">
+    <div class="fgrid" style="margin-top:0">
+      <label class="fld fld-full"><span>이름</span><input id="edName" type="text" placeholder="이름" autocomplete="off"></label>
+      <label class="fld fld-full"><span>연락처</span><input id="edPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"></label>
+      <label class="fld fld-2"><span>품목</span><input id="edItem" type="text" placeholder="1번 방사 30구" autocomplete="off"></label>
+      <div class="fld fld-1"><span>수량(판)</span>
+        <span class="qtybox"><button id="edMinus" type="button" aria-label="하나 빼기">−</button><input id="edQty" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="수량"><button id="edPlus" type="button" aria-label="하나 더하기">+</button></span>
+      </div>
+      <label class="fld fld-full"><span>📍 주소</span><input id="edAddr" type="text" placeholder="도로명 주소 + 동·호수" autocomplete="off"></label>
+      <label class="fld fld-full"><span>🔐 공동현관 비번</span><input id="edDoor" type="text" placeholder="예) 공동현관 0512" autocomplete="off"></label>
+      <label class="fld fld-full"><span>메모 (요청사항)</span><input id="edMemo" type="text" placeholder="메모·요청사항 (안 넣어도 돼요)" autocomplete="off"></label>
+    </div>
+    <div class="edhist">
+      <div class="edhist-h">📜 이전 배달 기록 찾기</div>
+      <div class="edhist-s">
+        <input id="edHistQ" type="search" placeholder="이름 · 전화번호로 찾기" autocomplete="off" enterkeyhint="search" aria-label="이전 배달 기록 검색 (이름·전화번호)">
+        <button id="edHistGo" type="button">찾기</button>
+      </div>
+      <div id="edHistMsg" class="edhist-msg">이름이나 전화번호를 넣으면 배달했던 주소·공동현관 비번을 불러와요.</div>
+      <div id="edHistHits" class="edhist-hits"></div>
+    </div>
+    <div id="edNote" class="ednote"></div>
+  </div>
+  <div class="sheet-ft"><button id="edSave" class="savebtn" type="button">💾 고친 내용 저장</button></div>
 </section>
 
 <!-- 🧭 경로 서랍 (#rtDim.on 이면 열림) -->
@@ -568,14 +649,18 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         + '<span class="dico" aria-hidden="true">🔐</span><span class="dlab">공동현관</span><b class="dval">' + esc(dval) + '</b></div>';
     }
     h += '<div class="acts">';
+    if (nav){
+      var stc = rtOrderStop(o, nav, dval);
+      h += '<div class="acts-nav">' + rtNavBtnHtml(stc) + rtAddBtnHtml(stc, "경로") + '</div>';
+    }
+    h += '<div class="acts-main">'
+      + '<button class="editbtn" type="button" data-ed="1" data-uid="' + esc(o.uid) + '">✏️ 수정</button>';
     if (o.open){
-      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav, dval), "경로");
       h += '<button class="donebtn" type="button" data-act="done" data-uid="' + esc(o.uid) + '">✅ 완료</button>';
     } else {
-      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav, dval), "경로");
       h += '<button class="backbtn" type="button" data-act="back" data-uid="' + esc(o.uid) + '">↩ 진행 중으로</button>';
     }
-    h += '</div></article>';
+    h += '</div></div></article>';
     return h;
   }
 
@@ -621,6 +706,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       box.innerHTML = h;
     }
     if (typeof rtSyncUi === "function") rtSyncUi();
+    if (typeof rtPrewarmCards === "function") rtPrewarmCards(list);
+    if (typeof histKick === "function") histKick();
   }
 
   function setTab(m, filter){
@@ -758,6 +845,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     ps.open = true;
     $("psText").value = "";
     psResetFields();
+    psHistClear();
     $("psHint").textContent = "붙여넣으면 이름·품목·수량·주소·공동현관을 자동으로 채워요.";
     $("psHint").className = "pshint";
     ps.method = (state.method === "parcel" || state.method === "pickup") ? state.method : "delivery";
@@ -787,6 +875,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       psResetFields();
       hint.textContent = "붙여넣으면 이름·품목·수량·주소·공동현관을 자동으로 채워요.";
       hint.className = "pshint";
+      psHistClear();
       return;
     }
     var r = parseOrderPaste(text), got = [];
@@ -811,6 +900,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       hint.textContent = "성함·연락처·주소·품목을 찾지 못했어요. 아래 칸에 직접 넣어 주세요.";
       hint.className = "pshint";
     }
+    psTryHist();
   }
   function savePaste(btn){
     if (ps.busy || state.writing) return;
@@ -906,6 +996,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (navSkip > 0){ navSkip -= 1; return; }
     if (rt.open){ rtCloseDrawer(); return; }
     if (ps.open){ psClose(); return; }
+    if (ed.open){ edClose(); return; }
   });
 
   function bind(){
@@ -922,6 +1013,18 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     $("psText").addEventListener("input", function(){ applyPasteText(this.value); });
     $("psMinus").addEventListener("click", function(){ setPsQty((Number($("psQty").value) || 1) - 1); });
     $("psPlus").addEventListener("click", function(){ setPsQty((Number($("psQty").value) || 1) + 1); });
+    /* 📜 이름·전화·주소를 고치면 이전 배달 기록을 찾아 빈칸·짧은 주소를 채움 */
+    $("psName").addEventListener("change", psTryHist);
+    $("psPhone").addEventListener("change", psTryHist);
+    $("psAddr").addEventListener("change", psTryHist);
+    /* ✏️ 주문 수정 시트 */
+    $("edX").addEventListener("click", edCloseUI);
+    $("edDim").addEventListener("click", function(e){ if (e.target === $("edDim")) edCloseUI(); });
+    $("edSave").addEventListener("click", function(){ edSave(this); });
+    $("edMinus").addEventListener("click", function(){ setEdQty((Number($("edQty").value) || 1) - 1); });
+    $("edPlus").addEventListener("click", function(){ setEdQty((Number($("edQty").value) || 1) + 1); });
+    $("edHistQ").addEventListener("input", edHistSearch);
+    $("edHistGo").addEventListener("click", edHistSearch);
     $("psMethod").addEventListener("click", function(e){
       var b = e.target && e.target.closest ? e.target.closest("[data-mm]") : null;
       if (b){ ps.method = b.getAttribute("data-mm") || "delivery"; paintPsMethod(); }
@@ -931,6 +1034,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       if (!t || !t.closest) return;
       var cp = t.closest(".copy");
       if (cp){ copyText(cp.getAttribute("data-copy") || "", cp.getAttribute("data-copy-label") || "주소"); return; }
+      var edb = t.closest("[data-ed]");
+      if (edb){ edOpen(edb.getAttribute("data-uid") || ""); return; }
+      var eh = t.closest("[data-edhit]");
+      if (eh){ edHistPick(parseInt(eh.getAttribute("data-edhit"), 10)); return; }
       var ac = t.closest("[data-act]");
       if (ac){
         var uid = ac.getAttribute("data-uid") || "", act = ac.getAttribute("data-act") || "";
@@ -939,10 +1046,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       }
     });
     document.addEventListener("visibilitychange", function(){
-      if (!document.hidden && !ps.open && !rt.open) load();
+      if (!document.hidden && !ps.open && !rt.open && !ed.open) load();
     });
     setInterval(function(){
-      if (document.hidden || state.busy || state.writing || ps.open || rt.open) return;
+      if (document.hidden || state.busy || state.writing || ps.open || rt.open || ed.open) return;
       load();
     }, 30000);
   }
@@ -1845,6 +1952,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   var RT_PROV = {"충북":"충청북도","충남":"충청남도","경북":"경상북도","경남":"경상남도",
                  "전북":"전북특별자치도","전남":"전라남도","경기":"경기도","강원":"강원특별자치도","제주":"제주특별자치도"};
   var rt = {items: [], open: false, geo: {}, q: [], qBusy: false, lastReq: 0, clearArm: 0, armT: 0, saveT: 0};
+  var NAV_APP_KEY = "ire_nav_app_v1";
+  var rtNav = {app: "nv"};
+  function rtNavRead(){ try { var v = localStorage.getItem(NAV_APP_KEY); if (v === "kk" || v === "nv") rtNav.app = v; } catch (e){} }
+  function rtNavName(a){ return a === "kk" ? "카카오맵" : "네이버지도"; }
 
   function rtNorm(s){
     return String(s == null ? "" : s).toLowerCase().replace(/[()（）,.·]/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
@@ -2280,6 +2391,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       txt = ix >= 0 ? ("✓ " + lb + " " + (ix + 1)) : ("＋ " + lb);
       if (b.textContent !== txt) b.textContent = txt;
     }
+    /* 카드의 🧭 네비 버튼 — 지금 기본 내비 앱 이름을 안내 */
+    var nbs = document.querySelectorAll("[data-rtnav]");
+    for (i = 0; i < nbs.length; i++) nbs[i].setAttribute("aria-label", rtNavName(rtNav.app) + " 길찾기 바로 열기");
     if (rt.open) rtRenderDrawer();
   }
   function rtOpenDrawer(){
@@ -2343,8 +2457,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (!body) return;
     var n = rt.items.length, i, st, gs, html = "", okN = 0, badN = 0, pendN = 0, badNames = [], okList = [];
     $("rtCnt").textContent = n + "/" + RT_MAX;
+    html += '<div class="navpick" role="group" aria-label="기본 내비 앱">'
+      + '<span class="navpick-l">🧭 기본 내비</span>'
+      + '<button type="button" class="np nv' + (rtNav.app === "nv" ? " on" : "") + '" data-navapp="nv" aria-pressed="' + (rtNav.app === "nv" ? "true" : "false") + '">네이버지도</button>'
+      + '<button type="button" class="np kk' + (rtNav.app === "kk" ? " on" : "") + '" data-navapp="kk" aria-pressed="' + (rtNav.app === "kk" ? "true" : "false") + '">카카오맵</button>'
+      + '</div><div class="navpk-note">주문 카드의 <b>🧭 네비</b>를 한 번 누르면 이 앱으로 바로 열려요.</div>';
     if (!n){
-      body.innerHTML = '<div class="rtempty">아직 담은 곳이 없어요.<br><b>주문 카드의 + 경로 버튼을 눌러 담으세요.</b><br>여기에 차례대로 모여요.<br><br>맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요.</div>';
+      body.innerHTML = html + '<div class="rtempty">아직 담은 곳이 없어요.<br><b>여러 곳을 들르려면 카드의 ＋ 경로를 눌러 담으세요.</b><br>여기에 차례대로 모여요.<br><br>맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요.</div>';
       return;
     }
     html += '<div class="rtnote info">📍 지금 내 위치에서 출발해요. 맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요. ▲▼로 차례를 바꿀 수 있어요.</div>';
@@ -2469,11 +2588,121 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     }, 1500);
   }
 
+  /* ── 카드 밖 1탭 바로 네비 ──────────────────────────────
+     · 카드의 🧭 네비 한 번 → 기본 내비 앱(기본 네이버지도)으로 이 주문 주소만 바로 열기
+     · 좌표를 아직 모르면 찾은 뒤 열고, 못 찾으면 그 앱의 주소 검색으로 폴백
+     · 기본 앱은 🧭 내비 서랍 맨 위에서 바꿈 (localStorage ire_nav_app_v1) */
+  function rtNavSet(a){
+    if (a !== "nv" && a !== "kk") return;
+    if (rtNav.app === a) return;
+    rtNav.app = a;
+    try { localStorage.setItem(NAV_APP_KEY, a); } catch (e){}
+    rtSyncUi();
+    if (rt.open) rtRenderDrawer();
+    toast("기본 내비를 " + rtNavName(a) + "로 바꿨어요 — 카드의 🧭 네비가 이 앱으로 열려요");
+  }
+  function rtTapLink(url, newTab){
+    if (!url) return;
+    var a = document.createElement("a");
+    a.href = url;
+    a.setAttribute("data-rtlaunch", "1");
+    if (newTab){ a.target = "_blank"; a.rel = "noopener"; }
+    a.style.position = "fixed"; a.style.left = "-9999px"; a.style.top = "0";
+    document.body.appendChild(a);
+    try { a.click(); } catch (e){ try { location.href = url; } catch (e2){} }
+    setTimeout(function(){ try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e){} }, 2000);
+  }
+  function rtLaunchApp(app, stops){
+    if (!stops || !stops.length) return;
+    var appUrl = app === "kk" ? rtKakaoUrl(stops) : rtNaverUrl(stops);
+    var webUrl = app === "kk" ? rtKakaoWebUrl(stops) : rtNaverWebUrl(stops);
+    if (!rtIsMobile()){ rtTapLink(webUrl, true); return; }
+    var t0 = Date.now(), left = false;
+    function mark(){ if (Date.now() - t0 < 2500) left = true; }
+    window.addEventListener("blur", mark);
+    document.addEventListener("visibilitychange", mark);
+    rtTapLink(appUrl, false);
+    setTimeout(function(){
+      window.removeEventListener("blur", mark);
+      document.removeEventListener("visibilitychange", mark);
+      if (left || document.hidden) return;
+      rtTapLink(webUrl, true);
+    }, 1500);
+  }
+  function rtLaunchSearch(app, addr){
+    var q = encodeURIComponent(String(addr || ""));
+    rtTapLink(app === "kk" ? ("https://map.kakao.com/link/search/" + q) : ("https://map.naver.com/p/search/" + q), true);
+  }
+  function rtQuickNav(st, btn){
+    if (!st || !st.a) return;
+    var app = rtNav.app === "kk" ? "kk" : "nv";
+    var gs = rtGeoState(st);
+    if (gs.status === "ok"){
+      toast("🧭 " + rtNavName(app) + "으로 열어요");
+      rtLaunchApp(app, [{t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec}]);
+      return;
+    }
+    if (gs.status === "fail"){
+      toast("위치를 못 찾아 " + rtNavName(app) + " 검색으로 열어요");
+      rtLaunchSearch(app, st.a);
+      return;
+    }
+    if (btn){ btn.disabled = true; btn.className = "navgo busy"; }
+    toast("📍 주소 위치를 찾는 중… 잠시만요");
+    rtEnqueue(st);
+    rtEnsureGeo([st]).then(function(){
+      if (btn){ btn.disabled = false; btn.className = "navgo"; }
+      var g2 = rtGeoState(st);
+      var a2 = rtNav.app === "kk" ? "kk" : "nv";
+      if (g2.status === "ok"){
+        toast("🧭 " + rtNavName(a2) + "으로 열어요");
+        rtLaunchApp(a2, [{t: st.t, n: st.n, a: st.a, lat: g2.lat, lng: g2.lng, prec: g2.prec}]);
+      } else if (g2.status === "fail"){
+        toast("위치를 못 찾아 " + rtNavName(a2) + " 검색으로 열어요");
+        rtLaunchSearch(a2, st.a);
+      }
+    });
+  }
+  function rtNavBtnHtml(st){
+    if (!st || !st.a) return "";
+    return '<button type="button" class="navgo" data-rtnav="1" aria-label="' + esc(rtNavName(rtNav.app)) + ' 길찾기 바로 열기"'
+      + ' data-rtk="' + esc(st.k) + '" data-rtt="' + esc(st.t) + '" data-rtn="' + esc(st.n) + '"'
+      + ' data-rta="' + esc(st.a) + '"' + (st.g && st.g !== st.a ? ' data-rtg="' + esc(st.g) + '"' : '')
+      + (st.ph ? ' data-rtph="' + esc(st.ph) + '"' : '') + (st.dr ? ' data-rtdr="' + esc(st.dr) + '"' : '')
+      + '>🧭 네비</button>';
+  }
+  /* 보이는 카드의 주소 좌표를 미리 찾아 둠 — 🧭 네비를 눌렀을 때 바로 열리게 */
+  function rtPrewarmCards(list){
+    if (!list || !list.length) return;
+    var q = [], i, o, av, nav, dr, st;
+    for (i = 0; i < list.length && q.length < 8; i++){
+      o = list[i];
+      if (!o || o.method === "pickup") continue;
+      av = orderAddrView(o);
+      nav = av.base ? navQueryFull(av) : "";
+      if (!nav) continue;
+      dr = av.door ? addrDoorVal(av.door) : "";
+      st = rtOrderStop(o, nav, dr);
+      if (rtGeoState(st).status === "none") q.push(st);
+    }
+    if (q.length) rtPrewarm(q);
+  }
+
   /* ── 누름 처리 ─────────────────────────────────────── */
   function rtOnClick(e){
     var t = e.target;
     if (!t || !t.closest) return;
-    var el = t.closest("[data-rtadd]");
+    var el = t.closest("[data-navapp]");
+    if (el){ rtNavSet(el.getAttribute("data-navapp") || "nv"); return; }
+    el = t.closest("[data-rtnav]");
+    if (el){
+      rtQuickNav({t: el.getAttribute("data-rtt") || "order", k: el.getAttribute("data-rtk") || "",
+                  n: el.getAttribute("data-rtn") || "", a: el.getAttribute("data-rta") || "",
+                  g: el.getAttribute("data-rtg") || el.getAttribute("data-rta") || "",
+                  ph: el.getAttribute("data-rtph") || "", dr: el.getAttribute("data-rtdr") || ""}, el);
+      return;
+    }
+    el = t.closest("[data-rtadd]");
     if (el){
       rtToggleStop({t: el.getAttribute("data-rtt") || "order", k: el.getAttribute("data-rtk") || "",
                     n: el.getAttribute("data-rtn") || "", a: el.getAttribute("data-rta") || "",
@@ -2523,8 +2752,392 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     $("rtX").addEventListener("click", rtCloseDrawerUI);
     $("rtDim").addEventListener("click", function(e){ if (e.target === $("rtDim")) rtCloseDrawerUI(); });
     document.addEventListener("click", rtOnClick);
+    rtNavRead();
     rtSyncUi();
     if (rt.items.length) rtPrewarm(rt.items);
+  }
+
+  /* ══ 📜 이전 배달 기록 — 완료된 배달 주문 + 단골 명단을 이름·전화로 찾기 ══════════════
+     · 이미 읽고 있는 판데이터(KV order_* / state.orders)와 단골 시트(custChunk)만 읽습니다.
+     · 완료된 배달 주문을 먼저, 그다음 단골 명단을 뒤에 두고 이름 · 전화번호로 찾습니다.
+     · 단골 명단은 order-board 와 같은 10분 캐시를 이 기기 localStorage 에 둡니다. */
+  var HIST_CACHE = "ol_hist_cust_v1", HIST_TTL = 10 * 60 * 1000, HIST_CH = 1200;
+  var hist = {cust: [], ts: 0, loading: false, done: false, err: false};
+
+  function histCustParseAddr(raw){
+    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (!s) return {addr: "", door: ""};
+    var parts = s.split(/\s*·\s*/), addr = parts.shift() || "", door = "", i, v, d;
+    for (i = 0; i < parts.length; i++){
+      v = parts[i];
+      if (!v || !addrLooksLikeDoor(v)) continue;
+      d = addrDoorVal(v);
+      if (d) door = door ? door + " / " + d : d;
+    }
+    return {addr: trim(addr), door: door};
+  }
+  function histCacheRead(){
+    try {
+      var o = JSON.parse(localStorage.getItem(HIST_CACHE) || "null");
+      if (!o || !o.rows || !o.rows.length) return false;
+      var rows = [], i, r, p;
+      for (i = 0; i < o.rows.length; i++){
+        r = o.rows[i] || [];
+        p = histCustParseAddr(r[2]);
+        rows.push({name: String(r[0] || ""), phone: String(r[1] || ""), addr: p.addr, door: p.door, note: String(r[3] || "")});
+      }
+      hist.cust = rows; hist.ts = Number(o.ts || 0) || 0; hist.done = true;
+      return true;
+    } catch (e){ return false; }
+  }
+  function histCacheWrite(){
+    if (!hist.cust.length) return;
+    try {
+      var rows = [], i, c;
+      for (i = 0; i < hist.cust.length; i++){
+        c = hist.cust[i];
+        rows.push([c.name, c.phone, c.addr + (c.door ? " · 공동현관 " + c.door : ""), String(c.note || "").slice(0, 120)]);
+      }
+      localStorage.setItem(HIST_CACHE, JSON.stringify({ts: hist.ts, rows: rows}));
+    } catch (e){}
+  }
+  function histKick(){
+    if (hist.loading) return;
+    if (hist.done && hist.ts && (Date.now() - hist.ts) < HIST_TTL) return;
+    hist.loading = true;
+    var got = [];
+    function chunk(off){
+      return boardAuthed({op: "custChunk", offset: off, limit: HIST_CH}).then(function(j){
+        if (!j || !j.ok) throw new Error("custChunk");
+        return {off: off, rows: j.rows || [], total: Number(j.total || 0) || 0};
+      });
+    }
+    chunk(0).then(function(first){
+      var total = first.total || first.rows.length, jobs = [], off;
+      got.push(first);
+      for (off = HIST_CH; off < total; off += HIST_CH) jobs.push(chunk(off));
+      return Promise.all(jobs).then(function(rest){ for (var i = 0; i < rest.length; i++) got.push(rest[i]); });
+    }).then(function(){
+      got.sort(function(a, b){ return a.off - b.off; });
+      var rows = [], seen = {}, i, k, r, p;
+      for (i = 0; i < got.length; i++){
+        for (k = 0; k < got[i].rows.length; k++){
+          r = got[i].rows[k] || [];
+          if (r[0] != null){ if (seen["i" + r[0]]) continue; seen["i" + r[0]] = 1; }
+          p = histCustParseAddr(r[3]);
+          rows.push({name: String(r[1] || ""), phone: String(r[2] || ""), addr: p.addr, door: p.door, note: String(r[4] || "")});
+        }
+      }
+      hist.cust = rows;
+      hist.ts = Date.now();
+      hist.done = true; hist.err = false; hist.loading = false;
+      histCacheWrite();
+      if (ed.open && trim($("edHistQ").value)) edHistSearch();
+      if (ps.open) psTryHist();
+    }).catch(function(){
+      hist.loading = false; hist.err = true;
+      if (!hist.cust.length) hist.done = true;
+    });
+  }
+  function histNameHay(s){ return String(s == null ? "" : s).replace(/\([^)]*\)/g, " ").replace(/\s+/g, "").toLowerCase(); }
+  function histEntries(){
+    var out = [], i, o, av, full, door, seen = {}, c, key;
+    for (i = 0; i < state.orders.length; i++){
+      o = state.orders[i];
+      if (!o || o.method !== "delivery") continue;
+      if (o.open || String(o.status) === "취소") continue;
+      av = orderAddrView(o);
+      full = navQueryFull(av) || trim((av.base || "") + (av.detail ? " " + av.detail : ""));
+      door = av.door ? addrDoorVal(av.door) : "";
+      out.push({src: "order", tag: "배달 완료" + (o.at ? " " + atText(o.at) : ""), at: o.at || "", name: o.name || "",
+                phone: o.phone || "", addr: full, door: door, memoTxt: (av.req || []).join(" / ")});
+      var k0 = rtNorm((o.name || "") + "|" + digits(o.phone) + "|" + full);
+      if (full) seen[k0] = 1;
+    }
+    out.sort(function(a, b){ return (new Date(b.at).getTime() || 0) - (new Date(a.at).getTime() || 0); });
+    for (i = 0; i < hist.cust.length; i++){
+      c = hist.cust[i];
+      key = rtNorm((c.name || "") + "|" + digits(c.phone) + "|" + (c.addr || ""));
+      if (c.addr && seen[key]) continue;
+      if (c.addr){ seen[key] = 1; }
+      out.push({src: "cust", tag: "단골 명단", at: "", name: c.name || "", phone: c.phone || "", addr: c.addr || "", door: c.door || "", memoTxt: ""});
+    }
+    return out;
+  }
+  function histFind(qName, qPhone, limit){
+    var qn = histNameHay(qName), qp = digits(qPhone), i, e, nm, ph, sc, hits = [], nameHit, phoneHit, phoneExact, all;
+    if (qp.length >= 4 && qn.length < 2) qn = "";
+    if (qn.length < 2 && qp.length < 4) return [];
+    all = histEntries();
+    for (i = 0; i < all.length; i++){
+      e = all[i];
+      nm = histNameHay(e.name); ph = digits(e.phone);
+      nameHit = !!(qn.length >= 2 && nm && nm.indexOf(qn) >= 0);
+      phoneHit = false; phoneExact = false;
+      if (qp.length >= 4 && ph){
+        if (ph === qp || (qp.length >= 8 && ph.slice(-8) === qp.slice(-8))){ phoneHit = true; phoneExact = true; }
+        else if (ph.indexOf(qp) >= 0) phoneHit = true;
+      }
+      if (!nameHit && !phoneHit) continue;
+      sc = (nameHit && phoneHit) ? 0 : (phoneExact ? 1 : (nameHit ? 2 : 3));
+      if (!e.addr && !e.door) sc += 10;
+      hits.push({e: e, sc: sc, i: i});
+    }
+    hits.sort(function(a, b){ return a.sc - b.sc || a.i - b.i; });
+    var out = [], seen = {}, dk;
+    for (i = 0; i < hits.length && out.length < (limit || 6); i++){
+      e = hits[i].e;
+      dk = rtNorm((e.name || "") + "|" + (e.addr || "") + "|" + (e.door || ""));
+      if (seen[dk]) continue;
+      seen[dk] = 1;
+      out.push(e);
+    }
+    return out;
+  }
+  function histLine(h){
+    var p = [];
+    p.push((h.name || "이름 없음") + (h.phone ? " · " + (fmtPhone(digits(h.phone)) || h.phone) : ""));
+    if (h.addr) p.push("📍 " + h.addr);
+    if (h.door) p.push("🔐 " + h.door);
+    return p.join(" · ");
+  }
+  /* 주소가 짧은지 — 도로명·번지나 시·군·구가 없으면 짧다고 보고 이전 기록의 주소로 채워 줍니다 */
+  function histAddrShort(a){
+    a = trim(a || "");
+    if (!a) return true;
+    if (/(?:특별시|광역시|특별자치시|도|시|군|구)\s+\S/.test(a)) return false;
+    if (/[가-힣A-Za-z0-9]+(?:로|길)\s*\d/.test(a)) return false;
+    return a.length < 14;
+  }
+
+  /* ── 📋 복붙 넣기 — 이름·전화로 이전 배달 기록을 찾아 빈칸·짧은 주소를 채웁니다 ── */
+  function psHistClear(){
+    var el = $("psHist");
+    if (el){ el.hidden = true; el.textContent = ""; el.className = "pshint pshist"; }
+  }
+  function psTryHist(){
+    var el = $("psHist");
+    if (!el) return;
+    var name = trim($("psName").value), phone = trim($("psPhone").value);
+    var hits = histFind(name, phone, 3);
+    if (!hits.length){ psHistClear(); return; }
+    var h = hits[0], filled = [], addrNow = trim($("psAddr").value);
+    var aNow = addrNow.replace(/\s+/g, "").toLowerCase(), aHit = String(h.addr || "").replace(/\s+/g, "").toLowerCase();
+    if (h.addr && aHit !== aNow && (!addrNow || (h.addr.length > addrNow.length && (histAddrShort(addrNow) || aHit.indexOf(aNow) >= 0)))){
+      $("psAddr").value = h.addr; filled.push("주소");
+    }
+    if (h.door && !trim($("psDoor").value)){ $("psDoor").value = h.door; filled.push("공동현관 " + addrDoorVal(h.door)); }
+    if (h.phone && !phone){ $("psPhone").value = h.phone; filled.push("연락처"); }
+    if (h.name && !name){ $("psName").value = h.name; filled.push("이름 " + h.name); }
+    el.hidden = false;
+    el.className = "pshint pshist" + (filled.length ? " ok" : "");
+    el.textContent = (filled.length ? "📜 이전 배달 기록 불러옴: " : "📜 이전 배달 기록 있음: ") + histLine(h) + " [" + h.tag + "]"
+      + (filled.length ? " — " + filled.join(", ") + " 채웠어요" : "");
+  }
+
+  /* ══ ✏️ 주문 수정 — 이름·연락처·품목/수량·주소·공동현관·메모 ═══════════════════
+     · 판데이터 주문(order_*)은 order-board 와 같은 kvSet 으로 그 주문 칸만 고칩니다.
+     · 웹주문서 주문은 기존 updateOrder(action) 로 주소·품목/수량·메모만 저장(이름·연락처·공동현관 칸 잠금).
+     · 저장 뒤 ire_geo_cache_v1(rt.geo) 의 옛 주소·새 주소 좌표 캐시를 지워 새 주소를 바로 다시 찾습니다. */
+  var ed = {open: false, busy: false, order: null, hits: []};
+
+  function edByUid(uid){
+    for (var i = 0; i < state.orders.length; i++) if (state.orders[i] && state.orders[i].uid === uid) return state.orders[i];
+    return null;
+  }
+  function edItemQty(o){
+    var item = "", qty = 1, i, it, m, ns = [];
+    if (o.src === "board"){
+      item = String((o.raw && o.raw.item) || "");
+      qty = Number((o.raw && o.raw.qty) || 0) || 0;
+      m = item.match(/^(.*?)\s*(\d+)\s*판\s*$/);
+      if (m){ item = m[1]; if (!qty) qty = Number(m[2]) || 1; }
+      if (!qty) qty = 1;
+    } else {
+      qty = 0;
+      for (i = 0; i < o.items.length; i++){
+        it = o.items[i] || {};
+        ns.push(String(it.name || ""));
+        qty += Number(it.qty || 0) || 0;
+      }
+      item = ns.join(" + ");
+      if (!qty) qty = 1;
+    }
+    return {item: trim(item), qty: qty};
+  }
+  function setEdQty(n){
+    n = Math.round(Number(n) || 0);
+    if (!(n >= 1)) n = 1;
+    if (n > 999) n = 999;
+    $("edQty").value = String(n);
+  }
+  function edOpen(uid){
+    var o = edByUid(uid);
+    if (!o) return;
+    ed.order = o; ed.busy = false; ed.hits = [];
+    var av = orderAddrView(o), iq = edItemQty(o);
+    $("edTitle").textContent = (METHOD_EMOJI[o.method] || "📝") + " " + (METHOD_NAME[o.method] || "") + " 주문 수정";
+    $("edName").value = o.name || "";
+    $("edPhone").value = fmtPhone(digits(o.phone)) || o.phone || "";
+    $("edItem").value = iq.item;
+    $("edQty").value = String(iq.qty);
+    $("edAddr").value = av.base ? (av.base + (av.detail ? " " + av.detail : "")) : "";
+    $("edDoor").value = (o.method !== "pickup" && av.door) ? addrDoorVal(av.door) : "";
+    $("edMemo").value = (o.req || []).join(" / ");
+    var kd = (o.src === "web");
+    $("edName").disabled = kd; $("edPhone").disabled = kd; $("edDoor").disabled = kd;
+    $("edNote").textContent = kd
+      ? "웹주문서로 들어온 주문은 주소·품목/수량·메모만 고칠 수 있어요 (이름·연락처·공동현관은 주문서에서 온 값이라 잠겨 있어요)."
+      : "고친 내용은 이 주문 칸에만 저장돼요. 주문번호·결제·상태는 그대로예요.";
+    $("edNote").className = "ednote" + (kd ? " warn" : "");
+    $("edHistQ").value = o.name || "";
+    $("edSave").disabled = false; $("edSave").textContent = "💾 고친 내용 저장";
+    ed.open = true;
+    $("edDim").className = "dim on";
+    $("editSheet").className = "sheet on";
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();
+    edHistSearch();
+  }
+  function edClose(){
+    if (!ed.open) return;
+    ed.open = false; ed.order = null;
+    $("edDim").className = "dim";
+    $("editSheet").className = "sheet";
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function edCloseUI(){
+    var was = ed.open;
+    edClose();
+    if (was) navUnwind();
+  }
+  function edHistSearch(){
+    var box = $("edHistHits"), msg = $("edHistMsg");
+    if (!box || !msg) return;
+    var q = trim($("edHistQ").value);
+    if (q.length < 2 && digits(q).length < 4){
+      box.innerHTML = "";
+      msg.textContent = hist.loading && !hist.cust.length ? "📜 단골 명단을 불러오는 중이에요…" : "이름이나 전화번호를 넣으면 배달했던 주소·공동현관 비번을 불러와요.";
+      return;
+    }
+    var hits = histFind(q, q, 5), h = "", i, e;
+    ed.hits = hits;
+    if (!hits.length){
+      box.innerHTML = "";
+      msg.textContent = (hist.loading || !hist.done) ? "📜 단골 명단을 불러오는 중이에요… 잠시 뒤 다시 찾아 주세요." : "‘" + q + "’(으)로 찾은 이전 배달 기록이 없어요.";
+      return;
+    }
+    for (i = 0; i < hits.length; i++){
+      e = hits[i];
+      h += '<button type="button" class="edhit" data-edhit="' + i + '">'
+        + '<span class="edhit-nm">' + esc(e.name || "이름 없음") + (e.phone ? ' · ' + esc(fmtPhone(digits(e.phone)) || e.phone) : '') + '</span>'
+        + '<span class="edhit-ad">' + (e.addr ? '📍 ' + esc(e.addr) : '주소 없음') + (e.door ? ' · 🔐 ' + esc(e.door) : '') + '</span>'
+        + '<span class="edhit-tg">' + esc(e.tag) + '</span>'
+        + '</button>';
+    }
+    box.innerHTML = h;
+    msg.textContent = "이전 기록 " + hits.length + "건 — 누르면 이름·연락처·주소·공동현관을 채워요.";
+  }
+  function edHistPick(i){
+    var e = ed.hits[i];
+    if (!e) return;
+    if (!$("edName").disabled && e.name) $("edName").value = e.name;
+    if (!$("edPhone").disabled && e.phone) $("edPhone").value = fmtPhone(digits(e.phone)) || e.phone;
+    if (e.addr) $("edAddr").value = e.addr;
+    if (!$("edDoor").disabled && e.door) $("edDoor").value = e.door;
+    toast("📜 이전 배달 기록을 불러왔어요 — 확인하고 저장을 눌러 주세요");
+  }
+  function edSwapLocal(o, nw){
+    var i, swapped = false;
+    for (i = 0; i < state.orders.length; i++) if (state.orders[i] === o){ state.orders[i] = nw; swapped = true; break; }
+    for (i = 0; i < state.boardOrders.length; i++) if (state.boardOrders[i] === o){ state.boardOrders[i] = nw; break; }
+    if (!swapped) return;
+    state.orders.sort(function(a, b){ return (new Date(b.at).getTime() || 0) - (new Date(a.at).getTime() || 0); });
+    cacheWriteOrders(state.orders);
+    state.sig = orderSig(state.orders);
+  }
+  function edRouteSync(oldNav, newO){
+    var oldK = rtNorm(oldNav || ""), av2 = orderAddrView(newO), nav2 = navQueryFull(av2), dv2 = av2.door ? addrDoorVal(av2.door) : "";
+    if (oldK) delete rt.geo[oldK];
+    if (nav2) delete rt.geo[rtNorm(nav2)];
+    rtGeoSave();
+    var oldKey = "order|" + oldK, changed = false, i, it;
+    for (i = 0; i < rt.items.length; i++){
+      it = rt.items[i];
+      if (!it || it.k !== oldKey) continue;
+      if (nav2){
+        it.a = nav2; it.g = nav2; it.k = "order|" + rtNorm(nav2);
+        it.n = newO.name || it.n;
+        it.ph = digits(newO.phone) || it.ph;
+        it.dr = dv2;
+      } else { rt.items.splice(i, 1); i--; }
+      changed = true;
+    }
+    if (changed){ rtSave(); rtSyncUi(); }
+    if (nav2) rtPrewarm([rtOrderStop(newO, nav2, dv2)]);
+  }
+  function edSave(btn){
+    var o = ed.order;
+    if (!o || ed.busy) return;
+    var name = trim($("edName").value), phone = trim($("edPhone").value);
+    if (!name){ toast("이름을 넣어 주세요"); try { $("edName").focus(); } catch (e){} return; }
+    var item = trim($("edItem").value);
+    var qty = Math.min(999, Math.max(1, Math.floor(Number(digits($("edQty").value)) || 1)));
+    var addr0 = trim($("edAddr").value), door0 = trim($("edDoor").value), memo0 = trim($("edMemo").value);
+    /* 주소 칸에 공동현관 비번이 같이 들어 있으면 따로 떼어 둡니다 (복붙 넣기와 같은 처리) */
+    if (addr0 && PS_ADDR_STOP.test(addr0)){
+      var cutA = psSplitAddr(addr0), ci;
+      addr0 = cutA.addr;
+      for (ci = 0; ci < cutA.memo.length; ci++){
+        if (addrLooksLikeDoor(cutA.memo[ci])){ if (door0.indexOf(cutA.memo[ci]) < 0) door0 = door0 ? door0 + " / " + cutA.memo[ci] : cutA.memo[ci]; }
+        else memo0 = memo0 ? memo0 + " / " + cutA.memo[ci] : cutA.memo[ci];
+      }
+    }
+    if (!addr0 && o.method !== "pickup"){ toast("주소를 넣어 주세요"); try { $("edAddr").focus(); } catch (e){} return; }
+    var itemText = trim((item ? item + " " : "") + qty + "판");
+    var oldAv = orderAddrView(o), oldNav = navQueryFull(oldAv);
+    ed.busy = true;
+    if (btn){ btn.disabled = true; btn.textContent = "저장 중…"; }
+    function done(ok){
+      ed.busy = false;
+      if (btn){ btn.disabled = false; btn.textContent = "💾 고친 내용 저장"; }
+      if (!ok){ toast("저장하지 못했어요. 다시 눌러 주세요"); return; }
+      edCloseUI();
+      toast("✅ 주문 정보를 고쳤어요");
+      render();
+      load();
+    }
+    if (o.src === "board"){
+      var raw = {}, k;
+      for (k in o.raw) raw[k] = o.raw[k];
+      raw.customer = name + (phone ? " " + phone : "");
+      raw.addr = addr0 + (memo0 ? " / " + memo0 : "");
+      raw.door = door0;
+      raw.item = itemText;
+      raw.qty = qty;
+      raw.updatedBy = "주문 라이트";
+      raw.updatedAt = Date.now();
+      var set = {};
+      set[o.key] = JSON.stringify(raw);
+      boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+        if (!j || !j.ok){ done(false); return; }
+        var nw = normBoard(o.key, raw);
+        edSwapLocal(o, nw);
+        edRouteSync(oldNav, nw);
+        done(true);
+      }).catch(function(){ done(false); });
+    } else {
+      apiPost({action: "updateOrder", key: KEY, order_no: o.no, address: addr0, memo: memo0,
+               items: [{name: item, qty: qty}]}).then(function(j){
+        if (!j || !j.ok){ done(false); return; }
+        /* 웹주문서 주문 — 서버가 받는 칸(주소·품목/수량·메모)만 화면에도 반영 */
+        o.address = addr0;
+        o.items = [{name: item, qty: qty}];
+        o.req = memo0 ? memo0.split(/\s*\/\s*/) : [];
+        edRouteSync(oldNav, o);
+        done(true);
+      }).catch(function(){ done(false); });
+    }
   }
 
   function init(){
@@ -2535,6 +3148,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     } catch (e){}
     osItemsRead();
     shipCacheRead();
+    histCacheRead();
     navInit();
     bind();
     rtInit();
