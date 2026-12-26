@@ -73,7 +73,21 @@ img{max-width:100%}
 .badge.delivery{background:#FDF1CE;color:#7A5600;border:1px solid #EFD98A}
 .badge.pickup{background:#F3E7DA;color:#6B4423;border:1px solid #E0CBB4}
 .badge.only{background:#173D30;color:#FFF7E2;border:1px solid #173D30}
+.badges:empty{display:none}
 .cdesc{margin-top:8px;flex:1 1 auto;font-size:14.5px;line-height:1.6;font-weight:500;color:#5B6659;word-break:keep-all}
+/* ---------- 받는 방법별 구수·가격 줄 (탭을 고르면 그 방법 줄만 보입니다) ---------- */
+.mlist{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.mrow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-radius:14px;border:1px solid transparent;padding:9px 11px;font-size:14.5px;line-height:1.4}
+.mrow[hidden]{display:none}
+.mtag{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;letter-spacing:.01em;line-height:1.35;white-space:nowrap}
+.mval{font-weight:800;letter-spacing:-.01em;color:var(--ink);word-break:keep-all}
+.mrow.parcel{background:#E9F3EC;border-color:#C6DDD0}
+.mrow.parcel .mtag{background:#173D30;color:#FFF7E2}
+.mrow.delivery{background:#FDF3D6;border-color:#EFD98A}
+.mrow.delivery .mtag{background:#8A6200;color:#FFF8E1}
+.mrow.pickup{background:#F6EBDD;border-color:#E0CBB4}
+.mrow.pickup .mtag{background:#6B4423;color:#FFF6EC}
+.grid:not([data-filter="all"]) .mrow{padding:13px 14px;font-size:16.5px}
 .buy{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;min-height:56px;border-radius:16px;background:var(--green);color:#FFFDF6;font-size:17px;font-weight:800;letter-spacing:-.01em;text-decoration:none;text-align:center;box-shadow:0 8px 20px rgba(23,61,48,.22);transition:transform .2s,background .2s;-webkit-tap-highlight-color:transparent}
 .buy:hover{transform:translateY(-2px);background:var(--green-deep)}
 .buy i{width:16px;height:1.5px;background:currentColor;position:relative;display:block;flex:none}
@@ -169,82 +183,106 @@ img{max-width:100%}
     </div>
 
     <div class="wrap">
-      <div class="grid" id="grid">
+      <div class="grid" id="grid" data-filter="all">
 
-        <article class="card" data-methods="parcel">
+        <article class="card" data-methods="parcel"
+          data-url="https://naver.me/GHLa53Ce"
+          data-url-parcel="https://naver.me/GHLa53Ce"
+          data-url-delivery=""
+          data-url-pickup="">
           <figure class="thumb">
             <img src="./img-welfare-bangsa.jpg" alt="1번 동물복지 방사유정란 (40구) 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
           <div class="cbody">
             <h3>1번 동물복지 방사유정란 (40구)</h3>
-            <div class="badges">
-              <span class="badge parcel">전국택배 전용 40구</span>
-            </div>
             <p class="cdesc">넓은 방사 환경에서 자란 닭이 낳은 동물복지 인증 1번 방사유정란 40구입니다. 전국택배 전용입니다.</p>
+            <div class="mlist">
+              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">40구 전용</span></div>
+            </div>
             <a class="buy" href="https://naver.me/GHLa53Ce" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
           </div>
         </article>
 
-        <article class="card" data-methods="parcel delivery pickup">
+        <article class="card" data-methods="parcel delivery pickup"
+          data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-parcel="https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/"
+          data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=pickup">
           <figure class="thumb">
             <img src="./img-bangsa.jpg" alt="1번 방사유정란 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
           <div class="cbody">
             <h3>1번 방사유정란</h3>
-            <div class="badges">
-              <span class="badge parcel">전국택배 20·40구</span>
-              <span class="badge delivery">천안 직배달·픽업 30구</span>
-            </div>
             <p class="cdesc">매일의 식탁에 올리는 깔끔하고 고소한 1번 방사유정란입니다.</p>
-            <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
+            <div class="mlist">
+              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">20구 · 40구</span></div>
+              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">30구 · 1판 15,000원 / 2판부터 14,000원</span></div>
+              <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">30구 · 12,000원</span></div>
+            </div>
+            <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
           </div>
         </article>
 
-        <article class="card" data-methods="parcel delivery pickup">
+        <article class="card" data-methods="parcel delivery pickup"
+          data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-parcel="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=parcel"
+          data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=pickup">
           <figure class="thumb">
             <img src="./img-wang.jpg" alt="2번 동물복지유정란 (왕란) 실제 상품 사진" style="object-position:50% 0%" loading="lazy" decoding="async">
             <span class="grade g2" style="left:auto;right:14px">2번</span>
           </figure>
           <div class="cbody">
             <h3>2번 동물복지유정란 (왕란)</h3>
-            <div class="badges">
-              <span class="badge parcel">전국택배 20·40구</span>
-              <span class="badge delivery">천안 직배달·픽업 30구</span>
-            </div>
             <p class="cdesc">동물복지 환경에서 길러 낸 믿음직한 한 알, 알이 크고 묵직한 2번 동물복지유정란 왕란입니다.</p>
+            <div class="mlist">
+              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">20구 · 40구</span></div>
+              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">30구 · 1판 13,000원 / 2판부터 12,000원</span></div>
+              <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">30구 · 10,000원</span></div>
+            </div>
             <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
           </div>
         </article>
 
-        <article class="card" data-methods="parcel delivery">
+        <article class="card" data-methods="parcel delivery"
+          data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-parcel="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=parcel"
+          data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-pickup="">
           <figure class="thumb">
             <img src="./img-baked.jpg" alt="2번 동물복지유정란 구운계란 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g2">2번</span>
           </figure>
           <div class="cbody">
             <h3>2번 동물복지유정란 구운계란</h3>
-            <div class="badges">
-              <span class="badge parcel">전국택배 20·40구</span>
-              <span class="badge delivery">천안 직배달 30구</span>
-            </div>
             <p class="cdesc">2번 동물복지유정란을 껍질째 쫀득하게 구워 낸 고소한 구운계란입니다.</p>
-            <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
+            <div class="mlist">
+              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">20구 · 40구</span></div>
+              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">30구</span></div>
+            </div>
+            <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
           </div>
         </article>
 
-        <article class="card" data-methods="delivery pickup">
+        <article class="card" data-methods="delivery pickup"
+          data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-parcel=""
+          data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery"
+          data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=pickup">
           <figure class="thumb">
             <img src="./img-gift.jpg" alt="1번 방사유정란 선물세트 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
           <div class="cbody">
             <h3>1번 방사유정란 선물세트</h3>
-            <div class="badges">
-              <span class="badge delivery">천안 직배달 · 매장 픽업 전용</span>
-            </div>
+            <div class="badges"><span class="badge only">천안 직배달 · 매장 픽업 전용</span></div>
             <p class="cdesc">실속 있는 올리브유와 함께 담아 낸 1번 방사유정란 40구 선물세트입니다.</p>
+            <div class="mlist">
+              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">40구 · 올리브유 구성</span></div>
+              <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">40구 · 올리브유 구성</span></div>
+            </div>
             <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
           </div>
         </article>
@@ -322,10 +360,12 @@ img{max-width:100%}
     });
   }
   function collectCards(){ cards=[].slice.call(grid.querySelectorAll('.card')); }
+  var MK=[['parcel','Parcel','전국택배'],['delivery','Delivery','천안 직배달'],['pickup','Pickup','매장 픽업']];
 
   function apply(f){
     if(keys.indexOf(f)<0)f='all';
     filter=f;
+    grid.setAttribute('data-filter',f);
     var shown=0;
     btns.forEach(function(b){
       var on=b.getAttribute('data-filter')===f;
@@ -337,6 +377,18 @@ img{max-width:100%}
       var vis=(f==='all'||m.indexOf(f)>-1);
       c.hidden=!vis;
       if(vis)shown++;
+      /* 받는 방법을 고르면 그 방법의 구수·가격 줄만 보이게 (다른 방법의 20구·40구 같은 문구가 섞여 보이지 않도록) */
+      var rows=c.querySelectorAll('.mrow');
+      for(var i=0;i<rows.length;i++){
+        rows[i].hidden=(f!=='all'&&rows[i].getAttribute('data-m')!==f);
+      }
+      /* 주문 버튼은 고른 받는 방법의 주문서로 보냅니다 */
+      var a=c.querySelector('a.buy');
+      if(a){
+        var u=(f!=='all')?(c.getAttribute('data-url-'+f)||''):'';
+        if(!u)u=c.getAttribute('data-url')||'';
+        if(u)a.setAttribute('href',u);
+      }
     });
     if(empty){
       empty.classList.toggle('show',shown===0);
@@ -384,11 +436,17 @@ img{max-width:100%}
         imgPos:String(it.imgPos==null?'':it.imgPos).trim().slice(0,40),
         desc:String(it.desc==null?'':it.desc).replace(/\s+/g,' ').trim().slice(0,160),
         url:String(it.url==null?'':it.url).trim().slice(0,500),
+        urlParcel:String(it.urlParcel==null?'':it.urlParcel).trim().slice(0,500),
+        urlDelivery:String(it.urlDelivery==null?'':it.urlDelivery).trim().slice(0,500),
+        urlPickup:String(it.urlPickup==null?'':it.urlPickup).trim().slice(0,500),
         methods:methods,
         bParcel:String(it.bParcel==null?'':it.bParcel).replace(/\s+/g,' ').trim().slice(0,30),
         bDelivery:String(it.bDelivery==null?'':it.bDelivery).replace(/\s+/g,' ').trim().slice(0,30),
         bPickup:String(it.bPickup==null?'':it.bPickup).replace(/\s+/g,' ').trim().slice(0,30),
         bOnly:String(it.bOnly==null?'':it.bOnly).replace(/\s+/g,' ').trim().slice(0,30),
+        infoParcel:String(it.infoParcel==null?'':it.infoParcel).replace(/\s+/g,' ').trim().slice(0,80),
+        infoDelivery:String(it.infoDelivery==null?'':it.infoDelivery).replace(/\s+/g,' ').trim().slice(0,80),
+        infoPickup:String(it.infoPickup==null?'':it.infoPickup).replace(/\s+/g,' ').trim().slice(0,80),
         soldOut:it.soldOut===true,
         hidden:it.hidden===true
       });
@@ -418,11 +476,17 @@ img{max-width:100%}
     var pos=p.imgPos||(/img-wang/i.test(p.img)?'50% 0%':'');
     var style=pos?' style="object-position:'+esc(pos)+'"':'';
     var badges='';
-    if(p.bParcel)badges+='<span class="badge parcel">'+esc(p.bParcel)+'</span>';
-    if(p.bDelivery)badges+='<span class="badge delivery">'+esc(p.bDelivery)+'</span>';
-    if(p.bPickup)badges+='<span class="badge pickup">'+esc(p.bPickup)+'</span>';
     if(p.bOnly)badges+='<span class="badge only">'+esc(p.bOnly)+'</span>';
-    var href=safeUrl(p.url);
+    /* 받는 방법별 구수·가격 줄 — 탭을 고르면 그 방법 줄만 보입니다 */
+    var rows='';
+    for(var k=0;k<MK.length;k++){
+      var m=MK[k][0], K=MK[k][1];
+      if(p.methods.indexOf(m)<0)continue;
+      var tag=String(p['b'+K]||'').trim()||MK[k][2];
+      var val=String(p['info'+K]||'').trim();
+      rows+='<div class="mrow '+m+'" data-m="'+m+'"><span class="mtag">'+esc(tag)+'</span>'+(val?'<span class="mval">'+esc(val)+'</span>':'')+'</div>';
+    }
+    var href=safeUrl(p.url)||safeUrl(p.urlParcel)||safeUrl(p.urlDelivery)||safeUrl(p.urlPickup);
     var buy;
     if(p.soldOut){
       buy='<span class="buy sold" aria-disabled="true">품절 · 주문 마감</span>';
@@ -431,7 +495,13 @@ img{max-width:100%}
     }else{
       buy='<span class="buy sold" aria-disabled="true">전화 주문 · 041-522-7974</span>';
     }
-    return '<article class="card'+(p.soldOut?' sold':'')+'" data-methods="'+esc(p.methods.join(' '))+'">'
+    return '<article class="card'+(p.soldOut?' sold':'')+'"'
+      +' data-methods="'+esc(p.methods.join(' '))+'"'
+      +' data-url="'+esc(safeUrl(p.url))+'"'
+      +' data-url-parcel="'+esc(safeUrl(p.urlParcel))+'"'
+      +' data-url-delivery="'+esc(safeUrl(p.urlDelivery))+'"'
+      +' data-url-pickup="'+esc(safeUrl(p.urlPickup))+'"'
+      +'>'
       +'<figure class="thumb">'
       +'<img src="'+esc(imgSrc(p.img))+'" alt="'+esc(p.name)+' 실제 상품 사진" loading="lazy" decoding="async"'+style+'>'
       +grades
@@ -439,8 +509,9 @@ img{max-width:100%}
       +'</figure>'
       +'<div class="cbody">'
       +'<h3>'+esc(p.name)+'</h3>'
-      +'<div class="badges">'+badges+'</div>'
+      +(badges?'<div class="badges">'+badges+'</div>':'')
       +'<p class="cdesc">'+esc(p.desc)+'</p>'
+      +(rows?'<div class="mlist">'+rows+'</div>':'')
       +buy
       +'</div>'
       +'</article>';
