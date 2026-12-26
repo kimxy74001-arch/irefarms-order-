@@ -70,11 +70,12 @@ input,textarea{font-family:inherit;}
 .card{background:#fff; border-radius:22px; padding:16px; border:1px solid #e6ecf2;
   box-shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05);}
 .card.don{background:#f7f9fb;}
-.c-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.c-top{display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap;}
 .c-name{font-size:24px; font-weight:900; letter-spacing:-.4px; word-break:keep-all; line-height:1.22; min-width:0;}
-.call{flex:none; height:56px; padding:0 18px; border-radius:16px; background:#e6f4ec; border:2px solid #b7e0c8;
-  color:#0a6a3c; font-size:19px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.call{flex:none; height:56px; padding:0 16px; border-radius:16px; background:#e6f4ec; border:2px solid #b7e0c8;
+  color:#0a6a3c; font-size:20px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
 .call:active{background:#d3ebdd;}
+.nocall{flex:none; height:56px; display:inline-flex; align-items:center; font-size:18px; font-weight:800; color:#8a98a8;}
 .c-item{margin-top:14px; font-size:22px; font-weight:900; letter-spacing:-.3px; line-height:1.3; word-break:keep-all;}
 .c-addr{margin-top:14px; background:#f4f7fa; border-radius:16px; padding:12px 12px 10px; display:flex; flex-direction:column; gap:10px; border:1px solid #e6ecf2;}
 .c-addr-t{display:flex; align-items:flex-start; gap:6px; font-size:18px; font-weight:800; line-height:1.38; word-break:break-word;}
@@ -99,26 +100,19 @@ input,textarea{font-family:inherit;}
 .donebtn:disabled{opacity:.6;}
 .backbtn{flex:1; height:58px; border:0; border-radius:16px; background:#e8edf2; color:#34495e; font-size:19px; font-weight:800;}
 
-/* 하단 고정 바 — 복붙 버튼 하나 */
-.bottombar{position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex;
+/* 하단 고정 바 — 왼쪽 복붙 넣기(초록) + 오른쪽 🧭 내비(0/6 이어도 항상 보임) */
+.bottombar{position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; gap:8px;
   padding:8px 10px calc(8px + env(safe-area-inset-bottom));
   background:rgba(255,255,255,.97); border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(16,24,40,.08);}
 .pastebtn{flex:1; min-width:0; height:60px; border:0; border-radius:16px; background:var(--green); color:#fff;
   font-size:21px; font-weight:900; letter-spacing:-.3px; box-shadow:0 3px 0 #0a6a3c; white-space:nowrap;}
 .pastebtn:active{background:var(--green-d); transform:translateY(1px); box-shadow:0 1px 0 #0a6a3c;}
-
-/* 🧭 경로 — 담은 곳이 있을 때만 하단 위에 떠 있는 바 (rtSyncUi 가 .on 을 붙임) */
-#rtBar{display:none; position:fixed; left:10px; right:10px; bottom:calc(82px + env(safe-area-inset-bottom)); z-index:31;
-  align-items:center; gap:8px; height:58px; padding:0 14px; border-radius:17px; border:2px solid #9cc4f2;
-  background:#eaf3ff; color:#14528f; text-align:left; box-shadow:0 8px 22px rgba(16,24,40,.22);}
-#rtBar.on{display:flex;}
-#rtBar .rbi{font-size:23px; flex:none; line-height:1;}
-#rtBar .rbt{display:flex; flex-direction:column; line-height:1.18; min-width:0; flex:1;}
-#rtBarT{font-size:16px; font-weight:900; white-space:nowrap;}
-#rtBarS{font-size:12px; font-weight:700; color:#14528f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-#rtBar .rgo{flex:none; font-size:15px; font-weight:900; color:#14528f; white-space:nowrap;}
-body.rt-on{padding-bottom:calc(156px + env(safe-area-inset-bottom));}
-body.rt-on .toast{bottom:calc(152px + env(safe-area-inset-bottom));}
+.navbtn{flex:none; min-width:130px; height:60px; padding:0 14px; border-radius:16px; border:2px solid #9cc4f2;
+  background:#eaf3ff; color:#14528f; font-size:20px; font-weight:900; letter-spacing:-.3px;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;}
+.navbtn .nbi{font-size:21px; line-height:1; flex:none;}
+.navbtn.on{background:#1a73e8; border-color:#1a73e8; color:#fff; box-shadow:0 3px 0 #14528f;}
+.navbtn:active{transform:translateY(1px);}
 
 /* 토스트 */
 .toast{position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px);
@@ -184,6 +178,11 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rtst.road{background:#eef6ff; color:#14528f;}
 .rtst.area{background:#fff4c2; color:#6b4300;}
 .rtst.wait{background:#eef1f5; color:#5b6b7c;}
+.rtmeta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:6px;}
+.rtph{display:inline-flex; align-items:center; height:44px; padding:0 12px; border-radius:12px; background:#e6f4ec; border:1.5px solid #b7e0c8;
+  color:#0a6a3c; font-size:16px; font-weight:900; text-decoration:none; white-space:nowrap;}
+.rtdr{display:inline-flex; align-items:center; max-width:100%; min-height:44px; padding:4px 10px; border-radius:12px; background:#fff4c2; border:1.5px solid #f0b400;
+  color:#4a2f00; font-size:15px; font-weight:900; word-break:break-all;}
 .rtfail{margin-top:8px; padding:8px 10px; border-radius:12px; background:#fff5f4;}
 .rtfw{font-size:14px; font-weight:900; color:#b42318;}
 .rtfl{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
@@ -240,14 +239,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 <main id="list" class="list" aria-live="polite"></main>
 </div>
 
-<button id="rtBar" type="button" aria-label="경로 열기">
-  <span class="rbi" aria-hidden="true">🧭</span>
-  <span class="rbt"><b id="rtBarT">경로 0/6</b><small id="rtBarS"></small></span>
-  <span class="rgo" aria-hidden="true">열기 ›</span>
-</button>
-
 <div class="bottombar">
-  <button id="btnPaste" class="pastebtn" type="button">📋 주문 복붙 넣기</button>
+  <button id="btnPaste" class="pastebtn" type="button">📋 복붙 넣기</button>
+  <button id="rtBar" class="navbtn" type="button" aria-label="내비 열기"><span class="nbi" aria-hidden="true">🧭</span><span id="rtBarT">내비 0/6</span></button>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -338,6 +332,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 
   function $(id){ return document.getElementById(id); }
   function digits(s){ return String(s == null ? "" : s).replace(/[^0-9]/g, ""); }
+  function fmtPhone(v){
+    var d = digits(v);
+    if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    if (d.length === 9) return d.slice(0, 2) + "-" + d.slice(2, 5) + "-" + d.slice(5);
+    if (d.length === 8) return d.slice(0, 2) + "-" + d.slice(2, 5) + "-" + d.slice(5);
+    return d;
+  }
   function trim(s){ return String(s == null ? "" : s).replace(/^\s+|\s+$/g, ""); }
   function rand3(){ var s = Math.random().toString(36).slice(2, 5); return s.length === 3 ? s : (s + "abc").slice(0, 3); }
   function fmS(v){ return String(v == null ? "" : v).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); }
@@ -546,10 +548,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       lines += esc(it.name) + (it.qty ? " × " + it.qty : "") + (i < o.items.length - 1 ? "<br>" : "");
     }
     if (!lines) lines = "품목 없음";
-    var nav = (o.method !== "pickup" && av.base) ? navQuery(av.base) : "";
+    var nav = (o.method !== "pickup" && av.base) ? navQueryFull(av) : "";
+    var dval = (o.method !== "pickup" && av.door) ? addrDoorVal(av.door) : "";
+    var ph = digits(o.phone);
     var h = '<article class="card' + (o.open ? "" : " don") + '" data-uid="' + esc(o.uid) + '">';
     h += '<div class="c-top"><b class="c-name">' + esc(o.name || "이름 없음") + '</b>';
-    if (digits(o.phone)) h += '<a class="call" href="tel:' + esc(digits(o.phone)) + '">📞 전화</a>';
+    if (ph) h += '<a class="call" href="tel:' + esc(ph) + '">📞 ' + esc(fmtPhone(ph)) + '</a>';
+    else h += '<span class="nocall">연락처 없음</span>';
     h += '</div>';
     h += '<div class="c-item">' + lines + '</div>';
     if (av.base || av.detail){
@@ -558,17 +563,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       if (av.base) h += '<button class="copy" type="button" data-copy="' + esc(av.base) + '" data-copy-label="주소">📋 복사</button>';
       h += '</div>';
     }
-    if (o.method !== "pickup" && av.door){
-      var dval = addrDoorVal(av.door);
+    if (dval){
       h += '<div class="doorbox' + (dval.length > 18 ? " long" : "") + '" role="note" aria-label="공동현관 비밀번호">'
         + '<span class="dico" aria-hidden="true">🔐</span><span class="dlab">공동현관</span><b class="dval">' + esc(dval) + '</b></div>';
     }
     h += '<div class="acts">';
     if (o.open){
-      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav), "경로");
+      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav, dval), "경로");
       h += '<button class="donebtn" type="button" data-act="done" data-uid="' + esc(o.uid) + '">✅ 완료</button>';
     } else {
-      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav), "경로");
+      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav, dval), "경로");
       h += '<button class="backbtn" type="button" data-act="back" data-uid="' + esc(o.uid) + '">↩ 진행 중으로</button>';
     }
     h += '</div></article>';
@@ -1380,6 +1384,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (!s) return "";
     return NAV_METHOD.test(s) ? "" : s;
   }
+  /* 주소 전체(기본 주소 + 동·호수) — 경로 서랍에 보여 주고, 좌표를 찾을 때 rtCleanQuery 가 동·호수는 떼고 씁니다 */
+  function navQueryFull(av){
+    var base = navQuery(av && av.base);
+    if (!base) return "";
+    return (av && av.detail) ? (base + " " + av.detail) : base;
+  }
   /* 주문 카드에 보여 줄 주소·상세주소·공동현관 비밀번호·요청 메모를 한 번에 정리 */
   function orderAddrView(o){
     o = o || {};
@@ -1863,24 +1873,42 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (m && /\d/.test(m[1])) hint = m[1].replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     s = s.replace(/\([^()]*\)/g, " ").replace(/（[^（）]*）/g, " ");
     s = s.replace(/,/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    /* 끝에 붙은 동·호·층 상세주소는 뗌 ("208동 901호", "101동 902호", "201동1402호", "봉서산아이파크107동") */
     var t = s.split(" "), i = t.length - 1;
-    while (i >= 0 && /^(?:\d+\s*동|다동|가동|나동|\d+\s*(?:층|호)|\d+\s*-\s*\d+\s*호)$/.test(t[i])) i--;
+    while (i >= 0 && /^(?:\d+\s*동|다동|가동|나동|\d+\s*(?:층|호)|\d+\s*-\s*\d+\s*호|\d+\s*동\s*\d+\s*호|[가-힣A-Za-z]+\d+\s*동(?:\s*\d+\s*호)?)$/.test(t[i])) i--;
+    /* "한성3차 109-102"처럼 도로명 뒤가 아닌 "숫자-숫자"(동·호)도 뗌 — 도로명 번지("신월소우길 156-18")는 그대로 둠 */
+    while (i >= 1 && /^\d+\s*-\s*\d+$/.test(t[i]) && !/(?:로|길)\s*\d*$/.test(t[i - 1])) i--;
     if (i < t.length - 1) s = t.slice(0, i + 1).join(" ");
     s = s.replace(/([가-힣]{1,5})[ \t]+(\d{1,4}(?:로|길))(?=[ \t]*\d)/g, "$1$2");
+    /* "번영로 306 15"처럼 도로명 번지 뒤에 공백으로 붙은 숫자는 "-"로 이어 줌 (306-15) */
+    s = s.replace(/((?:로|길)\s*\d+)\s+(\d{1,4})(?=\s|$)/, "$1-$2");
     var a = s.split(" ");
-    if (a.length && RT_PROV[a[0]]) a[0] = RT_PROV[a[0]];
+    if (a.length){
+      /* "충남천안시" 처럼 붙어 있으면 "충청남도 천안시"로 나눠 줌 */
+      var pm0 = a[0].match(/^(충남|충북|경기|경북|경남|전북|전남|강원|제주)(.+)$/);
+      if (pm0 && /(?:시|군|구|읍|면)$/.test(pm0[2])){ a[0] = RT_PROV[pm0[1]]; a.splice(1, 0, pm0[2]); }
+      else if (RT_PROV[a[0]]) a[0] = RT_PROV[a[0]];
+    }
     s = a.join(" ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     return {q: s, hint: hint, tk: rtTokens(s)};
   }
   function rtTokens(q){
-    var t = String(q || "").split(" "), prov = "", si = "", eup = "", road = "", num = "", i, x;
+    var t = String(q || "").split(" "), prov = "", si = "", eup = "", road = "", num = "", rest = [], i, x, fm;
     if (t.length && /(?:도|특별시|광역시|특별자치시)$/.test(t[0])){ prov = t[0]; t = t.slice(1); }
     for (i = 0; i < t.length; i++){
       x = t[i];
+      /* "충남천안시"처럼 붙어 있는 도 이름 + 시·군·구 */
+      fm = x.match(/^(충남|충북|경기|경북|경남|전북|전남|강원|제주|서울|부산|대구|인천|광주|대전|울산|세종)(.+)$/);
+      if (fm && /(?:시|군|구)$/.test(fm[2]) && fm[2].length >= 2){
+        if (!prov) prov = RT_PROV[fm[1]] || fm[1];
+        if (!si){ si = fm[2]; continue; }
+      }
       if (!si && /(?:시|군|구)$/.test(x)){ si = x; continue; }
       if (!eup && /(?:읍|면|동|가)$/.test(x)){ eup = x; continue; }
+      rest.push(x);
     }
-    var mm = String(q || "").match(/([가-힣A-Za-z0-9.]+(?:로|길))\s*(\d+(?:-\d+)?)?\s*$/);
+    /* 도로명은 주소 끝이 아니어도 찾음 ("불당21로 40 호반써밋플레이스") */
+    var mm = rest.join(" ").match(/([가-힣A-Za-z0-9.]+(?:로|길))\s*(\d+(?:-\d+)?)?/);
     if (mm){ road = mm[1]; num = mm[2] || ""; }
     return {prov: prov, si: si, eup: eup, road: road, num: num};
   }
@@ -1916,33 +1944,48 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       }, wait);
     });
   }
-  /* 번지까지 정확히 맞는 것만 채택 — 도로 이름·번지가 모두 같고 시·군이 같은 결과만 */
-  function rtPhotonExact(tk){
+  /* Photon 검색 (키 없이 쓰는 geocoder). 실패하면 빈 배열 */
+  function rtPhotonSearch(q){
     return new Promise(function(resolve){
-      if (!tk.road || !tk.num) return resolve(null);
-      var q = [tk.prov, tk.si, tk.eup, tk.road, tk.num].filter(Boolean).join(" ");
       var ctl = null;
       try { ctl = new AbortController(); } catch (e){ ctl = null; }
-      var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e){} resolve(null); }, 8000);
+      var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e){} resolve([]); }, 8000);
       fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=3", ctl ? {signal: ctl.signal} : undefined)
-        .then(function(r){ return r.json(); })
-        .then(function(j){
-          clearTimeout(tm);
-          var fs = (j && j.features) || [], i, p, blob, hn, c;
-          for (i = 0; i < fs.length; i++){
-            p = (fs[i] && fs[i].properties) || {};
-            if ((p.countrycode || "") !== "KR") continue;
-            blob = [p.state, p.city, p.district, p.county, p.street, p.name, p.locality].join(" ").replace(/\s+/g, "");
-            if (tk.si && blob.indexOf(tk.si) < 0) continue;
-            if (blob.indexOf(tk.road) < 0) continue;
-            hn = String(p.housenumber || "").replace(/\s+/g, "");
-            if (!hn || hn !== String(tk.num).replace(/\s+/g, "")) continue;
-            c = fs[i].geometry && fs[i].geometry.coordinates;
-            if (!c || c.length < 2) continue;
-            return resolve({lat: +c[1], lng: +c[0], label: [p.name || p.street || "", p.city || "", p.district || ""].filter(Boolean).join(" · ")});
-          }
-          resolve(null);
-        }, function(){ clearTimeout(tm); resolve(null); });
+        .then(function(r){ if (!r.ok) throw new Error("photon " + r.status); return r.json(); })
+        .then(function(j){ clearTimeout(tm); resolve((j && j.features) || []); },
+              function(){ clearTimeout(tm); resolve([]); });
+    });
+  }
+  /* Photon 결과 중 도로명·번지가 맞는 것만 채택 — 지어낸 좌표는 절대 넣지 않습니다.
+     번지까지 같으면 prec:"exact", 도로명만 같으면 prec:"road" */
+  function rtPhotonPick(fs, tk){
+    var i, p, blob, hn, c, best = null, prec, hit;
+    for (i = 0; i < fs.length; i++){
+      p = (fs[i] && fs[i].properties) || {};
+      if ((p.countrycode || "") !== "KR") continue;
+      blob = [p.state, p.city, p.district, p.county, p.street, p.name, p.locality].join(" ").replace(/\s+/g, "");
+      if (tk.si && blob.indexOf(tk.si) < 0) continue;
+      if (!tk.si && tk.prov && blob.indexOf(tk.prov) < 0) continue;
+      if (tk.road && blob.indexOf(tk.road) < 0) continue;
+      if (!tk.road){ if (!tk.eup || blob.indexOf(tk.eup) < 0) continue; }
+      hn = String(p.housenumber || "").replace(/\s+/g, "");
+      c = fs[i].geometry && fs[i].geometry.coordinates;
+      if (!c || c.length < 2) continue;
+      prec = (tk.num && hn && hn === String(tk.num).replace(/\s+/g, "")) ? "exact" : "road";
+      hit = {lat: +c[1], lng: +c[0], prec: prec,
+        label: [p.name || p.street || "", p.city || "", p.district || ""].filter(Boolean).join(" · "), ts: Date.now()};
+      if (prec === "exact") return hit;
+      if (!best) best = hit;
+    }
+    return best;
+  }
+  /* Nominatim 이 도로까지만 찾았을 때 번지까지 맞는지 Photon 으로 확인 */
+  function rtPhotonVerify(tk){
+    if (!tk.road || !tk.num) return Promise.resolve(null);
+    var q = [tk.prov, tk.si, tk.eup, tk.road, tk.num].filter(Boolean).join(" ");
+    return rtPhotonSearch(q).then(function(fs){
+      var hit = rtPhotonPick(fs, tk);
+      return (hit && hit.prec === "exact") ? hit : null;
     });
   }
   /* 주소 → 좌표. 성공({ok:true,...}) 또는 실패({fail:1, approx?:{lat,lng,label}}) */
@@ -1960,7 +2003,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       areaQ = [tk.prov, tk.si, tk.eup].filter(Boolean).join(" ");
       function fin(res){ if (done) return; done = true; resolve(res); }
       function tryNext(){
-        if (idx >= cands.length) return areaStep();
+        if (idx >= cands.length) return photonStep();
         var st = cands[idx++], tks = st.tk;
         rtNomSearch(st.q).then(function(list){
           var hit = null, j, r, prec;
@@ -1976,11 +2019,32 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
             return tryNext();
           }
           if (prec === "exact") return fin({ok: true, lat: +hit.lat, lng: +hit.lon, prec: "exact", label: hit.display_name || "", ts: Date.now()});
-          rtPhotonExact(tks).then(function(ph){
+          rtPhotonVerify(tks).then(function(ph){
             if (ph) return fin({ok: true, lat: ph.lat, lng: ph.lng, prec: "exact", label: ph.label || "", ts: Date.now()});
             fin({ok: true, lat: +hit.lat, lng: +hit.lon, prec: "road", label: hit.display_name || "", ts: Date.now()});
           });
         }, function(){ tryNext(); });
+      }
+      /* Nominatim 이 아무것도 못 찾았을 때만 Photon 으로 한 번 더 (동·호 뗀 주소로 검색) */
+      function photonStep(){
+        var qs = [], seen = {}, best = null, pi = 0;
+        function addQ(x){ x = String(x || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); if (x && !seen[x]){ seen[x] = 1; qs.push(x); } }
+        if (tk.road || tk.num) addQ([tk.prov, tk.si, tk.eup, tk.road, tk.num].filter(Boolean).join(" "));
+        addQ(cq.q);
+        function pass(hit){
+          if (!hit) return;
+          if (hit.prec === "exact") return fin({ok: true, lat: hit.lat, lng: hit.lng, prec: "exact", label: hit.label || "", ts: Date.now(), src: "photon"});
+          if (!best) best = hit;
+        }
+        (function nextP(){
+          if (done) return;
+          if (pi >= qs.length){
+            if (best) return fin({ok: true, lat: best.lat, lng: best.lng, prec: "road", label: best.label || "", ts: Date.now(), src: "photon"});
+            return areaStep();
+          }
+          var q = qs[pi++];
+          rtPhotonSearch(q).then(function(fs){ pass(rtPhotonPick(fs, tk)); nextP(); });
+        })();
       }
       function areaStep(){
         if (!areaQ) return fin({fail: true, ts: Date.now()});
@@ -2132,11 +2196,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     return '<button type="button" class="rtadd' + (on ? " on" : "") + '" data-rtadd="1"'
       + ' data-rtk="' + esc(st.k) + '" data-rtt="' + esc(st.t) + '" data-rtn="' + esc(st.n) + '"'
       + ' data-rta="' + esc(st.a) + '"' + (st.g && st.g !== st.a ? ' data-rtg="' + esc(st.g) + '"' : '')
+      + (st.ph ? ' data-rtph="' + esc(st.ph) + '"' : '') + (st.dr ? ' data-rtdr="' + esc(st.dr) + '"' : '')
       + ' data-rtlb="' + esc(lb) + '" aria-pressed="' + (on ? "true" : "false") + '">'
       + (on ? "✓ " + esc(lb) + " " + (idx + 1) : "＋ " + esc(lb)) + '</button>';
   }
-  function rtOrderStop(o, nav){
-    return {t: "order", k: "order|" + rtNorm(nav), n: fmS(o && o.name) || "이름 없음", a: nav, g: nav};
+  function rtOrderStop(o, nav, dr){
+    return {t: "order", k: "order|" + rtNorm(nav), n: fmS(o && o.name) || "이름 없음", a: nav, g: nav,
+            ph: digits(o && o.phone) || "", dr: dr || ""};
   }
   function rtToggleStop(st){
     var i = rtIndexOf(st.k);
@@ -2171,12 +2237,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   function rtSyncUi(){
     var n = rt.items.length, i, b, bs, k, ix, lb, txt, bar = $("rtBar");
     if (!bar) return;
-    bar.className = n ? "on" : "";
-    try { document.body.classList[n ? "add" : "remove"]("rt-on"); } catch (e){}
-    $("rtBarT").textContent = "경로 " + n + "/" + RT_MAX;
-    var prev = [];
-    for (i = 0; i < Math.min(n, 3); i++) prev.push(RT_ICON[rt.items[i].t] + " " + rt.items[i].n);
-    $("rtBarS").textContent = n ? (prev.join(" → ") + (n > 3 ? " 외 " + (n - 3) + "곳" : "")) : "";
+    /* 🧭 내비 버튼은 담은 곳이 0곳이어도 항상 보입니다 — 숫자와 색만 바뀜 */
+    bar.className = "navbtn" + (n ? " on" : "");
+    $("rtBarT").textContent = "내비 " + n + "/" + RT_MAX;
+    for (i = 0; i < rt.items.length; i++){
+      /* 예전에 담아 둔 항목에 연락처·공동현관 칸이 없으면 카드 주문에서 다시 채워 넣음 */
+      if (rt.items[i] && rt.items[i].ph === undefined) rt.items[i].ph = "";
+      if (rt.items[i] && rt.items[i].dr === undefined) rt.items[i].dr = "";
+    }
     bs = document.querySelectorAll("[data-rtadd]");
     for (i = 0; i < bs.length; i++){
       b = bs[i];
@@ -2215,6 +2283,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       + '<div class="rtr-top"><span class="rtno' + (isEnd ? " end" : "") + '">' + (isEnd ? "도착" : "경유 " + (i + 1)) + '</span>'
       + '<b class="rtnm">' + (RT_ICON[st.t] || "📍") + ' ' + esc(st.n) + '</b></div>'
       + '<div class="rtad">' + esc(st.a) + '</div>';
+    if (st.ph || st.dr){
+      h += '<div class="rtmeta">'
+        + (st.ph ? '<a class="rtph" href="tel:' + esc(st.ph) + '">📞 ' + esc(fmtPhone(st.ph)) + '</a>' : '')
+        + (st.dr ? '<span class="rtdr">🔐 ' + esc(st.dr) + '</span>' : '')
+        + '</div>';
+    }
     if (gs.status === "ok"){
       var pl = gs.prec === "exact" ? "📍 위치 정확" : (gs.prec === "area" ? "≈ 동·면 대략 위치" : "≈ 같은 도로 기준");
       var ptt = gs.prec === "exact" ? "건물·번지까지 맞는 위치예요"
@@ -2246,7 +2320,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var n = rt.items.length, i, st, gs, html = "", okN = 0, badN = 0, pendN = 0, badNames = [], okList = [];
     $("rtCnt").textContent = n + "/" + RT_MAX;
     if (!n){
-      body.innerHTML = '<div class="rtempty">아직 담은 곳이 없어요.<br>주문 카드의 <b>＋ 경로 담기</b>를 누르면<br>여기에 차례대로 모여요.<br><br>맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요.</div>';
+      body.innerHTML = '<div class="rtempty">아직 담은 곳이 없어요.<br><b>주문 카드의 + 경로 버튼을 눌러 담으세요.</b><br>여기에 차례대로 모여요.<br><br>맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요.</div>';
       return;
     }
     html += '<div class="rtnote info">📍 지금 내 위치에서 출발해요. 맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요. ▲▼로 차례를 바꿀 수 있어요.</div>';
@@ -2379,7 +2453,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (el){
       rtToggleStop({t: el.getAttribute("data-rtt") || "order", k: el.getAttribute("data-rtk") || "",
                     n: el.getAttribute("data-rtn") || "", a: el.getAttribute("data-rta") || "",
-                    g: el.getAttribute("data-rtg") || el.getAttribute("data-rta") || ""});
+                    g: el.getAttribute("data-rtg") || el.getAttribute("data-rta") || "",
+                    ph: el.getAttribute("data-rtph") || "", dr: el.getAttribute("data-rtdr") || ""});
       return;
     }
     el = t.closest("[data-rtup]");
@@ -2411,7 +2486,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         for (var i = 0; i < a.items.length && rt.items.length < RT_MAX; i++){
           var it = a.items[i] || {};
           if (!it.k || !it.a) continue;
-          rt.items.push({t: it.t || "order", k: String(it.k), n: String(it.n || ""), a: String(it.a), g: String(it.g || it.a)});
+          rt.items.push({t: it.t || "order", k: String(it.k), n: String(it.n || ""), a: String(it.a), g: String(it.g || it.a),
+                        ph: String(it.ph || ""), dr: String(it.dr || "")});
         }
       }
     } catch (e){ rt.items = []; }
