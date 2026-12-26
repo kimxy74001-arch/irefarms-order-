@@ -20,19 +20,21 @@
     font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%}
   #wrap{max-width:520px;margin:0 auto;padding:10px 10px 40px;overflow-x:hidden}
 
-  /* 상단 */
-  header{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:2px 0 10px}
-  h1{font-size:21px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
-  #btnRefresh{flex:0 0 auto;height:46px;padding:0 14px;border:0;border-radius:12px;
-    background:#1f2937;color:#fff;font-size:16px;font-weight:700;font-family:inherit}
+  /* 상단 — 2026-12-26: 한 줄 컴팩트 헤더 (제목 + 🔄 새로고침 + 🔔 알림음 토글) */
+  header{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:2px 0 8px}
+  h1{flex:1 1 auto;min-width:0;font-size:19.5px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-.5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd-act{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+  #btnRefresh{flex:0 0 auto;width:54px;height:54px;padding:0;border:0;border-radius:14px;
+    background:#1f2937;color:#fff;font-size:22px;line-height:1;font-weight:700;font-family:inherit;
+    display:flex;align-items:center;justify-content:center}
   #btnRefresh:active{background:#374151}
   #btnRefresh[disabled]{opacity:.6}
 
-  /* 알림음 켜기 버튼 */
-  #btnSound{display:block;width:100%;height:52px;margin:0 0 10px;padding:0 12px;
-    border:2px solid #f0b429;border-radius:13px;background:#fffbeb;color:#8a5a00;
-    font-size:18px;font-weight:800;font-family:inherit;letter-spacing:-.4px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  /* 🔔 알림음 켜기/끄기 — 헤더 안 컴팩트 아이콘 토글 */
+  #btnSound{flex:0 0 auto;width:54px;height:54px;padding:0;border:2px solid #f0b429;border-radius:14px;
+    background:#fffbeb;color:#8a5a00;font-size:22px;line-height:1;font-weight:800;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;
     transition:background .15s,color .15s,border-color .15s}
   #btnSound.on{background:#0f9d58;border-color:#0f9d58;color:#fff}
   #btnSound:active{filter:brightness(.95)}
@@ -56,10 +58,10 @@
   @keyframes bellPulse{0%,100%{box-shadow:0 10px 28px rgba(15,23,42,.35)}
     50%{box-shadow:0 12px 30px rgba(239,68,68,.9),0 0 0 3px rgba(239,68,68,.45)}}
 
-  /* 탭 — 2026-12-24: 9개를 3칸×3줄 큰 버튼(높이 60px)으로 정리
-     1줄 🚚 택배 · 🛵 배달 · 🏬 픽업 / 2줄 🏭 납품 · 📦 재고 · 📄 서류·제안서 / 3줄 📒 단골 · 🚜 농장 · 🏪 거래처 */
-  #tabs{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:8px}
-  .tab{grid-column:span 4;position:relative;height:60px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;
+  /* 주문 탭 — 2026-12-26: 한 줄 4칸 (🚚 택배 · 🛵 배달 · 🏬 픽업 · 🏭 납품, 높이 60px)
+     나머지 메뉴(단골·거래처·농장·재고·서류)는 아래 📁 메뉴 폴더 안으로 들어갑니다 */
+  #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .tab{position:relative;height:60px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;
     display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;
     font-size:16px;font-weight:900;color:#4b5563;font-family:inherit;padding:0 2px;letter-spacing:-.8px}
   .tab[data-m="docs"]{font-size:15px;letter-spacing:-1px}
@@ -86,6 +88,60 @@
   .filt.on[data-f="done"]{background:#0f9d58;border-color:#0f9d58}
   .filt.on[data-f="cancel"]{background:#6b7280;border-color:#6b7280}
   #stamp{font-size:12.5px;color:#8a93a3;text-align:right;margin:0 2px 8px;white-space:normal;word-break:keep-all}
+
+  /* ▾ 필터 · 요약 · 정렬 — 완료·취소 필터와 요약·정렬을 한데 모은 접기 토글 (기본 접힘) */
+  #obMoreBox{margin:0 0 8px}
+  #obMoreBox[hidden]{display:none}
+  #obMoreBtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:54px;
+    margin:0 0 8px;padding:0 10px;border:2px solid #dfe3ea;border-radius:14px;background:#fff;color:#374151;
+    font-size:16.5px;font-weight:900;font-family:inherit;letter-spacing:-.5px;white-space:nowrap}
+  #obMoreBtn:active{background:#f3f4f6}
+  #obMoreBtn[aria-expanded="true"]{background:#111827;border-color:#111827;color:#fff}
+  #obMore[hidden]{display:none}
+  #partnerSlot:empty{display:none}
+
+  /* ← 주문 목록으로 — 단골·거래처·농장·재고·서류를 볼 때만 나오는 뒤로가기 알약 */
+  #backBar{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  #backBar[hidden]{display:none}
+  #btnBackOrders{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:54px;
+    padding:0 16px;border:2px solid #111827;border-radius:999px;background:#111827;color:#fff;
+    font-size:16.5px;font-weight:900;font-family:inherit;letter-spacing:-.5px;white-space:nowrap}
+  #btnBackOrders:active{filter:brightness(1.2)}
+  #curPanelName{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:900;color:#374151;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 📁 메뉴 폴더 — 큰 카드 3개, 기본 접힘 · 누르면 그 폴더만 펼쳐지고 다시 누르면 접힘 */
+  #folders{margin:0 0 10px}
+  #folders[hidden]{display:none}
+  .fld-cap{font-size:13.5px;font-weight:900;color:#6b7280;margin:0 4px 6px;letter-spacing:-.2px}
+  .fld{background:#fff;border:2px solid #dfe3ea;border-radius:16px;margin:0 0 8px;overflow:hidden}
+  .fld.open{border-color:#9ca3af;box-shadow:0 2px 10px rgba(15,23,42,.08)}
+  .fld.cur{border-color:#a5b4fc}
+  .fld-hd{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:9px 12px 9px 10px;
+    border:0;background:#fff;color:#16181d;font-family:inherit;text-align:left}
+  .fld-hd:active{background:#f3f4f6}
+  .fld.open .fld-hd{background:#f8fafc}
+  .fld-ic{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    font-size:23px;line-height:1;background:#eef2ff}
+  .fld[data-fld="sales"] .fld-ic{background:#e6efff}
+  .fld[data-fld="people"] .fld-ic{background:#f1ebff}
+  .fld[data-fld="stock"] .fld-ic{background:#ffeef0}
+  .fld-t{flex:1 1 auto;min-width:0}
+  .fld-t b{display:block;font-size:18.5px;font-weight:900;letter-spacing:-.5px;line-height:1.25}
+  .fld-t small{display:block;margin-top:1px;font-size:13px;font-weight:800;color:#6b7280;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fld-now{flex:0 0 auto;display:none;align-items:center;height:28px;padding:0 9px;border-radius:9px;
+    background:#111827;color:#fff;font-size:12.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap}
+  .fld.cur .fld-now{display:inline-flex}
+  .fld-caret{flex:0 0 auto;width:30px;text-align:center;font-size:19px;color:#6b7280;line-height:1}
+  .fld.open .fld-caret{transform:rotate(180deg)}
+  .fld-body{padding:8px 8px 10px;border-top:1px solid #eef1f6;background:#fbfcfe}
+  .fld-body[hidden]{display:none}
+  .fld-body:not([hidden]){animation:fldIn .12s ease-out}
+  @keyframes fldIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .fld-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  #fld-people .fld-tabs{grid-template-columns:repeat(3,1fr)}
+  .fld-tabs .tab{height:60px;border-radius:14px}
 
   /* 카드 */
   .card{background:#fff;border-radius:16px;padding:14px 14px 12px;margin-bottom:11px;
@@ -1464,49 +1520,102 @@
 <div id="wrap">
   <header>
     <h1>🥚 이레팜스 주문 확인</h1>
-    <button id="btnRefresh" type="button">🔄 새로고침</button>
+    <div class="hd-act">
+      <button id="btnRefresh" type="button" aria-label="새로고침" title="새로고침">🔄</button>
+      <button id="btnSound" type="button" class="off" aria-pressed="false" aria-label="알림음 켜기" title="알림음 켜기">🔔</button>
+    </div>
   </header>
 
-  <button id="btnSound" type="button" class="off" aria-pressed="false">🔔 알림음 켜기</button>
-
-  <div id="topBtns">
-    <button id="btnGonggu" type="button">🤝 공구 설정<span class="tb2" id="ggSub">꺼짐</span></button>
-    <button id="btnNotice" type="button">📢 공지 관리<span class="tb2" id="ntSub">기본 공지 그대로</span></button>
-    <button id="btnProducts" type="button">🥚 상품·단가 관리<span class="tb2" id="prSub">손님 화면에 바로 반영</span></button>
-    <button id="btnSeongseong" type="button">🌿 성성호수연합 주문서<span class="tb2" id="ssSub">품목·가격 관리</span></button>
-    <button id="btnHub" type="button">🛒 허브 상품관리<span class="tb2" id="hbSub">상품·품절·순서 관리</span></button>
-  </div>
-
-  <div id="tabs">
+  <!-- 주문 받는 방법 — 한 줄 4칸 (살아 있는 진행 중 건수 배지) -->
+  <div id="tabs" role="group" aria-label="주문 받는 방법">
     <button class="tab on" type="button" data-m="parcel">🚚 택배<span class="badge" id="b-parcel">0</span></button>
     <button class="tab" type="button" data-m="delivery">🛵 배달<span class="badge" id="b-delivery">0</span></button>
     <button class="tab" type="button" data-m="pickup">🏬 픽업<span class="badge" id="b-pickup">0</span></button>
     <button class="tab" type="button" data-m="supply">🏭 납품<span class="badge" id="b-supply">0</span></button>
-    <button class="tab" type="button" data-m="stock">📦 재고</button>
-    <button class="tab" type="button" data-m="docs">📄 서류·제안서</button>
-    <button class="tab" type="button" data-m="regular">📒 단골</button>
-    <button class="tab" type="button" data-m="farms">🚜 농장</button>
-    <button class="tab" type="button" data-m="partners">🏪 거래처</button>
   </div>
 
-  <button id="btnPartnerOrder" type="button" hidden>➕ 직접 주문 넣기</button>
-
-  <div id="filters">
-    <button class="filt on" type="button" data-f="open" id="f-open">진행 중 (0)</button>
-    <button class="filt" type="button" data-f="done" id="f-done">완료 (0)</button>
-    <button class="filt" type="button" data-f="cancel" id="f-cancel">취소 (0)</button>
+  <!-- 단골·거래처·농장·재고·서류를 볼 때만 나오는 뒤로가기 알약 -->
+  <div id="backBar" hidden>
+    <button id="btnBackOrders" type="button">← 주문 목록으로</button>
+    <span id="curPanelName"></span>
   </div>
 
-  <!-- 📊 지금 보이는 주문 요약(건수·총 판수·품목별 합계) + 한 번에 정렬 -->
-  <div id="obSummary">
-    <div class="sm-card">
-      <div class="sm-top"><span class="sm-ttl" id="smTitle">진행 중 · 총 0건 · 0판</span></div>
-      <div class="sm-chips" id="smChips"></div>
-      <div class="sorts" id="sortBar" role="group" aria-label="주문 정렬">
-        <button type="button" class="sortbtn on" data-sort="new" aria-pressed="true">최신순</button>
-        <button type="button" class="sortbtn" data-sort="name" aria-pressed="false">고객명순</button>
-        <button type="button" class="sortbtn" data-sort="item" aria-pressed="false">품목순</button>
-        <button type="button" class="sortbtn" data-sort="qty" aria-pressed="false">수량 많은순</button>
+  <!-- ▾ 필터 · 요약 · 정렬 (기본 접힘) → 누르면 완료·취소 필터, 요약·정렬, ➕ 직접 주문 넣기 -->
+  <div id="obMoreBox">
+    <button id="obMoreBtn" type="button" aria-expanded="false" aria-controls="obMore">▾ 필터 · 요약 · 정렬</button>
+    <div id="partnerSlot"></div>
+    <div id="obMore" hidden>
+      <button id="btnPartnerOrder" type="button" hidden>➕ 직접 주문 넣기</button>
+
+      <div id="filters">
+        <button class="filt on" type="button" data-f="open" id="f-open">진행 중 (0)</button>
+        <button class="filt" type="button" data-f="done" id="f-done">완료 (0)</button>
+        <button class="filt" type="button" data-f="cancel" id="f-cancel">취소 (0)</button>
+      </div>
+
+      <!-- 📊 지금 보이는 주문 요약(건수·총 판수·품목별 합계) + 한 번에 정렬 -->
+      <div id="obSummary">
+        <div class="sm-card">
+          <div class="sm-top"><span class="sm-ttl" id="smTitle">진행 중 · 총 0건 · 0판</span></div>
+          <div class="sm-chips" id="smChips"></div>
+          <div class="sorts" id="sortBar" role="group" aria-label="주문 정렬">
+            <button type="button" class="sortbtn on" data-sort="new" aria-pressed="true">최신순</button>
+            <button type="button" class="sortbtn" data-sort="name" aria-pressed="false">고객명순</button>
+            <button type="button" class="sortbtn" data-sort="item" aria-pressed="false">품목순</button>
+            <button type="button" class="sortbtn" data-sort="qty" aria-pressed="false">수량 많은순</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📁 메뉴 폴더 — 큰 카드 3개, 기본 접힘 · 누르면 그 폴더만 펼쳐지고 다시 누르면 접힘 -->
+  <div id="folders" aria-label="메뉴 폴더">
+    <div class="fld-cap">📁 메뉴 폴더</div>
+    <div class="fld" data-fld="sales">
+      <button class="fld-hd" type="button" data-fldbtn="sales" aria-expanded="false" aria-controls="fld-sales">
+        <span class="fld-ic" aria-hidden="true">🛒</span>
+        <span class="fld-t"><b>판매·주문서</b><small>허브 · 단가 · 성성 · 공구 · 공지</small></span>
+        <span class="fld-now">보는 중</span>
+        <span class="fld-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="fld-body" id="fld-sales" hidden>
+        <div id="topBtns">
+          <button id="btnHub" type="button">🛒 허브 상품관리<span class="tb2" id="hbSub">상품·품절·순서 관리</span></button>
+          <button id="btnProducts" type="button">🥚 상품·단가 관리<span class="tb2" id="prSub">손님 화면에 바로 반영</span></button>
+          <button id="btnSeongseong" type="button">🌿 성성호수연합 주문서<span class="tb2" id="ssSub">품목·가격 관리</span></button>
+          <button id="btnGonggu" type="button">🤝 공구 설정<span class="tb2" id="ggSub">꺼짐</span></button>
+          <button id="btnNotice" type="button">📢 공지 관리<span class="tb2" id="ntSub">기본 공지 그대로</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="fld" data-fld="people">
+      <button class="fld-hd" type="button" data-fldbtn="people" aria-expanded="false" aria-controls="fld-people">
+        <span class="fld-ic" aria-hidden="true">📒</span>
+        <span class="fld-t"><b>거래처·농장</b><small>단골 · 거래처 · 농장</small></span>
+        <span class="fld-now">보는 중</span>
+        <span class="fld-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="fld-body" id="fld-people" hidden>
+        <div class="fld-tabs">
+          <button class="tab" type="button" data-m="regular">📒 단골</button>
+          <button class="tab" type="button" data-m="partners">🏪 거래처</button>
+          <button class="tab" type="button" data-m="farms">🚜 농장</button>
+        </div>
+      </div>
+    </div>
+    <div class="fld" data-fld="stock">
+      <button class="fld-hd" type="button" data-fldbtn="stock" aria-expanded="false" aria-controls="fld-stock">
+        <span class="fld-ic" aria-hidden="true">📦</span>
+        <span class="fld-t"><b>재고·서류</b><small>재고 · 서류·제안서</small></span>
+        <span class="fld-now">보는 중</span>
+        <span class="fld-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="fld-body" id="fld-stock" hidden>
+        <div class="fld-tabs">
+          <button class="tab" type="button" data-m="stock">📦 재고</button>
+          <button class="tab" type="button" data-m="docs">📄 서류·제안서</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2912,9 +3021,11 @@
   }
   function setSoundUI(on){
     var b = $("btnSound");
-    b.textContent = on ? "🔔 알림음 켜짐" : "🔔 알림음 켜기";
+    b.textContent = "🔔";
     b.className = on ? "on" : "off";
     b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "알림음 끄기" : "알림음 켜기");
+    b.title = on ? "알림음 켜짐 · 누르면 끄기" : "알림음 켜기";
   }
 
   /* ── 새 주문 알림 배너 ─────────────────────────────── */
@@ -2954,9 +3065,65 @@
   }
 
   /* ── 탭 · 필터 ─────────────────────────────────── */
+  /* 2026-12-26: 간단 화면 크롬 — 주문 탭 4개 · ▾ 필터·요약·정렬 접기 · 📁 메뉴 폴더 3개
+     기능은 하나도 빼지 않고, 전에 화면에 늘어서 있던 버튼을 접어 두기만 합니다. */
+  var PANEL_NAME = {regular: "📒 단골", farms: "🚜 농장", partners: "🏪 거래처", stock: "📦 재고", docs: "📄 서류·제안서"};
+  var FOLDER_OF = {regular: "people", partners: "people", farms: "people", stock: "stock", docs: "stock"};
+  var lastOrderTab = "parcel";
+  var obMoreOpen = false;
+
+  function isOrderMethod(m){ return m === "parcel" || m === "delivery" || m === "pickup" || m === "supply"; }
+
+  function setObMore(open){
+    obMoreOpen = !!open;
+    var box = $("obMore"), btn = $("obMoreBtn");
+    if (box) box.hidden = !obMoreOpen;
+    if (btn){
+      btn.setAttribute("aria-expanded", obMoreOpen ? "true" : "false");
+      btn.textContent = (obMoreOpen ? "▴" : "▾") + " 필터 · 요약 · 정렬";
+    }
+  }
+  function setFolderOpen(key, open){
+    var fl = document.querySelectorAll("#folders .fld"), i;
+    for (i = 0; i < fl.length; i++){
+      var k = fl[i].getAttribute("data-fld");
+      var on = !!open && k === key;
+      var body = document.getElementById("fld-" + k);
+      var hd = fl[i].querySelector(".fld-hd");
+      fl[i].classList.toggle("open", on);
+      if (body) body.hidden = !on;
+      if (hd) hd.setAttribute("aria-expanded", on ? "true" : "false");
+    }
+  }
+  function closeFolders(){ setFolderOpen("", false); }
+  function toggleFolder(key){
+    var f = document.querySelector('#folders .fld[data-fld="' + key + '"]');
+    setFolderOpen(key, !(f && f.classList.contains("open")));
+  }
+  function uiSyncChrome(){
+    var m = state.method, ord = isOrderMethod(m), i;
+    if ($("obMoreBox")) $("obMoreBox").hidden = !ord;
+    if ($("backBar")){
+      $("backBar").hidden = ord;
+      if (!ord) $("curPanelName").textContent = (PANEL_NAME[m] || "") + " 보는 중";
+    }
+    if ($("folders")) $("folders").hidden = !ord;   /* 폴더 메뉴는 주문 목록(홈)에서만 — 다른 화면은 뒤로가기 알약으로 */
+    var fl = document.querySelectorAll("#folders .fld");
+    for (i = 0; i < fl.length; i++) fl[i].classList.toggle("cur", FOLDER_OF[m] === fl[i].getAttribute("data-fld"));
+    /* 🏭 납품 탭에서는 ➕ 직접 주문 넣기를 토글 바로 옆에 (접혀 있어도 보이게) */
+    var bp = $("btnPartnerOrder"), slot = $("partnerSlot"), more = $("obMore");
+    if (bp && slot && more){
+      if (m === "supply"){ if (bp.parentNode !== slot) slot.appendChild(bp); }
+      else if (bp.parentNode !== more){ more.insertBefore(bp, more.firstChild); }
+    }
+  }
+
   function setTab(m, filter){
     state.method = m;
     if (filter) state.filter = filter;
+    if (isOrderMethod(m)) lastOrderTab = m;
+    else closeFolders();                           /* 단골·거래처·농장·재고·서류로 가면 폴더는 접어 화면을 넓게 */
+    if (state.filter !== "open") setObMore(true);   /* 완료·취소를 볼 때는 필터가 보이게 펼침 */
     var tb = document.querySelectorAll(".tab"), fl = document.querySelectorAll(".filt"), k;
     for (k = 0; k < tb.length; k++) tb[k].classList.toggle("on", tb[k].getAttribute("data-m") === m);
     for (k = 0; k < fl.length; k++) fl[k].classList.toggle("on", fl[k].getAttribute("data-f") === state.filter);
@@ -3344,6 +3511,7 @@
     $("docsPanel").style.display = isDocs ? "block" : "none";
     $("list").style.display = noList ? "none" : "block";
     $("btnPartnerOrder").hidden = noList;
+    uiSyncChrome();
     if (isStock){
       $("empty").style.display = "none";
       stockRender();
@@ -6111,8 +6279,11 @@
 
   /* ── 불러오기 ───────────────────────────────────── */
   function setRefreshUI(on){
-    $("btnRefresh").disabled = on;
-    $("btnRefresh").textContent = on ? "⏳ 불러오는 중" : "🔄 새로고침";
+    var b = $("btnRefresh");
+    b.disabled = on;
+    b.textContent = on ? "⏳" : "🔄";
+    b.setAttribute("aria-label", on ? "불러오는 중" : "새로고침");
+    b.title = on ? "불러오는 중" : "새로고침";
   }
 
   /* ── 저장해 둔 목록 바로 보여 주기 ─────────────────── */
@@ -8719,18 +8890,18 @@
       {id: "hub-wang", name: "2번 동물복지유정란 (왕란)", grade: "2번", gradeRight: true,
        img: "img-wang.jpg", imgPos: "50% 0%",
        desc: "동물복지 환경에서 길러 낸 믿음직한 한 알, 알이 크고 묵직한 2번 동물복지유정란 왕란입니다.",
-       url: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlParcel: "https://kimxy74001-arch.github.io/irefarms-order-/site/", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlPickup: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=pickup",
-       methods: ["parcel", "delivery", "pickup"],
-       bParcel: "전국택배", bDelivery: "천안 직배달", bPickup: "매장 픽업", bOnly: "",
-       infoParcel: "20구 · 40구", infoDelivery: "30구 · 1판 13,000원 / 2판부터 12,000원", infoPickup: "30구 · 10,000원",
+       url: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlParcel: "", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlPickup: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=pickup",
+       methods: ["delivery", "pickup"],
+       bParcel: "", bDelivery: "천안 직배달", bPickup: "매장 픽업", bOnly: "천안 직배달 · 매장 픽업 전용",
+       infoParcel: "", infoDelivery: "30구 · 1판 13,000원 / 2판부터 12,000원", infoPickup: "30구 · 10,000원",
        soldOut: false, hidden: false},
       {id: "hub-baked", name: "2번 동물복지유정란 구운계란", grade: "2번", gradeRight: false,
        img: "img-baked.jpg", imgPos: "",
        desc: "2번 동물복지유정란을 껍질째 쫀득하게 구워 낸 고소한 구운계란입니다.",
-       url: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlParcel: "https://kimxy74001-arch.github.io/irefarms-order-/site/", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlPickup: "",
-       methods: ["parcel", "delivery"],
-       bParcel: "전국택배", bDelivery: "천안 직배달", bPickup: "", bOnly: "",
-       infoParcel: "20구 · 40구", infoDelivery: "30구", infoPickup: "",
+       url: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlParcel: "https://kimxy74001-arch.github.io/irefarms-order-/site/", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery", urlPickup: "https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=pickup",
+       methods: ["parcel", "delivery", "pickup"],
+       bParcel: "전국택배", bDelivery: "천안 직배달", bPickup: "매장 픽업", bOnly: "",
+       infoParcel: "20구 · 40구", infoDelivery: "30구 · 15,000원", infoPickup: "30구 · 12,000원",
        soldOut: false, hidden: false},
       {id: "hub-gift", name: "1번 방사유정란 선물세트", grade: "1번", gradeRight: false,
        img: "img-gift.jpg", imgPos: "",
@@ -9412,6 +9583,16 @@
       setTab(state.method, this.getAttribute("data-f"));
     });
   }
+  /* ▾ 필터 · 요약 · 정렬 접기 토글 */
+  $("obMoreBtn").addEventListener("click", function(){ setObMore(!obMoreOpen); });
+  /* ← 주문 목록으로 — 마지막에 보던 주문 탭으로 바로 */
+  $("btnBackOrders").addEventListener("click", function(){ setTab(lastOrderTab || "parcel", "open"); });
+  /* 📁 메뉴 폴더 — 누르면 그 폴더만 펼쳐지고, 다시 누르면 접힘 */
+  $("folders").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-fldbtn]") : null;
+    if (!b) return;
+    toggleFolder(b.getAttribute("data-fldbtn"));
+  });
   /* 📊 한 번에 정렬 — 고른 정렬은 이 기기에 저장돼 다음에 열어도 그대로 */
   $("sortBar").addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest(".sortbtn") : null;
