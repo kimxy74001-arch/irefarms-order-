@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>이레팜스 할인 행사 — 바로 결제 · IREFARMS</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="이레팜스 유정란 할인 행사 상품을 딱 골라 바로 결제하세요. 전국택배 · 천안 직배달 · 매장 픽업.">
+<meta name="theme-color" content="#173D30">
+<meta property="og:title" content="이레팜스 할인 행사 — 바로 결제 · IREFARMS">
+<meta property="og:description" content="오픈톡방 · 밴드에서 안내드린 할인 상품을 바로 결제하세요.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..900,0..100,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --cream:#FAF6EE;--paper:#FFFDF8;--ink:#1E2A22;--muted:#6C7668;--line:#E8DFCC;
+  --green:#1F4E3D;--green-deep:#173D30;--gold:#C8933F;--gold-soft:#F3E3C2;
+  --fr:"Fraunces",Georgia,serif;
+  --kr:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --pad:clamp(16px,4vw,28px);
+  --tb:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--cream)}
+body{font-family:var(--kr);background:var(--cream);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+[hidden]{display:none !important}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;height:var(--tb);background:rgba(23,61,48,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#F5EFE2}
+.tb-in{height:var(--tb);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;flex-direction:column;line-height:1;text-decoration:none;color:#F5EFE2}
+.brand b{font-family:var(--fr);font-weight:800;font-size:20px;letter-spacing:.01em;font-variation-settings:"SOFT" 100,"opsz" 40}
+.brand small{font-size:9px;letter-spacing:.22em;margin-top:4px;opacity:.7;font-weight:700}
+.tel{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(245,239,226,.45);color:#F5EFE2;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.tel:hover{background:#F5EFE2;color:var(--green-deep)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 130% at 85% -10%,#2E6B54 0,rgba(46,107,84,0) 55%),linear-gradient(180deg,#173D30 0,#1C4637 100%);color:#F5EFE2;padding:20px 0 22px}
+.hero:after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(231,189,122,.28),rgba(231,189,122,0) 70%);pointer-events:none}
+.hero-eyebrow{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.2em;font-weight:700;color:#E7BD7A}
+.hero-eyebrow:before{content:"";width:26px;height:1px;background:currentColor;opacity:.85}
+.hero h1{margin-top:8px;font-weight:800;font-size:clamp(25px,5vw,42px);line-height:1.16;letter-spacing:-.03em;word-break:keep-all;text-wrap:balance}
+.hero p{margin-top:8px;font-size:clamp(14.5px,1.5vw,17px);line-height:1.55;font-weight:500;color:rgba(245,239,226,.78);word-break:keep-all;max-width:48ch}
+
+/* loading */
+.loading{padding:48px 16px;text-align:center;font-size:16px;font-weight:700;color:var(--muted);line-height:1.6}
+.retry{display:inline-flex;align-items:center;justify-content:center;min-height:54px;margin-top:12px;padding:0 22px;border:1.5px solid #D8CEB6;border-radius:999px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+
+/* off state */
+.off{flex:1 1 auto;display:flex;align-items:center;padding:34px 0 48px}
+.off-card{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:34px 22px 28px;text-align:center;box-shadow:0 14px 36px rgba(63,51,24,.09)}
+.off-ic{font-size:54px;line-height:1}
+.off-card h1{margin-top:12px;font-size:clamp(23px,4.5vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1.25;color:var(--green-deep);word-break:keep-all}
+.off-card p{margin:12px auto 0;max-width:34ch;font-size:15.5px;line-height:1.6;font-weight:600;color:var(--muted);word-break:keep-all}
+.off-card .big-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.telbig{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:16px;background:var(--green);color:#FFFDF6;font-size:18px;font-weight:800;letter-spacing:.01em;text-decoration:none}
+.telbig:active{background:var(--green-deep)}
+.ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:16px;border:1.5px solid #D8CEB6;background:#fff;color:var(--green-deep);font-size:17px;font-weight:800;text-decoration:none}
+
+/* sale list */
+.sale{flex:1 1 auto;padding-bottom:14px}
+.sale-note{margin-top:16px;padding:14px 16px;border-radius:16px;background:#FFF8EA;border:1.5px solid #E4C68A;color:#7A5600;font-size:15px;font-weight:750;line-height:1.55;word-break:keep-all}
+.sgrid{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 0 8px}
+.scard{background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(63,51,24,.08);display:flex;flex-direction:column;padding:18px 16px 16px}
+.scard h3{font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.25;color:var(--ink);word-break:keep-all}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.schip{display:inline-flex;align-items:center;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800;line-height:1.2;white-space:nowrap}
+.schip.parcel{background:#E3EFE8;color:#155239;border:1px solid #BFD9CC}
+.schip.delivery{background:#FDF1CE;color:#7A5600;border:1px solid #EFD98A}
+.schip.pickup{background:#F3E7DA;color:#6B4423;border:1px solid #E0CBB4}
+.snote{margin-top:10px;font-size:14.5px;line-height:1.55;font-weight:600;color:#5B6659;word-break:keep-all}
+.snote.warn{display:inline-block;padding:7px 11px;border-radius:12px;background:#FFF0E5;border:1px solid #F3C9A5;color:#8A4300;font-weight:800}
+.sprice{display:flex;align-items:baseline;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sprice b{font-family:var(--fr);font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--green-deep);font-variation-settings:"SOFT" 100,"opsz" 40}
+.sprice small{font-size:14px;font-weight:700;color:var(--muted)}
+.sprice.unset b{font-family:var(--kr);font-size:18px;font-weight:800;color:#7A5600;letter-spacing:-.01em}
+.buy{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;min-height:58px;border-radius:16px;background:var(--green);color:#FFFDF6;font-size:18px;font-weight:800;letter-spacing:-.01em;text-decoration:none;text-align:center;box-shadow:0 8px 20px rgba(23,61,48,.22);transition:transform .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.buy:hover{transform:translateY(-2px);background:var(--green-deep)}
+.buy.cash{background:var(--gold);box-shadow:0 8px 20px rgba(200,147,63,.28)}
+.buy.cash:hover{background:#B07F2E}
+.scard .fhint{margin-top:9px;text-align:center;font-size:12.5px;font-weight:650;color:var(--muted)}
+.ptag{display:inline-flex;align-self:flex-start;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.03em;background:var(--green);color:#FFF7E2;margin-bottom:10px}
+
+/* footer */
+.foot{background:var(--green-deep);color:#F5EFE2;padding:26px 0 30px;margin-top:auto}
+.foot-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.foot-cta .ft{display:flex;flex-direction:column;gap:5px}
+.foot-cta .ft small{font-size:11.5px;letter-spacing:.18em;font-weight:750;color:#E7BD7A}
+.foot-cta .ft b{font-size:clamp(19px,2.2vw,24px);font-weight:800;letter-spacing:-.02em;word-break:keep-all}
+.foot .telbig{display:inline-flex;padding:0 24px;background:#F5EFE2;color:var(--green-deep);min-height:56px;white-space:nowrap;flex:none}
+.foot-line{margin-top:22px;padding-top:16px;border-top:1px solid rgba(245,239,226,.18);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:rgba(245,239,226,.55)}
+.foot-line a{text-decoration:underline;text-underline-offset:2px}
+
+@media (min-width:760px){
+  .sgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:22px 0 8px}
+  .off-card{padding:46px 36px 40px}
+  .off-card .big-actions{flex-direction:row;justify-content:center}
+  .off-card .big-actions a{min-width:260px;padding:0 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .buy{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap tb-in">
+    <a class="brand" href="#top"><b>IREFARMS</b><small>이레팜스 유정란</small></a>
+    <a class="tel" href="tel:041-522-7974">☎ 041-522-7974</a>
+  </div>
+</header>
+
+<span id="top"></span>
+
+<div class="loading" id="viewLoading" role="status">할인 상품을 불러오는 중…</div>
+
+<!-- 할인 행사 없음 / 꺼짐 -->
+<section class="off" id="viewOff" hidden aria-label="할인 행사 안내">
+  <div class="wrap">
+    <div class="off-card">
+      <div class="off-ic" aria-hidden="true">🛍️</div>
+      <h1>현재 진행 중인 할인 행사가 없어요</h1>
+      <p>다음 할인 소식은 카카오톡 오픈톡방에서 가장 먼저 알려드려요. 궁금한 점은 전화로 편하게 물어보세요.</p>
+      <div class="big-actions">
+        <a class="telbig" href="tel:041-522-7974">☎ 041-522-7974 전화 주문·문의</a>
+        <a class="ghost" href="../order-hub/">🛒 상품 구경하러 가기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 할인 행사 진행 중 -->
+<section class="hero" id="viewHero" hidden>
+  <div class="wrap">
+    <div class="hero-eyebrow">IREFARMS SALE · 할인 행사</div>
+    <h1 id="saleH1">할인 상품 바로 결제</h1>
+    <p id="saleSub">오픈톡방 · 밴드에서 안내드린 할인 상품이에요. 상품을 고르고 [바로 결제하기]로 결제하세요.</p>
+  </div>
+</section>
+
+<section class="sale wrap" id="viewSale" hidden aria-label="할인 상품">
+  <div class="sale-note" id="saleNote" hidden></div>
+  <div class="sgrid" id="saleList"></div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cta">
+      <div class="ft"><small>PHONE ORDER · 문의</small><b>전화 주문·문의</b></div>
+      <a class="telbig" href="tel:041-522-7974">☎ 041-522-7974</a>
+    </div>
+    <div class="foot-line">
+      <span>© 이레팜스 IREFARMS</span>
+      <span>천안 두정동 · <a href="../order-hub/">상품·후기 보기</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  /* ══ 이레팜스 할인 행사 — 바로 결제 (order-sale) ═══════════════════════
+     판데이터 KV order_sale_v1 한 줄만 공개 gviz 로 읽습니다.
+     고치는 곳: 주문 확인판(order-board) → 🛒 판매·주문서 → 🏷️ 할인 링크 관리
+     · active 가 꺼져 있으면 ‘진행 중인 할인 행사가 없어요’ 화면만 보입니다.
+     · 각 상품: enabled / name / price / methods / payappUrl / note
+     · 결제 버튼 = payappUrl(페이앱 링크) → 없으면 order-simple/?tab=... 주문서 → 없으면 전화 */
+  var SALE_KEY = 'order_sale_v1';
+  var SS_SHEET = '1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw';
+  var SS_GID = '289118173';
+  var ORD_SIMPLE = 'https://kimxy74001-arch.github.io/irefarms-order-/order-simple/';
+  var METHODS = ['parcel', 'delivery', 'pickup'];
+  var MTAG = {parcel: '📦 전국택배', delivery: '🚚 천안 직배달', pickup: '🏬 매장 픽업'};
+  var POLL_MS = 30000;
+  var S = {cfg: null, busy: false, loaded: false};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+  }
+  function won(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function cleanSale(o){
+    if (typeof o === 'string'){ try { o = JSON.parse(o); } catch (e){ o = null; } }
+    if (!o || typeof o !== 'object') return null;
+    var list = Object.prototype.toString.call(o.items) === '[object Array]' ? o.items : [];
+    var items = [];
+    list.forEach(function(it, i){
+      it = it || {};
+      var nm = String(it.name == null ? '' : it.name).replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!nm) return;
+      var ms = [];
+      if (Object.prototype.toString.call(it.methods) === '[object Array]'){
+        METHODS.forEach(function(m){ if (it.methods.indexOf(m) >= 0) ms.push(m); });
+      }
+      var price = parseInt(String(it.price == null ? '' : it.price).replace(/[^0-9]/g, ''), 10) || 0;
+      var url = String(it.payappUrl == null ? '' : it.payappUrl).trim().slice(0, 500);
+      if (!/^https?:\/\//i.test(url)) url = '';
+      items.push({
+        id: String(it.id == null ? '' : it.id).replace(/[^0-9A-Za-z_-]/g, '').slice(0, 40) || ('sale-' + (i + 1)),
+        name: nm, price: price, methods: ms, payappUrl: url,
+        note: String(it.note == null ? '' : it.note).replace(/\s+/g, ' ').trim().slice(0, 80),
+        enabled: it.enabled !== false
+      });
+    });
+    return {
+      v: 1, active: o.active === true,
+      headline: String(o.headline == null ? '' : o.headline).replace(/\s+/g, ' ').trim().slice(0, 50),
+      note: String(o.note == null ? '' : o.note).replace(/\s+/g, ' ').trim().slice(0, 120),
+      items: items
+    };
+  }
+
+  function fallbackOrderUrl(it){
+    var m = it.methods && it.methods[0];
+    if (m === 'parcel' || m === 'delivery' || m === 'pickup') return ORD_SIMPLE + '?tab=' + m;
+    return '';
+  }
+  function buyUrl(it){
+    if (it.payappUrl) return it.payappUrl;
+    return fallbackOrderUrl(it);
+  }
+
+  function cardHtml(it){
+    var chips = '';
+    for (var i = 0; i < it.methods.length; i++){
+      var m = it.methods[i];
+      chips += '<span class="schip ' + m + '">' + esc(MTAG[m] || m) + '</span>';
+    }
+    var note = '';
+    if (it.note){
+      var warn = /택배\s*불가|택배\s*안/.test(it.note) || (it.methods.indexOf('parcel') < 0 && it.methods.length > 0 && /왕란/.test(it.name));
+      note = '<div class="snote' + (warn ? ' warn' : '') + '">' + esc(it.note) + '</div>';
+    }
+    var price = it.price > 0
+      ? '<div class="sprice"><b>' + won(it.price) + '</b><small>원</small></div>'
+      : '<div class="sprice unset"><b>가격 문의 · 041-522-7974</b></div>';
+    var url = buyUrl(it);
+    var buy;
+    if (url){
+      buy = '<a class="buy' + (it.payappUrl ? '' : ' cash') + '" href="' + esc(url) + '" target="_blank" rel="noopener">'
+        + (it.payappUrl ? '바로 결제하기 →' : '주문서에서 주문하기 →') + '</a>';
+    } else {
+      buy = '<a class="buy" href="tel:041-522-7974">📞 전화로 주문하기 · 041-522-7974</a>';
+    }
+    var hint = it.payappUrl
+      ? '💳 결제 버튼을 누르면 페이앱 결제창으로 바로 이어집니다'
+      : (url ? '결제 전 주문서에서 받는 방법·주소를 확인해 주세요' : '전화로 주문·문의해 주세요');
+    return '<article class="scard" data-id="' + esc(it.id) + '">'
+      + '<span class="ptag">할인 상품</span>'
+      + '<h3>' + esc(it.name) + '</h3>'
+      + (chips ? '<div class="schips">' + chips + '</div>' : '')
+      + note + price + buy
+      + '<div class="fhint">' + hint + '</div>'
+      + '</article>';
+  }
+
+  function paint(){
+    var cfg = S.cfg;
+    if (!cfg){
+      $('viewLoading').hidden = false;
+      $('viewOff').hidden = true; $('viewHero').hidden = true; $('viewSale').hidden = true;
+      return;
+    }
+    var live = cfg.items.filter(function(x){ return x.enabled; });
+    var on = cfg.active && live.length > 0;
+    $('viewLoading').hidden = true;
+    $('viewOff').hidden = on;
+    $('viewHero').hidden = !on;
+    $('viewSale').hidden = !on;
+    if (!on) return;
+    $('saleH1').textContent = cfg.headline || '할인 상품 바로 결제';
+    if (cfg.note){ $('saleNote').textContent = cfg.note; $('saleNote').hidden = false; }
+    else { $('saleNote').hidden = true; }
+    var html = '';
+    for (var i = 0; i < live.length; i++) html += cardHtml(live[i]);
+    $('saleList').innerHTML = html;
+    document.title = (cfg.headline || '이레팜스 할인 행사') + ' — 바로 결제 · IREFARMS';
+  }
+
+  function gvizRows(resp){
+    if (!resp || resp.status !== 'ok' || !resp.table || !resp.table.rows) return null;
+    var rows = resp.table.rows, out = [], i, j, c, line;
+    for (i = 0; i < rows.length; i++){
+      c = (rows[i] && rows[i].c) || [];
+      line = [];
+      for (j = 0; j < c.length; j++) line.push((c[j] && c[j].v != null) ? String(c[j].v) : '');
+      out.push(line);
+    }
+    return out;
+  }
+  function loadSale(){
+    if (S.busy) return;
+    S.busy = true;
+    var name = 'salegviz' + String(Math.random()).slice(2, 9), sc = null, done = false;
+    function cleanup(){
+      try { delete window[name]; } catch (e){ window[name] = undefined; }
+      if (sc && sc.parentNode) sc.parentNode.removeChild(sc);
+      S.busy = false;
+    }
+    var timer = setTimeout(function(){ if (done) return; done = true; cleanup(); fail(); }, 9000);
+    function fail(){
+      if (!S.loaded){
+        $('viewLoading').innerHTML = '불러오지 못했어요. 잠시 후 다시 확인해 주세요.<br><button type="button" class="retry" id="saleRetry">↻ 다시 시도</button>'
+          + '<div style="margin-top:10px"><a class="tel" style="color:#173D30;border-color:#C8933F" href="tel:041-522-7974">☎ 041-522-7974</a></div>';
+        var rb = $('saleRetry');
+        if (rb) rb.addEventListener('click', function(){ $('viewLoading').textContent = '할인 상품을 불러오는 중…'; loadSale(); });
+      }
+    }
+    window[name] = function(resp){
+      if (done) return; done = true; clearTimeout(timer);
+      var rows = gvizRows(resp);
+      try { delete window[name]; } catch (e){ window[name] = undefined; }
+      if (sc && sc.parentNode) sc.parentNode.removeChild(sc);
+      S.busy = false;
+      if (!rows){ fail(); return; }
+      var raw = rows.length ? rows[0][0] : '';
+      var cfg = cleanSale(raw);
+      S.loaded = true;
+      S.cfg = cfg || {active: false, headline: '', note: '', items: []};
+      paint();
+    };
+    var url = 'https://docs.google.com/spreadsheets/d/' + SS_SHEET + '/gviz/tq'
+      + '?tqx=' + encodeURIComponent('out:json;responseHandler:' + name)
+      + '&gid=' + encodeURIComponent(SS_GID)
+      + '&tq=' + encodeURIComponent("select B where A = '" + SALE_KEY + "'")
+      + '&_=' + Date.now();
+    sc = document.createElement('script');
+    sc.src = url; sc.async = true;
+    sc.onerror = function(){ if (done) return; done = true; clearTimeout(timer); cleanup(); fail(); };
+    document.head.appendChild(sc);
+  }
+
+  loadSale();
+  setInterval(function(){ if (!document.hidden) loadSale(); }, POLL_MS);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) loadSale(); });
+})();
+</script>
+</body>
+</html>

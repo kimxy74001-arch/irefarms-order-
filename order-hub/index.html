@@ -848,7 +848,7 @@ textarea.rv-in{min-height:112px;padding:12px 14px;line-height:1.5;resize:vertica
     var avg=total?Math.round(sum/total*10)/10:0;
 
     if(!total){
-      sumEl.innerHTML='<span class="rev-none">아직 올라온 후기가 없어요 · 첫 번째 후기를 남겨주세요!</span>';
+      sumEl.innerHTML='';
       chipsEl.hidden=true; chipsEl.innerHTML='';
       listEl.innerHTML='';
       emptyEl.hidden=false;

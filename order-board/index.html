@@ -1081,6 +1081,55 @@
   .rvi .rv-tog .rv-del{border-color:#f0c2be;background:#fff;color:#b42318}
   .rvi .rv-tog .rv-del-ask{border-color:#d92d20;background:#d92d20;color:#fff}
   .rvi.off{background:#f7f8fa}
+
+  /* 🏷️ 할인 링크 관리(order-sale) · 🔴 라이브 링크 관리(order-live) */
+  #topBtns #btnSale{grid-column:1 / -1;border-color:#C8933F;background:#FFF8EA;color:#7A5600}
+  #topBtns #btnSale:active{background:#FBEBC9}
+  #topBtns #btnLive{grid-column:1 / -1;border-color:#D92D20;background:#FFF1EE;color:#A81C12}
+  #topBtns #btnLive:active{background:#FEE2DC}
+  #slDim,#lv2Dim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
+  #slDim.on,#lv2Dim.on{display:block}
+  #slSheet,#lv2Sheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
+  #slSheet .os-head,#lv2Sheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
+    background:#fff;border-bottom:1px solid #e6e9ef}
+  #slSheet .os-head b,#lv2Sheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px}
+  #slX,#lv2X{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
+    font-size:21px;font-weight:800;font-family:inherit;padding:0}
+  #slSheet .os-scroll,#lv2Sheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+  #slSheet .os-foot,#lv2Sheet .os-foot{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;
+    border-top:1px solid #e6e9ef}
+  #slSave{width:100%;height:62px;border:0;border-radius:15px;background:#B07A26;color:#fff;font-size:20px;
+    font-weight:900;font-family:inherit;letter-spacing:-.6px}
+  #slSave:active{background:#8F621C}
+  #lv2Save{width:100%;height:62px;border:0;border-radius:15px;background:#D92D20;color:#fff;font-size:20px;
+    font-weight:900;font-family:inherit;letter-spacing:-.6px}
+  #lv2Save:active{background:#A81C12}
+  #slSave[disabled],#lv2Save[disabled]{opacity:.6}
+  #slCopyLink,#lv2CopyLink{background:#FFF8EA;color:#7A5600;border:2px solid #E4C68A}
+  #slOpen{background:#173D30;color:#fff;border:0}
+  #lv2Open{background:#D92D20;color:#fff;border:0}
+  .sl-meta{float:right;font-size:12px;font-weight:700;color:#8a93a3;letter-spacing:0}
+  .sl-onrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sl-onrow button{min-height:56px;border:2px solid #dfe3ea;border-radius:13px;background:#fff;color:#6b7280;
+    font-size:15px;font-weight:900;font-family:inherit;letter-spacing:-.4px;padding:6px 4px;line-height:1.25}
+  #slSheet .sl-onrow button.on{border-color:#1f7a4c;background:#effaf1;color:#175c39}
+  #lv2Sheet .sl-onrow button.on{border-color:#d92d20;background:#fdeceb;color:#b42318}
+  .sli .os-lbl,.lvi .os-lbl{margin-top:12px}
+  .sli .os-lbl.first,.lvi .os-lbl.first{margin-top:0}
+  .sli .rv-flag,.lvi .rv-flag{flex:0 0 auto;font-size:12.5px;font-weight:900;border-radius:8px;padding:3px 8px;letter-spacing:0}
+  .sli .rv-flag.on,.lvi .rv-flag.on{background:#e7f4ec;color:#155239}
+  .sli .rv-flag.off,.lvi .rv-flag.off{background:#eef1f6;color:#4b5563}
+  .sli .rv-tog,.lvi .rv-tog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .sli .rv-tog.one{grid-template-columns:1fr}
+  .sli .rv-tog button,.lvi .rv-tog button{min-height:52px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#6b7280;
+    font-size:15px;font-weight:900;font-family:inherit;letter-spacing:-.4px;padding:0 4px;white-space:nowrap}
+  .sli .rv-tog .pub-on,.lvi .rv-tog .pub-on{border-color:#1f7a4c;background:#effaf1;color:#175c39}
+  .sli .rv-tog .rv-del,.lvi .rv-tog .rv-del{border-color:#f0c2be;background:#fff;color:#b42318}
+  .sli .rv-tog .rv-del-ask,.lvi .rv-tog .rv-del-ask{border-color:#d92d20;background:#d92d20;color:#fff}
+  .sli.off,.lvi.off{background:#f7f8fa}
+  #lv2Add{display:block;width:100%;height:58px;margin:4px 0 12px;border:2px dashed #D92D20;border-radius:14px;
+    background:#FFF1EE;color:#A81C12;font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
+  #lv2Add:active{background:#FEE2DC}
   #prDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
   #prDim.on{display:block}
   #prSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
@@ -1642,6 +1691,8 @@
           <button id="btnGonggu" type="button">🤝 공구 설정<span class="tb2" id="ggSub">꺼짐</span></button>
           <button id="btnNotice" type="button">📢 공지 관리<span class="tb2" id="ntSub">기본 공지 그대로</span></button>
           <button id="btnReviews" type="button">⭐ 후기 관리<span class="tb2" id="rvSub">고객 후기 · 사진 · 답글</span></button>
+          <button id="btnSale" type="button">🏷️ 할인 링크 관리<span class="tb2" id="slSub">할인 페이지 · ON/OFF</span></button>
+          <button id="btnLive" type="button">🔴 라이브 링크 관리<span class="tb2" id="lv2Sub">라이브 페이지 · ON/OFF</span></button>
         </div>
       </div>
     </div>
@@ -1886,6 +1937,7 @@
       </div>
 
       <div id="ggPanelLive" hidden>
+        <div style="margin:0 0 10px;padding:11px 12px;border:2px solid #f0c2be;border-radius:12px;background:#fff6f5;color:#8a2b20;font-size:14px;font-weight:800;line-height:1.5;word-break:keep-all">🔴 <b>라이브 페이지가 새 ‘🔴 라이브 링크 관리’로 바뀌었어요.</b><br>주문 확인판 → 🛒 판매·주문서 → 🔴 라이브 링크 관리에서 켜고 끄기·상품·페이앱 링크를 정해 주세요. 아래 예전 라이브 주문서 설정은 이제 손님 화면에 반영되지 않아요.</div>
         <div id="lvList">
           <div class="lv-url">
             <div class="lv-url-t">📺 라이브 주문서 주소</div>
@@ -2110,6 +2162,79 @@
   </div>
 </div>
 <input id="rvFile" type="file" accept="image/*" hidden>
+
+<div id="slDim">
+  <div id="slSheet" role="dialog" aria-modal="true" aria-label="할인 링크 관리">
+    <div class="os-head">
+      <b>🏷️ 할인 링크 관리</b>
+      <button id="slX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div class="ss-linkrow">
+        <button id="slCopyLink" type="button">📋 할인 링크 복사</button>
+        <a id="slOpen" href="https://kimxy74001-arch.github.io/irefarms-order-/order-sale/" target="_blank" rel="noopener">👁 할인 페이지 보기</a>
+      </div>
+      <div class="ss-url" id="slUrl">https://kimxy74001-arch.github.io/irefarms-order-/order-sale/</div>
+      <div class="os-hint">오픈톡방·밴드에 뿌리는 <b>할인 상품 5종 바로결제 페이지</b>예요. 여기서 <b>켜기/끄기 · 가격 · 받는 방법 · 페이앱 결제 링크</b>를 정하면 손님 화면에 30초 안에 반영돼요. 끄면 손님에게는 ‘현재 진행 중인 할인 행사가 없어요’ 화면만 보여요.</div>
+
+      <div class="os-lbl">🔛 할인 행사 ON / OFF</div>
+      <div class="sl-onrow">
+        <button id="slOn" type="button" class="">🟢 할인 행사 켜기</button>
+        <button id="slOff" type="button" class="on">⚪ 끄기</button>
+      </div>
+      <div class="os-hint" id="slOnHint"></div>
+
+      <div class="os-lbl">📣 맨 위 제목 <span class="sl-meta">비우면 ‘할인 상품 바로 결제’</span></div>
+      <input id="slHead" class="os-in" type="text" maxlength="50" placeholder="예: 이번 주 오픈톡방 할인" autocomplete="off">
+      <div class="os-lbl">📝 행사 안내 문구 <span class="sl-meta">안 넣어도 돼요</span></div>
+      <input id="slNote" class="os-in" type="text" maxlength="120" placeholder="예: 12/26~12/28 · 1인 3판까지" autocomplete="off">
+
+      <div id="slList"></div>
+      <div class="ss-dirty" id="slDirty" hidden>저장하지 않은 변경이 있어요 · 아래 💾 저장을 눌러 주세요</div>
+    </div>
+    <div class="os-foot">
+      <button id="slSave" type="button">💾 저장 (손님 화면에 즉시 반영)</button>
+    </div>
+  </div>
+</div>
+
+<div id="lv2Dim">
+  <div id="lv2Sheet" role="dialog" aria-modal="true" aria-label="라이브 링크 관리">
+    <div class="os-head">
+      <b>🔴 라이브 링크 관리</b>
+      <button id="lv2X" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div class="ss-linkrow">
+        <button id="lv2CopyLink" type="button">📋 라이브 링크 복사</button>
+        <a id="lv2Open" href="https://kimxy74001-arch.github.io/irefarms-order-/order-live/" target="_blank" rel="noopener">👁 라이브 페이지 보기</a>
+      </div>
+      <div class="ss-url" id="lv2Url">https://kimxy74001-arch.github.io/irefarms-order-/order-live/</div>
+      <div class="os-hint">방송 중에만 열리는 <b>라이브 전용 특가 페이지</b>예요. <b>🔴 라이브 ON</b>이면 위에 🔴 LIVE 특가 헤더와 특가 상품이 뜨고, <b>⚪ 끄면</b> ‘지금은 라이브 방송 시간이 아니에요’ 안내가 나와요. 링크는 늘 그대로라 방송 때마다 복사해서 붙이면 돼요.</div>
+
+      <div class="os-lbl">🔛 라이브 ON / OFF</div>
+      <div class="sl-onrow">
+        <button id="lv2On" type="button">🔴 라이브 ON · 특가 보여주기</button>
+        <button id="lv2Off" type="button" class="on">⚪ 끄기 · 방송 시간 아님</button>
+      </div>
+      <div class="os-hint" id="lv2OnHint"></div>
+
+      <div class="os-lbl">📣 방송 문구 <span class="sl-meta">라이브 헤더 아래 · 안 넣어도 돼요</span></div>
+      <input id="lv2Head" class="os-in" type="text" maxlength="60" placeholder="예: 오늘 밤 8시 30분 라이브 — 1번 방사유정란 40구" autocomplete="off">
+      <div class="os-lbl">📺 꺼져 있을 때 ‘다음 방송’ 안내</div>
+      <input id="lv2Next" class="os-in" type="text" maxlength="60" placeholder="다음 방송: 화·목 저녁 8:30" autocomplete="off">
+      <div class="os-lbl">📝 맨 아래 안내 <span class="sl-meta">안 넣어도 돼요</span></div>
+      <input id="lv2Note" class="os-in" type="text" maxlength="120" placeholder="예: 방송 종료 후 30분까지만 결제돼요" autocomplete="off">
+
+      <div id="lv2List"></div>
+      <button id="lv2Add" type="button">➕ 라이브 상품 추가</button>
+      <div class="ss-dirty" id="lv2Dirty" hidden>저장하지 않은 변경이 있어요 · 아래 💾 저장을 눌러 주세요</div>
+    </div>
+    <div class="os-foot">
+      <button id="lv2Save" type="button">💾 저장 (손님 화면에 즉시 반영)</button>
+    </div>
+  </div>
+</div>
 
 <div id="fmDim">
   <div id="fmSheet" role="dialog" aria-modal="true" aria-label="농장 추가·수정">
@@ -2725,6 +2850,11 @@
       for (k in kv) if (k.indexOf(RV_PH_PREFIX) === 0 && kv[k]) rvPhotos[k] = kv[k];
       if (kv[RV_KEY]) rvAdopt(kv[RV_KEY], rvPhotos);
       else if (!rv.loaded) rvAdopt(null, rvPhotos);
+      /* 🏷️ 할인 링크(order_sale_v1) · 🔴 라이브 링크(order_live_v1) */
+      if (kv[SALE_KEY]) slAdopt(kv[SALE_KEY]);
+      else if (!sl.loaded) slAdopt(saleBase());
+      if (kv[LIVE2_KEY]) lv2Adopt(kv[LIVE2_KEY]);
+      else if (!lv2.loaded) lv2Adopt(live2Base());
       if (!fmDrag.active){
         if (kv[FARM_KEY]) fmAdopt(kv[FARM_KEY]);
         else if (!fm.loaded) fmAdopt({});
@@ -9470,7 +9600,7 @@
       if (j && j.ok && rv.open && !rv.dirty && !rv.saving){
         var photos = {}, k;
         if (j.kv) for (k in j.kv) if (k.indexOf(RV_PH_PREFIX) === 0 && j.kv[k]) photos[k] = j.kv[k];
-        rvAdopt(j.kv ? j.kv[RV_KEY] : null, photos);
+        rvAdopt(j.kv ? j.kv[RV_KEY] : null, photos, true);
       }
     }, function(){});
   }
@@ -9655,6 +9785,404 @@
       toast("📷 사진을 넣었어요 · 💾 저장을 눌러야 손님 화면에 보여요");
     });
   });
+
+  /* ══ 🏷️ 할인 링크 관리 (order-sale · 판데이터 KV order_sale_v1) ═══════════
+     오픈톡방·밴드에 뿌리는 ‘할인 상품 5종’ 바로결제 페이지를 고칩니다.
+     · 켜기/끄기(active) · 제목·안내 문구 · 상품 5종(이름·가격·받는 방법·페이앱 링크·한 줄 안내·판매/숨김)
+     · 꺼져 있으면 손님에게 ‘현재 진행 중인 할인 행사가 없어요’만 보입니다.
+     · 가격은 비우면 ‘가격 문의’로 보여요(할인가를 지어 넣지 않았습니다). */
+  var SALE_KEY = "order_sale_v1";
+  var SALE_URL = "https://kimxy74001-arch.github.io/irefarms-order-/order-sale/";
+  var SALE_METHODS = [["parcel", "📦 전국택배"], ["delivery", "🚚 천안 직배달"], ["pickup", "🏬 매장 픽업"]];
+  var sl = {open: false, loaded: false, saving: false, dirty: false, active: false, headline: "", note: "", items: [], updated: ""};
+
+  function saleBase(){
+    return {v: 1, updated: "", active: false, headline: "", note: "", items: [
+      {id: "sale-welfare40", name: "1번 동물복지 방사유정란", price: 0, methods: ["parcel"], payappUrl: "", note: "40구 · 전국 무료배송", enabled: true},
+      {id: "sale-bangsa", name: "1번 방사유정란", price: 0, methods: ["parcel", "delivery", "pickup"], payappUrl: "", note: "40구 택배 · 30구 직배달/픽업", enabled: true},
+      {id: "sale-welfare2", name: "2번 동물복지유정란", price: 0, methods: ["parcel", "delivery", "pickup"], payappUrl: "", note: "", enabled: true},
+      {id: "sale-wang", name: "2번 동물복지유정란 왕란", price: 0, methods: ["delivery", "pickup"], payappUrl: "", note: "택배 불가 · 천안 직배달/매장 픽업 30구만", enabled: true},
+      {id: "sale-baked", name: "2번 동물복지유정란 구운계란", price: 0, methods: ["parcel", "delivery", "pickup"], payappUrl: "", note: "택배 20·40구 / 직배달 30구 / 픽업 30구", enabled: true}
+    ]};
+  }
+  function slCopy(it){
+    return {id: it.id, name: it.name || "", price: Number(it.price) || 0, methods: (it.methods || []).slice(),
+      payappUrl: it.payappUrl || "", note: it.note || "", enabled: it.enabled !== false};
+  }
+  function slClean(o){
+    if (typeof o === "string"){ try { o = JSON.parse(o); } catch (e){ o = null; } }
+    o = (o && typeof o === "object") ? o : {};
+    var out = {v: 1, updated: String(o.updated == null ? "" : o.updated), active: o.active === true,
+      headline: String(o.headline == null ? "" : o.headline).replace(/\s+/g, " ").trim().slice(0, 50),
+      note: String(o.note == null ? "" : o.note).replace(/\s+/g, " ").trim().slice(0, 120), items: []};
+    var list = Object.prototype.toString.call(o.items) === "[object Array]" ? o.items : [];
+    list.forEach(function(it, i){
+      it = it || {};
+      var nm = String(it.name == null ? "" : it.name).replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!nm) return;
+      var ms = [];
+      if (Object.prototype.toString.call(it.methods) === "[object Array]") SALE_METHODS.forEach(function(m){ if (it.methods.indexOf(m[0]) >= 0) ms.push(m[0]); });
+      var url = String(it.payappUrl == null ? "" : it.payappUrl).trim().slice(0, 500);
+      if (!/^https?:\/\//i.test(url)) url = "";
+      out.items.push({
+        id: String(it.id == null ? "" : it.id).replace(/[^0-9A-Za-z_-]/g, "").slice(0, 40) || ("sale-" + (i + 1)),
+        name: nm, price: parseInt(String(it.price == null ? "" : it.price).replace(/[^0-9]/g, ""), 10) || 0,
+        methods: ms, payappUrl: url,
+        note: String(it.note == null ? "" : it.note).replace(/\s+/g, " ").trim().slice(0, 80),
+        enabled: it.enabled !== false
+      });
+    });
+    return out;
+  }
+  function slAdopt(raw, force){
+    if (sl.saving && !force) return;
+    if (!force && sl.open) return;
+    var cfg = slClean(raw);
+    sl.loaded = true;
+    sl.active = cfg.active; sl.headline = cfg.headline; sl.note = cfg.note; sl.updated = cfg.updated;
+    sl.items = cfg.items.map(slCopy);
+    sl.dirty = false;
+    slSyncBadge();
+    if (sl.open) slRender();
+  }
+  function slSyncBadge(dirty){
+    var b = $("slSub"); if (!b) return;
+    var n = sl.items.length, on = 0, i;
+    for (i = 0; i < n; i++) if (sl.items[i].enabled) on++;
+    b.textContent = sl.open ? (n + "개 · " + (sl.active ? "행사 ON" : "행사 OFF") + (dirty ? " · 저장 전" : ""))
+      : (sl.loaded ? ("할인 " + n + "개 · " + (sl.active ? "ON" : "OFF") + (on < n ? " · 숨김 " + (n - on) : "")) : "할인 페이지 · ON/OFF");
+  }
+  function slMarkDirty(){ sl.dirty = true; slSyncBadge(true); $("slDirty").hidden = false; }
+  function slRender(){
+    if (!sl.open) return;
+    $("slOn").classList.toggle("on", sl.active === true);
+    $("slOff").classList.toggle("on", sl.active === false);
+    $("slOnHint").textContent = sl.active
+      ? "지금 손님 화면에 할인 상품이 보여요. 끄면 ‘현재 진행 중인 할인 행사가 없어요’ 화면이 나옵니다."
+      : "지금은 손님 화면에 ‘현재 진행 중인 할인 행사가 없어요’ 화면만 보여요.";
+    if (document.activeElement !== $("slHead")) $("slHead").value = sl.headline;
+    if (document.activeElement !== $("slNote")) $("slNote").value = sl.note;
+    var html = "", i, k, it, ms, mbtn;
+    for (i = 0; i < sl.items.length; i++){
+      it = sl.items[i];
+      ms = it.methods || [];
+      mbtn = "";
+      for (k = 0; k < SALE_METHODS.length; k++){
+        mbtn += '<button type="button" data-m="' + SALE_METHODS[k][0] + '" class="' + (ms.indexOf(SALE_METHODS[k][0]) >= 0 ? "on" : "") + '">' + SALE_METHODS[k][1] + '</button>';
+      }
+      html += '<div class="ss-item sli' + (it.enabled ? "" : " off") + '" data-i="' + i + '" data-id="' + esc(it.id) + '">'
+        + '<div class="ss-hd"><span class="ss-n">🏷️ 할인 상품 ' + (i + 1) + '</span>'
+        + (it.enabled ? '<small class="rv-flag on">판매 중</small>' : '<small class="rv-flag off">숨김</small>')
+        + '</div>'
+        + '<div class="os-lbl first">🥚 상품 이름</div>'
+        + '<input class="os-in" type="text" data-f="name" value="' + esc(it.name) + '" maxlength="60" autocomplete="off">'
+        + '<div class="os-lbl">💰 할인가 (원) <span class="sl-meta">비우면 ‘가격 문의’로 보여요</span></div>'
+        + '<input class="os-in" type="number" inputmode="numeric" min="0" step="100" data-f="price" value="' + (it.price > 0 ? it.price : "") + '" placeholder="예: 12000">'
+        + '<div class="os-lbl">🚚 받는 방법 (1개 이상)</div>'
+        + '<div class="hb-m3">' + mbtn + '</div>'
+        + '<div class="os-lbl">💳 페이앱 결제 링크 <span class="sl-meta">비우면 주문서로 연결</span></div>'
+        + '<input class="os-in" type="url" data-f="payappUrl" value="' + esc(it.payappUrl) + '" placeholder="https://… 페이앱 결제 링크" autocomplete="off">'
+        + '<div class="os-lbl">📝 상품 한 줄 안내</div>'
+        + '<input class="os-in" type="text" data-f="note" value="' + esc(it.note) + '" maxlength="80" placeholder="예: 30구 · 1판" autocomplete="off">'
+        + '<div class="rv-tog one"><button type="button" data-a="enabled" class="' + (it.enabled ? "pub-on" : "") + '">' + (it.enabled ? "👁 판매 중 · 숨기기" : "🙈 숨김 · 판매하기") + '</button></div>'
+        + '</div>';
+    }
+    $("slList").innerHTML = html;
+    $("slDirty").hidden = !sl.dirty;
+    slSyncBadge(sl.dirty);
+  }
+  function slOpen(){
+    sl.open = true;
+    if (!sl.loaded) slAdopt(saleBase(), true);
+    $("slDim").classList.add("on");
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    slSyncBadge(); slRender();
+    $("slSheet").scrollTop = 0;
+    try { $("btnSale").scrollIntoView({block: "center"}); } catch (e){}
+    navPushOverlay();
+    boardAuthed({op: "data"}).then(function(j){
+      if (j && j.ok && sl.open && !sl.dirty && !sl.saving) slAdopt(j.kv && j.kv[SALE_KEY] != null ? j.kv[SALE_KEY] : saleBase(), true);
+    }, function(){});
+  }
+  function slClose(){
+    sl.open = false;
+    $("slDim").classList.remove("on");
+    slSyncBadge();
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function slCloseUI(){ var was = sl.open; slClose(); if (was) navUnwind(); }
+  function slSave(){
+    if (sl.saving) return;
+    var items = [], i;
+    for (i = 0; i < sl.items.length; i++){
+      var it = sl.items[i];
+      var nm = String(it.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!nm){ toast("할인 상품 " + (i + 1) + "번 이름을 넣어 주세요"); return; }
+      var ms = (it.methods || []).filter(function(m){ return ["parcel", "delivery", "pickup"].indexOf(m) >= 0; });
+      if (!ms.length){ toast("‘" + nm + "’ 받는 방법을 1개 이상 골라 주세요"); return; }
+      if (/왕란/.test(nm) && ms.indexOf("parcel") >= 0){ toast("‘왕란’은 택배 불가예요 — 📦 전국택배를 빼 주세요(천안 직배달·매장 픽업만)"); return; }
+      var url = String(it.payappUrl || "").trim();
+      if (url && !/^https?:\/\//i.test(url)){ toast("‘" + nm + "’ 페이앱 링크는 https:// 로 시작해야 해요"); return; }
+      items.push({id: it.id, name: nm, price: parseInt(String(it.price == null ? "" : it.price).replace(/[^0-9]/g, ""), 10) || 0,
+        methods: ms, payappUrl: url.slice(0, 500),
+        note: String(it.note || "").replace(/\s+/g, " ").trim().slice(0, 80), enabled: it.enabled !== false});
+    }
+    var cfg = {v: 1, updated: ssKst(), active: sl.active === true,
+      headline: String(sl.headline || "").replace(/\s+/g, " ").trim().slice(0, 50),
+      note: String(sl.note || "").replace(/\s+/g, " ").trim().slice(0, 120), items: items};
+    var json = JSON.stringify(cfg);
+    if (json.length > 48000){ toast("내용이 너무 길어 저장할 수 없어요"); return; }
+    sl.saving = true; $("slSave").disabled = true;
+    var set = {}; set[SALE_KEY] = json;
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      sl.saving = false; $("slSave").disabled = false;
+      if (j && j.ok && !j.skipped){ slAdopt(cfg, true); toast("💾 할인 설정을 저장했어요 · 손님 화면에 바로 반영돼요"); slCloseUI(); }
+      else toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요");
+    }).catch(function(){
+      sl.saving = false; $("slSave").disabled = false;
+      toast("저장하지 못했어요. 인터넷 상태를 확인하고 다시 눌러 주세요");
+    });
+  }
+
+  $("btnSale").addEventListener("click", slOpen);
+  $("slX").addEventListener("click", slCloseUI);
+  $("slDim").addEventListener("click", function(e){ if (e.target === $("slDim")) slCloseUI(); });
+  $("slCopyLink").addEventListener("click", function(){ copyText(SALE_URL, "할인 링크"); });
+  $("slOn").addEventListener("click", function(){ sl.active = true; slMarkDirty(); slRender(); });
+  $("slOff").addEventListener("click", function(){ sl.active = false; slMarkDirty(); slRender(); });
+  $("slHead").addEventListener("input", function(){ sl.headline = this.value; slMarkDirty(); });
+  $("slNote").addEventListener("input", function(){ sl.note = this.value; slMarkDirty(); });
+  $("slList").addEventListener("input", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var f = el.getAttribute("data-f");
+    if (!f) return;
+    var card = el.closest ? el.closest(".sli") : null;
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !sl.items[i]) return;
+    sl.items[i][f] = el.value;
+    slMarkDirty();
+  });
+  $("slList").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    var card = b.closest(".sli");
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !sl.items[i]) return;
+    var it = sl.items[i];
+    var m = b.getAttribute("data-m");
+    if (m){
+      var at = (it.methods || []).indexOf(m);
+      if (at >= 0){
+        if ((it.methods || []).length === 1){ toast("받는 방법은 1개 이상이어야 해요"); return; }
+        it.methods.splice(at, 1);
+      } else {
+        if (!it.methods) it.methods = [];
+        it.methods.push(m);
+      }
+      slMarkDirty(); slRender();
+      return;
+    }
+    if (b.getAttribute("data-a") === "enabled"){ it.enabled = !(it.enabled !== false); slMarkDirty(); slRender(); }
+  });
+  $("slSave").addEventListener("click", slSave);
+
+  /* ══ 🔴 라이브 링크 관리 (order-live · 판데이터 KV order_live_v1) ═════════
+     방송 중에만 열리는 라이브 특가 페이지를 고칩니다.
+     · 라이브 ON/OFF(active) · 방송 문구 · 다음 방송 안내 · 라이브 상품(추가·수정·삭제·판매/숨김)
+     · 링크는 늘 같아요: https://kimxy74001-arch.github.io/irefarms-order-/order-live/ */
+  var LIVE2_KEY = "order_live_v1";
+  var LIVE2_URL = "https://kimxy74001-arch.github.io/irefarms-order-/order-live/";
+  var LIVE2_NEXT_DEF = "다음 방송: 화·목 저녁 8:30";
+  var lv2 = {open: false, loaded: false, saving: false, dirty: false, active: false, headline: "", note: "", nextText: LIVE2_NEXT_DEF, items: [], delAsk: ""};
+
+  function live2Base(){ return {v: 1, updated: "", active: false, headline: "", note: "", nextText: LIVE2_NEXT_DEF, items: []}; }
+  function lv2NewId(){ return "live-" + Date.now().toString(36) + Math.floor(100 + Math.random() * 900); }
+  function lv2Copy(it){
+    return {id: it.id, name: it.name || "", price: Number(it.price) || 0, note: it.note || "",
+      payappUrl: it.payappUrl || "", enabled: it.enabled !== false};
+  }
+  function lv2Clean(o){
+    if (typeof o === "string"){ try { o = JSON.parse(o); } catch (e){ o = null; } }
+    o = (o && typeof o === "object") ? o : {};
+    var nx = String(o.nextText == null ? "" : o.nextText).replace(/\s+/g, " ").trim().slice(0, 60) || LIVE2_NEXT_DEF;
+    var out = {v: 1, updated: String(o.updated == null ? "" : o.updated), active: o.active === true,
+      headline: String(o.headline == null ? "" : o.headline).replace(/\s+/g, " ").trim().slice(0, 60),
+      note: String(o.note == null ? "" : o.note).replace(/\s+/g, " ").trim().slice(0, 120),
+      nextText: nx, items: []};
+    var list = Object.prototype.toString.call(o.items) === "[object Array]" ? o.items : [];
+    list.forEach(function(it, i){
+      it = it || {};
+      var nm = String(it.name == null ? "" : it.name).replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!nm) return;
+      var url = String(it.payappUrl == null ? "" : it.payappUrl).trim().slice(0, 500);
+      if (!/^https?:\/\//i.test(url)) url = "";
+      out.items.push({
+        id: String(it.id == null ? "" : it.id).replace(/[^0-9A-Za-z_-]/g, "").slice(0, 40) || ("live-" + (i + 1)),
+        name: nm, price: parseInt(String(it.price == null ? "" : it.price).replace(/[^0-9]/g, ""), 10) || 0,
+        note: String(it.note == null ? "" : it.note).replace(/\s+/g, " ").trim().slice(0, 100),
+        payappUrl: url, enabled: it.enabled !== false
+      });
+    });
+    return out;
+  }
+  function lv2Adopt(raw, force){
+    if (lv2.saving && !force) return;
+    if (!force && lv2.open) return;
+    var cfg = lv2Clean(raw);
+    lv2.loaded = true;
+    lv2.active = cfg.active; lv2.headline = cfg.headline; lv2.note = cfg.note; lv2.nextText = cfg.nextText;
+    lv2.items = cfg.items.map(lv2Copy);
+    lv2.dirty = false; lv2.delAsk = "";
+    lv2SyncBadge();
+    if (lv2.open) lv2Render();
+  }
+  function lv2SyncBadge(dirty){
+    var b = $("lv2Sub"); if (!b) return;
+    var n = lv2.items.length, on = 0, i;
+    for (i = 0; i < n; i++) if (lv2.items[i].enabled) on++;
+    b.textContent = lv2.open ? ("라이브 " + (lv2.active ? "ON" : "OFF") + " · 상품 " + n + "개" + (dirty ? " · 저장 전" : ""))
+      : (lv2.loaded ? ("라이브 " + (lv2.active ? "ON" : "OFF") + " · 상품 " + on + "개" + (on < n ? " (숨김 " + (n - on) + ")" : "")) : "라이브 페이지 · ON/OFF");
+  }
+  function lv2MarkDirty(){ lv2.dirty = true; lv2SyncBadge(true); $("lv2Dirty").hidden = false; }
+  function lv2Render(){
+    if (!lv2.open) return;
+    $("lv2On").classList.toggle("on", lv2.active === true);
+    $("lv2Off").classList.toggle("on", lv2.active === false);
+    $("lv2OnHint").textContent = lv2.active
+      ? "지금 손님 화면에 🔴 LIVE 특가 헤더와 특가 상품이 보여요. 방송이 끝나면 꼭 ⚪ 끄기로 바꿔 주세요."
+      : "지금은 손님 화면에 ‘지금은 라이브 방송 시간이 아니에요’ + 다음 방송 안내만 보여요.";
+    if (document.activeElement !== $("lv2Head")) $("lv2Head").value = lv2.headline;
+    if (document.activeElement !== $("lv2Next")) $("lv2Next").value = lv2.nextText;
+    if (document.activeElement !== $("lv2Note")) $("lv2Note").value = lv2.note;
+    var html = "", i, it, n = lv2.items.length;
+    for (i = 0; i < n; i++){
+      it = lv2.items[i];
+      var ask = (lv2.delAsk === it.id);
+      html += '<div class="ss-item lvi' + (it.enabled ? "" : " off") + '" data-i="' + i + '" data-id="' + esc(it.id) + '">'
+        + '<div class="ss-hd"><span class="ss-n">🔴 라이브 상품 ' + (i + 1) + '</span>'
+        + (it.enabled ? '<small class="rv-flag on">판매 중</small>' : '<small class="rv-flag off">숨김</small>')
+        + '</div>'
+        + '<div class="os-lbl first">🥚 상품 이름</div>'
+        + '<input class="os-in" type="text" data-f="name" value="' + esc(it.name) + '" maxlength="60" placeholder="예: 1번 방사유정란 40구" autocomplete="off">'
+        + '<div class="os-lbl">💰 라이브 특가 (원) <span class="sl-meta">비우면 ‘가격 문의’로 보여요</span></div>'
+        + '<input class="os-in" type="number" inputmode="numeric" min="0" step="100" data-f="price" value="' + (it.price > 0 ? it.price : "") + '" placeholder="예: 19800">'
+        + '<div class="os-lbl">📦 수량·옵션 안내</div>'
+        + '<input class="os-in" type="text" data-f="note" value="' + esc(it.note) + '" maxlength="100" placeholder="예: 1박스(20구×2=40구) · 방송 한정 수량" autocomplete="off">'
+        + '<div class="os-lbl">💳 페이앱 결제 링크 <span class="sl-meta">비우면 전화 주문으로 보여요</span></div>'
+        + '<input class="os-in" type="url" data-f="payappUrl" value="' + esc(it.payappUrl) + '" placeholder="https://… 페이앱 결제 링크" autocomplete="off">'
+        + '<div class="rv-tog">'
+        + '<button type="button" data-a="enabled" class="' + (it.enabled ? "pub-on" : "") + '">' + (it.enabled ? "👁 판매 중 · 숨기기" : "🙈 숨김 · 판매하기") + '</button>'
+        + '<button type="button" data-a="del" class="rv-del' + (ask ? ' rv-del-ask' : '') + '">' + (ask ? '🗑️ 정말 삭제?' : '🗑️ 삭제') + '</button>'
+        + '</div>'
+        + (ask ? '<div class="ss-delbox"><p>‘' + esc(it.name || "라이브 상품") + '’을(를) 라이브 페이지에서 지울까요? 아래 [정말 삭제]를 한 번 더 누르면 지워지고, 💾 저장해야 손님 화면에서도 빠져요.</p><div class="ss-del2"><button type="button" class="no" data-a="delno">그만두기</button><button type="button" class="yes" data-a="delyes">정말 삭제</button></div></div>' : '')
+        + '</div>';
+    }
+    if (!n) html = '<p class="doc-empty">라이브 상품이 없어요. <b>➕ 라이브 상품 추가</b>로 방송에서 팔 특가 상품을 넣어 주세요.</p>';
+    $("lv2List").innerHTML = html;
+    $("lv2Dirty").hidden = !lv2.dirty;
+    lv2SyncBadge(lv2.dirty);
+  }
+  function lv2Open(){
+    lv2.open = true; lv2.delAsk = "";
+    if (!lv2.loaded) lv2Adopt(live2Base(), true);
+    $("lv2Dim").classList.add("on");
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    lv2SyncBadge(); lv2Render();
+    $("lv2Sheet").scrollTop = 0;
+    try { $("btnLive").scrollIntoView({block: "center"}); } catch (e){}
+    navPushOverlay();
+    boardAuthed({op: "data"}).then(function(j){
+      if (j && j.ok && lv2.open && !lv2.dirty && !lv2.saving) lv2Adopt(j.kv && j.kv[LIVE2_KEY] != null ? j.kv[LIVE2_KEY] : live2Base(), true);
+    }, function(){});
+  }
+  function lv2Close(){
+    lv2.open = false; lv2.delAsk = "";
+    $("lv2Dim").classList.remove("on");
+    lv2SyncBadge();
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function lv2CloseUI(){ var was = lv2.open; lv2Close(); if (was) navUnwind(); }
+  function lv2AddNew(){
+    var it = {id: lv2NewId(), name: "", price: 0, note: "", payappUrl: "", enabled: true};
+    lv2.items.push(it);
+    lv2.delAsk = "";
+    lv2MarkDirty(); lv2Render();
+    var box = $("lv2List").querySelectorAll(".lvi");
+    var last = box.length ? box[box.length - 1].querySelector('input[data-f="name"]') : null;
+    if (last){ try { last.focus(); } catch (e){} try { last.scrollIntoView({block: "center"}); } catch (e2){} }
+  }
+  function lv2Save(){
+    if (lv2.saving) return;
+    var items = [], i;
+    for (i = 0; i < lv2.items.length; i++){
+      var it = lv2.items[i];
+      var nm = String(it.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!nm){ toast("라이브 상품 " + (i + 1) + "번 이름을 넣어 주세요 (지우려면 🗑️ 삭제)"); return; }
+      var url = String(it.payappUrl || "").trim();
+      if (url && !/^https?:\/\//i.test(url)){ toast("‘" + nm + "’ 페이앱 링크는 https:// 로 시작해야 해요"); return; }
+      items.push({id: it.id, name: nm, price: parseInt(String(it.price == null ? "" : it.price).replace(/[^0-9]/g, ""), 10) || 0,
+        note: String(it.note || "").replace(/\s+/g, " ").trim().slice(0, 100),
+        payappUrl: url.slice(0, 500), enabled: it.enabled !== false});
+    }
+    var cfg = {v: 1, updated: ssKst(), active: lv2.active === true,
+      headline: String(lv2.headline || "").replace(/\s+/g, " ").trim().slice(0, 60),
+      note: String(lv2.note || "").replace(/\s+/g, " ").trim().slice(0, 120),
+      nextText: String(lv2.nextText || "").replace(/\s+/g, " ").trim().slice(0, 60) || LIVE2_NEXT_DEF,
+      items: items};
+    var json = JSON.stringify(cfg);
+    if (json.length > 48000){ toast("내용이 너무 길어 저장할 수 없어요"); return; }
+    lv2.saving = true; $("lv2Save").disabled = true;
+    var set = {}; set[LIVE2_KEY] = json;
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      lv2.saving = false; $("lv2Save").disabled = false;
+      if (j && j.ok && !j.skipped){ lv2Adopt(cfg, true); toast("💾 라이브 설정을 저장했어요 · 손님 화면에 바로 반영돼요"); lv2CloseUI(); }
+      else toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요");
+    }).catch(function(){
+      lv2.saving = false; $("lv2Save").disabled = false;
+      toast("저장하지 못했어요. 인터넷 상태를 확인하고 다시 눌러 주세요");
+    });
+  }
+
+  $("btnLive").addEventListener("click", lv2Open);
+  $("lv2X").addEventListener("click", lv2CloseUI);
+  $("lv2Dim").addEventListener("click", function(e){ if (e.target === $("lv2Dim")) lv2CloseUI(); });
+  $("lv2CopyLink").addEventListener("click", function(){ copyText(LIVE2_URL, "라이브 링크"); });
+  $("lv2On").addEventListener("click", function(){ lv2.active = true; lv2MarkDirty(); lv2Render(); });
+  $("lv2Off").addEventListener("click", function(){ lv2.active = false; lv2MarkDirty(); lv2Render(); });
+  $("lv2Head").addEventListener("input", function(){ lv2.headline = this.value; lv2MarkDirty(); });
+  $("lv2Next").addEventListener("input", function(){ lv2.nextText = this.value; lv2MarkDirty(); });
+  $("lv2Note").addEventListener("input", function(){ lv2.note = this.value; lv2MarkDirty(); });
+  $("lv2Add").addEventListener("click", lv2AddNew);
+  $("lv2List").addEventListener("input", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var f = el.getAttribute("data-f");
+    if (!f) return;
+    var card = el.closest ? el.closest(".lvi") : null;
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !lv2.items[i]) return;
+    lv2.items[i][f] = el.value;
+    lv2MarkDirty();
+  });
+  $("lv2List").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    var card = b.closest(".lvi");
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !lv2.items[i]) return;
+    var it = lv2.items[i];
+    var a = b.getAttribute("data-a");
+    if (a === "enabled"){ it.enabled = !(it.enabled !== false); lv2MarkDirty(); lv2Render(); return; }
+    if (a === "del"){ lv2.delAsk = (lv2.delAsk === it.id) ? "" : it.id; lv2Render(); return; }
+    if (a === "delno"){ lv2.delAsk = ""; lv2Render(); return; }
+    if (a === "delyes"){ lv2.items.splice(i, 1); lv2.delAsk = ""; lv2MarkDirty(); lv2Render(); toast("🗑️ 라이브 상품을 뺐어요 · 💾 저장을 눌러야 손님 화면에서도 빠져요"); return; }
+  });
+  $("lv2Save").addEventListener("click", lv2Save);
 
   /* ── 🤝 공구 설정 창 ─────────────────────── */
   $("btnGonggu").addEventListener("click", ggOpen);
@@ -9917,6 +10445,8 @@
     if (ss.open){ ssClose(); return; }          /* 뒤로가기로 성성호수연합 주문서 창만 닫기 */
     if (hb.open){ hbClose(); return; }          /* 뒤로가기로 허브 상품관리 창만 닫기 */
     if (rv.open){ rvClose(); return; }          /* 뒤로가기로 후기 관리 창만 닫기 */
+    if (sl.open){ slClose(); return; }          /* 뒤로가기로 할인 링크 관리 창만 닫기 */
+    if (lv2.open){ lv2Close(); return; }        /* 뒤로가기로 라이브 링크 관리 창만 닫기 */
     var st = e.state;
     if (!st || st.board !== 1) return;          /* 주문판 밖으로 나가는 뒤로가기 */
   });
@@ -11780,7 +12310,7 @@
   }
 
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open) load();
+    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open && !sl.open && !lv2.open) load();
   });
 
   loadPhotos();
@@ -11802,7 +12332,7 @@
   timer = setInterval(function(){
     /* 설정 창·주문 입력창·결제창을 열어 놓고 고치는 중에는 새로고침하지 않습니다
        (고친 값이 서버 값으로 조용히 되돌아가던 원인) */
-    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active || rv.open) return;
+    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active || rv.open || sl.open || lv2.open) return;
     load();
   }, 30000);
 })();
