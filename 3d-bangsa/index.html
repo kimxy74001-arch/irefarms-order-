@@ -69,8 +69,9 @@ nav{position:fixed;inset:0 0 auto 0;z-index:40;height:78px;display:flex;align-it
 .hud .lens{margin-top:10px}
 .hud .bar{margin:14px 0 0 auto;width:140px;height:1px;background:rgba(245,239,230,.2);position:relative;overflow:hidden}
 .hud .bar b{position:absolute;inset:0;background:var(--amber);transform-origin:0 50%;transform:scaleX(0)}
-.rec{position:absolute;top:96px;right:clamp(24px,4vw,56px);z-index:5;font-size:11px;letter-spacing:.16em;font-weight:700;color:rgba(245,239,230,.55);display:flex;gap:8px;align-items:center}
-.rec:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);flex:none}
+.rec{position:absolute;top:96px;right:clamp(24px,4vw,56px);z-index:5;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:999px;font-size:12px;letter-spacing:.14em;font-weight:750;color:rgba(246,240,231,.94);white-space:nowrap;
+  background:rgba(8,10,9,.68);border:1px solid rgba(245,239,230,.24);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 22px rgba(0,0,0,.38);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.rec:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);flex:none}
 
 .after{position:relative;background:linear-gradient(180deg,#05090f,#0e1725 45%,#1e1b11);padding:clamp(90px,14vh,150px) clamp(24px,7vw,120px) 56px}
 .after h2{font-family:var(--fr);font-weight:380;font-size:clamp(44px,6vw,96px);line-height:.95;letter-spacing:-.03em;font-variation-settings:"SOFT" 60,"opsz" 144}
@@ -95,14 +96,29 @@ nav{position:fixed;inset:0 0 auto 0;z-index:40;height:78px;display:flex;align-it
 .btn2 i:after{content:"";position:absolute;right:0;top:-3.5px;width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
 
 /* product identity chip on the 3D stage */
-.pchip{position:absolute;left:clamp(24px,6.2vw,104px);top:96px;z-index:6;display:inline-flex;align-items:center;gap:10px;padding:6px 15px 6px 6px;border-radius:999px;
-  background:rgba(10,12,10,.44);border:1px solid rgba(245,239,230,.24);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  text-decoration:none;color:var(--light);transition:background .25s,border-color .25s}
-.pchip:hover{background:rgba(10,12,10,.66);border-color:rgba(245,239,230,.45)}
-.pchip img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(245,239,230,.28);background:#1a1a1a}
-.pchip span{display:flex;flex-direction:column;line-height:1.2;min-width:0}
-.pchip b{font-size:12.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
-.pchip small{font-size:10.5px;font-weight:650;color:var(--amber);letter-spacing:.05em;margin-top:3px;white-space:nowrap}
+.pchip{position:absolute;left:clamp(24px,6.2vw,104px);top:94px;z-index:6;display:inline-flex;align-items:center;gap:14px;padding:8px 24px 8px 8px;border-radius:999px;
+  background:rgba(8,10,9,.76);border:2px solid rgba(255,212,146,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 12px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+  text-decoration:none;color:var(--light);transition:background .25s,border-color .25s,transform .25s}
+.pchip:hover{background:rgba(8,10,9,.9);border-color:rgba(255,228,178,.95);transform:translateY(-1px)}
+.pchip img{width:60px;height:60px;border-radius:16px;object-fit:cover;flex:none;border:2px solid rgba(255,212,146,.8);background:#1a1a1a;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.pchip span{display:flex;flex-direction:column;line-height:1.18;min-width:0}
+.pchip b{font-size:16.5px;font-weight:800;letter-spacing:.005em;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.pchip small{font-size:12.5px;font-weight:750;color:var(--amber);letter-spacing:.04em;margin-top:4px;white-space:nowrap}
+
+/* gift-box hero showcase (3d-bangsa-gift first screen) */
+.ghero{position:absolute;left:50%;top:46%;z-index:4;width:min(59vw,236px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--light)}
+.ghero-halo{position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,120,.34),rgba(255,170,90,.13) 55%,rgba(255,170,90,0) 78%);filter:blur(6px);pointer-events:none;animation:ghalo 5.6s ease-in-out infinite}
+.ghero-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;animation:gfloat 5.6s ease-in-out infinite;will-change:transform}
+.ghero-frame{display:block;padding:7px;border-radius:28px;background:linear-gradient(160deg,rgba(54,34,22,.94),rgba(16,10,8,.96));border:1.5px solid rgba(240,198,128,.88);box-shadow:0 26px 70px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,226,170,.2),0 0 54px rgba(255,186,104,.36)}
+.ghero-frame img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 60%;border-radius:21px}
+.ghero-cap{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 16px;border-radius:999px;background:rgba(8,10,9,.8);border:1px solid rgba(240,198,128,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.42);white-space:nowrap;text-align:center}
+.ghero-cap b{font-size:13.5px;font-weight:800;letter-spacing:.02em}
+.ghero-cap small{font-size:11px;font-weight:650;color:var(--amber);letter-spacing:.01em}
+@keyframes gfloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-10px,0)}}
+@keyframes ghalo{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@media (min-width:761px){.ghero{top:50%;width:clamp(220px,19.5vw,284px)}}
+@media (prefers-reduced-motion:reduce){.ghero-in,.ghero-halo{animation:none}}
 
 /* showcase: real product photo right below the 3D stage */
 .show{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(26px,4.4vw,68px);align-items:center}
@@ -176,11 +192,15 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
   .hud .idx{font-size:20px}
   .hud .lens{margin-top:0}
   .hud .bar{display:none}
-  .rec{top:114px;right:22px;font-size:10px;letter-spacing:.1em}
-  .pchip{left:22px;top:72px;padding:5px 12px 5px 5px;gap:8px}
-  .pchip img{width:32px;height:32px}
-  .pchip b{font-size:11.5px}
-  .pchip small{font-size:9px;margin-top:2px}
+  .rec{display:none}
+  .pchip{left:14px;top:72px;padding:7px 18px 7px 7px;gap:11px;max-width:calc(100vw - 28px);border-width:1.5px}
+  .pchip img{width:56px;height:56px;border-radius:14px}
+  .pchip b{font-size:15px}
+  .pchip small{font-size:12px;margin-top:3px}
+  .ghero{top:46%;width:min(59vw,228px)}
+  .ghero-cap{padding:8px 14px}
+  .ghero-cap b{font-size:13px}
+  .ghero-cap small{font-size:10.5px}
   .show{grid-template-columns:1fr;gap:26px}
   .show-media{border-radius:24px}
   .show-media img{border-radius:16px;max-height:56vh}
@@ -228,6 +248,7 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
     <div class="vig"></div>
     <div class="grain"></div>
     <div class="scrim" id="scrim"></div>
+
     <div class="rec">1번 방사유정란</div>
     <a class="pchip" href="https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/" target="_blank" rel="noopener"><img src="./product.jpg" alt="1번 방사유정란 40구 실제 상품 사진" style="object-position:50% 50%" decoding="async"><span><b>1번 방사유정란</b><small>주문 · 가격 보기 →</small></span></a>
     <div class="chap" data-a="0" data-b=".19">
@@ -336,7 +357,7 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const CFG = {"G0": {"key": "#a8c6ee", "keyI": 2.2, "rim": "#d8e8ff", "rimI": 5.4, "sky": "#182334", "gnd": "#040608", "hemiI": 0.45, "env": 0.25, "exp": 0.88, "top": [0.022, 0.032, 0.052], "bot": [0.008, 0.011, 0.018], "glow": [0.03, 0.055, 0.09], "bk1": "#6f95c4", "bk2": "#d4e2f5", "bkL": 0.24, "fill": 0, "fog": [0.011, 0.015, 0.022]}, "G1": {"key": "#ffc06a", "keyI": 3.1, "rim": "#ffa550", "rimI": 6.4, "sky": "#52300f", "gnd": "#140904", "hemiI": 0.55, "env": 0.36, "exp": 1.0, "top": [0.1, 0.065, 0.02], "bot": [0.03, 0.018, 0.006], "glow": [0.4, 0.24, 0.05], "bk1": "#ffb24d", "bk2": "#ffe0a6", "bkL": 0.46, "fill": 5.5, "fog": [0.034, 0.02, 0.006]}, "egg": {"r0": 0.52, "k": 0.185, "h": 1.5, "wob": 0.012}, "heroScale": 1.0, "heroTint": [0.92, 0.88, 0.8], "palette": [[0.9, 0.84, 0.74], [0.88, 0.8, 0.67], [0.93, 0.88, 0.79], [0.74, 0.6, 0.44], [0.82, 0.74, 0.62], [0.66, 0.52, 0.37]], "bump": 1.3, "rough": 1.0, "np": 240, "pileR": 3.6, "pileH": 1.5, "floor": -2.05, "pileScale": 0.8, "restH": 0.46, "restYaw": 0.55, "portraitFit": 0.85, "pFit0": 0.55, "pFit1": 0.95, "shiftX": 0.42, "seed": 19, "floorColor": "#151a22"};
+const CFG = {"G0": {"key": "#a8c6ee", "keyI": 2.2, "rim": "#d8e8ff", "rimI": 5.4, "sky": "#182334", "gnd": "#040608", "hemiI": 0.45, "env": 0.25, "exp": 0.88, "top": [0.022, 0.032, 0.052], "bot": [0.008, 0.011, 0.018], "glow": [0.03, 0.055, 0.09], "bk1": "#6f95c4", "bk2": "#d4e2f5", "bkL": 0.24, "fill": 0, "fog": [0.011, 0.015, 0.022]}, "G1": {"key": "#ffc06a", "keyI": 3.1, "rim": "#ffa550", "rimI": 6.4, "sky": "#52300f", "gnd": "#140904", "hemiI": 0.55, "env": 0.36, "exp": 1.0, "top": [0.1, 0.065, 0.02], "bot": [0.03, 0.018, 0.006], "glow": [0.4, 0.24, 0.05], "bk1": "#ffb24d", "bk2": "#ffe0a6", "bkL": 0.46, "fill": 5.5, "fog": [0.034, 0.02, 0.006]}, "egg": {"r0": 0.52, "k": 0.185, "h": 1.5, "wob": 0.012}, "heroScale": 1.0, "heroTint": [1.0, 0.98, 0.95], "palette": [[1.0, 0.97, 0.92], [0.9, 0.83, 0.74], [0.98, 0.94, 0.88], [0.78, 0.69, 0.58], [0.93, 0.88, 0.81], [0.7, 0.6, 0.49]], "bump": 1.3, "rough": 1.0, "np": 240, "pileR": 3.6, "pileH": 1.5, "floor": -2.05, "pileScale": 0.8, "restH": 0.46, "restYaw": 0.55, "portraitFit": 0.85, "pFit0": 0.55, "pFit1": 0.95, "shiftX": 0.42, "seed": 19, "floorColor": "#151a22", "shell": {"base": [214, 150, 96], "warm": [14, -7, -13], "b0": 0.895, "b1": 0.105, "grain": 10, "blot": "150,96,54", "speckA": 1.15, "tones": ["142,88,48", "120,72,38", "166,108,62", "104,60,32", "188,136,90"]}};
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flow = document.getElementById('flow');
 const canvas = document.getElementById('gl');
@@ -353,6 +374,9 @@ const chaps=[...document.querySelectorAll('.chap')].map((el,i,arr)=>{
   const letters=[...txt].map(c=>{const s=document.createElement('i');s.textContent=c;w.appendChild(s);return s});
   return {el,letters,k:el.querySelector('.k'),p:el.querySelector('p'),btn:el.querySelector('.btn'),a:+el.dataset.a,b:+el.dataset.b,first:i===0,last:i===arr.length-1};
 });
+/* gift-box hero card (gift page only): visible at p=0, fades out as the 3D egg spin takes over */
+const gheroEl=document.getElementById('ghero');
+function fadeGift(p){if(!gheroEl)return;const o=1-sstep(.10,.21,p);gheroEl.style.opacity=o.toFixed(3);gheroEl.style.visibility=o<=.005?'hidden':'visible';gheroEl.style.pointerEvents=o>.05?'auto':'none'}
 const hudIdx=document.querySelector('.hud .idx');const hudLens=document.querySelector('.hud .lens');const hudBar=document.querySelector('.hud .bar b');
 const LENS=['MACRO 5:1 · ƒ/2.8','85mm · ƒ/2.8','50mm · ƒ/1.4','35mm · ƒ/4'];
 let lastIdx=-1;
@@ -381,6 +405,7 @@ function updateText(p){
   });
   if(cur!==lastIdx){lastIdx=cur;hudIdx.innerHTML=`0${cur+1}<span> / 04</span>`;hudLens.textContent=LENS[cur]}
   hudBar.style.transform=`scaleX(${p.toFixed(4)})`;
+  fadeGift(p);
 }
 
 /* ---------- WebGL ---------- */
@@ -448,6 +473,10 @@ function eggTextures(){
   const gryC=document.createElement('canvas');gryC.width=W;gryC.height=H;
   const cx=colC.getContext('2d'), gx=gryC.getContext('2d');
   const col=cx.createImageData(W,H), gry=gx.createImageData(W,H);
+  /* shell colour set: CFG.shell = {base:[r,g,b](sRGB bytes), warm:[r,g,b] shift, b0/b1 mottle depth, grain, blot, tones[], speckA} */
+  const SH=Object.assign({base:[253,249,241],warm:[3,-1.2,-3.5],b0:.962,b1:.038,grain:9,blot:'180,140,102',speckA:1,
+    tones:['176,128,84','150,102,64','198,156,116','132,88,56','214,182,150']},CFG.shell||{});
+  const SB=SH.base, SW=SH.warm;
   const hs=(ix,iy,s)=>{let n=Math.imul(ix,374761393)+Math.imul(iy,668265263)+Math.imul(s,1274126177);n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;return (n>>>0)/4294967295};
   const vn=(x,y,px,py,seed)=>{
     const x0=Math.floor(x), y0=Math.floor(y), fx=x-x0, fy=y-y0;
@@ -464,13 +493,13 @@ function eggTextures(){
       const nm = .62*vn(u*10,v*5,10,5,11)+.38*vn(u*22,v*11,22,11,23);      // broad soft mottling
       const nm2= .6*vn(u*44,v*22,44,22,31)+.4*vn(u*92,v*46,92,46,41);        // medium grain
       const nf = .55*vn(u*192,v*96,192,96,53)+.45*vn(u*380,v*190,380,190,67); // fine pores
-      const baseB=.962+.038*nm;
+      const baseB=SH.b0+SH.b1*nm;
       const warm=sstep(.45,.8,nm);
-      const grain=(nf-.5)*9;
+      const grain=(nf-.5)*SH.grain;
       const i=(y*W+x)*4;
-      col.data[i]=clamp(253*baseB+warm*3+grain,0,255);
-      col.data[i+1]=clamp(249*baseB-warm*1.2+grain,0,255);
-      col.data[i+2]=clamp(241*baseB-warm*3.5+grain,0,255);
+      col.data[i]=clamp(SB[0]*baseB+warm*SW[0]+grain,0,255);
+      col.data[i+1]=clamp(SB[1]*baseB+warm*SW[1]+grain,0,255);
+      col.data[i+2]=clamp(SB[2]*baseB+warm*SW[2]+grain,0,255);
       col.data[i+3]=255;
       const hv=clamp(150+(nm2-.5)*30+(nf-.5)*58,0,255);
       gry.data[i]=hv; gry.data[i+1]=hv; gry.data[i+2]=hv; gry.data[i+3]=255;
@@ -480,6 +509,7 @@ function eggTextures(){
   /* natural round speckles, drawn as soft dots (wrapped horizontally so the seam closes) */
   let sd=CFG.seed*7919+13; const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
   const SK=(CFG.speck==null?1:CFG.speck);
+  const SA=(SH.speckA==null?1:SH.speckA);
   const dot=(ctx,x,y,rad,colr,alpha)=>{
     for(const ox of [0,-W,W])for(const oy of [0,-H,H]){
       if((ox!==0||oy!==0)&&(x+ox<-rad||x+ox>W+rad||y+oy<-rad||y+oy>H+rad))continue;
@@ -490,22 +520,22 @@ function eggTextures(){
       ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x+ox,y+oy,rad,0,6.2832); ctx.fill();
     }
   };
-  const tones=['176,128,84','150,102,64','198,156,116','132,88,56','214,182,150'];
-  for(let i=0;i<Math.round(24*SK);i++){ dot(cx, rr()*W, rr()*H, 5+rr()*12, '180,140,102', .10+rr()*.10); }   // faint larger blotches
-  const clusters=Math.round(22*SK);
+  const tones=SH.tones;
+  for(let i=0;i<Math.round(24*SK*SA);i++){ dot(cx, rr()*W, rr()*H, 5+rr()*12, SH.blot, (.10+rr()*.10)*SA); }   // faint larger blotches
+  const clusters=Math.round(22*SK*SA);
   for(let c=0;c<clusters;c++){
     const cxp=rr()*W, cyp=rr()*H, cr=32+rr()*115, n=10+Math.floor(rr()*52*SK);
     for(let k=0;k<n;k++){
       const a=rr()*6.2832, d=Math.pow(rr(),1.6)*cr;
       const x=((cxp+Math.cos(a)*d*1.6)%W+W)%W, y=clamp(cyp+Math.sin(a)*d,0,H-1);
       const rad=.7+Math.pow(rr(),2.2)*2.3;
-      dot(cx, x, y, rad, tones[Math.floor(rr()*tones.length)], (.24+rr()*.5)*Math.min(1,SK+.25));
+      dot(cx, x, y, rad, tones[Math.floor(rr()*tones.length)], (.24+rr()*.5)*Math.min(1,SK+.25)*SA);
       dot(gx, x, y, rad*1.15, '238,238,238', (.10+rr()*.14)*Math.min(1,SK+.25));
     }
   }
-  for(let k=0;k<Math.round(340*SK);k++){
+  for(let k=0;k<Math.round(340*SK*SA);k++){
     const x=rr()*W, y=rr()*H, rad=.55+Math.pow(rr(),2.4)*1.9;
-    dot(cx, x, y, rad, tones[Math.floor(rr()*tones.length)], (.20+rr()*.45)*Math.min(1,SK+.25));
+    dot(cx, x, y, rad, tones[Math.floor(rr()*tones.length)], (.20+rr()*.45)*Math.min(1,SK+.25)*SA);
   }
   const tc=new THREE.CanvasTexture(colC); tc.colorSpace=THREE.SRGBColorSpace;
   tc.wrapS=THREE.RepeatWrapping; tc.wrapT=THREE.RepeatWrapping; tc.repeat.set(2,2.4); tc.anisotropy=ANISO;
