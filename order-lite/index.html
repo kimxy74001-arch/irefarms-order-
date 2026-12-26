@@ -1,0 +1,2462 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f9d58">
+<title>주문 라이트 · 이레팜스</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="주문라이트">
+<style>
+:root{
+  --green:#0f9d58; --green-d:#0b7d45; --ink:#14202b; --muted:#5b6b7c; --line:#dfe6ee; --bg:#eef2f5;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:rgba(0,0,0,0);}
+html,body{margin:0; padding:0;}
+html{overflow-x:hidden;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:17px; line-height:1.35;
+  padding-bottom:calc(98px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+  overflow-x:hidden;
+}
+button{font-family:inherit; cursor:pointer; color:inherit;}
+input,textarea{font-family:inherit;}
+
+/* 헤더 */
+.top{position:sticky; top:0; z-index:25; height:54px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 10px 0 14px; background:#fff; border-bottom:1px solid var(--line);}
+.brand{font-size:20px; font-weight:900; letter-spacing:-.3px; display:flex; align-items:center; gap:6px; color:#1b2a38; white-space:nowrap;}
+.bico{font-size:21px; line-height:1;}
+.topr{display:flex; align-items:center; gap:6px; min-width:0;}
+.stamp{font-size:12px; color:var(--muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:186px;}
+.refbtn{width:46px; height:46px; flex:none; border-radius:14px; border:1.5px solid var(--line); background:#f7f9fb; font-size:19px; line-height:1;}
+.refbtn:disabled{opacity:.5;}
+
+/* 3 탭 */
+.tabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:8px 10px 6px; background:var(--bg);
+  position:sticky; top:54px; z-index:24;}
+.tab{height:62px; border-radius:16px; border:2px solid #cfd9e3; background:#fff; color:#34495e;
+  display:flex; align-items:center; justify-content:center; gap:4px; padding:0 4px; font-weight:800;
+  box-shadow:0 1px 2px rgba(16,24,40,.05); min-width:0;}
+.tab .te{font-size:22px; line-height:1; flex:none;}
+.tab .tl{font-size:19px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;}
+.tab .cnt{min-width:25px; height:25px; padding:0 6px; border-radius:999px; background:#e7edf3; color:#3d4b59;
+  font-size:13.5px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex:none;}
+.tab .cnt.zero{background:#eef1f5; color:#98a6b5;}
+.tab.on{background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 3px 10px rgba(15,157,88,.28);}
+.tab.on .cnt{background:#fff; color:var(--green-d);}
+.tab.on .cnt.zero{background:rgba(255,255,255,.32); color:#eafff3;}
+.tab:active{transform:scale(.985);}
+
+/* 목록 머리 */
+.subbar{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 14px 2px;}
+.listTitle{font-size:14.5px; font-weight:800; color:#4a5a6b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.pill{flex:none; height:38px; padding:0 13px; border-radius:999px; border:1.5px solid #cfd9e3; background:#fff;
+  font-size:13.5px; font-weight:800; color:#3d4b59; white-space:nowrap;}
+.pill.on{background:#34495e; border-color:#34495e; color:#fff;}
+
+/* 목록 */
+.list{padding:8px 10px 6px; display:flex; flex-direction:column; gap:12px;}
+.empty{margin:22px 6px; padding:30px 14px; text-align:center; background:#fff; border-radius:20px; border:1.5px dashed #cfd9e3;
+  color:#5b6b7c; font-size:16px; font-weight:700; line-height:1.6;}
+
+/* 카드 — 운전자가 보는 것만: 이름·전화 / 품목 / 주소·복사 / 공동현관 / 경로·완료 */
+.card{background:#fff; border-radius:22px; padding:16px; border:1px solid #e6ecf2;
+  box-shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05);}
+.card.don{background:#f7f9fb;}
+.c-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.c-name{font-size:24px; font-weight:900; letter-spacing:-.4px; word-break:keep-all; line-height:1.22; min-width:0;}
+.call{flex:none; height:56px; padding:0 18px; border-radius:16px; background:#e6f4ec; border:2px solid #b7e0c8;
+  color:#0a6a3c; font-size:19px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.call:active{background:#d3ebdd;}
+.c-item{margin-top:14px; font-size:22px; font-weight:900; letter-spacing:-.3px; line-height:1.3; word-break:keep-all;}
+.c-addr{margin-top:14px; background:#f4f7fa; border-radius:16px; padding:12px 12px 10px; display:flex; flex-direction:column; gap:10px; border:1px solid #e6ecf2;}
+.c-addr-t{display:flex; align-items:flex-start; gap:6px; font-size:18px; font-weight:800; line-height:1.38; word-break:break-word;}
+.pin{flex:none;}
+.ad-txt{flex:1; min-width:0;}
+.copy{align-self:flex-start; height:50px; padding:0 18px; border-radius:13px; border:1.5px solid #c3d0dc; background:#fff;
+  font-size:17px; font-weight:800; color:#26425f;}
+.copy:active{background:#e9eff5;}
+.doorbox{margin-top:14px; display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+  background:#fff4c2; border:3px solid #f0b400; border-radius:18px; padding:10px 14px; color:#4a2f00;}
+.dico{font-size:26px; line-height:1;}
+.dlab{font-size:16px; font-weight:900; color:#7a4d00;}
+.dval{font-size:32px; font-weight:900; letter-spacing:.5px; line-height:1.15; word-break:break-all;}
+.doorbox.long .dval{font-size:22px;}
+.acts{display:flex; gap:10px; margin-top:16px;}
+.rtadd{flex:none; height:60px; padding:0 20px; border-radius:17px; border:2px solid #b9d5f0; background:#eef6ff;
+  color:#14528f; font-size:19px; font-weight:900; white-space:nowrap;}
+.rtadd.on{background:#1a73e8; border-color:#1a73e8; color:#fff;}
+.donebtn{flex:1; min-width:0; height:60px; border:0; border-radius:17px; background:var(--green); color:#fff;
+  font-size:23px; font-weight:900; letter-spacing:-.2px; box-shadow:0 3px 0 #0a6a3c; padding:0 8px;}
+.donebtn:active{background:var(--green-d); box-shadow:0 1px 0 #0a6a3c; transform:translateY(1px);}
+.donebtn:disabled{opacity:.6;}
+.backbtn{flex:1; height:58px; border:0; border-radius:16px; background:#e8edf2; color:#34495e; font-size:19px; font-weight:800;}
+
+/* 하단 고정 바 — 복붙 버튼 하나 */
+.bottombar{position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97); border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(16,24,40,.08);}
+.pastebtn{flex:1; min-width:0; height:60px; border:0; border-radius:16px; background:var(--green); color:#fff;
+  font-size:21px; font-weight:900; letter-spacing:-.3px; box-shadow:0 3px 0 #0a6a3c; white-space:nowrap;}
+.pastebtn:active{background:var(--green-d); transform:translateY(1px); box-shadow:0 1px 0 #0a6a3c;}
+
+/* 🧭 경로 — 담은 곳이 있을 때만 하단 위에 떠 있는 바 (rtSyncUi 가 .on 을 붙임) */
+#rtBar{display:none; position:fixed; left:10px; right:10px; bottom:calc(82px + env(safe-area-inset-bottom)); z-index:31;
+  align-items:center; gap:8px; height:58px; padding:0 14px; border-radius:17px; border:2px solid #9cc4f2;
+  background:#eaf3ff; color:#14528f; text-align:left; box-shadow:0 8px 22px rgba(16,24,40,.22);}
+#rtBar.on{display:flex;}
+#rtBar .rbi{font-size:23px; flex:none; line-height:1;}
+#rtBar .rbt{display:flex; flex-direction:column; line-height:1.18; min-width:0; flex:1;}
+#rtBarT{font-size:16px; font-weight:900; white-space:nowrap;}
+#rtBarS{font-size:12px; font-weight:700; color:#14528f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#rtBar .rgo{flex:none; font-size:15px; font-weight:900; color:#14528f; white-space:nowrap;}
+body.rt-on{padding-bottom:calc(156px + env(safe-area-inset-bottom));}
+body.rt-on .toast{bottom:calc(152px + env(safe-area-inset-bottom));}
+
+/* 토스트 */
+.toast{position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px);
+  z-index:70; max-width:92vw; padding:12px 18px; border-radius:22px; background:rgba(20,28,36,.94); color:#fff;
+  font-size:15px; font-weight:800; text-align:center; opacity:0; pointer-events:none; transition:opacity .16s, transform .16s;}
+.toast.on{opacity:1; transform:translate(-50%, 0);}
+
+/* 딤 · 시트 */
+.dim{position:fixed; inset:0; z-index:40; background:rgba(8,16,26,.52); opacity:0; pointer-events:none; transition:opacity .18s;}
+.dim.on{opacity:1; pointer-events:auto;}
+.sheet{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; flex-direction:column; max-height:94vh;
+  background:#fff; border-radius:22px 22px 0 0; box-shadow:0 -10px 34px rgba(0,0,0,.22);
+  transform:translateY(105%); transition:transform .22s cubic-bezier(.2,.8,.2,1); visibility:hidden;}
+.sheet.on{transform:translateY(0); visibility:visible;}
+#rtDim.on + #rtSheet{transform:translateY(0); visibility:visible;}
+.sheet-hd{flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 12px 8px 16px;}
+.sheet-hd h2{margin:0; font-size:20px; font-weight:900; letter-spacing:-.3px; display:flex; align-items:center; gap:6px;}
+.rtcnt{font-size:14px; font-weight:800; color:#5b6b7c; background:#eef1f5; padding:2px 9px; border-radius:999px;}
+.xbtn{width:48px; height:48px; border-radius:14px; border:0; background:#eef1f5; font-size:20px; font-weight:800; color:#34495e; flex:none;}
+.sheet-bd{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2px 14px 14px;}
+.sheet-ft{flex:none; padding:10px 14px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#fff;}
+
+/* 복붙 시트 안 */
+#psText{width:100%; min-height:92px; padding:11px 12px; border-radius:14px; border:2px solid #cfd9e3; font-size:17px; font-weight:600;
+  line-height:1.4; resize:vertical; background:#fbfcfd; color:var(--ink);}
+#psText:focus{outline:none; border-color:var(--green); background:#fff; box-shadow:0 0 0 3px rgba(15,157,88,.15);}
+.pshint{margin-top:6px; font-size:13.5px; font-weight:600; color:#5b6b7c; line-height:1.4;}
+.pshint.ok{color:#0b7d45; font-weight:800;}
+.fgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px;}
+.fld{display:flex; flex-direction:column; gap:4px; font-size:12.5px; font-weight:800; color:#5b6b7c; min-width:0;}
+.fld>span:first-child{white-space:nowrap;}
+.fld-full{grid-column:1 / -1;}
+.fld-2{grid-column:span 2;}
+.fld-1{grid-column:span 1;}
+.fld input{height:48px; width:100%; min-width:0; padding:0 11px; border-radius:12px; border:1.5px solid #cfd9e3; background:#fff;
+  font-size:17px; font-weight:700; color:var(--ink);}
+.fld input:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(15,157,88,.15);}
+.qtybox{display:flex; align-items:center; gap:4px;}
+.qtybox button{width:46px; height:48px; border-radius:12px; border:1.5px solid #cfd9e3; background:#f6f8fa; font-size:24px; font-weight:800; color:#26425f; flex:none;}
+.qtybox input{flex:1; text-align:center; padding:0;}
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none; margin:0;}
+input[type=number]{-moz-appearance:textfield; appearance:textfield;}
+.mm{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;}
+.mm button{height:56px; border-radius:14px; border:2px solid #cfd9e3; background:#fff; font-size:17px; font-weight:900; color:#3d4b59;}
+.mm button.on{background:var(--green); border-color:var(--green); color:#fff;}
+.savebtn{width:100%; height:60px; border:0; border-radius:16px; background:var(--green); color:#fff; font-size:22px; font-weight:900; box-shadow:0 3px 0 #0a6a3c;}
+.savebtn:active{background:var(--green-d); box-shadow:0 1px 0 #0a6a3c; transform:translateY(1px);}
+.savebtn:disabled{opacity:.6;}
+
+/* 경로 서랍 내용 (order-board 경로 코드가 만드는 class 모양) */
+.rtempty{font-size:15px; font-weight:600; color:#5b6b7c; text-align:center; padding:22px 8px; line-height:1.75;}
+.rtnote{font-size:13.5px; font-weight:700; line-height:1.45; padding:9px 12px; border-radius:12px; margin-top:8px;}
+.rtnote.info{background:#eef6ff; color:#14528f;}
+.rtnote.warn{background:#fff4c2; color:#5c3a00;}
+.rtrow{margin-top:8px; padding:10px 12px; border-radius:16px; border:1.5px solid var(--line); background:#fff;}
+.rtrow.warn{border-color:#f0b400; background:#fffaf0;}
+.rtr-top{display:flex; align-items:center; gap:7px;}
+.rtno{flex:none; padding:3px 9px; border-radius:999px; background:#eef1f5; color:#34495e; font-size:12.5px; font-weight:900; white-space:nowrap;}
+.rtno.end{background:var(--green); color:#fff;}
+.rtnm{font-size:17px; font-weight:900; line-height:1.25; word-break:keep-all;}
+.rtad{margin-top:3px; font-size:14.5px; font-weight:600; color:#5b6b7c; word-break:break-word; line-height:1.35;}
+.rtst{display:inline-block; margin-top:6px; padding:3px 9px; border-radius:999px; font-size:12.5px; font-weight:900; background:#e6f4ec; color:#0b6b3a;}
+.rtst.road{background:#eef6ff; color:#14528f;}
+.rtst.area{background:#fff4c2; color:#6b4300;}
+.rtst.wait{background:#eef1f5; color:#5b6b7c;}
+.rtfail{margin-top:8px; padding:8px 10px; border-radius:12px; background:#fff5f4;}
+.rtfw{font-size:14px; font-weight:900; color:#b42318;}
+.rtfl{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+.rtlk{display:inline-flex; align-items:center; height:44px; padding:0 12px; border-radius:12px; border:1.5px solid #cfd9e3;
+  background:#fff; font-size:14px; font-weight:800; color:#26425f; text-decoration:none;}
+.rtctl{display:flex; gap:6px; margin-top:8px;}
+.rtb{flex:1; height:46px; border-radius:12px; border:1.5px solid #cfd9e3; background:#f8fafc; font-size:14.5px; font-weight:800; color:#26425f;}
+.rtb[disabled]{opacity:.35;}
+.rtb.rtx{flex:.9; color:#b42318; border-color:#f3c3bd; background:#fff5f4;}
+.rtsec{margin-top:12px; font-size:13px; font-weight:900; color:#5b6b7c;}
+.rtgo{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;}
+.rtopen{height:62px; display:flex; align-items:center; justify-content:center; border-radius:16px; font-size:20px; font-weight:900; text-decoration:none;}
+.rtopen.nv{background:#03c75a; color:#fff;}
+.rtopen.kk{background:#fee500; color:#3b1e1e;}
+.rtweb{margin-top:8px; text-align:center; font-size:14px; font-weight:800; line-height:1.4;}
+.rtweb a{color:#14528f;}
+.rtpart{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;}
+.rtpart a{height:52px; display:flex; align-items:center; justify-content:center; border-radius:14px; border:2px solid #cfd9e3;
+  background:#fff; font-size:16px; font-weight:900; color:#26425f; text-decoration:none;}
+.rtmisc{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; padding-bottom:4px;}
+.rtmisc button{height:52px; border-radius:14px; border:1.5px solid #cfd9e3; background:#f8fafc; font-size:15px; font-weight:800; color:#26425f;}
+.rtmisc button.arm{background:#b42318; border-color:#b42318; color:#fff;}
+
+@media (max-width:360px){
+  .tab .tl{font-size:17px;}
+  .c-name{font-size:21px;}
+  .pastebtn{font-size:19px;}
+  .donebtn{font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand"><span class="bico" aria-hidden="true">🥚</span>주문 라이트</div>
+  <div class="topr">
+    <span id="stamp" class="stamp">불러오는 중…</span>
+    <button id="btnRefresh" class="refbtn" type="button" aria-label="새로고침" title="새로고침">🔄</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="받는 방법">
+  <button class="tab" type="button" role="tab" data-m="parcel" aria-selected="false"><span class="te" aria-hidden="true">🚚</span><span class="tl">택배</span><span class="cnt zero" id="cnt-parcel">0</span></button>
+  <button class="tab" type="button" role="tab" data-m="delivery" aria-selected="false"><span class="te" aria-hidden="true">🛵</span><span class="tl">배달</span><span class="cnt zero" id="cnt-delivery">0</span></button>
+  <button class="tab" type="button" role="tab" data-m="pickup" aria-selected="false"><span class="te" aria-hidden="true">🏬</span><span class="tl">픽업</span><span class="cnt zero" id="cnt-pickup">0</span></button>
+</nav>
+
+<div class="subbar">
+  <span id="listTitle" class="listTitle">진행 중</span>
+  <button id="flip" class="pill" type="button" aria-pressed="false">완료 보기</button>
+</div>
+
+<main id="list" class="list" aria-live="polite"></main>
+</div>
+
+<button id="rtBar" type="button" aria-label="경로 열기">
+  <span class="rbi" aria-hidden="true">🧭</span>
+  <span class="rbt"><b id="rtBarT">경로 0/6</b><small id="rtBarS"></small></span>
+  <span class="rgo" aria-hidden="true">열기 ›</span>
+</button>
+
+<div class="bottombar">
+  <button id="btnPaste" class="pastebtn" type="button">📋 주문 복붙 넣기</button>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- 📋 주문 복붙 넣기 시트 -->
+<div id="psDim" class="dim"></div>
+<section id="pasteSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+  <div class="sheet-hd">
+    <h2 id="psTitle">📋 주문 복붙 넣기</h2>
+    <button id="psX" class="xbtn" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheet-bd">
+    <textarea id="psText" rows="3" placeholder="문자·카톡 내용을 그대로 붙여넣으세요&#10;예) 12월26일 토요일 / 1번란 5판 / 청당2길118 … / 공동현관 0512 / 당근 항상기쁘게" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <div id="psHint" class="pshint">붙여넣으면 이름·품목·수량·주소·공동현관을 자동으로 채워요.</div>
+    <div class="fgrid">
+      <label class="fld fld-full"><span>이름</span><input id="psName" type="text" placeholder="이름" autocomplete="off"></label>
+      <label class="fld fld-full"><span>연락처</span><input id="psPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"></label>
+      <label class="fld fld-2"><span>품목</span><input id="psItem" type="text" placeholder="1번 방사 30구" autocomplete="off"></label>
+      <div class="fld fld-1"><span>수량(판)</span>
+        <span class="qtybox"><button id="psMinus" type="button" aria-label="하나 빼기">−</button><input id="psQty" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="수량"><button id="psPlus" type="button" aria-label="하나 더하기">+</button></span>
+      </div>
+      <label class="fld fld-full"><span>주소</span><input id="psAddr" type="text" placeholder="주소" autocomplete="off"></label>
+      <label class="fld fld-full"><span>🔐 공동현관 비번</span><input id="psDoor" type="text" placeholder="예) 공동현관 0512" autocomplete="off"></label>
+      <label class="fld fld-full"><span>메모</span><input id="psMemo" type="text" placeholder="메모·요청사항" autocomplete="off"></label>
+      <div class="fld fld-full"><span>받는 방법</span>
+        <div class="mm" id="psMethod" role="group" aria-label="받는 방법">
+          <button type="button" data-mm="parcel">🚚 택배</button>
+          <button type="button" data-mm="delivery">🛵 배달</button>
+          <button type="button" data-mm="pickup">🏬 픽업</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-ft"><button id="psSave" class="savebtn" type="button">✅ 저장</button></div>
+</section>
+
+<!-- 🧭 경로 서랍 (#rtDim.on 이면 열림) -->
+<div id="rtDim" class="dim"></div>
+<section id="rtSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="rtTitle">
+  <div class="sheet-hd">
+    <h2 id="rtTitle">🧭 경유지 경로 <span id="rtCnt" class="rtcnt">0/6</span></h2>
+    <button id="rtX" class="xbtn" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div id="rtBody" class="sheet-bd"></div>
+</section>
+
+<script>
+
+(function(){
+  "use strict";
+
+  /* ══ 주문 라이트 (order-lite) ═══════════════════════════════════════
+     택배 · 배달 · 픽업 주문만 보여 주는 초간단 화면.
+     · 주문 불러오기·완료 처리는 order-board 와 같은 API·같은 키를 씁니다.
+     · parseOrderPaste(문자 복붙 파서) 와 경유지 경로 코드는 order-board 의 검증된 코드를 그대로 씁니다. */
+
+  /* ── 설정 (order-board 와 같은 API·키 — 같은 주문을 그대로 씀) ───────── */
+  var API = "https://script.google.com/macros/s/AKfycbx7vATgWTMzn0VVcYOR1DSfw4JR8RuKVvGxJCTLwzr_G67_bskNEN_zSmGgwbVi8A2BkA/exec";
+  var KEY = "IRF-" + "2026-7974-4P";
+  var BOARD_API = "https://script.google.com/macros/s/AKfycbwZIfW5MP2eP4YTJUoreaZ-7t1oEMugT8gQwS5dyjtLWxPQ7gwFCL45Qf8gyMRW3DxP/exec";
+  var BOARD_NAME = "김수연";
+  var TOK_KEY = "ibe_board_tok";
+
+  var OPEN = {"접수": 1, "준비": 1, "배달중": 1, "진행중": 1};
+  var METHODS = ["parcel", "delivery", "pickup"];
+  var METHOD_NAME = {parcel: "택배", delivery: "배달", pickup: "픽업"};
+  var METHOD_EMOJI = {parcel: "🚚", delivery: "🛵", pickup: "🏬"};
+  var DONE_SHORT = {parcel: "택배 발송 완료", delivery: "배달 완료", pickup: "픽업 완료"};
+  var CACHE_ORDERS = "ol_cache_orders_v1";
+  var CACHE_TAB = "ol_tab_v1";
+  var CACHE_MAX = 1500000;
+  var SHIP_PREFIX = "ship_";
+  var CACHE_SHIPS = "ob_cache_ships_v1";
+  var PHONE_RE = /(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}|0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})/;
+
+  /* parseOrderPaste 가 품목을 고를 때 쓰는 기본 품목 (order-board 와 같은 목록 · 같은 저장칸) */
+  var OS_BASE = ["못난이계란 (등외란)", "1번 방사 30구", "2번 왕란 30구"];
+  var CACHE_ITEMS = "ob_os_items_v1";
+  var OS_ITEMS = OS_BASE.slice();
+
+  var state = {
+    orders: [], webOrders: [], boardOrders: [],
+    method: "parcel", filter: "open",
+    busy: false, writing: false, pending: false,
+    failWeb: false, failBoard: false, sig: "", cacheTs: 0,
+    boardTok: null, ships: {}
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function digits(s){ return String(s == null ? "" : s).replace(/[^0-9]/g, ""); }
+  function trim(s){ return String(s == null ? "" : s).replace(/^\s+|\s+$/g, ""); }
+  function rand3(){ var s = Math.random().toString(36).slice(2, 5); return s.length === 3 ? s : (s + "abc").slice(0, 3); }
+  function fmS(v){ return String(v == null ? "" : v).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); }
+
+  function osItemsRead(){
+    var raw = "", arr = null, i, n;
+    try { raw = localStorage.getItem(CACHE_ITEMS) || ""; } catch (e){ return; }
+    if (!raw) return;
+    try { arr = JSON.parse(raw); } catch (e){ return; }
+    if (!arr || !arr.length) return;
+    for (i = 0; i < arr.length; i++){
+      n = trim(String(arr[i] || ""));
+      if (n && OS_ITEMS.indexOf(n) < 0) OS_ITEMS.push(n);
+    }
+  }
+
+  /* ── API (order-board 와 같은 방식) ─────────────────────────────── */
+  function apiGet(){
+    return fetch(API + "?action=listOrders&key=" + encodeURIComponent(KEY) + "&_=" + new Date().getTime(),
+                 {cache: "no-store"})
+      .then(function(r){ return r.json(); });
+  }
+  function apiPost(body){
+    return fetch(API, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json(); });
+  }
+  function boardCall(body){
+    return fetch(BOARD_API, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json(); });
+  }
+  function boardLogin(){
+    return boardCall({op: "login", name: BOARD_NAME}).then(function(j){
+      if (j && j.ok && j.token){
+        state.boardTok = j.token;
+        try { localStorage.setItem(TOK_KEY, j.token); } catch (e){}
+        return j.token;
+      }
+      throw new Error("board login failed");
+    });
+  }
+  function boardToken(){
+    if (state.boardTok) return Promise.resolve(state.boardTok);
+    var t = "";
+    try { t = localStorage.getItem(TOK_KEY) || ""; } catch (e){}
+    if (t){ state.boardTok = t; return Promise.resolve(t); }
+    return boardLogin();
+  }
+  function boardAuthed(body){
+    return boardToken().then(function(t){
+      var p = {}, k;
+      for (k in body) p[k] = body[k];
+      p.token = t;
+      return boardCall(p).then(function(j){
+        if (j && j.ok) return j;
+        if (j && (j.error === "unauthorized" || j.error === "expired" || j.error === "denied")){
+          state.boardTok = null;
+          try { localStorage.removeItem(TOK_KEY); } catch (e){}
+          return boardLogin().then(function(t2){ p.token = t2; return boardCall(p); });
+        }
+        return j;
+      });
+    });
+  }
+
+  function loadBoardOrders(){
+    return boardAuthed({op: "data"}).then(function(j){
+      if (!j || !j.ok) throw new Error("board data failed");
+      var kv = j.kv || {}, out = [], k, o;
+      for (k in kv){
+        if (k.indexOf("order_") !== 0) continue;
+        try { o = JSON.parse(kv[k]); } catch (e){ continue; }
+        if (!o || !o.id) continue;
+        out.push(normBoard(k, o));
+      }
+      shipAdopt(kv);
+      return out;
+    });
+  }
+
+  /* ── 저장해 둔 목록 바로 보여 주기 ────────────────────────────────── */
+  function kstHM(ts){
+    var d = new Date(Number(ts) || 0);
+    if (isNaN(d.getTime()) || !ts) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return ("0" + k.getUTCHours()).slice(-2) + ":" + ("0" + k.getUTCMinutes()).slice(-2);
+  }
+  function cacheWriteOrders(list){
+    if (!list || !list.length) return;
+    try {
+      var s = JSON.stringify({ts: Date.now(), orders: list});
+      if (s.length > CACHE_MAX) return;
+      localStorage.setItem(CACHE_ORDERS, s);
+    } catch (e){}
+  }
+  function cacheReadOrders(){
+    var raw = "";
+    try { raw = localStorage.getItem(CACHE_ORDERS) || ""; } catch (e){ return false; }
+    if (!raw) return false;
+    var o;
+    try { o = JSON.parse(raw); } catch (e){ return false; }
+    if (!o || !o.orders || !o.orders.length) return false;
+    var list = [], i, it;
+    for (i = 0; i < o.orders.length; i++){
+      it = o.orders[i];
+      if (!it || !it.uid) continue;
+      if (!it.items) it.items = [];
+      if (!it.req) it.req = [];
+      list.push(it);
+    }
+    if (!list.length) return false;
+    state.orders = list;
+    state.cacheTs = Number(o.ts || 0) || 0;
+    return true;
+  }
+  function orderSig(list){
+    var s = [], i;
+    for (i = 0; i < list.length; i++) s.push(list[i].uid + ":" + list[i].status + ":" + (list[i].open ? 1 : 0));
+    return s.join("|") + "|" + state.method + "|" + state.filter;
+  }
+
+  /* ── 불러오기 ─────────────────────────────────────────────────── */
+  function setRefreshUI(on){
+    var b = $("btnRefresh");
+    if (!b) return;
+    b.disabled = on;
+    b.textContent = on ? "⏳" : "🔄";
+  }
+
+  function load(manual){
+    if (state.busy){ state.pending = true; if (manual) toast("잠시 뒤 다시 눌러 주세요"); return; }
+    state.busy = true;
+    setRefreshUI(true);
+    var webP = apiGet().then(function(j){
+      if (!j || !j.ok) return {err: true};
+      return {list: (j.orders || []).map(norm)};
+    }).catch(function(){ return {err: true}; });
+    var boardP = loadBoardOrders().then(function(list){
+      return {list: list};
+    }).catch(function(){ return {err: true}; });
+
+    Promise.all([webP, boardP]).then(function(res){
+      state.busy = false;
+      setRefreshUI(false);
+      var web = res[0], bd = res[1];
+      if (web.list) state.webOrders = web.list;
+      if (bd.list) state.boardOrders = bd.list;
+      state.failWeb = !!web.err;
+      state.failBoard = !!bd.err;
+
+      if (!state.webOrders.length && !state.boardOrders.length && (web.err || bd.err)){
+        $("stamp").textContent = state.orders.length
+          ? "인터넷이 느려요 · 저장본 표시 중"
+          : "불러오기 실패 — 🔄 다시 시도";
+        if (manual) toast("불러오지 못했어요");
+        if (state.pending){ state.pending = false; }
+        return;
+      }
+
+      var list = state.webOrders.concat(dedupeBoard(state.boardOrders, state.webOrders));
+      list.sort(function(a, b){
+        var ta = new Date(a.at).getTime() || 0, tb = new Date(b.at).getTime() || 0;
+        return tb - ta;
+      });
+      state.orders = list;
+      var sig = orderSig(list);
+      if (manual || sig !== state.sig) render();
+      state.sig = sig;
+      cacheWriteOrders(list);
+
+      var t = new Date(Date.now() + 9 * 3600 * 1000);
+      var msg = ("0" + t.getUTCHours()).slice(-2) + ":" + ("0" + t.getUTCMinutes()).slice(-2) + " 확인";
+      if (state.failBoard) msg += " · 판데이터 연결 안 됨";
+      if (state.failWeb) msg += " · 주문서 연결 안 됨";
+      $("stamp").textContent = msg;
+      if (state.pending){ state.pending = false; load(); }
+    }).catch(function(){
+      state.busy = false;
+      setRefreshUI(false);
+      $("stamp").textContent = "인터넷 연결을 확인해 주세요";
+      if (manual) toast("인터넷 연결을 확인해 주세요");
+    });
+  }
+
+  /* ── 화면 그리기 ─────────────────────────────────────────────── */
+  function counts(){
+    var openBy = {parcel: 0, delivery: 0, pickup: 0}, doneBy = {parcel: 0, delivery: 0, pickup: 0}, i, o;
+    for (i = 0; i < state.orders.length; i++){
+      o = state.orders[i];
+      if (!o || !openBy.hasOwnProperty(o.method)) continue;
+      if (o.open) openBy[o.method]++;
+      else if (String(o.status) !== "취소") doneBy[o.method]++;
+    }
+    return {open: openBy, done: doneBy};
+  }
+
+  function cardHtml(o){
+    var i, it, lines = "", av = orderAddrView(o);
+    for (i = 0; i < o.items.length; i++){
+      it = o.items[i];
+      lines += esc(it.name) + (it.qty ? " × " + it.qty : "") + (i < o.items.length - 1 ? "<br>" : "");
+    }
+    if (!lines) lines = "품목 없음";
+    var nav = (o.method !== "pickup" && av.base) ? navQuery(av.base) : "";
+    var h = '<article class="card' + (o.open ? "" : " don") + '" data-uid="' + esc(o.uid) + '">';
+    h += '<div class="c-top"><b class="c-name">' + esc(o.name || "이름 없음") + '</b>';
+    if (digits(o.phone)) h += '<a class="call" href="tel:' + esc(digits(o.phone)) + '">📞 전화</a>';
+    h += '</div>';
+    h += '<div class="c-item">' + lines + '</div>';
+    if (av.base || av.detail){
+      h += '<div class="c-addr"><div class="c-addr-t"><span class="pin" aria-hidden="true">📍</span><span class="ad-txt">'
+        + esc(av.base) + (av.detail ? " " + esc(av.detail) : "") + '</span></div>';
+      if (av.base) h += '<button class="copy" type="button" data-copy="' + esc(av.base) + '" data-copy-label="주소">📋 복사</button>';
+      h += '</div>';
+    }
+    if (o.method !== "pickup" && av.door){
+      var dval = addrDoorVal(av.door);
+      h += '<div class="doorbox' + (dval.length > 18 ? " long" : "") + '" role="note" aria-label="공동현관 비밀번호">'
+        + '<span class="dico" aria-hidden="true">🔐</span><span class="dlab">공동현관</span><b class="dval">' + esc(dval) + '</b></div>';
+    }
+    h += '<div class="acts">';
+    if (o.open){
+      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav), "경로");
+      h += '<button class="donebtn" type="button" data-act="done" data-uid="' + esc(o.uid) + '">✅ 완료</button>';
+    } else {
+      if (nav) h += rtAddBtnHtml(rtOrderStop(o, nav), "경로");
+      h += '<button class="backbtn" type="button" data-act="back" data-uid="' + esc(o.uid) + '">↩ 진행 중으로</button>';
+    }
+    h += '</div></article>';
+    return h;
+  }
+
+  function render(){
+    var i, o, c = counts();
+    var tabs = document.querySelectorAll(".tab");
+    for (i = 0; i < tabs.length; i++){
+      var m = tabs[i].getAttribute("data-m");
+      tabs[i].className = "tab" + (m === state.method ? " on" : "");
+      tabs[i].setAttribute("aria-selected", m === state.method ? "true" : "false");
+      var ce = $("cnt-" + m);
+      if (ce){
+        ce.textContent = String(c.open[m]);
+        ce.className = "cnt" + (c.open[m] ? "" : " zero");
+      }
+    }
+    var flip = $("flip");
+    if (state.filter === "open"){
+      $("listTitle").textContent = "진행 중";
+      flip.textContent = "완료 보기";
+      flip.className = "pill";
+      flip.setAttribute("aria-pressed", "false");
+    } else {
+      $("listTitle").textContent = "완료";
+      flip.textContent = "↩ 진행 중 보기";
+      flip.className = "pill on";
+      flip.setAttribute("aria-pressed", "true");
+    }
+    var list = [];
+    for (i = 0; i < state.orders.length; i++){
+      o = state.orders[i];
+      if (!o || o.method !== state.method) continue;
+      if (state.filter === "open"){ if (o.open) list.push(o); }
+      else if (!o.open && String(o.status) !== "취소") list.push(o);
+    }
+    var box = $("list"), h = "";
+    if (!list.length){
+      box.innerHTML = '<div class="empty">' + (state.filter === "open"
+        ? (METHOD_EMOJI[state.method] + " 진행 중인 " + METHOD_NAME[state.method] + " 주문이 없어요")
+        : ("완료된 " + METHOD_NAME[state.method] + " 주문이 없어요")) + '</div>';
+    } else {
+      for (i = 0; i < list.length; i++) h += cardHtml(list[i]);
+      box.innerHTML = h;
+    }
+    if (typeof rtSyncUi === "function") rtSyncUi();
+  }
+
+  function setTab(m, filter){
+    if (m && METHODS.indexOf(m) >= 0) state.method = m;
+    if (filter === "open" || filter === "done") state.filter = filter;
+    try { localStorage.setItem(CACHE_TAB, JSON.stringify({m: state.method, f: state.filter})); } catch (e){}
+    render();
+    state.sig = orderSig(state.orders);
+    try { window.scrollTo(0, 0); } catch (e){}
+  }
+
+  /* ── 완료 처리 (order-board 와 같은 저장 방식) ───────────────────── */
+  function findOrder(uid){
+    for (var i = 0; i < state.orders.length; i++) if (state.orders[i].uid === uid) return state.orders[i];
+    return null;
+  }
+  function setStatus(uid, status, btn){
+    var o = findOrder(uid);
+    if (!o || state.writing) return;
+    if (o.method === "parcel"){
+      var sh = shipOf(o);
+      if (status === "완료" && !sh.sent) saveShip(o, {sent: kstToday()});
+      else if (status !== "완료" && sh.sent) saveShip(o, {sent: ""});
+    }
+    if (o.src === "board") setBoardStatus(o, status, btn);
+    else setWebStatus(o, status, btn);
+  }
+  function setWebStatus(o, status, btn){
+    if (state.writing) return;
+    state.writing = true;
+    if (btn){ btn.disabled = true; btn.textContent = "저장 중…"; }
+    apiPost({action: "updateStatus", key: KEY, order_no: o.no, status: status}).then(function(j){
+      state.writing = false;
+      if (j && j.ok){
+        o.status = status;
+        o.open = !!OPEN[status];
+        toast(status === "완료" ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료로 옮겼어요") : "↩ 다시 진행 중으로 옮겼어요");
+        render();
+        state.sig = orderSig(state.orders);
+      } else {
+        if (btn) btn.disabled = false;
+        toast("저장하지 못했어요. 다시 눌러 주세요");
+      }
+      load();
+    }).catch(function(){
+      state.writing = false;
+      toast("저장하지 못했어요. 다시 눌러 주세요");
+      load();
+    });
+  }
+  function setBoardStatus(o, status, btn){
+    if (state.writing) return;
+    state.writing = true;
+    if (btn){ btn.disabled = true; btn.textContent = "저장 중…"; }
+    var raw = {}, k, set = {};
+    for (k in o.raw) raw[k] = o.raw[k];
+    raw.status = status;
+    raw.updatedBy = "주문 라이트";
+    raw.updatedAt = Date.now();
+    set[o.key] = JSON.stringify(raw);
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      state.writing = false;
+      if (j && j.ok){
+        o.raw = raw;
+        o.status = status;
+        o.open = !!OPEN[status];
+        toast(status === "완료" ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료로 옮겼어요") : "↩ 다시 진행 중으로 옮겼어요");
+        render();
+        state.sig = orderSig(state.orders);
+      } else {
+        if (btn) btn.disabled = false;
+        toast("저장하지 못했어요. 다시 눌러 주세요");
+      }
+      load();
+    }).catch(function(){
+      state.writing = false;
+      toast("저장하지 못했어요. 다시 눌러 주세요");
+      load();
+    });
+  }
+
+  /* ── 토스트 · 복사 ───────────────────────────────────────────── */
+  var toastT = null;
+  function toast(msg){
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "toast on";
+    if (toastT) clearTimeout(toastT);
+    toastT = setTimeout(function(){ el.className = "toast"; }, 2800);
+  }
+  function copyText(text, label){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("📋 " + (label || "주소") + "를 복사했어요"); },
+        function(){ fallbackCopy(text, label); });
+    } else fallbackCopy(text, label);
+  }
+  function fallbackCopy(text, label){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast("📋 " + (label || "주소") + "를 복사했어요"); }
+    catch (e){ toast("복사가 안 돼요. 길게 눌러 복사해 주세요"); }
+    document.body.removeChild(ta);
+  }
+
+  /* ── 📋 주문 복붙 넣기 ────────────────────────────────────────── */
+  var ps = {open: false, busy: false, method: "delivery", amt: ""};
+
+  function paintPsMethod(){
+    if (ps.method !== "parcel" && ps.method !== "pickup") ps.method = "delivery";
+    var bs = document.querySelectorAll("#psMethod [data-mm]"), i, m;
+    for (i = 0; i < bs.length; i++){
+      m = bs[i].getAttribute("data-mm");
+      bs[i].className = (m === ps.method) ? "on" : "";
+      bs[i].setAttribute("aria-pressed", m === ps.method ? "true" : "false");
+    }
+  }
+  function setPsQty(n){
+    n = Math.round(Number(n) || 0);
+    if (!(n >= 1)) n = 1;
+    if (n > 999) n = 999;
+    $("psQty").value = String(n);
+  }
+  function psResetFields(){
+    $("psName").value = ""; $("psPhone").value = ""; $("psItem").value = "";
+    $("psAddr").value = ""; $("psDoor").value = ""; $("psMemo").value = "";
+    $("psQty").value = "1";
+    ps.amt = "";
+  }
+  function psOpen(){
+    if (ps.open) return;
+    ps.open = true;
+    $("psText").value = "";
+    psResetFields();
+    $("psHint").textContent = "붙여넣으면 이름·품목·수량·주소·공동현관을 자동으로 채워요.";
+    $("psHint").className = "pshint";
+    ps.method = (state.method === "parcel" || state.method === "pickup") ? state.method : "delivery";
+    paintPsMethod();
+    $("psDim").className = "dim on";
+    $("pasteSheet").className = "sheet on";
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();
+    try { $("psText").focus(); } catch (e){}
+  }
+  function psClose(){
+    if (!ps.open) return;
+    ps.open = false;
+    $("psDim").className = "dim";
+    $("pasteSheet").className = "sheet";
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function psCloseUI(){
+    var was = ps.open;
+    psClose();
+    if (was) navUnwind();
+  }
+  function applyPasteText(raw){
+    var text = trim(String(raw == null ? "" : raw));
+    var hint = $("psHint");
+    if (!text){
+      psResetFields();
+      hint.textContent = "붙여넣으면 이름·품목·수량·주소·공동현관을 자동으로 채워요.";
+      hint.className = "pshint";
+      return;
+    }
+    var r = parseOrderPaste(text), got = [];
+    psResetFields();
+    if (r.name){ $("psName").value = r.name; got.push("이름 " + r.name); }
+    if (r.phone){ $("psPhone").value = r.phone; got.push("연락처"); }
+    if (r.item){ $("psItem").value = r.item; got.push("품목 " + r.item); }
+    if (r.qty){ setPsQty(r.qty); got.push("수량 " + r.qty + "판"); }
+    if (r.addr){ $("psAddr").value = r.addr; got.push("주소"); }
+    if (r.door){ $("psDoor").value = r.door; got.push("🔐 공동현관 " + addrDoorVal(r.door)); }
+    if (r.amt){ ps.amt = r.amt; got.push("금액 " + won(Number(r.amt)) + "원"); }
+    if (r.memo){ $("psMemo").value = r.memo; got.push("메모"); }
+    if (r.method === "parcel" || r.method === "delivery" || r.method === "pickup"){
+      ps.method = r.method;
+      paintPsMethod();
+      got.push("받는 방법 " + METHOD_EMOJI[r.method] + " " + METHOD_NAME[r.method]);
+    }
+    if (got.length){
+      hint.textContent = "✨ " + got.join(" · ") + " — 자동으로 채웠어요. 틀린 곳은 고쳐 주세요.";
+      hint.className = "pshint ok";
+    } else {
+      hint.textContent = "성함·연락처·주소·품목을 찾지 못했어요. 아래 칸에 직접 넣어 주세요.";
+      hint.className = "pshint";
+    }
+  }
+  function savePaste(btn){
+    if (ps.busy || state.writing) return;
+    var name = trim($("psName").value);
+    if (!name){ toast("이름을 넣어 주세요"); try { $("psName").focus(); } catch (e){} return; }
+    var item = trim($("psItem").value);
+    var qty = Math.min(999, Math.max(1, Math.floor(Number(digits($("psQty").value)) || 1)));
+    var phone = trim($("psPhone").value);
+    var addr0 = trim($("psAddr").value);
+    var memo = trim($("psMemo").value);
+    var door0 = trim($("psDoor").value);
+    /* 주소 칸에 공동현관 비번이 같이 들어 있으면 저장할 때 따로 떼어 둡니다 (order-board 와 같은 처리) */
+    if (addr0 && PS_ADDR_STOP.test(addr0)){
+      var cutA = psSplitAddr(addr0);
+      addr0 = cutA.addr;
+      for (var ci = 0; ci < cutA.memo.length; ci++){
+        if (addrLooksLikeDoor(cutA.memo[ci])){
+          if (door0.indexOf(cutA.memo[ci]) < 0) door0 = (door0 ? door0 + " / " : "") + cutA.memo[ci];
+        } else memo = memo ? memo + " / " + cutA.memo[ci] : cutA.memo[ci];
+      }
+    }
+    var mm = (ps.method === "parcel" || ps.method === "pickup") ? ps.method : "delivery";
+    var typeText = mm === "parcel" ? "택배" : (mm === "pickup" ? "픽업" : "배달");
+    var amt = Number(digits(ps.amt)) || 0;
+    var now = Date.now();
+    var id = now + "_" + rand3();
+    var key = "order_" + id;
+    var itemText = trim((item ? item + " " : "") + qty + "판");
+    var rec = {
+      id: id,
+      type: typeText,
+      channel: "문자·카톡",
+      item: itemText,
+      qty: qty,
+      amount: amt,
+      customer: name + (phone ? " " + phone : ""),
+      addr: (addr0 || name) + (memo ? " / " + memo : ""),
+      door: door0,
+      pay: amt ? won(amt) + "원" : "",
+      status: "접수",
+      createdAt: now,
+      updatedBy: "주문 라이트",
+      updatedAt: now
+    };
+    var set = {};
+    set[key] = JSON.stringify(rec);
+    /* 📦 택배면 발송 예정일을 다음 평일로 (order-board 주문 넣기의 기본값과 같음) */
+    var shipDue = (mm === "parcel") ? nextWeekdayYmd() : "";
+    if (shipDue) set[shipKeyOf("b:" + id)] = JSON.stringify({uid: "b:" + id, due: shipDue, sent: "", at: now});
+    ps.busy = true;
+    state.writing = true;
+    if (btn){ btn.disabled = true; btn.textContent = "저장 중…"; }
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      ps.busy = false;
+      state.writing = false;
+      if (btn){ btn.disabled = false; btn.textContent = "✅ 저장"; }
+      if (!j || !j.ok){ toast("저장하지 못했어요. 다시 눌러 주세요"); return; }
+      var row = normBoard(key, rec);
+      if (shipDue){ state.ships[row.uid] = {due: shipDue, sent: ""}; shipCacheWrite(); }
+      state.boardOrders.push(row);
+      state.orders.push(row);
+      state.orders.sort(function(a, b){
+        return (new Date(b.at).getTime() || 0) - (new Date(a.at).getTime() || 0);
+      });
+      psCloseUI();
+      setTab(mm, "open");
+      cacheWriteOrders(state.orders);
+      toast(METHOD_EMOJI[mm] + " " + METHOD_NAME[mm] + " · " + name + " · " + itemText + " 접수했어요");
+      load();
+    }).catch(function(){
+      ps.busy = false;
+      state.writing = false;
+      if (btn){ btn.disabled = false; btn.textContent = "✅ 저장"; }
+      toast("저장하지 못했어요. 다시 눌러 주세요");
+    });
+  }
+
+  /* ── 뒤로가기로 열린 창만 닫기 (order-board 와 같은 방식) ─────────── */
+  var navUnwinding = false, navSkip = 0;
+  function navInit(){ try { history.replaceState({board: 1, ov: 0}, ""); } catch (e){} }
+  function navPushOverlay(){ try { history.pushState({board: 1, ov: 1}, ""); } catch (e){} }
+  function navUnwind(){
+    var st = history.state;
+    if (!st || st.board !== 1 || !st.ov) return;
+    if (navUnwinding) return;
+    navUnwinding = true;
+    navSkip += 1;
+    try { history.back(); }
+    catch (e){ navSkip -= 1; navUnwinding = false; return; }
+    setTimeout(function(){ navUnwinding = false; navSkip = 0; }, 700);
+  }
+  window.addEventListener("popstate", function(){
+    if (navSkip > 0){ navSkip -= 1; return; }
+    if (rt.open){ rtCloseDrawer(); return; }
+    if (ps.open){ psClose(); return; }
+  });
+
+  function bind(){
+    var tabs = document.querySelectorAll(".tab"), i;
+    for (i = 0; i < tabs.length; i++){
+      tabs[i].addEventListener("click", function(){ setTab(this.getAttribute("data-m")); });
+    }
+    $("flip").addEventListener("click", function(){ setTab(state.method, state.filter === "open" ? "done" : "open"); });
+    $("btnRefresh").addEventListener("click", function(){ load(true); });
+    $("btnPaste").addEventListener("click", psOpen);
+    $("psX").addEventListener("click", psCloseUI);
+    $("psDim").addEventListener("click", function(e){ if (e.target === $("psDim")) psCloseUI(); });
+    $("psSave").addEventListener("click", function(){ savePaste(this); });
+    $("psText").addEventListener("input", function(){ applyPasteText(this.value); });
+    $("psMinus").addEventListener("click", function(){ setPsQty((Number($("psQty").value) || 1) - 1); });
+    $("psPlus").addEventListener("click", function(){ setPsQty((Number($("psQty").value) || 1) + 1); });
+    $("psMethod").addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest("[data-mm]") : null;
+      if (b){ ps.method = b.getAttribute("data-mm") || "delivery"; paintPsMethod(); }
+    });
+    document.addEventListener("click", function(e){
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var cp = t.closest(".copy");
+      if (cp){ copyText(cp.getAttribute("data-copy") || "", cp.getAttribute("data-copy-label") || "주소"); return; }
+      var ac = t.closest("[data-act]");
+      if (ac){
+        var uid = ac.getAttribute("data-uid") || "", act = ac.getAttribute("data-act") || "";
+        if (act === "done") setStatus(uid, "완료", ac);
+        else if (act === "back") setStatus(uid, "접수", ac);
+      }
+    });
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden && !ps.open && !rt.open) load();
+    });
+    setInterval(function(){
+      if (document.hidden || state.busy || state.writing || ps.open || rt.open) return;
+      load();
+    }, 30000);
+  }
+
+
+  /* ══ order-board 에서 그대로 가져온 검증된 코드 ══════════════════════ */
+
+  /* ── 주문 한 건 정리 (주문 시트 · 판데이터) ── */
+  /* ── 주문 한 건 정리 (주문 시트) ────────────────────── */
+  function norm(o){
+    o = o || {};
+    var p = o.payload || {};
+    var kind = String(o.kind || "");
+    var m = String(p.method || "");
+    if (kind.indexOf("납품") >= 0 && m !== "parcel" && m !== "pickup") m = "supply";
+    if (m !== "parcel" && m !== "delivery" && m !== "pickup" && m !== "supply"){
+      if (kind.indexOf("픽업") >= 0) m = "pickup";
+      else if (kind.indexOf("납품") >= 0) m = "supply";
+      else if (kind.indexOf("배달") >= 0) m = "delivery";
+      else m = "parcel";
+    }
+    var items = [], list = Array.isArray(p.items) ? p.items : [];
+    var boxes = 0;
+    for (var i = 0; i < list.length; i++){
+      var it = list[i] || {};
+      var q = Number(it.qty || it.quantity || 0) || 1;
+      boxes += q;
+      items.push({name: String(it.name || it.title || "상품"), qty: q});
+    }
+    if (!items.length && o.item){
+      items.push({name: String(o.item), qty: Number(p.boxes || 0) || 0});
+    }
+    var memo = String(p.memo || o.note || "");
+    /* 💳 카드결제 완료·취소 표시는 요청사항이 아니라 배지로만 보여 줍니다 */
+    var cardM = memo.match(/💳 카드결제 완료[^·]*/);
+    var cardX = memo.match(/❌ 카드결제[^·]*/);
+    /* 🌿 성성호수연합 전용 주문서로 들어온 주문인지 — 메모에 [성성호수연합] 표시 */
+    var ssTag = memo.indexOf("[성성호수연합]") >= 0 ? 1 : 0;
+    var dep = "";
+    var dm = memo.match(/입금자명\s*([^\s·,]+)/);
+    if (dm) dep = dm[1];
+    var req = [];
+    var parts = memo.split("·");
+    for (var k = 0; k < parts.length; k++){
+      var s = parts[k].replace(/^\s+|\s+$/g, "");
+      if (!s) continue;
+      if (s.indexOf("결제") === 0) continue;
+      if (s.indexOf("💳 카드결제 완료") === 0) continue;
+      if (s.indexOf("❌ 카드결제") === 0) continue;
+      if (s.indexOf("[PAYAPP:") === 0) continue;
+      if (s.indexOf("[공동구매") === 0) continue;   /* 공구 표시는 카드 배지로만 */
+      if (s.indexOf("[라이브") === 0) continue;     /* 📺 라이브 표시도 카드 배지로만 */
+      if (s.indexOf("[성성호수연합]") === 0) continue;  /* 🌿 성성호수연합 표시도 카드 배지로만 */
+      s = s.replace(/^배송요청\s*/, "").replace(/^요청\s*/, "");
+      if (s) req.push(s);
+    }
+    var status = String(o.status || "접수").replace(/^\s+|\s+$/g, "") || "접수";
+    /* 🤝 공동구매 주문인지 — 메모에 [공동구매 12/18(목)] 표시가 있으면 공구로 본다 */
+    var ggm = memo.match(/\[공동구매[^\]]*\]/);
+    var ggTag = ggm ? ggm[0] : "";
+    var ggDate = ggTag.replace(/^\[|\]$/g, "").replace(/^공동구매\s*/, "").replace(/^[·\-\s]+/, "");
+    var no = String(o.order_no || "");
+    /* 📺 라이브 주문 — 주문번호가 L-로 시작하거나 메모에 [라이브] 표시가 있으면 */
+    var live = (no.indexOf("L-") === 0 || memo.indexOf("[라이브") >= 0) ? 1 : 0;
+    /* 메모·요청에 발송기한·발송일이 적혀 있으면 같이 읽는다 */
+    var shipText = shipFromText(memo, o.created_at);
+    return {
+      src: "web",
+      uid: "w:" + (no || (o.created_at + "|" + o.name)),
+      key: "",
+      raw: null,
+      no: no,
+      at: String(o.created_at || ""),
+      status: status,
+      open: !!OPEN[status],
+      method: m,
+      name: String(o.name || ""),
+      phone: String(o.phone || ""),
+      address: String(o.address || ""),
+      door: String(p.door || ""),
+      total: Number(o.amount || 0),
+      cardPaid: cardM ? trim(cardM[0]) : "",
+      cardX: cardX ? trim(cardX[0]) : "",
+      mulNo: (memo.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
+      payText: "",
+      channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : ""),
+      gonggu: ggm ? 1 : 0,
+      live: live,
+      seongseong: ssTag,
+      items: items,
+      req: req,
+      dep: dep,
+      pickup: String(p.pickupDate || "") + (p.pickupSlot ? " " + String(p.pickupSlot) : ""),
+      /* 주문서에 발송기한·발송일을 같이 보내 왔으면 그 값을 씁니다 */
+      shipDue: ymdOf(p.shipDue || p.shipDueDate || p["발송기한"] || p["발송예정일"] || p["발송예정"] || o.shipDue) || shipText.due,
+      shipSent: ymdOf(p.shipDate || p["발송일"] || p["발송완료일"] || o.shipDate) || shipText.sent
+    };
+  }
+
+  /* ── 주문 한 건 정리 (판데이터) ─────────────────────── */
+  function normBoard(key, o){
+    var type = String(o.type || "");
+    var m = type.indexOf("픽업") >= 0 ? "pickup"
+      : (type.indexOf("납품") >= 0 ? "supply" : (type.indexOf("택배") >= 0 ? "parcel" : "delivery"));
+    var cust = String(o.customer || "");
+    var addr = String(o.addr || "");
+    var ph = "";
+    var pm = cust.match(PHONE_RE);
+    if (pm) ph = pm[1];
+    if (!ph){
+      var pm2 = addr.match(PHONE_RE);
+      if (pm2) ph = pm2[1];
+    }
+    var name = cust.replace(PHONE_RE, " ").replace(/\(\s*\)/g, "").replace(/\s*\(\s*$/, "")
+      .replace(/\s{2,}/g, " ").replace(/^\s+|\s+$/g, "");
+    var payText = String(o.pay || "");
+    var am = payText.match(/^\s*([\d,]{3,}\s*원)\s*(.*)$/);
+    var payAmt = am ? am[1] : "";
+    var payNote = am ? am[2].replace(/^[·\-–\s]+/, "") : payText;
+    /* [PAYAPP:번호]는 결제취소용 내부 표시라 화면에서는 숨깁니다 */
+    payNote = payNote.replace(/\s*[·]?\s*\[PAYAPP:[^\]]*\]/g, "").trim();
+    /* 💳 카드결제 완료·취소 — 결제칸 안에 같이 적혀 있어도 배지로 따로 보여 줍니다 */
+    var cardM = payText.match(/💳 카드결제 완료[^·]*/);
+    var cardX = payText.match(/❌ 카드결제[^·]*/);
+    var total = payAmt ? Number(payAmt.replace(/[^0-9]/g, "")) || 0 : 0;
+    var parts = addr.split(/\s+\/\s+/);
+    var req = [];
+    for (var i = 1; i < parts.length; i++){
+      var s = parts[i].replace(/^\s+|\s+$/g, "");
+      if (s) req.push(s);
+    }
+    var status = String(o.status || "접수").replace(/^\s+|\s+$/g, "") || "접수";
+    var id = String(o.id || key.replace(/^order_/, ""));
+    var at = "";
+    try { at = new Date(Number(o.createdAt) || 0).toISOString(); } catch (e2){ at = ""; }
+    /* 결제·메모줄에 발송기한·발송일이 적혀 있으면 같이 읽는다 */
+    var shipText = shipFromText(payText + " · " + addr, at);
+    return {
+      src: "board",
+      uid: "b:" + id,
+      key: key,
+      raw: o,
+      no: "",
+      id: id,
+      at: at,
+      status: status,
+      open: !!OPEN[status],
+      method: m,
+      name: name,
+      phone: ph,
+      address: parts[0] ? String(parts[0]).replace(/^\s+|\s+$/g, "") : "",
+      door: String(o.door || ""),
+      total: total,
+      payText: payText,
+      payAmt: payAmt,
+      payNote: payNote,
+      cardPaid: cardM ? trim(cardM[0]) : "",
+      cardX: cardX ? trim(cardX[0]) : "",
+      mulNo: (payText.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
+      channel: String(o.channel || ""),
+      gonggu: String(o.channel || "").indexOf("공동구매") >= 0 ? 1 : 0,
+      items: o.item ? [{name: String(o.item), qty: 0}] : [],
+      req: req,
+      dep: "",
+      pickup: "",
+      shipDue: shipText.due,
+      shipSent: shipText.sent
+    };
+  }
+
+  /* 주문 시트와 판데이터에 같은 주문이 두 번 들어간 경우 한 번만 보이게 */
+  function dedupeBoard(boardList, webList){
+    if (!webList || !webList.length) return boardList;
+    var wd = [], i, j, k;
+    for (i = 0; i < webList.length; i++){
+      var d = digits(webList[i].no);
+      if (d.length >= 10) wd.push(d);
+    }
+    if (!wd.length) return boardList;
+    var out = [];
+    for (j = 0; j < boardList.length; j++){
+      var bd = digits(boardList[j].id), dup = false;
+      for (k = 0; k < wd.length; k++){
+        if (bd.indexOf(wd[k]) >= 0){ dup = true; break; }
+      }
+      if (!dup) out.push(boardList[j]);
+    }
+    return out;
+  }
+
+  /* ── 시간 표기 (한국 시간) ───────────────────────── */
+  function stamp(iso){
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000); /* UTC+9 */
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var hh = ("0" + k.getUTCHours()).slice(-2), mm = ("0" + k.getUTCMinutes()).slice(-2);
+    if (k.getUTCFullYear() === now.getUTCFullYear() && k.getUTCMonth() === now.getUTCMonth() && k.getUTCDate() === now.getUTCDate())
+      return "오늘 " + hh + ":" + mm;
+    return (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + " " + hh + ":" + mm;
+  }
+  /* ── 📅 주문 날짜 · 🚚 발송 날짜 (한국 날짜) ─────────── */
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+  function ymdOfParts(k){
+    return k.getUTCFullYear() + "-" + ("0" + (k.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + k.getUTCDate()).slice(-2);
+  }
+  /* 지금 한국 날짜 "YYYY-MM-DD" */
+  function kstToday(){
+    return ymdOfParts(new Date(Date.now() + 9 * 3600 * 1000));
+  }
+  /* 여러 모양(2026-12-17 · 2026.12.17 · 20261217)을 "YYYY-MM-DD"로 — 못 읽으면 빈 값 */
+  function ymdOf(v){
+    var s = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+    if (s.length !== 8) return "";
+    var m = Number(s.slice(4, 6)), d = Number(s.slice(6, 8));
+    if (m < 1 || m > 12 || d < 1 || d > 31) return "";
+    return s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8);
+  }
+  /* "2026-12-17" → "12/17(목)" */
+  function ymdText(v){
+    var s = ymdOf(v);
+    if (!s) return "";
+    var w = new Date(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)))).getUTCDay();
+    return Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) + "(" + WD[w] + ")";
+  }
+  /* 주문 시각(ISO) → "12/16(수) 20:15" (해가 바뀌면 연도도) */
+  function atText(iso){
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var head = (k.getUTCFullYear() === now.getUTCFullYear() ? "" : k.getUTCFullYear() + ".")
+             + (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + "(" + WD[k.getUTCDay()] + ")";
+    return head + " " + ("0" + k.getUTCHours()).slice(-2) + ":" + ("0" + k.getUTCMinutes()).slice(-2);
+  }
+  /* 다음 평일 — 평일이면 오늘, 토·일이면 월요일 (주말은 택배 발송을 하지 않음) */
+  function nextWeekdayYmd(){
+    var k = new Date(Date.now() + 9 * 3600 * 1000);
+    var w = k.getUTCDay();
+    if (w === 6) k = new Date(k.getTime() + 2 * 86400000);
+    else if (w === 0) k = new Date(k.getTime() + 86400000);
+    return ymdOfParts(k);
+  }
+
+  /* 주문 메모·결제줄에 적힌 발송 정보 읽기 — "발송기한 12/16", "12/11 로젠 4578… 발송" */
+  function shipFromText(txt, atIso){
+    var out = {due: "", sent: ""};
+    var s = String(txt == null ? "" : txt);
+    if (!s) return out;
+    var base = new Date(atIso || Date.now());
+    if (isNaN(base.getTime())) base = new Date(Date.now());
+    var k = new Date(base.getTime() + 9 * 3600 * 1000);
+    var y = k.getUTCFullYear(), nowM = k.getUTCMonth() + 1;
+    function pick(seg){
+      var m = seg.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/);
+      if (!m) return "";
+      var mm = Number(m[1]), dd = Number(m[2]);
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return "";
+      var yy = (mm < nowM - 6) ? y + 1 : y;   /* 12월 주문 · 1월 발송처럼 해를 넘기면 */
+      return yy + "-" + ("0" + mm).slice(-2) + "-" + ("0" + dd).slice(-2);
+    }
+    var segs = s.split(/[·,\n]/), i, seg;
+    for (i = 0; i < segs.length; i++){
+      seg = segs[i];
+      if (!out.due && /발송기한|발송예정일/.test(seg)){ out.due = pick(seg); continue; }
+      if (!out.sent && /발송/.test(seg) && !/발송기한|발송예정|미발송|발송 전/.test(seg)) out.sent = pick(seg);
+    }
+    return out;
+  }
+
+  /* ── 🚚 발송 날짜 저장 (판데이터 ship_<주문>) ────────────
+     주문 기록(order_)과 따로 저장해, 4인 판이 주문을 고쳐도 날짜가 지워지지 않게 합니다. */
+  function shipKeyOf(uid){
+    return SHIP_PREFIX + String(uid || "").replace(/[^0-9A-Za-z_-]/g, "_").slice(0, 80);
+  }
+  function shipCacheWrite(){
+    try { localStorage.setItem(CACHE_SHIPS, JSON.stringify(state.ships)); } catch (e){}
+  }
+  function shipCacheRead(){
+    var raw = "";
+    try { raw = localStorage.getItem(CACHE_SHIPS) || ""; } catch (e){ return; }
+    if (!raw) return;
+    var o;
+    try { o = JSON.parse(raw); } catch (e){ return; }
+    if (o && typeof o === "object") state.ships = o;
+  }
+  /* 판데이터에서 받은 ship_ 값을 그대로 반영 */
+  function shipAdopt(kv){
+    var out = {}, k, v, uid;
+    for (k in kv){
+      if (k.indexOf(SHIP_PREFIX) !== 0) continue;
+      try { v = JSON.parse(kv[k]); } catch (e){ continue; }
+      uid = v && v.uid ? String(v.uid) : "";
+      if (!uid) continue;
+      out[uid] = {due: ymdOf(v.due), sent: ymdOf(v.sent)};
+    }
+    state.ships = out;
+    shipCacheWrite();
+  }
+  /* 이 주문의 발송 날짜 — 저장한 값(판데이터) → 웹 주문에 들어온 발송기한·발송일 순서 */
+  function shipOf(o){
+    if (!o) return {due: "", sent: ""};
+    var m = state.ships[o.uid] || {};
+    return {
+      due: ymdOf(m.due) || ymdOf(o.shipDue),
+      sent: ymdOf(m.sent) || ymdOf(o.shipSent)
+    };
+  }
+  /* 발송 날짜 한 가지(due·sent)를 바꿔 저장 */
+  function saveShip(o, patch){
+    if (!o) return Promise.resolve(false);
+    var cur = state.ships[o.uid] || {due: "", sent: ""};
+    var next = {
+      due: ("due" in patch) ? ymdOf(patch.due) : ymdOf(cur.due),
+      sent: ("sent" in patch) ? ymdOf(patch.sent) : ymdOf(cur.sent)
+    };
+    state.ships[o.uid] = next;
+    shipCacheWrite();
+    var key = shipKeyOf(o.uid), set = {}, del = [];
+    if (next.due || next.sent){
+      set[key] = JSON.stringify({uid: o.uid, due: next.due, sent: next.sent, at: Date.now()});
+    } else {
+      del.push(key);
+    }
+    return boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
+      return !!(j && j.ok);
+    }).catch(function(){ return false; });
+  }
+
+  function won(n){ return String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* ── 주소 정리 — 복사·길안내에는 깨끗한 기본 주소만 ──────────────
+     "주소:" 라벨, (우편번호), 괄호 안 동·호수, 공동현관 비밀번호, 배송 메모,
+     전화번호가 섞여도 복사·길안내에는 도로명/지번 기본 주소만 들어가게 합니다. */
+  var ADDR_LABEL_RE = /^(?:배송지|받는\s*주소|받으실\s*주소|배달\s*주소|도착지|주소지|도로명\s*주소|지번\s*주소|주소)\s*[:：]\s*/;
+  var ADDR_STOP_RE = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함|문\s*앞|문앞|파손|깨지|요청|메모|부탁)/;
+  var DOOR_HINT_RE = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함)/;
+  var PHONE_TOKEN_RE = /(?:^|\s)(?:01[016789]|0[2-6]\d{1,2})\s*[-.\s]?\s*\d{3,4}\s*[-.\s]?\s*\d{4}(?!\d)/;
+  var DETAIL_ONLY_RE = /^(?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?$|^\d+\s*-\s*\d+\s*호(?:\s*\d+\s*층)?$|^\d+\s*동$|^\d+\s*층$/;
+
+  function addrTidyDetail(s){
+    return String(s || "").replace(/\s+/g, " ")
+      /* "701-1502호"처럼 동·호를 붙임표로 쓴 것 → "701동 1502호" */
+      .replace(/^(\d{1,4})\s*-\s*(\d{1,4})\s*호(?:\s*(\d+)\s*층)?$/, function(_, a, b, c){ return a + "동 " + b + "호" + (c ? " " + c + "층" : ""); })
+      .replace(/(\d+동)\s*(\d+호)/, "$1 $2").trim();
+  }
+  /* 도로명 붙여쓰기 — "불당 21로 40" · "성성 2길 15" → "불당21로 40" · "성성2길 15"
+     (네이버·카카오·티맵 검색과 📋 복사에 그대로 쓰기 좋게) */
+  function addrJoinRoad(s){
+    return String(s == null ? "" : s).replace(/([가-힣]{1,5})[ \t]+(\d{1,4}(?:로|길))(?=[ \t]*\d)/g, "$1$2");
+  }
+  /* "휴먼시아 a 701-1502호"의 'a'·'아파트'는 아파트를 줄여 쓴 말이라 주소에서 뺌
+     (기본 주소가 지도 검색에 깨끗하게 들어가도록) */
+  function addrDropAptNoise(s){
+    return String(s == null ? "" : s)
+      .replace(/\s+(?:[aA]|아파트|APT|apt)(?=\s+\d+(?:\s*-\s*\d+)?\s*호|\s+\d+\s*동)/g, "")
+      .replace(/([가-힣A-Za-z0-9])\s+(?:[aA]|아파트|APT|apt)\s*$/, "$1").trim();
+  }
+  /* 공동현관 비밀번호처럼 보이는 글인지 ("현관 앞에 놓아 주세요" 같은 부탁은 아님) */
+  function addrLooksLikeDoor(s){
+    s = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    if (!s || !DOOR_HINT_RE.test(s)) return false;
+    return /[#*]|열쇠|비번|비밀\s*번호|도어락|출입|초인종|호출|누르|눌러|\d{2,}/.test(s);
+  }
+  /* 배지에 보여 줄 비밀번호 글 — 앞의 "공동현관"·"비번" 같은 말은 떼어 냄 */
+  function addrDoorVal(s){
+    var parts = String(s == null ? "" : s).split(/\s+\/\s+/), out = [], i, v, t;
+    for (i = 0; i < parts.length; i++){
+      v = String(parts[i] || "").replace(/\s+/g, " ").replace(/^[·|\-–,\s]+|[·|,\s]+$/g, "");
+      if (!v) continue;
+      t = v.replace(/^(?:공동\s*현관|공동\s*비번|현관\s*문|현관|출입\s*문|도어락)\s*/i, "")
+           .replace(/^(?:비번|비밀\s*번호|비밀번호|열쇠|번호|키|패스워드|pw)\s*[:：]?\s*/i, "")
+           .replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+      out.push(t || v);
+    }
+    return out.join(" / ");
+  }
+  /* 주소 한 줄 → 길안내·복사용 기본 주소(base)와 동·호수 상세주소(detail) */
+  function parseAddrInfo(raw){
+    var orig = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n");
+    var s = orig.split(/\n/)[0].split(/\s+\/\s+/)[0];
+    s = s.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+    for (var n = 0; n < 3 && ADDR_LABEL_RE.test(s); n++) s = s.replace(ADDR_LABEL_RE, "").trim();
+    s = addrJoinRoad(s);
+    s = addrDropAptNoise(s);
+    s = s.replace(/^\(\s*(?:우\s*)?\d{5}\s*\)\s*/, "");
+    s = s.replace(/\s*\(\s*(?:우\s*)?\d{5}\s*\)\s*$/, "");
+    /* 주소 뒤에 이어 붙은 공동현관 비번·요청 메모는 잘라 냄 */
+    var dm = s.search(ADDR_STOP_RE);
+    if (dm > 0) s = s.slice(0, dm).replace(/[\s,·|]+$/, "");
+    var pm = s.match(PHONE_TOKEN_RE);
+    if (pm && pm.index > 3) s = s.slice(0, pm.index).replace(/[\s,·|]+$/, "");
+    var det = [];
+    /* 괄호: 동·호수만 들어 있으면 상세주소로, 우편번호·동 이름 나열이면 잡음으로 뺌 */
+    function takeParen(all, inner){
+      var t = String(inner || "").replace(/\s+/g, " ").trim();
+      if (DETAIL_ONLY_RE.test(t)){ det.push(addrTidyDetail(t)); return " "; }
+      if (/\d|동|호|층|우|,|·/.test(t)) return " ";
+      return all;
+    }
+    s = s.replace(/\(([^()]*)\)/g, takeParen).replace(/（([^（）]*)）/g, takeParen);
+    s = s.replace(/\s*,\s*/g, " ").replace(/\s+/g, " ").trim();
+    s = s.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
+    /* 끝에 붙은 "입니다"·"이에요" 같은 말은 주소가 아니므로 뺌 */
+    s = s.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+    s = s.replace(/[.!~]+$/, "").trim();
+    /* 끝에 붙은 동·호수·층은 상세주소로 따로 */
+    for (var k = 0; k < 4; k++){
+      var m = s.match(/(?:^|\s)((?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?|\d+\s*-\s*\d+\s*호(?:\s*\d+\s*층)?|\d+\s*동|\d+\s*층|\d+\s*호수)\s*$/);
+      if (!m) break;
+      var rest = s.slice(0, m.index).replace(/[\s,·\-–]+$/, "").trim();
+      if (rest.length < 2 || !/[가-힣A-Za-z]/.test(rest)) break;
+      det.unshift(addrTidyDetail(m[1]));
+      s = rest;
+    }
+    /* ", 다동" · ", 2동" 처럼 쉼표 뒤에 붙은 동 표기 */
+    var wm = s.match(/^(.+?),\s*((?:\d+|[가-힣A-Za-z])+동)\s*$/);
+    if (wm && wm[1].length >= 2){ det.unshift(addrTidyDetail(wm[2])); s = wm[1].replace(/[\s,\-–]+$/, "").trim(); }
+    /* 끝에 남은 우편번호 5자리 */
+    s = s.replace(/\s+\d{5}\s*$/, "").trim();
+    if (!s) s = orig.replace(/\s+/g, " ").trim();
+    return {base: s, detail: det.join(" ")};
+  }
+  /* 길안내에 넣을 주소만 골라내기 (라벨·상세주소·공동현관·메모 제거) */
+  function mapAddr(a){
+    return parseAddrInfo(a).base;
+  }
+  /* 지도 검색어 — 길안내에 넣을 주소를 그대로 씁니다.
+     주소가 아니라 배송 방법만 적힌 칸('산지 직송 택배' 등)에는 버튼을 만들지 않습니다. */
+  var NAV_METHOD = /(택배|직송|픽업|착불|미정|미기재|문의)/;
+  function navQuery(a){
+    var s = mapAddr(a);
+    if (!s) return "";
+    return NAV_METHOD.test(s) ? "" : s;
+  }
+  /* 주문 카드에 보여 줄 주소·상세주소·공동현관 비밀번호·요청 메모를 한 번에 정리 */
+  function orderAddrView(o){
+    o = o || {};
+    var rawParts = String(o.address || "").split(/\s+\/\s+/);
+    /* 주소 칸 안에 공동현관 비번·메모가 붙어 있어도 기본 주소와 따로 정리 */
+    var sp0 = psSplitAddr(rawParts[0] || "");
+    var info = parseAddrInfo(sp0.addr);
+    var doors = [], req = [], i, p, dv;
+    function addDoor(x){
+      x = String(x == null ? "" : x).replace(/\s+/g, " ").trim();
+      if (x && doors.indexOf(x) < 0) doors.push(x);
+    }
+    /* 주문서에서 따로 받은 공동현관 칸 — 주소가 잘못 들어온 값은 거름 */
+    if (o.door){
+      dv = String(o.door).replace(/\s+/g, " ").trim();
+      if (addrLooksLikeDoor(dv)) addDoor(dv);
+      else if (/\d|[#*]/.test(dv) && !/(?:로|길)\s*\d/.test(dv) && !/(?:특별시|광역시|특별자치시|도|시|군|구)\s+[가-힣]/.test(dv)) addDoor(dv);
+    }
+    var tails = sp0.memo.concat(rawParts.slice(1), o.req || []);
+    for (i = 0; i < tails.length; i++){
+      p = String(tails[i] == null ? "" : tails[i]).replace(/\s+/g, " ").trim();
+      if (!p) continue;
+      if (addrLooksLikeDoor(p)){ addDoor(p); continue; }
+      if (!info.detail && DETAIL_ONLY_RE.test(p)){ info.detail = addrTidyDetail(p); continue; }
+      req.push(p);
+    }
+    return {base: info.base, detail: info.detail, door: doors.join(" / "), req: req};
+  }
+
+  /* ── 📋 문자·카톡 붙여넣기 자동 채우기 파서 ─────────── */
+  var PS_STOP = /^(주문|주문서|택배|직배달|배달|픽업|매장픽업|방사|방사유정란|유정란|왕란|특대란|구운계란|구운란|계란|못난이|못난이계란|등외란|수량|금액|주소|배송지|연락처|전화|전화번호|품목|상품|메모|요청|요청사항|공동현관|현관|문앞|문\s*앞|비번|비밀번호|입금|이체|결제|계좌이체|카드|카드결제|계좌번호|영수증|현금영수증|현금영수증은|지출증빙|소득공제|세금계산서|주소보내드립니다|부탁드립니다|감사합니다|알려주세요|보내드립니다|안녕하세요|부탁드려요|새벽|오전|오후|내일|오늘|모레|당일|급해요|빠른|배송|직접|방문|수령|고객|고객님|월요일|화요일|수요일|목요일|금요일|토요일|일요일|주말|평일|연휴|당근|밴드|카톡|카카오톡|오픈톡|인스타그램|인스타|스레드|문자|스마트스토어|토스쇼핑|토스|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|천안|아산|청주|수원|성남|용인|고양|부천|안양|안산|화성|평택|오산|시흥|파주|김포|광명|군포|의정부|남양주|하남|이천|안성|당진|논산|계룡|보령|서산|태안|홍성|예산|청양|부여|서천|금산|진천|음성|증평|괴산|단양|제천|충주|보은|옥천|영동)$/;
+  var PS_BAD = /(택배|직배달|배달|픽업|계란|유정란|왕란|특대란|못난이|구운|주소|배송|비번|비밀번호|현관|문앞|요청|메모|금액|수량|주문|결제|입금|이체|카드|현금영수증|지출증빙|소득공제|계좌번호|영수증|세금계산서|송금|안녕|감사|박스|판매|부탁|알려|주세요|보내|드립니다|드려요|합니다|해요|하세요)/;
+  /* 현금영수증·지출증빙·소득공제가 들어간 줄은 통째로 메모로 남깁니다 */
+  var PS_RECEIPT_RE = /(?:현금영수증|지출증빙|소득공제|세금계산서)/;
+  /* 주문이 들어온 채널(당근·밴드·카톡 등) + 닉네임 한 줄 — "당근 항상기쁘게"를 통째로 성함 자리에 씁니다 */
+  var PS_CHANNEL_WORDS = "(?:당근|밴드|카톡|카카오톡|오픈톡|스마트스토어|인스타그램|인스타|스레드|토스쇼핑|토스|문자)";
+  var PS_CHANNEL_NAME_RE = new RegExp("(?:^|[\\n\\s])(" + PS_CHANNEL_WORDS + ")[ \\t]+([가-힣A-Za-z0-9_]{2,12})(?=\\s|$|[\\/|,·\\n])");
+  /* 날짜·요일 꼬리 — "12월26일 토요일"·"12/26 금요일"·"2026-12-26" 은 이름이 아니라 메모로 남김 */
+  var PS_DATE_TOKEN = "(?:(?:19|20)\\d{2}\\s*[.\\-\\/]\\s*\\d{1,2}\\s*[.\\-\\/]\\s*\\d{1,2}|\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|\\d{1,2}\\s*\\/\\s*\\d{1,2})";
+  var PS_DATE_HEAD_RE = new RegExp("^\\s*(" + PS_DATE_TOKEN + ")(?:\\s*[\\(\\[（]?\\s*(?:월|화|수|목|금|토|일)\\s*요일\\s*[\\)\\]）]?|\\s*[\\(\\[（]\\s*(?:월|화|수|목|금|토|일)\\s*[\\)\\]）])?(?=\\s|$|[\\/|,·])");
+  var PS_DAY_ONLY_RE = /^[\(\[（]?\s*(?:월|화|수|목|금|토|일)요일\s*[\)\]）]?$/;
+
+  var PS_ADMIN = /(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(?:특별시|광역시|특별자치시|특별자치도|도)?|(?:천안|아산|청주|수원|성남|용인|고양|부천|안양|안산|화성|평택|오산|시흥|파주|김포|광명|군포|의정부|남양주|하남|이천|안성|당진|논산|계룡|보령|서산|태안|홍성|예산|청양|부여|서천|금산|진천|음성|증평|괴산|단양|제천|충주|보은|옥천|영동)(?:시|군)?/;
+  var PS_ADMIN_TOKEN_RE = new RegExp("^(?:" + PS_ADMIN.source + ")(?:특별시|광역시|특별자치시|특별자치도|도|시|군|구)?$");
+
+  function psCleanName(s){
+    var v = trim(String(s || ""));
+    v = v.replace(/^(?:받는\s*분|받는분|받으실\s*분|성함|이름|주문자|예약자|고객명|수령인)\s*[:：]?\s*/, "");
+    /* 줄 앞뒤의 장식 기호(★ ☆ ● ◆ ■ ▶ • - * · 이모지 등)는 이름이 아니므로 떼어 냅니다 */
+    v = v.replace(/^[^가-힣A-Za-z0-9]+/, "").replace(/[^가-힣A-Za-z0-9]+$/, "");
+    v = v.replace(/^[\[\(\{<"'“”‘’]+|[\]\)\}>"'“”‘’]+$/g, "");
+    v = v.replace(/[.,;:!?~]+$/g, "");
+    var hadNim = /\s*님$/.test(v);
+    v = trim(v).replace(/\s*님$/, "").trim();
+    /* "김영배목사님" → "김영배" 처럼 이름 뒤에 붙은 직함은 뗌 */
+    if (hadNim) v = v.replace(/(?:목사|사모|집사|장로|전도사|선교사|신부|수녀|스님|선생|원장|대표|사장|부장|과장|팀장|실장|주무관|교사|강사)$/, "").trim();
+    if (!v) return "";
+    /* "입니다"·"이에요" 같은 문장 꼬리말은 이름이 아님 */
+    if (/^(?:입니다|이에요|이예요|이요|입니당|입니더|합니다|함니다|해요|하세요|주세요|드립니다|드려요|였어요|이었어요)$/.test(v)) return "";
+    if (v.length < 2 || v.length > 10) return "";
+    if (/\d/.test(v)) return "";
+    if (/[\/|,;:\[\]\(\)\{\}]/.test(v)) return "";
+    if (/\s/.test(v)) return "";
+    if (!/^[가-힣A-Za-z]+$/.test(v)) return "";
+    if (PS_RECEIPT_RE.test(v)) return "";
+    if (PS_STOP.test(v)) return "";
+    if (PS_BAD.test(v)) return "";
+    if (PS_ADMIN_TOKEN_RE.test(v)) return "";
+    return v;
+  }
+
+  function psLooksAddr(v){
+    if (!v) return false;
+    if (/(?:로|길)\s*\d+/.test(v)) return true;
+    if (/(?:번지|호|동\s*\d|\d+\s*동|\d+\s*호|\d+\s*-\s*\d+)/.test(v)) return true;
+    if (/(?:시|군|구)\s+[가-힣]+(?:동|읍|면|가)/.test(v)) return true;
+    return false;
+  }
+
+  /* 주소 뒤에 따라붙는 공동현관·요청 낱말 — 여기서부터는 주소가 아닙니다 */
+  var PS_ADDR_STOP = /(?:공동\s*현관|공동\s*비번|현관|비번|비밀\s*번호|열쇠|경비실|도어락|출입\s*문|초인종|호출기|택배함|문\s*앞|문앞|파손|깨지|조심|빨리|급해요?|오전|오후|내일|오늘|모레|부탁|요청|전화\s*주세요|연락\s*주세요|현금영수증|지출증빙|소득공제|세금계산서)/;
+
+  function psSplitAddr(s){
+    var v = trim(String(s || ""));
+    v = v.replace(/^[\s:：,\/\-·]+/, "").replace(/[\s,;:·]+$/, "");
+    v = v.replace(/^\(\s*(?:우\s*)?\d{5}\s*\)\s*/, "");
+    v = v.replace(/^[^가-힣A-Za-z0-9]+/, "");   /* "★★ 정여진" 같은 장식 기호가 주소 앞에 붙어 있으면 뗌 */
+    var memoParts = [];
+    var parts = v.split(/\s*(?:\/|\|)\s*/);
+    if (parts.length > 1){
+      v = trim(parts[0]);
+      for (var p = 1; p < parts.length; p++){
+        if (trim(parts[p])) memoParts.push(trim(parts[p]));
+      }
+    }
+    /* 띄어쓰기 없이 붙어도(…101호공동현관비번1234) 공동현관·메모 부분은 떼어 냅니다 */
+    var m = v.search(PS_ADDR_STOP);
+    if (m > 0){
+      var tailPart = trim(v.slice(m)).replace(/^[\s,;:·\-]+/, "");
+      if (tailPart) memoParts.unshift(tailPart);
+      v = trim(v.slice(0, m)).replace(/[\s,;:·\-]+$/, "");
+    }
+    /* 주소 안에 전화번호가 섞여 있으면 거기서 자름 */
+    var pm = v.match(PHONE_TOKEN_RE);
+    if (pm && pm.index > 3){
+      var tailPh = trim(v.slice(pm.index));
+      if (tailPh) memoParts.push(tailPh);
+      v = trim(v.slice(0, pm.index)).replace(/[\s,;:·\-]+$/, "");
+    }
+    v = v.replace(/\s+/g, " ");
+    v = addrJoinRoad(v);
+    v = v.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+    v = addrDropAptNoise(v);
+    v = v.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
+    return {addr: v, memo: memoParts};
+  }
+
+  function psFindAddr(text){
+    var orig = String(text || "");
+    /* 괄호 안 주소의 쉼표 "(두정동, 삼성아파트)" 는 주소 구분자로 자르지 않게 잠시 가립니다 */
+    var s = orig.replace(/\([^)]*\)|（[^）]*）/g, function(m){ return m.replace(/,/g, "\u0001"); });
+    /* 도로명: "불당 21로 40"처럼 동네 이름과 숫자+로/길 사이에 공백이 있어도 한 덩어리로 찾음 */
+    var re = new RegExp("(?:" + PS_ADMIN.source + ")|(?:(?:[가-힣]{1,5}[ \\t]+\\d{1,4}(?:로|길)[ \\t]*\\d+(?:-\\d+)?)|(?:[가-힣A-Za-z0-9]{1,12}(?:로|길)[ \\t]*\\d+(?:-\\d+)?))", "g");
+    var m;
+    while ((m = re.exec(s))){
+      var start = m.index;
+      var isRoad = /(?:로|길)[ \t]*\d/.test(m[0]);
+      if (isRoad){
+        var before = s.slice(0, start);
+        for (var k = 0; k < 3; k++){
+          var bm = before.match(/([가-힣]{1,8}(?:특별시|광역시|특별자치시|도|시|군|구|동|읍|면))[ \t]+$/);
+          if (!bm) break;
+          start = before.length - bm[0].length;
+          before = s.slice(0, start);
+        }
+      }
+      var tail = s.slice(start);
+      var cut = tail.search(/[\n\/|,]/);
+      if (cut >= 0) tail = tail.slice(0, cut);
+      var cm = tail.search(PS_ADDR_STOP);
+      if (cm > 0) tail = tail.slice(0, cm);
+      var cm2 = tail.search(/\s+(?=(?:1\s*번|2\s*번|못난이|왕란|방사|구운|계란|유정란|\d+\s*(?:박스|판|개|세트|봉)))/);
+      if (cm2 > 0) tail = tail.slice(0, cm2);
+      tail = tail.replace(/[\s.,;:·]+$/g, "").replace(/\u0001/g, ",");
+      var rawPiece = orig.slice(start, start + tail.length);
+      var tailNorm = addrJoinRoad(tail);
+      if (tailNorm.length >= 5 && psLooksAddr(tailNorm)) return {addr: tailNorm, raw: rawPiece};
+      re.lastIndex = m.index + 1;
+    }
+    return null;
+  }
+
+  function psItemKind(name){
+    var n = String(name || "");
+    if (/못난이|등외란/.test(n)) return "ugly";
+    if (/구운/.test(n)) return "roast";
+    if (/왕란|특대란/.test(n)) return "wang";
+    if (/방사|동물복지|자연|유정란/.test(n)) return "bangsa";
+    return "";
+  }
+  function psItemSize(name){
+    var m = String(name || "").match(/(20|30|40)\s*구/);
+    return m ? (m[1] + "구") : "";
+  }
+  function psPickItem(kind, size, text){
+    var i, it, ik, isz, loose = "";
+    for (i = 0; i < OS_ITEMS.length; i++){
+      it = OS_ITEMS[i];
+      ik = psItemKind(it);
+      isz = psItemSize(it);
+      if (kind && ik !== kind) continue;
+      if (size && isz !== size) continue;
+      if (kind && size) return it;
+      if (kind && !size && isz === "30구") return it;
+      if (kind && !loose) loose = it;
+      if (!kind && size && isz === size && (!loose || ik === "bangsa")) loose = it;
+    }
+    if (loose) return loose;
+    if (kind === "ugly") return "못난이계란 (등외란)";
+    if (kind === "roast") return "2번 구운계란 " + (size || "30구");
+    if (kind === "wang") return "2번 왕란 " + (size || "30구");
+    if (kind === "bangsa") return "1번 방사 " + (size || "30구");
+    if (size) return "1번 방사 " + size;
+    return "";
+  }
+
+  function psParseProduct(t){
+    var s = String(t || "");
+    var res = {item:"", qty:0};
+    if (!s) return res;
+    var sizeM = s.match(/(20|30|40)\s*구/);
+    var size = sizeM ? (sizeM[1] + "구") : "";
+    var kind = "";
+    if (/못난이|등외란/.test(s)) kind = "ugly";
+    else if (/구운/.test(s)) kind = "roast";
+    else if (/왕란|특대란/.test(s)) kind = "wang";
+    else if (/방사|동물복지|자연\s*방사|유정란/.test(s)) kind = "bangsa";
+    else if (/1\s*번/.test(s)) kind = "bangsa";
+    else if (/2\s*번/.test(s)) kind = "wang";
+
+    var qm = s.match(/(\d{1,3})\s*(?:박스|판|개|세트|줄|봉지|봉)/);
+    if (qm) res.qty = Math.min(999, Math.max(1, Number(qm[1]) || 0));
+    else {
+      var xm = s.match(/[xX×]\s*(\d{1,3})(?!\d)/);
+      if (xm) res.qty = Math.min(999, Math.max(1, Number(xm[1]) || 0));
+    }
+    if (kind || sizeM){
+      res.item = psPickItem(kind, size, s);
+    }
+    return res;
+  }
+
+  function psIsProductSeg(s){
+    return /(못난이|등외란|구운|왕란|특대란|방사|동물복지|유정란|계란|1\s*번|2\s*번|(?:20|30|40)\s*구)/.test(s) || /\d{1,3}\s*(?:박스|판|개|세트|줄|봉지|봉)/.test(s);
+  }
+  function psMemoish(s){
+    return /(공동현관|현관|문\s*앞|문앞|비번|비밀번호|경비실|택배함|파손|깨지|조심|요청|메모|부탁|전화\s*주세요|연락\s*주세요|빨리|급해|오전|오후|내일|오늘|모레|당일|조금\s*늦|늦게|벨|출입구)/.test(s);
+  }
+
+  function parseOrderPaste(raw){
+    var out = {name:"", phone:"", addr:"", door:"", memo:"", item:"", qty:0, method:"", amt:""};
+    var text = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
+    if (!text) return out;
+    var work = text;
+    var memoParts = [], doorParts = [];
+    function addMemo(x){
+      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-·\s]+|[\/|,;:\-·\s]+$/g, "");
+      if (!/[가-힣A-Za-z0-9]/.test(x)) return;
+      if (x && memoParts.indexOf(x) < 0) memoParts.push(x);
+    }
+    function addDoor(x){
+      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-·\s]+|[\/|,;:\-·\s]+$/g, "");
+      x = x.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+      if (!/[가-힣A-Za-z0-9]/.test(x)) return;
+      if (x && doorParts.indexOf(x) < 0) doorParts.push(x);
+    }
+    /* 주소 뒤에 붙은 조각 → 공동현관 비밀번호면 door, 아니면 memo */
+    function addTail(x){
+      x = trim(String(x == null ? "" : x)).replace(/^[\/|,;:\-·\s]+|[\/|,;:\-·\s]+$/g, "");
+      if (!x) return;
+      if (addrLooksLikeDoor(x)) addDoor(x); else addMemo(x);
+    }
+
+    /* 1) 전화번호 */
+    var phoneRaw = "";
+    var pm = text.match(/(01[016789])\s*[-.]?\s*(\d{3,4})\s*[-.]?\s*(\d{4})(?!\d)/);
+    if (pm){
+      out.phone = pm[1] + "-" + pm[2] + "-" + pm[3];
+      phoneRaw = pm[0];
+    } else {
+      var pl = text.match(/(0[2-6]\d{1,2})\s*[-.]?\s*(\d{3,4})\s*[-.]?\s*(\d{4})(?!\d)/);
+      if (pl){ out.phone = pl[1] + "-" + pl[2] + "-" + pl[3]; phoneRaw = pl[0]; }
+    }
+    if (phoneRaw){
+      work = work.replace(phoneRaw, " ");
+      work = work.replace(/(?:연락처|전화번호|휴대폰\s*번호|휴대폰|휴대전화|폰\s*번호|H\.?P|Tel)\s*[:：]?/ig, " ");
+      work = work.replace(/(?:^|\s)전화\s*[:：]/g, " ");
+    }
+
+    /* 2) 라벨 붙은 칸 */
+    function takeLabel(re){
+      var m = work.match(re);
+      if (!m) return "";
+      var v = trim(m[1] || "");
+      work = work.replace(m[0], " ");
+      return v;
+    }
+    var lblName = takeLabel(/(?:받는\s*분|받는분|받으실\s*분|성함|이름|주문자|예약자|고객명|수령인)\s*[:：]\s*([^\n\/|,]+)/);
+    if (!lblName) lblName = takeLabel(/(?:받는\s*분|받는분|받으실\s*분|성함|이름|주문자|예약자|고객명|수령인)\s+([^\n\/|,]+)/);
+    var lblAddr = takeLabel(/(?:배송지|받는\s*주소|받으실\s*주소|배달\s*주소|도착지|주소지|주소)\s*[:：]\s*([^\n]+)/);
+    var lblMemo = takeLabel(/(?:요청사항|전달사항|남길\s*말|기타\s*사항|메모|요청)\s*[:：]\s*([^\n]+)/);
+    var lblItem = takeLabel(/(?:주문\s*내용|주문\s*상품|상품|품목)\s*[:：]\s*([^\n]+)/);
+    var lblAmt = takeLabel(/(?:결제\s*금액|금액|결제|가격)\s*[:：]\s*([\d,]+)\s*원?/);
+    if (lblMemo) addTail(lblMemo);
+
+    if (lblName){
+      var nm0 = psCleanName(lblName);
+      if (nm0) out.name = nm0;
+    }
+
+    /* 3) 주소 */
+    if (lblAddr){
+      var sp = psSplitAddr(lblAddr);
+      out.addr = sp.addr;
+      for (var si = 0; si < sp.memo.length; si++) addTail(sp.memo[si]);
+    } else {
+      var fa = psFindAddr(work);
+      if (fa){
+        var sp2 = psSplitAddr(fa.addr);
+        out.addr = sp2.addr;
+        for (var sj = 0; sj < sp2.memo.length; sj++) addTail(sp2.memo[sj]);
+        work = work.replace(fa.raw, " ");
+      }
+    }
+
+    /* 4) 받는 방법 힌트 */
+    if (/픽업|매장\s*픽업|직접\s*수령|가지러/.test(work)) out.method = "pickup";
+    else if (/납품/.test(work)) out.method = "supply";
+    else if (/직배달|배달/.test(work)) out.method = "delivery";
+    else if (/택배/.test(work)) out.method = "parcel";
+
+    /* 5) 금액 */
+    if (lblAmt){
+      var am = Number(digits(lblAmt)) || 0;
+      if (am) out.amt = String(am);
+    }
+    if (!out.amt){
+      var amm = work.match(/(\d{1,3}(?:,\d{3})+|\d{4,})\s*원/);
+      if (amm){
+        var am2 = Number(digits(amm[1])) || 0;
+        if (am2 >= 1000){ out.amt = String(am2); work = work.replace(amm[0], " "); }
+      }
+    }
+
+    /* 6) 상품·수량 */
+    var prod = psParseProduct(work + " " + (lblItem || ""));
+    if (prod.item || prod.qty){ out.item = prod.item; out.qty = prod.qty; }
+    /* 이미 읽어 낸 품목·수량·받는 방법·이름 낱말은 남은 글에서 지워 메모에 섞이지 않게 */
+    work = work.replace(/\d{1,3}\s*(?:박스|판|개|세트|줄|봉지|봉)/g, " ");
+    work = work.replace(/(?:20|30|40)\s*구/g, " ");
+    work = work.replace(/[12]\s*번\s*란/g, " ");
+    work = work.replace(/[12]\s*번(?=\s*(?:$|[\/|,·]|유정란|방사|왕란|계란|특대란|구|동물복지|자연|\d+\s*(?:구|박스|판|개)))/g, " ");
+    work = work.replace(/(?:못난이\s*(?:계란)?|등외란|구운\s*계란|구운란|왕란|특대란|방사\s*유정란|방사유정란|방사|동물복지\s*유정란|동물복지|자연\s*방사|유정란|계란)/g, " ");
+    work = work.replace(/(?:택배|직배달|배달|납품|픽업|매장\s*픽업|직접\s*수령|가지러)(?:로|으로)?(?:\s*(?:해\s*주세요|해주세요|주세요|부탁해요|부탁드려요|원해요|할게요|주문합니다|주문할게요|입니다))?/g, " ");
+    work = work.replace(/(?:보내\s*주세요|보내주세요|주문\s*드려요|주문드려요|주소는|연락처는|전화번호는|이름은|성함은|품목은|상품은|수량은|금액은|입금\s*합니다|입금합니다)/g, " ");
+    if (out.name) work = work.replace(out.name, " ");
+    /* "12/26"·"2026/12/26" 날짜의 / 는 메모 구분자로 자르지 않게 잠시 가립니다 (8단계에서 되돌림) */
+    work = work.replace(/(\d{1,4})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{1,2}))?/g, function(_, da, db, dc){
+      return dc ? da + "\u0001" + db + "\u0001" + dc : da + "\u0001" + db;
+    });
+
+    /* 7) 성함 — 라벨이 없으면 전화번호 옆/앞의 짧은 이름 */
+    if (!out.name){
+      var phm = pm || text.match(/(0[2-6]\d{1,2})\s*[-.]?\s*(\d{3,4})\s*[-.]?\s*(\d{4})(?!\d)/);
+      if (phm && phm.index != null){
+        var before = text.slice(0, phm.index).replace(/[\s\/|,·:：\-]+$/, "");
+        var chunk = (before.split(/[\n\/|,·]+/).pop() || "").trim();
+        /* 영수증 줄이나 주소·비번·품목처럼 숫자가 든 줄에서는 이름을 뽑지 않음
+           ("… 701-1502호 입니다"의 '입니다'가 이름으로 잡히던 문제) */
+        if (PS_RECEIPT_RE.test(chunk) || /\d/.test(chunk)) chunk = "";
+        var nm = psCleanName(chunk);
+        if (!nm){
+          var toks = chunk.split(/\s+/);
+          if (toks.length) nm = psCleanName(toks[toks.length - 1]);
+        }
+        if (!nm){
+          var after = text.slice(phm.index + phm[0].length).replace(/^[\s\/|,·:：\-]+/, "");
+          var c2 = (after.split(/[\n\/|,·]+/)[0] || "").trim().split(/\s+/)[0] || "";
+          nm = psCleanName(c2);
+        }
+        if (nm) out.name = nm;
+      }
+      if (!out.name){
+        /* "당근 항상기쁘게"·"밴드 행복맘"처럼 채널 + 닉네임은 통째로 성함 자리에 (닉네임이 안내말이면 뺌) */
+        var chm = work.match(PS_CHANNEL_NAME_RE);
+        if (chm && !PS_BAD.test(chm[2]) && !PS_STOP.test(chm[2]) && !PS_DAY_ONLY_RE.test(chm[2])) out.name = chm[1] + " " + chm[2];
+      }
+      if (!out.name){
+        /* 주소·전화·품목을 걷어 낸 나머지에서 첫 줄의 이름 후보를 찾음 ("★★ 정여진" 같은 장식 기호는 psCleanName이 뗌)
+           "12월26일 토요일"·"12/26 금요일" 같은 날짜·요일 줄은 이름 후보에서 건너뜀 */
+        var wlines = work.split(/[\n\/|,·]+/), firstSeg = "";
+        for (var wl = 0; wl < wlines.length; wl++){
+          var wline = trim(wlines[wl]);
+          if (!wline) continue;
+          if (PS_DATE_HEAD_RE.test(wline.replace(/\u0001/g, "/")) || PS_DAY_ONLY_RE.test(wline)) continue;
+          if (psLooksAddr(wline) || addrLooksLikeDoor(wline)) continue;   /* 주소·비번 줄에서 낱말을 떼어 이름으로 쓰지 않음 */
+          firstSeg = wline; break;
+        }
+        var nm2 = psCleanName(firstSeg);
+        if (!nm2 && firstSeg){
+          var ftoks = firstSeg.split(/\s+/);
+          for (var ft = 0; ft < ftoks.length; ft++){
+            var ftc = psCleanName(ftoks[ft]);
+            if (ftc){ nm2 = ftc; break; }
+          }
+        }
+        if (nm2) out.name = nm2;
+      }
+      if (out.name) work = work.replace(out.name, " ");
+    }
+
+    /* 8) 남은 조각 → 메모 */
+    var segs = work.split(/\s*(?:\/|\||,|·|\n)+\s*/);
+    for (var i = 0; i < segs.length; i++){
+      var sg = trim(segs[i]).replace(/\u0001/g, "/");
+      if (!sg) continue;
+      if (out.phone && digits(sg) === digits(out.phone) && !/[가-힣A-Za-z]/.test(sg)) continue;
+      if (out.name && (sg === out.name || psCleanName(sg) === out.name)) continue;
+      /* 이름 뒤에 따로 떨어진 "목사님"·"사모님" 같은 호칭 조각도 메모로 남기지 않음 */
+      if (out.name && /^(?:목사|사모|집사|장로|전도사|선교사|신부|수녀|스님|선생|원장|대표|사장|부장|과장|팀장|실장|주무관|교사|강사)님$/.test(sg)) continue;
+      /* "12월26일 토요일"·"12/26 금요일" 같은 날짜·요일 꼬리는 메모로 남기고 나머지로 계속 */
+      var dm = sg.match(PS_DATE_HEAD_RE);
+      if (dm){
+        addMemo(trim(dm[0]));
+        sg = trim(sg.slice(dm[0].length));
+        if (!sg) continue;
+      }
+      if (lblItem && sg.indexOf(lblItem) >= 0) continue;
+      if (/^(?:안녕하세요|안녕하십니까|감사합니다|감사해요|고맙습니다|부탁드려요|부탁드립니다|수고하세요)[.!~\s]*$/.test(sg)) continue;
+      if (/^주소\s*보내(?:드립니다|드려요|드림|요|겠습니다)?[.!~\s]*$/.test(sg)) continue;
+      /* 현금영수증·지출증빙·소득공제 줄은 통째로 메모 (이름으로 오인하지 않음) */
+      if (PS_RECEIPT_RE.test(sg)){ addMemo(sg); continue; }
+      if (/^\(?\s*(?:우\s*)?\d{5}\s*\)?$/.test(sg)) continue;   /* 우편번호만 남은 조각 */
+      /* 주소 뒤에 공동현관·비번이 한 줄로 이어 붙어 있으면 주소와 비번을 갈라 냄 ("불당동 호반 203-1104 비번 2580#") */
+      if (!out.addr){
+        var stopIdx = sg.search(PS_ADDR_STOP);
+        if (stopIdx > 0){
+          var aHead = trim(sg.slice(0, stopIdx)), aTail = trim(sg.slice(stopIdx));
+          if (aHead.length >= 5 && psLooksAddr(aHead)){
+            var spA = psSplitAddr(aHead);
+            out.addr = spA.addr;
+            for (var smi = 0; smi < spA.memo.length; smi++) addTail(spA.memo[smi]);
+            sg = aTail;
+            if (!sg) continue;
+          }
+        }
+      }
+      /* "목사님 공동현관 #1234*"처럼 호칭이 공동현관 비번 앞에 붙어 있으면 호칭은 뗌 */
+      if (addrLooksLikeDoor(sg)) sg = sg.replace(/^(?:목사|사모|집사|장로|전도사|선교사|신부|수녀|스님|선생|원장|대표|사장|부장|과장|팀장|실장|주무관|교사|강사)님\s+/, "");
+      if (addrLooksLikeDoor(sg)){ addDoor(sg); continue; }
+      if (psMemoish(sg)){ addMemo(sg); continue; }
+      if (psIsProductSeg(sg)) continue;
+      if (!out.addr && psLooksAddr(sg)){ out.addr = sg; continue; }
+      if (!out.name){
+        var nm3 = psCleanName(sg);
+        if (nm3){ out.name = nm3; continue; }
+      }
+      if (/^(?:택배|직배달|배달|납품|픽업|매장\s*픽업|직접\s*수령)(?:로|으로)?\s*(?:주세요|부탁해요|부탁드려요|원해요|할게요)?$/.test(sg)) continue;
+      addMemo(sg);
+    }
+
+    /* 주소 칸에 아직 공동현관 비번이 붙어 있으면 한 번 더 떼어 냄 */
+    if (out.addr){
+      var spF = psSplitAddr(out.addr);
+      out.addr = spF.addr;
+      for (var sf = 0; sf < spF.memo.length; sf++) addTail(spF.memo[sf]);
+    }
+    if (doorParts.length) out.door = doorParts.join(" / ").replace(/\s{2,}/g, " ").trim();
+    if (memoParts.length) out.memo = memoParts.join(" / ").replace(/\s{2,}/g, " ").trim();
+    return out;
+  }
+
+  /* ══ 🧭 경유지 경로 — 여러 곳 경유해 길찾기 ══════════════════════════════════
+     주문 카드에서 최대 6곳(경유 5 + 도착 1)을 담으면
+     현재 위치에서 출발하는 경로를 네이버지도·카카오맵 앱으로 열어 줍니다.
+     · 좌표는 키 없이 쓸 수 있는 OpenStreetMap Nominatim으로 찾고(시·군·구 + 동·면 + 도로 이름 확인),
+       번지가 정확히 맞는 곳은 Photon으로 한 번 더 확인합니다.
+     · 찾은 좌표는 이 기기의 localStorage(ire_geo_cache_v1)에 저장해 다시 누를 때는 바로 엽니다.
+     · 못 찾으면 좌표를 지어내지 않고, 어떤 곳인지 보여 준 뒤 검색 링크·복사·대략 위치를 권합니다. */
+  var RT_KEY = "ire_route_v1", RT_GEO_KEY = "ire_geo_cache_v1", RT_MAX = 6;
+  var RT_APPNAME = "https://kimxy74001-arch.github.io/irefarms-order-/order-lite/";
+  var RT_ICON = {order: "🚚", farm: "🚜", dis: "🧽", partner: "🏪"};
+  var RT_PROV = {"충북":"충청북도","충남":"충청남도","경북":"경상북도","경남":"경상남도",
+                 "전북":"전북특별자치도","전남":"전라남도","경기":"경기도","강원":"강원특별자치도","제주":"제주특별자치도"};
+  var rt = {items: [], open: false, geo: {}, q: [], qBusy: false, lastReq: 0, clearArm: 0, armT: 0, saveT: 0};
+
+  function rtNorm(s){
+    return String(s == null ? "" : s).toLowerCase().replace(/[()（）,.·]/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
+  function rtSave(){
+    try { localStorage.setItem(RT_KEY, JSON.stringify({v: 1, items: rt.items})); } catch (e){}
+  }
+  function rtGeoSave(){
+    if (rt.saveT){ clearTimeout(rt.saveT); rt.saveT = 0; }
+    try { localStorage.setItem(RT_GEO_KEY, JSON.stringify(rt.geo)); } catch (e){}
+  }
+  function rtGeoSaveSoon(){
+    if (rt.saveT) clearTimeout(rt.saveT);
+    rt.saveT = setTimeout(function(){ rt.saveT = 0; rtGeoSave(); }, 350);
+  }
+  function rtIndexOf(k){
+    for (var i = 0; i < rt.items.length; i++) if (rt.items[i].k === k) return i;
+    return -1;
+  }
+  function rtGeoKey(st){ return rtNorm(st.g || st.a); }
+
+  /* ── 주소 다듬기 · 확인 ───────────────────────────── */
+  function rtCleanQuery(raw){
+    var s = String(raw == null ? "" : raw).replace(/\u00a0/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var hint = "", m = s.match(/\(([^()]*)\)/) || s.match(/（([^（）]*)）/);
+    if (m && /\d/.test(m[1])) hint = m[1].replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    s = s.replace(/\([^()]*\)/g, " ").replace(/（[^（）]*）/g, " ");
+    s = s.replace(/,/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var t = s.split(" "), i = t.length - 1;
+    while (i >= 0 && /^(?:\d+\s*동|다동|가동|나동|\d+\s*(?:층|호)|\d+\s*-\s*\d+\s*호)$/.test(t[i])) i--;
+    if (i < t.length - 1) s = t.slice(0, i + 1).join(" ");
+    s = s.replace(/([가-힣]{1,5})[ \t]+(\d{1,4}(?:로|길))(?=[ \t]*\d)/g, "$1$2");
+    var a = s.split(" ");
+    if (a.length && RT_PROV[a[0]]) a[0] = RT_PROV[a[0]];
+    s = a.join(" ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    return {q: s, hint: hint, tk: rtTokens(s)};
+  }
+  function rtTokens(q){
+    var t = String(q || "").split(" "), prov = "", si = "", eup = "", road = "", num = "", i, x;
+    if (t.length && /(?:도|특별시|광역시|특별자치시)$/.test(t[0])){ prov = t[0]; t = t.slice(1); }
+    for (i = 0; i < t.length; i++){
+      x = t[i];
+      if (!si && /(?:시|군|구)$/.test(x)){ si = x; continue; }
+      if (!eup && /(?:읍|면|동|가)$/.test(x)){ eup = x; continue; }
+    }
+    var mm = String(q || "").match(/([가-힣A-Za-z0-9.]+(?:로|길))\s*(\d+(?:-\d+)?)?\s*$/);
+    if (mm){ road = mm[1]; num = mm[2] || ""; }
+    return {prov: prov, si: si, eup: eup, road: road, num: num};
+  }
+  function rtGeoMatch(disp, tk, areaOnly){
+    var d = String(disp || "").replace(/\s+/g, "");
+    if (!d) return false;
+    if (tk.si && d.indexOf(String(tk.si).replace(/\s+/g, "")) < 0) return false;
+    if (!tk.si && tk.prov && d.indexOf(tk.prov) < 0) return false;
+    if (tk.eup && d.indexOf(tk.eup) < 0) return false;
+    if (areaOnly) return true;
+    if (tk.road && d.indexOf(tk.road) < 0) return false;
+    return true;
+  }
+  function rtPrecOf(r, tk){
+    var cat = r.category || "", typ = r.type || "";
+    var disp = String(r.display_name || "").replace(/\s+/g, "");
+    if (cat === "highway" || typ === "road" ||
+        /^(primary|secondary|tertiary|residential|unclassified|service|living_street|trunk|motorway|pedestrian|track)$/.test(typ)) return "road";
+    if (cat === "boundary" ||
+        /^(administrative|town|city|county|municipality|village|suburb|quarter|neighbourhood|city_district|district)$/.test(typ)) return "area";
+    if (tk.num && disp.indexOf(String(tk.num).replace(/\s+/g, "")) >= 0) return "exact";
+    if (tk.road && disp.indexOf(tk.road) >= 0) return "road";
+    return "area";
+  }
+  function rtNomSearch(q){
+    return new Promise(function(resolve, reject){
+      var wait = Math.max(0, 1150 - (Date.now() - rt.lastReq));
+      setTimeout(function(){
+        rt.lastReq = Date.now();
+        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=3&accept-language=ko&addressdetails=1&q=" + encodeURIComponent(q))
+          .then(function(r){ if (!r.ok) throw new Error("geo " + r.status); return r.json(); })
+          .then(function(j){ resolve(Array.isArray(j) ? j : []); }, function(e){ reject(e); });
+      }, wait);
+    });
+  }
+  /* 번지까지 정확히 맞는 것만 채택 — 도로 이름·번지가 모두 같고 시·군이 같은 결과만 */
+  function rtPhotonExact(tk){
+    return new Promise(function(resolve){
+      if (!tk.road || !tk.num) return resolve(null);
+      var q = [tk.prov, tk.si, tk.eup, tk.road, tk.num].filter(Boolean).join(" ");
+      var ctl = null;
+      try { ctl = new AbortController(); } catch (e){ ctl = null; }
+      var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e){} resolve(null); }, 8000);
+      fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=3", ctl ? {signal: ctl.signal} : undefined)
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          clearTimeout(tm);
+          var fs = (j && j.features) || [], i, p, blob, hn, c;
+          for (i = 0; i < fs.length; i++){
+            p = (fs[i] && fs[i].properties) || {};
+            if ((p.countrycode || "") !== "KR") continue;
+            blob = [p.state, p.city, p.district, p.county, p.street, p.name, p.locality].join(" ").replace(/\s+/g, "");
+            if (tk.si && blob.indexOf(tk.si) < 0) continue;
+            if (blob.indexOf(tk.road) < 0) continue;
+            hn = String(p.housenumber || "").replace(/\s+/g, "");
+            if (!hn || hn !== String(tk.num).replace(/\s+/g, "")) continue;
+            c = fs[i].geometry && fs[i].geometry.coordinates;
+            if (!c || c.length < 2) continue;
+            return resolve({lat: +c[1], lng: +c[0], label: [p.name || p.street || "", p.city || "", p.district || ""].filter(Boolean).join(" · ")});
+          }
+          resolve(null);
+        }, function(){ clearTimeout(tm); resolve(null); });
+    });
+  }
+  /* 주소 → 좌표. 성공({ok:true,...}) 또는 실패({fail:1, approx?:{lat,lng,label}}) */
+  function rtGeoLookup(raw){
+    return new Promise(function(resolve){
+      var cq = rtCleanQuery(raw), tk = cq.tk, cands = [], hq, areaQ, idx = 0, approx = null, done = false;
+      if (cq.hint){
+        hq = rtCleanQuery([tk.prov, tk.si, tk.eup, cq.hint].filter(Boolean).join(" "));
+        if (hq.tk.road || hq.tk.num){
+          hq.tk.prov = tk.prov || hq.tk.prov; hq.tk.si = tk.si || hq.tk.si; hq.tk.eup = tk.eup || hq.tk.eup;
+          cands.push(hq);
+        }
+      }
+      if (tk.road || tk.num) cands.push(cq);
+      areaQ = [tk.prov, tk.si, tk.eup].filter(Boolean).join(" ");
+      function fin(res){ if (done) return; done = true; resolve(res); }
+      function tryNext(){
+        if (idx >= cands.length) return areaStep();
+        var st = cands[idx++], tks = st.tk;
+        rtNomSearch(st.q).then(function(list){
+          var hit = null, j, r, prec;
+          for (j = 0; j < list.length; j++){
+            r = list[j] || {};
+            if (!rtGeoMatch(r.display_name || "", tks)) continue;
+            hit = r; break;
+          }
+          if (!hit) return tryNext();
+          prec = rtPrecOf(hit, tks);
+          if (prec === "area"){
+            if (!approx) approx = {lat: +hit.lat, lng: +hit.lon, label: hit.display_name || ""};
+            return tryNext();
+          }
+          if (prec === "exact") return fin({ok: true, lat: +hit.lat, lng: +hit.lon, prec: "exact", label: hit.display_name || "", ts: Date.now()});
+          rtPhotonExact(tks).then(function(ph){
+            if (ph) return fin({ok: true, lat: ph.lat, lng: ph.lng, prec: "exact", label: ph.label || "", ts: Date.now()});
+            fin({ok: true, lat: +hit.lat, lng: +hit.lon, prec: "road", label: hit.display_name || "", ts: Date.now()});
+          });
+        }, function(){ tryNext(); });
+      }
+      function areaStep(){
+        if (!areaQ) return fin({fail: true, ts: Date.now()});
+        rtNomSearch(areaQ).then(function(list){
+          var j, r;
+          if (!approx){
+            for (j = 0; j < list.length; j++){
+              r = list[j] || {};
+              if (rtGeoMatch(r.display_name || "", {prov: tk.prov, si: tk.si, eup: tk.eup}, true)){
+                approx = {lat: +r.lat, lng: +r.lon, label: r.display_name || ""};
+                break;
+              }
+            }
+          }
+          fin({fail: true, ts: Date.now(), approx: approx || undefined});
+        }, function(){ fin({fail: true, ts: Date.now(), approx: approx || undefined}); });
+      }
+      tryNext();
+    });
+  }
+  function rtGeoState(st){
+    var g = rt.geo[rtGeoKey(st)];
+    if (!g) return {status: "none"};
+    var age = Date.now() - (Number(g.ts) || 0);
+    if (g.fail){
+      if (g.err && age > 60 * 1000) return {status: "none"};
+      if (!g.err && age > 12 * 3600 * 1000) return {status: "none"};
+      return {status: "fail", approx: g.approx || null};
+    }
+    if (age > 30 * 24 * 3600 * 1000) return {status: "none"};
+    return {status: "ok", lat: Number(g.lat), lng: Number(g.lng), prec: g.prec || "road", label: g.label || ""};
+  }
+  function rtEnqueue(st){
+    var k = rtGeoKey(st), i;
+    if (!k) return;
+    for (i = 0; i < rt.q.length; i++) if (rt.q[i].k === k) return;
+    rt.q.push({k: k, q: st.g || st.a, n: st.n});
+    rtKickQ();
+  }
+  function rtPrewarm(stops){
+    for (var i = 0; i < stops.length; i++){
+      if (rtGeoState(stops[i]).status === "none") rtEnqueue(stops[i]);
+    }
+  }
+  function rtKickQ(){
+    if (rt.qBusy) return;
+    var job = rt.q.shift();
+    if (!job) return;
+    rt.qBusy = true;
+    rtGeoLookup(job.q).then(function(res){
+      rt.geo[job.k] = res;
+      rtGeoSaveSoon();
+      rt.qBusy = false;
+      rtSyncUi();
+      rtKickQ();
+    }, function(){
+      rt.geo[job.k] = {fail: 1, err: 1, ts: Date.now()};
+      rtGeoSaveSoon();
+      rt.qBusy = false;
+      rtSyncUi();
+      rtKickQ();
+    });
+  }
+  function rtEnsureGeo(stops){
+    return new Promise(function(resolve){
+      var i, t0 = Date.now();
+      rtPrewarm(stops);
+      (function check(){
+        var waiting = false;
+        for (var j = 0; j < stops.length; j++){
+          if (rtGeoState(stops[j]).status === "none"){ waiting = true; break; }
+        }
+        if (!waiting || Date.now() - t0 > 45000) return resolve();
+        setTimeout(check, 200);
+      })();
+    });
+  }
+  function rtResolved(){
+    var out = [], i, st, gs;
+    for (i = 0; i < rt.items.length; i++){
+      st = rt.items[i]; gs = rtGeoState(st);
+      if (gs.status === "ok") out.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec});
+    }
+    return out;
+  }
+  function rtShortName(st){
+    var s = String((st && st.n) || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    return s ? s.slice(0, 40) : "이름 없음";
+  }
+  function rtFix(n){ return Number(n).toFixed(7); }
+  /* 네이버지도 앱 — 출발지(slat/slng)를 빼면 현재 위치에서 출발, 경유 v1~v5 + 도착 dlat/dlng */
+  function rtNaverUrl(stops){
+    var q = [], n = stops.length, d = stops[n - 1], i, w;
+    q.push("dlat=" + rtFix(d.lat));
+    q.push("dlng=" + rtFix(d.lng));
+    q.push("dname=" + encodeURIComponent(rtShortName(d)));
+    for (i = 0; i < n - 1; i++){
+      w = stops[i];
+      q.push("v" + (i + 1) + "lat=" + rtFix(w.lat));
+      q.push("v" + (i + 1) + "lng=" + rtFix(w.lng));
+      q.push("v" + (i + 1) + "name=" + encodeURIComponent(rtShortName(w)));
+    }
+    q.push("appname=" + encodeURIComponent(RT_APPNAME));
+    return "nmap://route/car?" + q.join("&");
+  }
+  /* 카카오맵 앱 — sp를 빼면 현재 위치에서 출발, 경유 vp·vp2~vp5 + 도착 ep */
+  function rtKakaoUrl(stops){
+    var q = [], n = stops.length, d = stops[n - 1], i, w;
+    for (i = 0; i < n - 1; i++){
+      w = stops[i];
+      q.push((i === 0 ? "vp" : "vp" + (i + 1)) + "=" + rtFix(w.lat) + "," + rtFix(w.lng));
+    }
+    q.push("ep=" + rtFix(d.lat) + "," + rtFix(d.lng));
+    q.push("by=car");
+    return "kakaomap://route?" + q.join("&");
+  }
+  /* 네이버지도 웹 길찾기 — 앱이 안 열릴 때 대신 여는 주소 (출발 -=현재 위치, 칸=경도,위도,이름,,) */
+  function rtNaverWebUrl(stops){
+    var n = stops.length, d = stops[n - 1], i, wps = [];
+    function cell(s){ return rtFix(s.lng) + "," + rtFix(s.lat) + "," + encodeURIComponent(rtShortName(s)) + ",,"; }
+    for (i = 0; i < n - 1; i++) wps.push(cell(stops[i]));
+    return "https://map.naver.com/p/directions/-/" + cell(d) + "/" + (wps.length ? wps.join(":") : "-") + "/car";
+  }
+  function rtKakaoWebUrl(stops){
+    var n = stops.length, d = stops[n - 1], i, w, q = [];
+    for (i = 0; i < n - 1; i++){
+      w = stops[i];
+      q.push((i === 0 ? "vp" : "vp" + (i + 1)) + "=" + rtFix(w.lat) + "," + rtFix(w.lng));
+    }
+    q.push("ep=" + rtFix(d.lat) + "," + rtFix(d.lng));
+    q.push("by=car");
+    return "https://m.map.kakao.com/scheme/route?" + q.join("&");
+  }
+  function rtListText(){
+    var out = ["🧭 이레팜스 경로 (지금 위치 출발)"], i, st, n = rt.items.length, tag;
+    for (i = 0; i < n; i++){
+      st = rt.items[i];
+      tag = (i === n - 1) ? "도착" : ("경유" + (i + 1));
+      out.push(tag + ". " + (RT_ICON[st.t] || "📍") + " " + st.n + " — " + st.a);
+    }
+    return out.join("\n");
+  }
+
+  /* ── 카드에 붙는 버튼 · 담기 ───────────────────────── */
+  function rtAddBtnHtml(st, lb){
+    if (!st) return "";
+    var idx = rtIndexOf(st.k), on = idx >= 0;
+    lb = lb || "경로";
+    return '<button type="button" class="rtadd' + (on ? " on" : "") + '" data-rtadd="1"'
+      + ' data-rtk="' + esc(st.k) + '" data-rtt="' + esc(st.t) + '" data-rtn="' + esc(st.n) + '"'
+      + ' data-rta="' + esc(st.a) + '"' + (st.g && st.g !== st.a ? ' data-rtg="' + esc(st.g) + '"' : '')
+      + ' data-rtlb="' + esc(lb) + '" aria-pressed="' + (on ? "true" : "false") + '">'
+      + (on ? "✓ " + esc(lb) + " " + (idx + 1) : "＋ " + esc(lb)) + '</button>';
+  }
+  function rtOrderStop(o, nav){
+    return {t: "order", k: "order|" + rtNorm(nav), n: fmS(o && o.name) || "이름 없음", a: nav, g: nav};
+  }
+  function rtToggleStop(st){
+    var i = rtIndexOf(st.k);
+    if (i >= 0){
+      rt.items.splice(i, 1);
+      rtSave();
+      rtSyncUi();
+      toast("경로에서 뺐어요 (" + rt.items.length + "/" + RT_MAX + ")");
+      return;
+    }
+    if (rt.items.length >= RT_MAX){
+      toast("경로는 최대 6곳까지예요 (경유 5 + 도착 1)");
+      return;
+    }
+    rt.items.push(st);
+    rtSave();
+    rtPrewarm([st]);
+    rtSyncUi();
+    toast("🧭 경로에 담았어요 (" + rt.items.length + "/" + RT_MAX + ")");
+  }
+  function rtMergeStops(stops){
+    for (var i = 0; i < stops.length; i++){
+      if (rtIndexOf(stops[i].k) >= 0) continue;
+      if (rt.items.length >= RT_MAX) break;
+      rt.items.push(stops[i]);
+    }
+    rtSave();
+    rtSyncUi();
+  }
+
+  /* ── 화면 맞추기 (바 · 카드 버튼 · 서랍) ────────────── */
+  function rtSyncUi(){
+    var n = rt.items.length, i, b, bs, k, ix, lb, txt, bar = $("rtBar");
+    if (!bar) return;
+    bar.className = n ? "on" : "";
+    try { document.body.classList[n ? "add" : "remove"]("rt-on"); } catch (e){}
+    $("rtBarT").textContent = "경로 " + n + "/" + RT_MAX;
+    var prev = [];
+    for (i = 0; i < Math.min(n, 3); i++) prev.push(RT_ICON[rt.items[i].t] + " " + rt.items[i].n);
+    $("rtBarS").textContent = n ? (prev.join(" → ") + (n > 3 ? " 외 " + (n - 3) + "곳" : "")) : "";
+    bs = document.querySelectorAll("[data-rtadd]");
+    for (i = 0; i < bs.length; i++){
+      b = bs[i];
+      k = b.getAttribute("data-rtk");
+      ix = rtIndexOf(k);
+      lb = b.getAttribute("data-rtlb") || "경로";
+      b.className = "rtadd" + (ix >= 0 ? " on" : "");
+      b.setAttribute("aria-pressed", ix >= 0 ? "true" : "false");
+      txt = ix >= 0 ? ("✓ " + lb + " " + (ix + 1)) : ("＋ " + lb);
+      if (b.textContent !== txt) b.textContent = txt;
+    }
+    if (rt.open) rtRenderDrawer();
+  }
+  function rtOpenDrawer(){
+    if (rt.open) return;
+    rt.open = true;
+    $("rtDim").className = "on";
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();
+    rtPrewarm(rt.items);
+    rtRenderDrawer();
+  }
+  function rtCloseDrawer(){
+    rt.open = false;
+    $("rtDim").className = "";
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function rtCloseDrawerUI(){
+    var was = rt.open;
+    rtCloseDrawer();
+    if (was) navUnwind();
+  }
+  function rtRowHtml(st, i, n, gs){
+    var isEnd = (i === n - 1), q = st.a || "", h;
+    h = '<div class="rtrow' + (gs.status === "fail" ? " warn" : "") + '">'
+      + '<div class="rtr-top"><span class="rtno' + (isEnd ? " end" : "") + '">' + (isEnd ? "도착" : "경유 " + (i + 1)) + '</span>'
+      + '<b class="rtnm">' + (RT_ICON[st.t] || "📍") + ' ' + esc(st.n) + '</b></div>'
+      + '<div class="rtad">' + esc(st.a) + '</div>';
+    if (gs.status === "ok"){
+      var pl = gs.prec === "exact" ? "📍 위치 정확" : (gs.prec === "area" ? "≈ 동·면 대략 위치" : "≈ 같은 도로 기준");
+      var ptt = gs.prec === "exact" ? "건물·번지까지 맞는 위치예요"
+        : (gs.prec === "area" ? "동·면 소재지 기준이라 실제와 거리가 있어요 (참고용)"
+        : "같은 도로 위 위치 — 정확한 번지까지는 확인되지 않았어요");
+      h += '<span class="rtst ' + esc(gs.prec) + '" title="' + esc(ptt) + '">' + pl + '</span>';
+    } else if (gs.status === "fail"){
+      h += '<div class="rtfail"><div class="rtfw">⚠️ 주소를 찾지 못했어요 — 좌표 없음</div><div class="rtfl">'
+        + '<a class="rtlk nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener">🔎 네이버에서 찾기</a>'
+        + '<a class="rtlk kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener">🔎 카카오에서 찾기</a>'
+        + '<button type="button" class="rtlk" data-rtcp="' + i + '">📋 주소 복사</button>'
+        + '<button type="button" class="rtlk" data-rtretry="' + i + '">🔄 다시 찾기</button>'
+        + (gs.approx ? '<button type="button" class="rtlk" data-rtarea="' + i + '">≈ 동·면 위치로 넣기</button>' : '')
+        + '</div></div>';
+    } else {
+      h += '<span class="rtst wait">⏳ 위치 찾는 중…</span>';
+    }
+    h += '<div class="rtctl">'
+      + '<button type="button" class="rtb" data-rtup="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="한 칸 위로">▲ 위로</button>'
+      + '<button type="button" class="rtb" data-rtdn="' + i + '"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="한 칸 아래로">▼ 아래로</button>'
+      + '<button type="button" class="rtb rtx" data-rtx="' + i + '" aria-label="이곳 빼기">✕ 빼기</button>'
+      + '</div></div>';
+    return h;
+  }
+  function rtRenderDrawer(){
+    if (!rt.open) return;
+    var body = $("rtBody");
+    if (!body) return;
+    var n = rt.items.length, i, st, gs, html = "", okN = 0, badN = 0, pendN = 0, badNames = [], okList = [];
+    $("rtCnt").textContent = n + "/" + RT_MAX;
+    if (!n){
+      body.innerHTML = '<div class="rtempty">아직 담은 곳이 없어요.<br>주문 카드의 <b>＋ 경로 담기</b>를 누르면<br>여기에 차례대로 모여요.<br><br>맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요.</div>';
+      return;
+    }
+    html += '<div class="rtnote info">📍 지금 내 위치에서 출발해요. 맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요. ▲▼로 차례를 바꿀 수 있어요.</div>';
+    for (i = 0; i < n; i++){
+      st = rt.items[i]; gs = rtGeoState(st);
+      if (gs.status === "ok"){ okN++; okList.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec}); }
+      else if (gs.status === "fail"){ badN++; badNames.push(st.n); }
+      else pendN++;
+      html += rtRowHtml(st, i, n, gs);
+    }
+    if (pendN > 0){
+      html += '<div class="rtnote info">⏳ 주소 위치를 찾는 중이에요… (' + pendN + '곳 남음) 잠시만 기다려 주세요.</div>';
+    } else if (badN === 0 && okN === n){
+      html += '<div class="rtsec">길찾기 열기 — 지금 위치에서 출발</div>'
+        + '<div class="rtgo">'
+        + '<a class="rtopen nv" href="' + esc(rtNaverUrl(okList)) + '" data-rtgo="nv">🧭 네이버지도</a>'
+        + '<a class="rtopen kk" href="' + esc(rtKakaoUrl(okList)) + '" data-rtgo="kk">🗺️ 카카오맵</a>'
+        + '</div>'
+        + '<div class="rtweb"><a href="' + esc(rtNaverWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 앱이 안 열리면 네이버지도 웹으로 열기</a></div>';
+    } else if (badN > 0){
+      html += '<div class="rtnote warn">⚠️ 좌표를 못 찾은 곳: <b>' + esc(badNames.join(", ")) + '</b><br>위 ⚠️ 칸에서 🔎 검색으로 열거나 <b>≈ 동·면 위치로</b>를 눌러 주세요.</div>';
+      if (okN > 0){
+        html += '<div class="rtsec">좌표가 있는 ' + okN + '곳만으로 열기</div>'
+          + '<div class="rtpart">'
+          + '<a href="' + esc(rtNaverUrl(okList)) + '" data-rtgosub="nv">🧭 네이버로 ' + okN + '곳만</a>'
+          + '<a href="' + esc(rtKakaoUrl(okList)) + '" data-rtgosub="kk">🗺️ 카카오로 ' + okN + '곳만</a>'
+          + '</div>'
+          + '<div class="rtweb"><a href="' + esc(rtNaverWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 네이버지도 웹으로 열기</a></div>';
+      }
+    }
+    html += '<div class="rtmisc">'
+      + '<button type="button" data-rtcopylist="1">📋 경로 목록 복사</button>'
+      + '<button type="button" data-rtclear="1"' + (rt.clearArm ? ' class="arm"' : '') + '>' + (rt.clearArm ? "한 번 더 누르면 비워요" : "🧹 전체 비우기") + '</button>'
+      + '</div>';
+    body.innerHTML = html;
+  }
+  function rtMove(i, dir){
+    var j = i + dir;
+    if (i < 0 || j < 0 || i >= rt.items.length || j >= rt.items.length) return;
+    var t = rt.items[i]; rt.items[i] = rt.items[j]; rt.items[j] = t;
+    rtSave();
+    rtSyncUi();
+  }
+  function rtRemoveAt(i){
+    if (i < 0 || i >= rt.items.length) return;
+    rt.items.splice(i, 1);
+    rtSave();
+    rtSyncUi();
+    toast("경로에서 뺐어요 (" + rt.items.length + "/" + RT_MAX + ")");
+  }
+  function rtRetryAt(i){
+    var st = rt.items[i];
+    if (!st) return;
+    delete rt.geo[rtGeoKey(st)];
+    rtGeoSaveSoon();
+    rtEnqueue(st);
+    rtSyncUi();
+    toast("🔄 위치를 다시 찾아볼게요");
+  }
+  function rtUseApprox(i){
+    var st = rt.items[i];
+    if (!st) return;
+    var g = rt.geo[rtGeoKey(st)], ap = g && g.approx;
+    if (!ap){ toast("동·면 위치도 못 찾았어요"); return; }
+    rt.geo[rtGeoKey(st)] = {lat: ap.lat, lng: ap.lng, prec: "area", label: ap.label || "", ts: Date.now(), manual: 1};
+    rtGeoSaveSoon();
+    rtSyncUi();
+    toast("≈ 대략 위치로 넣었어요 — 참고용으로만 써 주세요");
+  }
+  function rtArmClear(){
+    if (!rt.clearArm){
+      rt.clearArm = 1;
+      if (rt.armT) clearTimeout(rt.armT);
+      rt.armT = setTimeout(function(){ rt.clearArm = 0; if (rt.open) rtRenderDrawer(); }, 3000);
+      rtRenderDrawer();
+      return;
+    }
+    rt.clearArm = 0;
+    if (rt.armT) clearTimeout(rt.armT);
+    rt.items = [];
+    rtSave();
+    rtSyncUi();
+    toast("경로를 비웠어요");
+  }
+
+  /* ── 앱 열기 (+ 앱이 없으면 웹으로) ─────────────────── */
+  function rtIsMobile(){ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""); }
+  function rtAfterTap(prov){
+    var stops = rtResolved();
+    if (!stops.length) return;
+    var web = prov === "kk" ? rtKakaoWebUrl(stops) : rtNaverWebUrl(stops);
+    if (!rtIsMobile()){
+      try { window.open(web, "_blank", "noopener"); } catch (e){}
+      return;
+    }
+    var t0 = Date.now(), left = false;
+    function mark(){ if (Date.now() - t0 < 2500) left = true; }
+    window.addEventListener("blur", mark);
+    document.addEventListener("visibilitychange", mark);
+    setTimeout(function(){
+      window.removeEventListener("blur", mark);
+      document.removeEventListener("visibilitychange", mark);
+      if (left || document.hidden) return;
+      try { location.href = web; } catch (e){}
+    }, 1500);
+  }
+  function rtLaunch(prov, stops){
+    if (!stops || !stops.length) return;
+    var app = prov === "kk" ? rtKakaoUrl(stops) : rtNaverUrl(stops);
+    var web = prov === "kk" ? rtKakaoWebUrl(stops) : rtNaverWebUrl(stops);
+    if (!rtIsMobile()){ try { window.open(web, "_blank", "noopener"); } catch (e){} return; }
+    var t0 = Date.now(), left = false;
+    function mark(){ if (Date.now() - t0 < 2500) left = true; }
+    window.addEventListener("blur", mark);
+    document.addEventListener("visibilitychange", mark);
+    try { location.href = app; } catch (e){}
+    setTimeout(function(){
+      window.removeEventListener("blur", mark);
+      document.removeEventListener("visibilitychange", mark);
+      if (left || document.hidden) return;
+      try { location.href = web; } catch (e){}
+    }, 1500);
+  }
+
+  /* ── 누름 처리 ─────────────────────────────────────── */
+  function rtOnClick(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el = t.closest("[data-rtadd]");
+    if (el){
+      rtToggleStop({t: el.getAttribute("data-rtt") || "order", k: el.getAttribute("data-rtk") || "",
+                    n: el.getAttribute("data-rtn") || "", a: el.getAttribute("data-rta") || "",
+                    g: el.getAttribute("data-rtg") || el.getAttribute("data-rta") || ""});
+      return;
+    }
+    el = t.closest("[data-rtup]");
+    if (el){ rtMove(parseInt(el.getAttribute("data-rtup"), 10), -1); return; }
+    el = t.closest("[data-rtdn]");
+    if (el){ rtMove(parseInt(el.getAttribute("data-rtdn"), 10), 1); return; }
+    el = t.closest("[data-rtx]");
+    if (el){ rtRemoveAt(parseInt(el.getAttribute("data-rtx"), 10)); return; }
+    el = t.closest("[data-rtcp]");
+    if (el){ var st = rt.items[parseInt(el.getAttribute("data-rtcp"), 10)]; if (st) copyText(st.a || "", "주소"); return; }
+    el = t.closest("[data-rtretry]");
+    if (el){ rtRetryAt(parseInt(el.getAttribute("data-rtretry"), 10)); return; }
+    el = t.closest("[data-rtarea]");
+    if (el){ rtUseApprox(parseInt(el.getAttribute("data-rtarea"), 10)); return; }
+    el = t.closest("[data-rtclear]");
+    if (el){ rtArmClear(); return; }
+    el = t.closest("[data-rtcopylist]");
+    if (el){ if (!rt.items.length){ toast("담은 곳이 없어요"); return; } copyText(rtListText(), "경로 목록"); return; }
+    el = t.closest("[data-rtgo]");
+    if (el){ rtAfterTap(el.getAttribute("data-rtgo") || "nv"); return; }
+    el = t.closest("[data-rtgosub]");
+    if (el){ rtAfterTap(el.getAttribute("data-rtgosub") || "nv"); return; }
+  }
+  function rtInit(){
+    try {
+      var a = JSON.parse(localStorage.getItem(RT_KEY) || "null");
+      if (a && Object.prototype.toString.call(a.items) === "[object Array]"){
+        rt.items = [];
+        for (var i = 0; i < a.items.length && rt.items.length < RT_MAX; i++){
+          var it = a.items[i] || {};
+          if (!it.k || !it.a) continue;
+          rt.items.push({t: it.t || "order", k: String(it.k), n: String(it.n || ""), a: String(it.a), g: String(it.g || it.a)});
+        }
+      }
+    } catch (e){ rt.items = []; }
+    try {
+      var g = JSON.parse(localStorage.getItem(RT_GEO_KEY) || "null");
+      if (g && typeof g === "object") rt.geo = g;
+    } catch (e){ rt.geo = {}; }
+    $("rtBar").addEventListener("click", rtOpenDrawer);
+    $("rtX").addEventListener("click", rtCloseDrawerUI);
+    $("rtDim").addEventListener("click", function(e){ if (e.target === $("rtDim")) rtCloseDrawerUI(); });
+    document.addEventListener("click", rtOnClick);
+    rtSyncUi();
+    if (rt.items.length) rtPrewarm(rt.items);
+  }
+
+  function init(){
+    try {
+      var t = JSON.parse(localStorage.getItem(CACHE_TAB) || "null");
+      if (t && METHODS.indexOf(t.m) >= 0) state.method = t.m;
+      if (t && (t.f === "open" || t.f === "done")) state.filter = t.f;
+    } catch (e){}
+    osItemsRead();
+    shipCacheRead();
+    navInit();
+    bind();
+    rtInit();
+    if (cacheReadOrders()){
+      render();
+      state.sig = orderSig(state.orders);
+      var hm = kstHM(state.cacheTs);
+      $("stamp").textContent = (hm ? hm + " 저장본 · " : "저장본 · ") + "최신 확인 중…";
+    } else {
+      render();
+    }
+    load();
+    if ("serviceWorker" in navigator && location.protocol === "https:"){
+      try { navigator.serviceWorker.register("./sw.js").catch(function(){}); } catch (e){}
+    }
+  }
+
+
+
+  init();
+
+})();
+</script>
+</body>
+</html>
