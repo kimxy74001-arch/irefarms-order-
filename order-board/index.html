@@ -1276,6 +1276,110 @@
   .doc-shortcut { display: flex; align-items: center; justify-content: center; min-height: 58px; border-radius: 14px;
     background: #f3f8ff; border: 2px solid #bfdbfe !important; color: #1d4ed8; font-size: 17px; font-weight: 900;
     text-decoration: none; margin-top: 10px; }
+
+  /* ══ 🧭 경유지 경로 (여러 곳 경유 길찾기) ═══════════════════════════ */
+  .rtadd{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-top:8px;padding:0 8px;
+    border:1.5px dashed #a5b4fc;border-radius:11px;background:#f5f7ff;color:#3730a3;
+    font-size:16px;font-weight:800;font-family:inherit;letter-spacing:-.5px;white-space:nowrap}
+  .rtadd:active{filter:brightness(.96)}
+  .rtadd.on{background:#4f46e5;border-style:solid;border-color:#4f46e5;color:#fff}
+  /* 🚜 농장 카드 — 거점소독 → 농장 한 번에 + 담기 */
+  .fmroute{margin-top:10px;padding:9px 9px 10px;border-radius:13px;background:#f0fdfa;border:1.5px solid #99f6e4}
+  .fmroute .fmr-h{font-size:14.5px;font-weight:900;color:#0f766e;letter-spacing:-.4px;margin:0 1px 1px}
+  .fmroute .maps{margin-top:7px}
+  .fmroute .mapbtn.fmr-q{height:50px;font-size:15px;letter-spacing:-.7px}
+  .fmroute .fmr-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .fmroute .fmr-add.one{grid-template-columns:1fr}
+  .fmroute .fmr-add .rtadd{margin-top:0;height:48px;font-size:14.5px;letter-spacing:-.6px;background:#fff}
+  .fmroute .fmr-add .rtadd.on{background:#4f46e5}
+  .fmhint{margin-top:8px;font-size:13.5px;font-weight:700;color:#64748b;line-height:1.45;word-break:keep-all}
+  .fmhint button{display:inline-flex;align-items:center;height:36px;margin-left:2px;padding:0 10px;
+    border:1.5px solid #cfd6e2;border-radius:9px;background:#f8fafc;color:#1f2937;font-size:13.5px;font-weight:800;font-family:inherit}
+  .fmhint button:active{background:#eef1f6}
+  /* 아래에 떠 있는 경로 바 */
+  #rtBar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translate(-50%,140%);
+    width:calc(100% - 20px);max-width:500px;min-height:60px;z-index:60;margin:0;
+    display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border:0;border-radius:18px;
+    background:#1e1b4b;color:#fff;box-shadow:0 10px 26px rgba(30,27,75,.42);
+    font-family:inherit;text-align:left;opacity:0;pointer-events:none;visibility:hidden;
+    transition:transform .22s ease,opacity .2s ease,visibility 0s .22s}
+  #rtBar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto;visibility:visible;
+    transition:transform .22s ease,opacity .2s ease,visibility 0s 0s}
+  #rtBar:active{filter:brightness(.96)}
+  #rtBar .rbi{flex:0 0 auto;font-size:26px;line-height:1}
+  #rtBar .rbt{flex:1 1 auto;min-width:0}
+  #rtBar .rbt b{display:block;font-size:18px;font-weight:900;letter-spacing:-.4px;line-height:1.25}
+  #rtBar .rbs{display:block;font-size:13.5px;font-weight:700;color:#c7d2fe;margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rtBar .rbc{flex:0 0 auto;height:44px;padding:0 14px;border-radius:12px;background:#6366f1;color:#fff;
+    font-size:16px;font-weight:900;display:flex;align-items:center;letter-spacing:-.4px}
+  body.rt-on #wrap{padding-bottom:112px}
+  body.rt-on #toast{bottom:92px}
+  /* 경로 서랍 */
+  #rtDim{position:fixed;inset:0;z-index:72;display:none;background:rgba(15,23,42,.55)}
+  #rtDim.on{display:flex;align-items:flex-end;justify-content:center}
+  #rtSheet{width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;
+    background:#f6f7fb;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.3);overflow:hidden}
+  .rt-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 10px 11px 14px;background:#1e1b4b;color:#fff}
+  .rt-hd .rtt{flex:1 1 auto;min-width:0}
+  .rt-hd .rtt b{display:block;font-size:20px;font-weight:900;letter-spacing:-.5px}
+  .rt-hd .rtt small{display:block;font-size:13px;font-weight:700;color:#c7d2fe;margin-top:2px;line-height:1.35;word-break:keep-all}
+  .rt-hd .rtcnt{flex:0 0 auto;height:34px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.16);
+    display:flex;align-items:center;font-size:15px;font-weight:900;letter-spacing:-.3px}
+  #rtX{flex:0 0 auto;width:46px;height:46px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;
+    font-size:20px;font-weight:800;font-family:inherit;padding:0}
+  .rt-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+  .rtrow{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 10px 10px 11px;margin-bottom:9px}
+  .rtrow.warn{border-color:#f5c33b;background:#fffdf3}
+  .rtr-top{display:flex;align-items:center;gap:7px}
+  .rtno{flex:0 0 auto;height:28px;padding:0 8px;border-radius:9px;background:#e0e7ff;color:#3730a3;
+    font-size:13.5px;font-weight:900;display:inline-flex;align-items:center;letter-spacing:-.3px;white-space:nowrap}
+  .rtno.end{background:#fde68a;color:#78350f}
+  .rtnm{flex:1 1 auto;min-width:0;font-size:17.5px;font-weight:900;letter-spacing:-.4px;word-break:break-all;line-height:1.25}
+  .rtad{margin-top:4px;font-size:14.5px;font-weight:700;color:#475569;line-height:1.4;word-break:break-all}
+  .rtst{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13.5px;font-weight:800;padding:3px 8px;border-radius:8px}
+  .rtst.wait{background:#eef2ff;color:#4338ca}
+  .rtst.exact{background:#dcfce7;color:#166534}
+  .rtst.road{background:#e0f2fe;color:#075985}
+  .rtst.area{background:#fef3c7;color:#92400e}
+  .rtfail{margin-top:7px;padding:8px 9px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa}
+  .rtfail .rtfw{font-size:14px;font-weight:900;color:#9a3412;line-height:1.35}
+  .rtfl{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .rtlk{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 10px;border:1.5px solid #cbd5e1;
+    border-radius:10px;background:#fff;color:#1f2937;font-size:14px;font-weight:800;font-family:inherit;text-decoration:none;
+    white-space:nowrap;letter-spacing:-.4px}
+  .rtlk.nv{border-color:#b9e4c9;background:#e9f7ee;color:#03843b}
+  .rtlk.kk{border-color:#eeda86;background:#fff6cc;color:#4a4100}
+  .rtlk:active{filter:brightness(.96)}
+  .rtctl{display:flex;gap:6px;margin-top:8px}
+  .rtb{flex:1 1 0;min-width:0;height:48px;border:1.5px solid #cbd5e1;border-radius:11px;background:#f8fafc;color:#1f2937;
+    font-size:15px;font-weight:800;font-family:inherit;letter-spacing:-.5px;white-space:nowrap;padding:0 4px}
+  .rtb:active:not(:disabled){filter:brightness(.95)}
+  .rtb:disabled{opacity:.38}
+  .rtb.rtx{border-color:#f0b4b4;background:#fff5f5;color:#c62828;flex:0 0 30%}
+  .rtnote{margin:2px 2px 9px;padding:10px 11px;border-radius:12px;font-size:14.5px;font-weight:800;line-height:1.45;word-break:keep-all}
+  .rtnote.warn{background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412}
+  .rtnote.info{background:#eef2ff;border:1.5px solid #c7d2fe;color:#3730a3}
+  .rtsec{margin:12px 2px 6px;font-size:13.5px;font-weight:900;color:#64748b;letter-spacing:-.2px}
+  .rtgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+  .rtopen{display:flex;align-items:center;justify-content:center;height:62px;border-radius:15px;border:0;
+    font-size:17.5px;font-weight:900;font-family:inherit;letter-spacing:-.6px;text-decoration:none;white-space:nowrap;padding:0 4px}
+  .rtopen.nv{background:#03c75a;color:#fff;box-shadow:0 3px 10px rgba(3,199,90,.3)}
+  .rtopen.kk{background:#fee500;color:#3c1e1e;box-shadow:0 3px 10px rgba(230,207,0,.32)}
+  .rtopen:active{filter:brightness(.95)}
+  .rtpart{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+  .rtpart a{display:flex;align-items:center;justify-content:center;height:50px;border-radius:12px;border:1.5px solid #c7d2fe;
+    background:#eef2ff;color:#3730a3;font-size:14.5px;font-weight:800;font-family:inherit;letter-spacing:-.4px;
+    white-space:nowrap;text-decoration:none;padding:0 4px}
+  .rtweb{margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
+  .rtweb a{display:inline-flex;align-items:center;min-height:42px;font-size:14.5px;font-weight:800;color:#3730a3;
+    text-decoration:underline;text-underline-offset:2px}
+  .rtmisc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+  .rtmisc button{height:50px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;color:#1f2937;
+    font-size:15.5px;font-weight:800;font-family:inherit;letter-spacing:-.5px}
+  .rtmisc button.arm{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
+  .rtmisc button:active{filter:brightness(.96)}
+  .rtempty{padding:26px 12px;text-align:center;font-size:15.5px;font-weight:700;color:#64748b;line-height:1.55}
 </style>
 </head>
 <body>
@@ -1420,6 +1524,24 @@
 
 <div id="toast"></div>
 <div id="savestat"></div>
+
+<!-- 🧭 경유지 경로 — 담은 곳이 있을 때만 아래에 뜨는 바 -->
+<button id="rtBar" type="button" aria-label="담은 경로 열기">
+  <span class="rbi" aria-hidden="true">🧭</span>
+  <span class="rbt"><b id="rtBarT">경로 0/6</b><span class="rbs" id="rtBarS"></span></span>
+  <span class="rbc">열기 ▸</span>
+</button>
+
+<div id="rtDim">
+  <div id="rtSheet" role="dialog" aria-modal="true" aria-label="경유지 경로">
+    <div class="rt-hd">
+      <div class="rtt"><b>🧭 경유지 경로</b><small>📍 지금 위치에서 출발 · 맨 아래가 도착지 (경유 5 + 도착 1 = 최대 6곳)</small></div>
+      <span class="rtcnt" id="rtCnt">0/6</span>
+      <button id="rtX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="rt-body" id="rtBody"></div>
+  </div>
+</div>
 
 <div id="photoGuide" role="dialog" aria-label="사진 공유 안내">
   <div class="pg-h">
@@ -2812,7 +2934,8 @@
         html += '<div class="maps">'
           + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
           + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
-          + '</div>';
+          + '</div>'
+          + rtAddBtnHtml(rtOrderStop(o, nav), "경로");
       }
     }
     if (o.method !== "pickup" && av.door){
@@ -2960,6 +3083,7 @@
     for (i = 0; i < show.length; i++) html += cardHtml(show[i]);
 
     $("list").innerHTML = html;
+    rtSyncUi();
     $("empty").style.display = show.length ? "none" : "block";
     if (state.filter === "open"){
       $("emptyT").textContent = state.method === "pickup" ? "픽업 진행 중인 주문이 없어요"
@@ -3576,6 +3700,7 @@
         + fmMapBtns(aq);
     }
     if (f.disinfectName || f.disinfectAddr){
+      var fds = fmDisStop(f), ffs = fmFarmStop(f), fboth = !!(aq && dq);
       html += '<div class="fdis"><div class="fh">🧽 근처 거점소독시설</div>'
         + (f.disinfectName ? '<div class="frow" style="margin-top:4px"><span class="v">' + esc(f.disinfectName) + '</span></div>' : '')
         + (f.disinfectAddr
@@ -3584,7 +3709,23 @@
             : '')
         + (f.disinfectRoad ? '<div class="frow froad"><span class="k">도로명</span><span class="v">' + esc(f.disinfectRoad) + '</span></div>' : '')
         + fmMapBtns(dq)
+        + '<div class="fmroute">'
+        + '<div class="fmr-h">' + (fboth ? "🧭 거점소독 들렀다 농장까지" : "🧭 경로에 담기") + '</div>'
+        + (fboth
+            ? '<div class="maps">'
+              + '<button class="mapbtn nv fmr-q" type="button" data-rtq="' + esc(f.id) + '" data-rqd="nv">🧭 거점소독→농장</button>'
+              + '<button class="mapbtn kk fmr-q" type="button" data-rtq="' + esc(f.id) + '" data-rqd="kk">🗺️ 거점소독→농장</button>'
+              + '</div>'
+            : '')
+        + '<div class="fmr-add' + (fds && ffs ? "" : " one") + '">'
+        + rtAddBtnHtml(fds, "거점소독")
+        + rtAddBtnHtml(ffs, "농장")
+        + '</div></div>'
         + '</div>';
+    } else if (aq){
+      html += rtAddBtnHtml(fmFarmStop(f), "농장")
+        + '<div class="fmhint">🧽 거점소독시설이 아직 없어요 — '
+        + '<button type="button" data-fedit="' + esc(f.id) + '">✏️ 정보 넣기</button> 하면 거점소독→농장 버튼이 생겨요</div>';
     }
     if (f.memo) html += '<div class="rnote">📝 ' + esc(f.memo) + '</div>';
     html += '<div class="fbtns">'
@@ -3652,6 +3793,7 @@
       }
     }
     box.innerHTML = html;
+    rtSyncUi();
   }
   /* 농장 추가·수정 화면의 ⭐ 주거래처 토글 */
   function fmFavSet(v){
@@ -4192,7 +4334,8 @@
     if (p.addr){
       html += '<div class="prow"><span class="k">📍 주소</span><span class="v">' + esc(p.addr) + '</span>'
         + '<button class="copy" type="button" data-copy="' + esc(p.addr) + '" data-copy-label="거래처 주소">📋 복사</button></div>'
-        + fmMapBtns(aq);
+        + fmMapBtns(aq)
+        + rtAddBtnHtml(rtPartnerStop(p, aq), "경로");
     }
     if (p.memo) html += '<div class="rnote">📝 ' + esc(p.memo) + '</div>';
     html += '<div class="pbtns">'
@@ -4258,6 +4401,7 @@
       }
     }
     box.innerHTML = html;
+    rtSyncUi();
   }
   /* 추가·수정 화면의 구분(위탁/납품)·⭐ 토글 */
   function ptFavSet(v){
@@ -8397,6 +8541,7 @@
   window.addEventListener("popstate", function(e){
     if (navSkip > 0){ navSkip -= 1; return; }   /* ✕ 로 이미 닫은 창 */
     if (pay.open){ payClose(); return; }        /* 뒤로가기로 결제 시트만 닫기 */
+    if (rt.open){ rtCloseDrawer(); return; }    /* 뒤로가기로 경로 서랍만 닫기 */
     if (os.open){ closeOrderSheet(); return; }  /* 뒤로가기로 주문 넣기 창만 닫기 */
     if (fm.open){ fmCloseSheet(); return; }     /* 뒤로가기로 농장 창만 닫기 */
     if (pt.open){ ptCloseSheet(); return; }     /* 뒤로가기로 거래처 창만 닫기 */
@@ -9601,6 +9746,651 @@
     wrap.appendChild(sc);
   }
 
+  /* ══ 🧭 경유지 경로 — 여러 곳 경유해 길찾기 ══════════════════════════════════
+     주문·농장·거래처 카드에서 최대 6곳(경유 5 + 도착 1)을 담으면
+     현재 위치에서 출발하는 경로를 네이버지도·카카오맵 앱으로 열어 줍니다.
+     · 좌표는 키 없이 쓸 수 있는 OpenStreetMap Nominatim으로 찾고(시·군·구 + 동·면 + 도로 이름 확인),
+       번지가 정확히 맞는 곳은 Photon으로 한 번 더 확인합니다.
+     · 찾은 좌표는 이 기기의 localStorage(ire_geo_cache_v1)에 저장해 다시 누를 때는 바로 엽니다.
+     · 못 찾으면 좌표를 지어내지 않고, 어떤 곳인지 보여 준 뒤 검색 링크·복사·대략 위치를 권합니다. */
+  var RT_KEY = "ire_route_v1", RT_GEO_KEY = "ire_geo_cache_v1", RT_MAX = 6;
+  var RT_APPNAME = "https://kimxy74001-arch.github.io/irefarms-order-/order-board/";
+  var RT_ICON = {order: "🚚", farm: "🚜", dis: "🧽", partner: "🏪"};
+  var RT_PROV = {"충북":"충청북도","충남":"충청남도","경북":"경상북도","경남":"경상남도",
+                 "전북":"전북특별자치도","전남":"전라남도","경기":"경기도","강원":"강원특별자치도","제주":"제주특별자치도"};
+  var rt = {items: [], open: false, geo: {}, q: [], qBusy: false, lastReq: 0, clearArm: 0, armT: 0, saveT: 0};
+
+  function rtNorm(s){
+    return String(s == null ? "" : s).toLowerCase().replace(/[()（）,.·]/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
+  function rtSave(){
+    try { localStorage.setItem(RT_KEY, JSON.stringify({v: 1, items: rt.items})); } catch (e){}
+  }
+  function rtGeoSave(){
+    if (rt.saveT){ clearTimeout(rt.saveT); rt.saveT = 0; }
+    try { localStorage.setItem(RT_GEO_KEY, JSON.stringify(rt.geo)); } catch (e){}
+  }
+  function rtGeoSaveSoon(){
+    if (rt.saveT) clearTimeout(rt.saveT);
+    rt.saveT = setTimeout(function(){ rt.saveT = 0; rtGeoSave(); }, 350);
+  }
+  function rtIndexOf(k){
+    for (var i = 0; i < rt.items.length; i++) if (rt.items[i].k === k) return i;
+    return -1;
+  }
+  function rtGeoKey(st){ return rtNorm(st.g || st.a); }
+
+  /* ── 주소 다듬기 · 확인 ───────────────────────────── */
+  function rtCleanQuery(raw){
+    var s = String(raw == null ? "" : raw).replace(/\u00a0/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var hint = "", m = s.match(/\(([^()]*)\)/) || s.match(/（([^（）]*)）/);
+    if (m && /\d/.test(m[1])) hint = m[1].replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    s = s.replace(/\([^()]*\)/g, " ").replace(/（[^（）]*）/g, " ");
+    s = s.replace(/,/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var t = s.split(" "), i = t.length - 1;
+    while (i >= 0 && /^(?:\d+\s*동|다동|가동|나동|\d+\s*(?:층|호)|\d+\s*-\s*\d+\s*호)$/.test(t[i])) i--;
+    if (i < t.length - 1) s = t.slice(0, i + 1).join(" ");
+    s = s.replace(/([가-힣]{1,5})[ \t]+(\d{1,4}(?:로|길))(?=[ \t]*\d)/g, "$1$2");
+    var a = s.split(" ");
+    if (a.length && RT_PROV[a[0]]) a[0] = RT_PROV[a[0]];
+    s = a.join(" ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    return {q: s, hint: hint, tk: rtTokens(s)};
+  }
+  function rtTokens(q){
+    var t = String(q || "").split(" "), prov = "", si = "", eup = "", road = "", num = "", i, x;
+    if (t.length && /(?:도|특별시|광역시|특별자치시)$/.test(t[0])){ prov = t[0]; t = t.slice(1); }
+    for (i = 0; i < t.length; i++){
+      x = t[i];
+      if (!si && /(?:시|군|구)$/.test(x)){ si = x; continue; }
+      if (!eup && /(?:읍|면|동|가)$/.test(x)){ eup = x; continue; }
+    }
+    var mm = String(q || "").match(/([가-힣A-Za-z0-9.]+(?:로|길))\s*(\d+(?:-\d+)?)?\s*$/);
+    if (mm){ road = mm[1]; num = mm[2] || ""; }
+    return {prov: prov, si: si, eup: eup, road: road, num: num};
+  }
+  function rtGeoMatch(disp, tk, areaOnly){
+    var d = String(disp || "").replace(/\s+/g, "");
+    if (!d) return false;
+    if (tk.si && d.indexOf(String(tk.si).replace(/\s+/g, "")) < 0) return false;
+    if (!tk.si && tk.prov && d.indexOf(tk.prov) < 0) return false;
+    if (tk.eup && d.indexOf(tk.eup) < 0) return false;
+    if (areaOnly) return true;
+    if (tk.road && d.indexOf(tk.road) < 0) return false;
+    return true;
+  }
+  function rtPrecOf(r, tk){
+    var cat = r.category || "", typ = r.type || "";
+    var disp = String(r.display_name || "").replace(/\s+/g, "");
+    if (cat === "highway" || typ === "road" ||
+        /^(primary|secondary|tertiary|residential|unclassified|service|living_street|trunk|motorway|pedestrian|track)$/.test(typ)) return "road";
+    if (cat === "boundary" ||
+        /^(administrative|town|city|county|municipality|village|suburb|quarter|neighbourhood|city_district|district)$/.test(typ)) return "area";
+    if (tk.num && disp.indexOf(String(tk.num).replace(/\s+/g, "")) >= 0) return "exact";
+    if (tk.road && disp.indexOf(tk.road) >= 0) return "road";
+    return "area";
+  }
+  function rtNomSearch(q){
+    return new Promise(function(resolve, reject){
+      var wait = Math.max(0, 1150 - (Date.now() - rt.lastReq));
+      setTimeout(function(){
+        rt.lastReq = Date.now();
+        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=3&accept-language=ko&addressdetails=1&q=" + encodeURIComponent(q))
+          .then(function(r){ if (!r.ok) throw new Error("geo " + r.status); return r.json(); })
+          .then(function(j){ resolve(Array.isArray(j) ? j : []); }, function(e){ reject(e); });
+      }, wait);
+    });
+  }
+  /* 번지까지 정확히 맞는 것만 채택 — 도로 이름·번지가 모두 같고 시·군이 같은 결과만 */
+  function rtPhotonExact(tk){
+    return new Promise(function(resolve){
+      if (!tk.road || !tk.num) return resolve(null);
+      var q = [tk.prov, tk.si, tk.eup, tk.road, tk.num].filter(Boolean).join(" ");
+      var ctl = null;
+      try { ctl = new AbortController(); } catch (e){ ctl = null; }
+      var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e){} resolve(null); }, 8000);
+      fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=3", ctl ? {signal: ctl.signal} : undefined)
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          clearTimeout(tm);
+          var fs = (j && j.features) || [], i, p, blob, hn, c;
+          for (i = 0; i < fs.length; i++){
+            p = (fs[i] && fs[i].properties) || {};
+            if ((p.countrycode || "") !== "KR") continue;
+            blob = [p.state, p.city, p.district, p.county, p.street, p.name, p.locality].join(" ").replace(/\s+/g, "");
+            if (tk.si && blob.indexOf(tk.si) < 0) continue;
+            if (blob.indexOf(tk.road) < 0) continue;
+            hn = String(p.housenumber || "").replace(/\s+/g, "");
+            if (!hn || hn !== String(tk.num).replace(/\s+/g, "")) continue;
+            c = fs[i].geometry && fs[i].geometry.coordinates;
+            if (!c || c.length < 2) continue;
+            return resolve({lat: +c[1], lng: +c[0], label: [p.name || p.street || "", p.city || "", p.district || ""].filter(Boolean).join(" · ")});
+          }
+          resolve(null);
+        }, function(){ clearTimeout(tm); resolve(null); });
+    });
+  }
+  /* 주소 → 좌표. 성공({ok:true,...}) 또는 실패({fail:1, approx?:{lat,lng,label}}) */
+  function rtGeoLookup(raw){
+    return new Promise(function(resolve){
+      var cq = rtCleanQuery(raw), tk = cq.tk, cands = [], hq, areaQ, idx = 0, approx = null, done = false;
+      if (cq.hint){
+        hq = rtCleanQuery([tk.prov, tk.si, tk.eup, cq.hint].filter(Boolean).join(" "));
+        if (hq.tk.road || hq.tk.num){
+          hq.tk.prov = tk.prov || hq.tk.prov; hq.tk.si = tk.si || hq.tk.si; hq.tk.eup = tk.eup || hq.tk.eup;
+          cands.push(hq);
+        }
+      }
+      if (tk.road || tk.num) cands.push(cq);
+      areaQ = [tk.prov, tk.si, tk.eup].filter(Boolean).join(" ");
+      function fin(res){ if (done) return; done = true; resolve(res); }
+      function tryNext(){
+        if (idx >= cands.length) return areaStep();
+        var st = cands[idx++], tks = st.tk;
+        rtNomSearch(st.q).then(function(list){
+          var hit = null, j, r, prec;
+          for (j = 0; j < list.length; j++){
+            r = list[j] || {};
+            if (!rtGeoMatch(r.display_name || "", tks)) continue;
+            hit = r; break;
+          }
+          if (!hit) return tryNext();
+          prec = rtPrecOf(hit, tks);
+          if (prec === "area"){
+            if (!approx) approx = {lat: +hit.lat, lng: +hit.lon, label: hit.display_name || ""};
+            return tryNext();
+          }
+          if (prec === "exact") return fin({ok: true, lat: +hit.lat, lng: +hit.lon, prec: "exact", label: hit.display_name || "", ts: Date.now()});
+          rtPhotonExact(tks).then(function(ph){
+            if (ph) return fin({ok: true, lat: ph.lat, lng: ph.lng, prec: "exact", label: ph.label || "", ts: Date.now()});
+            fin({ok: true, lat: +hit.lat, lng: +hit.lon, prec: "road", label: hit.display_name || "", ts: Date.now()});
+          });
+        }, function(){ tryNext(); });
+      }
+      function areaStep(){
+        if (!areaQ) return fin({fail: true, ts: Date.now()});
+        rtNomSearch(areaQ).then(function(list){
+          var j, r;
+          if (!approx){
+            for (j = 0; j < list.length; j++){
+              r = list[j] || {};
+              if (rtGeoMatch(r.display_name || "", {prov: tk.prov, si: tk.si, eup: tk.eup}, true)){
+                approx = {lat: +r.lat, lng: +r.lon, label: r.display_name || ""};
+                break;
+              }
+            }
+          }
+          fin({fail: true, ts: Date.now(), approx: approx || undefined});
+        }, function(){ fin({fail: true, ts: Date.now(), approx: approx || undefined}); });
+      }
+      tryNext();
+    });
+  }
+  function rtGeoState(st){
+    var g = rt.geo[rtGeoKey(st)];
+    if (!g) return {status: "none"};
+    var age = Date.now() - (Number(g.ts) || 0);
+    if (g.fail){
+      if (g.err && age > 60 * 1000) return {status: "none"};
+      if (!g.err && age > 12 * 3600 * 1000) return {status: "none"};
+      return {status: "fail", approx: g.approx || null};
+    }
+    if (age > 30 * 24 * 3600 * 1000) return {status: "none"};
+    return {status: "ok", lat: Number(g.lat), lng: Number(g.lng), prec: g.prec || "road", label: g.label || ""};
+  }
+  function rtEnqueue(st){
+    var k = rtGeoKey(st), i;
+    if (!k) return;
+    for (i = 0; i < rt.q.length; i++) if (rt.q[i].k === k) return;
+    rt.q.push({k: k, q: st.g || st.a, n: st.n});
+    rtKickQ();
+  }
+  function rtPrewarm(stops){
+    for (var i = 0; i < stops.length; i++){
+      if (rtGeoState(stops[i]).status === "none") rtEnqueue(stops[i]);
+    }
+  }
+  function rtKickQ(){
+    if (rt.qBusy) return;
+    var job = rt.q.shift();
+    if (!job) return;
+    rt.qBusy = true;
+    rtGeoLookup(job.q).then(function(res){
+      rt.geo[job.k] = res;
+      rtGeoSaveSoon();
+      rt.qBusy = false;
+      rtSyncUi();
+      rtKickQ();
+    }, function(){
+      rt.geo[job.k] = {fail: 1, err: 1, ts: Date.now()};
+      rtGeoSaveSoon();
+      rt.qBusy = false;
+      rtSyncUi();
+      rtKickQ();
+    });
+  }
+  function rtEnsureGeo(stops){
+    return new Promise(function(resolve){
+      var i, t0 = Date.now();
+      rtPrewarm(stops);
+      (function check(){
+        var waiting = false;
+        for (var j = 0; j < stops.length; j++){
+          if (rtGeoState(stops[j]).status === "none"){ waiting = true; break; }
+        }
+        if (!waiting || Date.now() - t0 > 45000) return resolve();
+        setTimeout(check, 200);
+      })();
+    });
+  }
+  function rtResolved(){
+    var out = [], i, st, gs;
+    for (i = 0; i < rt.items.length; i++){
+      st = rt.items[i]; gs = rtGeoState(st);
+      if (gs.status === "ok") out.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec});
+    }
+    return out;
+  }
+  function rtShortName(st){
+    var s = String((st && st.n) || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    return s ? s.slice(0, 40) : "이름 없음";
+  }
+  function rtFix(n){ return Number(n).toFixed(7); }
+  /* 네이버지도 앱 — 출발지(slat/slng)를 빼면 현재 위치에서 출발, 경유 v1~v5 + 도착 dlat/dlng */
+  function rtNaverUrl(stops){
+    var q = [], n = stops.length, d = stops[n - 1], i, w;
+    q.push("dlat=" + rtFix(d.lat));
+    q.push("dlng=" + rtFix(d.lng));
+    q.push("dname=" + encodeURIComponent(rtShortName(d)));
+    for (i = 0; i < n - 1; i++){
+      w = stops[i];
+      q.push("v" + (i + 1) + "lat=" + rtFix(w.lat));
+      q.push("v" + (i + 1) + "lng=" + rtFix(w.lng));
+      q.push("v" + (i + 1) + "name=" + encodeURIComponent(rtShortName(w)));
+    }
+    q.push("appname=" + encodeURIComponent(RT_APPNAME));
+    return "nmap://route/car?" + q.join("&");
+  }
+  /* 카카오맵 앱 — sp를 빼면 현재 위치에서 출발, 경유 vp·vp2~vp5 + 도착 ep */
+  function rtKakaoUrl(stops){
+    var q = [], n = stops.length, d = stops[n - 1], i, w;
+    for (i = 0; i < n - 1; i++){
+      w = stops[i];
+      q.push((i === 0 ? "vp" : "vp" + (i + 1)) + "=" + rtFix(w.lat) + "," + rtFix(w.lng));
+    }
+    q.push("ep=" + rtFix(d.lat) + "," + rtFix(d.lng));
+    q.push("by=car");
+    return "kakaomap://route?" + q.join("&");
+  }
+  /* 네이버지도 웹 길찾기 — 앱이 안 열릴 때 대신 여는 주소 (출발 -=현재 위치, 칸=경도,위도,이름,,) */
+  function rtNaverWebUrl(stops){
+    var n = stops.length, d = stops[n - 1], i, wps = [];
+    function cell(s){ return rtFix(s.lng) + "," + rtFix(s.lat) + "," + encodeURIComponent(rtShortName(s)) + ",,"; }
+    for (i = 0; i < n - 1; i++) wps.push(cell(stops[i]));
+    return "https://map.naver.com/p/directions/-/" + cell(d) + "/" + (wps.length ? wps.join(":") : "-") + "/car";
+  }
+  function rtKakaoWebUrl(stops){
+    var n = stops.length, d = stops[n - 1], i, w, q = [];
+    for (i = 0; i < n - 1; i++){
+      w = stops[i];
+      q.push((i === 0 ? "vp" : "vp" + (i + 1)) + "=" + rtFix(w.lat) + "," + rtFix(w.lng));
+    }
+    q.push("ep=" + rtFix(d.lat) + "," + rtFix(d.lng));
+    q.push("by=car");
+    return "https://m.map.kakao.com/scheme/route?" + q.join("&");
+  }
+  function rtListText(){
+    var out = ["🧭 이레팜스 경로 (지금 위치 출발)"], i, st, n = rt.items.length, tag;
+    for (i = 0; i < n; i++){
+      st = rt.items[i];
+      tag = (i === n - 1) ? "도착" : ("경유" + (i + 1));
+      out.push(tag + ". " + (RT_ICON[st.t] || "📍") + " " + st.n + " — " + st.a);
+    }
+    return out.join("\n");
+  }
+
+  /* ── 카드에 붙는 버튼 · 담기 ───────────────────────── */
+  function rtAddBtnHtml(st, lb){
+    if (!st) return "";
+    var idx = rtIndexOf(st.k), on = idx >= 0;
+    lb = lb || "경로";
+    return '<button type="button" class="rtadd' + (on ? " on" : "") + '" data-rtadd="1"'
+      + ' data-rtk="' + esc(st.k) + '" data-rtt="' + esc(st.t) + '" data-rtn="' + esc(st.n) + '"'
+      + ' data-rta="' + esc(st.a) + '"' + (st.g && st.g !== st.a ? ' data-rtg="' + esc(st.g) + '"' : '')
+      + ' data-rtlb="' + esc(lb) + '" aria-pressed="' + (on ? "true" : "false") + '">'
+      + (on ? "✓ " + esc(lb) + " #" + (idx + 1) : "＋ " + esc(lb) + " 담기") + '</button>';
+  }
+  function rtOrderStop(o, nav){
+    return {t: "order", k: "order|" + rtNorm(nav), n: fmS(o && o.name) || "이름 없음", a: nav, g: nav};
+  }
+  function rtPartnerStop(p, aq){
+    if (!aq) return null;
+    return {t: "partner", k: "partner|" + rtNorm(aq), n: fmS(p && p.name) || "거래처", a: aq, g: fmS(p && p.addr) || aq};
+  }
+  function fmFarmStop(f){
+    var a = fmAddrQuery(f);
+    if (!a) return null;
+    return {t: "farm", k: "farm|" + rtNorm(a), n: fmS(f.name) || "농장", a: a, g: fmS(f.addr) || a};
+  }
+  function fmDisStop(f){
+    var a = fmDisQuery(f);
+    if (!a) return null;
+    var dn = fmS(f.disinfectName), da = fmS(f.disinfectAddr), n = dn || "거점소독소", g = da || a;
+    if (!da){
+      var ft = rtTokens(rtCleanQuery(f.addr || "").q);
+      var reg = [ft.prov, ft.si].filter(Boolean).join(" ");
+      if (reg && g.indexOf(ft.si) < 0) g = reg + " " + g;
+    }
+    return {t: "dis", k: "dis|" + rtNorm(dn || a), n: n, a: a, g: g};
+  }
+  function rtToggleStop(st){
+    var i = rtIndexOf(st.k);
+    if (i >= 0){
+      rt.items.splice(i, 1);
+      rtSave();
+      rtSyncUi();
+      toast("경로에서 뺐어요 (" + rt.items.length + "/" + RT_MAX + ")");
+      return;
+    }
+    if (rt.items.length >= RT_MAX){
+      toast("경로는 최대 6곳까지예요 (경유 5 + 도착 1)");
+      return;
+    }
+    rt.items.push(st);
+    rtSave();
+    rtPrewarm([st]);
+    rtSyncUi();
+    toast("🧭 경로에 담았어요 (" + rt.items.length + "/" + RT_MAX + ")");
+  }
+  function rtMergeStops(stops){
+    for (var i = 0; i < stops.length; i++){
+      if (rtIndexOf(stops[i].k) >= 0) continue;
+      if (rt.items.length >= RT_MAX) break;
+      rt.items.push(stops[i]);
+    }
+    rtSave();
+    rtSyncUi();
+  }
+
+  /* ── 화면 맞추기 (바 · 카드 버튼 · 서랍) ────────────── */
+  function rtSyncUi(){
+    var n = rt.items.length, i, b, bs, k, ix, lb, txt, bar = $("rtBar");
+    if (!bar) return;
+    bar.className = n ? "on" : "";
+    try { document.body.classList[n ? "add" : "remove"]("rt-on"); } catch (e){}
+    $("rtBarT").textContent = "경로 " + n + "/" + RT_MAX;
+    var prev = [];
+    for (i = 0; i < Math.min(n, 3); i++) prev.push(RT_ICON[rt.items[i].t] + " " + rt.items[i].n);
+    $("rtBarS").textContent = n ? (prev.join(" → ") + (n > 3 ? " 외 " + (n - 3) + "곳" : "")) : "";
+    bs = document.querySelectorAll("[data-rtadd]");
+    for (i = 0; i < bs.length; i++){
+      b = bs[i];
+      k = b.getAttribute("data-rtk");
+      ix = rtIndexOf(k);
+      lb = b.getAttribute("data-rtlb") || "경로";
+      b.className = "rtadd" + (ix >= 0 ? " on" : "");
+      b.setAttribute("aria-pressed", ix >= 0 ? "true" : "false");
+      txt = ix >= 0 ? ("✓ " + lb + " #" + (ix + 1)) : ("＋ " + lb + " 담기");
+      if (b.textContent !== txt) b.textContent = txt;
+    }
+    if (rt.open) rtRenderDrawer();
+  }
+  function rtOpenDrawer(){
+    if (rt.open) return;
+    rt.open = true;
+    $("rtDim").className = "on";
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();
+    rtPrewarm(rt.items);
+    rtRenderDrawer();
+  }
+  function rtCloseDrawer(){
+    rt.open = false;
+    $("rtDim").className = "";
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function rtCloseDrawerUI(){
+    var was = rt.open;
+    rtCloseDrawer();
+    if (was) navUnwind();
+  }
+  function rtRowHtml(st, i, n, gs){
+    var isEnd = (i === n - 1), q = st.a || "", h;
+    h = '<div class="rtrow' + (gs.status === "fail" ? " warn" : "") + '">'
+      + '<div class="rtr-top"><span class="rtno' + (isEnd ? " end" : "") + '">' + (isEnd ? "도착" : "경유 " + (i + 1)) + '</span>'
+      + '<b class="rtnm">' + (RT_ICON[st.t] || "📍") + ' ' + esc(st.n) + '</b></div>'
+      + '<div class="rtad">' + esc(st.a) + '</div>';
+    if (gs.status === "ok"){
+      var pl = gs.prec === "exact" ? "📍 위치 정확" : (gs.prec === "area" ? "≈ 동·면 대략 위치" : "≈ 같은 도로 기준");
+      var ptt = gs.prec === "exact" ? "건물·번지까지 맞는 위치예요"
+        : (gs.prec === "area" ? "동·면 소재지 기준이라 실제와 거리가 있어요 (참고용)"
+        : "같은 도로 위 위치 — 정확한 번지까지는 확인되지 않았어요");
+      h += '<span class="rtst ' + esc(gs.prec) + '" title="' + esc(ptt) + '">' + pl + '</span>';
+    } else if (gs.status === "fail"){
+      h += '<div class="rtfail"><div class="rtfw">⚠️ 주소를 찾지 못했어요 — 좌표 없음</div><div class="rtfl">'
+        + '<a class="rtlk nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener">🔎 네이버에서 찾기</a>'
+        + '<a class="rtlk kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener">🔎 카카오에서 찾기</a>'
+        + '<button type="button" class="rtlk" data-rtcp="' + i + '">📋 주소 복사</button>'
+        + '<button type="button" class="rtlk" data-rtretry="' + i + '">🔄 다시 찾기</button>'
+        + (gs.approx ? '<button type="button" class="rtlk" data-rtarea="' + i + '">≈ 동·면 위치로 넣기</button>' : '')
+        + '</div></div>';
+    } else {
+      h += '<span class="rtst wait">⏳ 위치 찾는 중…</span>';
+    }
+    h += '<div class="rtctl">'
+      + '<button type="button" class="rtb" data-rtup="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="한 칸 위로">▲ 위로</button>'
+      + '<button type="button" class="rtb" data-rtdn="' + i + '"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="한 칸 아래로">▼ 아래로</button>'
+      + '<button type="button" class="rtb rtx" data-rtx="' + i + '" aria-label="이곳 빼기">✕ 빼기</button>'
+      + '</div></div>';
+    return h;
+  }
+  function rtRenderDrawer(){
+    if (!rt.open) return;
+    var body = $("rtBody");
+    if (!body) return;
+    var n = rt.items.length, i, st, gs, html = "", okN = 0, badN = 0, pendN = 0, badNames = [], okList = [];
+    $("rtCnt").textContent = n + "/" + RT_MAX;
+    if (!n){
+      body.innerHTML = '<div class="rtempty">아직 담은 곳이 없어요.<br>주문·농장·거래처 카드의<br><b>＋ 경로 담기</b>를 누르면 여기에 차례대로 모여요.<br><br>농장 카드에서는 <b>🧭 거점소독→농장</b>으로<br>한 번에 열 수도 있어요.</div>';
+      return;
+    }
+    html += '<div class="rtnote info">📍 지금 내 위치에서 출발해요. 맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요. ▲▼로 차례를 바꿀 수 있어요.</div>';
+    for (i = 0; i < n; i++){
+      st = rt.items[i]; gs = rtGeoState(st);
+      if (gs.status === "ok"){ okN++; okList.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec}); }
+      else if (gs.status === "fail"){ badN++; badNames.push(st.n); }
+      else pendN++;
+      html += rtRowHtml(st, i, n, gs);
+    }
+    if (pendN > 0){
+      html += '<div class="rtnote info">⏳ 주소 위치를 찾는 중이에요… (' + pendN + '곳 남음) 잠시만 기다려 주세요.</div>';
+    } else if (badN === 0 && okN === n){
+      html += '<div class="rtsec">길찾기 열기 — 지금 위치에서 출발</div>'
+        + '<div class="rtgo">'
+        + '<a class="rtopen nv" href="' + esc(rtNaverUrl(okList)) + '" data-rtgo="nv">🧭 네이버지도</a>'
+        + '<a class="rtopen kk" href="' + esc(rtKakaoUrl(okList)) + '" data-rtgo="kk">🗺️ 카카오맵</a>'
+        + '</div>'
+        + '<div class="rtweb"><a href="' + esc(rtNaverWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 앱이 안 열리면 네이버지도 웹으로 열기</a></div>';
+    } else if (badN > 0){
+      html += '<div class="rtnote warn">⚠️ 좌표를 못 찾은 곳: <b>' + esc(badNames.join(", ")) + '</b><br>위 ⚠️ 칸에서 🔎 검색으로 열거나 <b>≈ 동·면 위치로</b>를 눌러 주세요.</div>';
+      if (okN > 0){
+        html += '<div class="rtsec">좌표가 있는 ' + okN + '곳만으로 열기</div>'
+          + '<div class="rtpart">'
+          + '<a href="' + esc(rtNaverUrl(okList)) + '" data-rtgosub="nv">🧭 네이버로 ' + okN + '곳만</a>'
+          + '<a href="' + esc(rtKakaoUrl(okList)) + '" data-rtgosub="kk">🗺️ 카카오로 ' + okN + '곳만</a>'
+          + '</div>'
+          + '<div class="rtweb"><a href="' + esc(rtNaverWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 네이버지도 웹으로 열기</a></div>';
+      }
+    }
+    html += '<div class="rtmisc">'
+      + '<button type="button" data-rtcopylist="1">📋 경로 목록 복사</button>'
+      + '<button type="button" data-rtclear="1"' + (rt.clearArm ? ' class="arm"' : '') + '>' + (rt.clearArm ? "한 번 더 누르면 비워요" : "🧹 전체 비우기") + '</button>'
+      + '</div>';
+    body.innerHTML = html;
+  }
+  function rtMove(i, dir){
+    var j = i + dir;
+    if (i < 0 || j < 0 || i >= rt.items.length || j >= rt.items.length) return;
+    var t = rt.items[i]; rt.items[i] = rt.items[j]; rt.items[j] = t;
+    rtSave();
+    rtSyncUi();
+  }
+  function rtRemoveAt(i){
+    if (i < 0 || i >= rt.items.length) return;
+    rt.items.splice(i, 1);
+    rtSave();
+    rtSyncUi();
+    toast("경로에서 뺐어요 (" + rt.items.length + "/" + RT_MAX + ")");
+  }
+  function rtRetryAt(i){
+    var st = rt.items[i];
+    if (!st) return;
+    delete rt.geo[rtGeoKey(st)];
+    rtGeoSaveSoon();
+    rtEnqueue(st);
+    rtSyncUi();
+    toast("🔄 위치를 다시 찾아볼게요");
+  }
+  function rtUseApprox(i){
+    var st = rt.items[i];
+    if (!st) return;
+    var g = rt.geo[rtGeoKey(st)], ap = g && g.approx;
+    if (!ap){ toast("동·면 위치도 못 찾았어요"); return; }
+    rt.geo[rtGeoKey(st)] = {lat: ap.lat, lng: ap.lng, prec: "area", label: ap.label || "", ts: Date.now(), manual: 1};
+    rtGeoSaveSoon();
+    rtSyncUi();
+    toast("≈ 대략 위치로 넣었어요 — 참고용으로만 써 주세요");
+  }
+  function rtArmClear(){
+    if (!rt.clearArm){
+      rt.clearArm = 1;
+      if (rt.armT) clearTimeout(rt.armT);
+      rt.armT = setTimeout(function(){ rt.clearArm = 0; if (rt.open) rtRenderDrawer(); }, 3000);
+      rtRenderDrawer();
+      return;
+    }
+    rt.clearArm = 0;
+    if (rt.armT) clearTimeout(rt.armT);
+    rt.items = [];
+    rtSave();
+    rtSyncUi();
+    toast("경로를 비웠어요");
+  }
+
+  /* ── 앱 열기 (+ 앱이 없으면 웹으로) ─────────────────── */
+  function rtIsMobile(){ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""); }
+  function rtAfterTap(prov){
+    var stops = rtResolved();
+    if (!stops.length) return;
+    var web = prov === "kk" ? rtKakaoWebUrl(stops) : rtNaverWebUrl(stops);
+    if (!rtIsMobile()){
+      try { window.open(web, "_blank", "noopener"); } catch (e){}
+      return;
+    }
+    var t0 = Date.now(), left = false;
+    function mark(){ if (Date.now() - t0 < 2500) left = true; }
+    window.addEventListener("blur", mark);
+    document.addEventListener("visibilitychange", mark);
+    setTimeout(function(){
+      window.removeEventListener("blur", mark);
+      document.removeEventListener("visibilitychange", mark);
+      if (left || document.hidden) return;
+      try { location.href = web; } catch (e){}
+    }, 1500);
+  }
+  function rtQuick(fid, prov){
+    var f = fmById(fid);
+    if (!f) return;
+    var stops = [], ds = fmDisStop(f), fs = fmFarmStop(f);
+    if (ds) stops.push(ds);
+    if (fs) stops.push(fs);
+    if (stops.length < 2){ toast("거점소독시설과 농장 주소가 모두 있어야 열 수 있어요"); return; }
+    toast("🧭 " + (prov === "kk" ? "카카오맵" : "네이버지도") + " 경로 준비 중…");
+    rtPrewarm(stops);
+    rtEnsureGeo(stops).then(function(){
+      var okStops = [], i, bad = 0;
+      for (i = 0; i < stops.length; i++) (rtGeoState(stops[i]).status === "ok" ? okStops : bad++);
+      if (!bad){ rtLaunch(prov, okStops); return; }
+      rtMergeStops(stops);
+      rtOpenDrawer();
+      toast("좌표를 못 찾은 곳이 있어요 — ⚠️ 표시된 곳을 봐 주세요");
+    });
+  }
+  function rtLaunch(prov, stops){
+    if (!stops || !stops.length) return;
+    var app = prov === "kk" ? rtKakaoUrl(stops) : rtNaverUrl(stops);
+    var web = prov === "kk" ? rtKakaoWebUrl(stops) : rtNaverWebUrl(stops);
+    if (!rtIsMobile()){ try { window.open(web, "_blank", "noopener"); } catch (e){} return; }
+    var t0 = Date.now(), left = false;
+    function mark(){ if (Date.now() - t0 < 2500) left = true; }
+    window.addEventListener("blur", mark);
+    document.addEventListener("visibilitychange", mark);
+    try { location.href = app; } catch (e){}
+    setTimeout(function(){
+      window.removeEventListener("blur", mark);
+      document.removeEventListener("visibilitychange", mark);
+      if (left || document.hidden) return;
+      try { location.href = web; } catch (e){}
+    }, 1500);
+  }
+
+  /* ── 누름 처리 ─────────────────────────────────────── */
+  function rtOnClick(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el = t.closest("[data-rtadd]");
+    if (el){
+      rtToggleStop({t: el.getAttribute("data-rtt") || "order", k: el.getAttribute("data-rtk") || "",
+                    n: el.getAttribute("data-rtn") || "", a: el.getAttribute("data-rta") || "",
+                    g: el.getAttribute("data-rtg") || el.getAttribute("data-rta") || ""});
+      return;
+    }
+    el = t.closest("[data-rtq]");
+    if (el){ rtQuick(el.getAttribute("data-rtq") || "", el.getAttribute("data-rqd") || "nv"); return; }
+    el = t.closest("[data-rtup]");
+    if (el){ rtMove(parseInt(el.getAttribute("data-rtup"), 10), -1); return; }
+    el = t.closest("[data-rtdn]");
+    if (el){ rtMove(parseInt(el.getAttribute("data-rtdn"), 10), 1); return; }
+    el = t.closest("[data-rtx]");
+    if (el){ rtRemoveAt(parseInt(el.getAttribute("data-rtx"), 10)); return; }
+    el = t.closest("[data-rtcp]");
+    if (el){ var st = rt.items[parseInt(el.getAttribute("data-rtcp"), 10)]; if (st) copyText(st.a || "", "주소"); return; }
+    el = t.closest("[data-rtretry]");
+    if (el){ rtRetryAt(parseInt(el.getAttribute("data-rtretry"), 10)); return; }
+    el = t.closest("[data-rtarea]");
+    if (el){ rtUseApprox(parseInt(el.getAttribute("data-rtarea"), 10)); return; }
+    el = t.closest("[data-rtclear]");
+    if (el){ rtArmClear(); return; }
+    el = t.closest("[data-rtcopylist]");
+    if (el){ if (!rt.items.length){ toast("담은 곳이 없어요"); return; } copyText(rtListText(), "경로 목록"); return; }
+    el = t.closest("[data-rtgo]");
+    if (el){ rtAfterTap(el.getAttribute("data-rtgo") || "nv"); return; }
+    el = t.closest("[data-rtgosub]");
+    if (el){ rtAfterTap(el.getAttribute("data-rtgosub") || "nv"); return; }
+  }
+  function rtInit(){
+    try {
+      var a = JSON.parse(localStorage.getItem(RT_KEY) || "null");
+      if (a && Object.prototype.toString.call(a.items) === "[object Array]"){
+        rt.items = [];
+        for (var i = 0; i < a.items.length && rt.items.length < RT_MAX; i++){
+          var it = a.items[i] || {};
+          if (!it.k || !it.a) continue;
+          rt.items.push({t: it.t || "order", k: String(it.k), n: String(it.n || ""), a: String(it.a), g: String(it.g || it.a)});
+        }
+      }
+    } catch (e){ rt.items = []; }
+    try {
+      var g = JSON.parse(localStorage.getItem(RT_GEO_KEY) || "null");
+      if (g && typeof g === "object") rt.geo = g;
+    } catch (e){ rt.geo = {}; }
+    $("rtBar").addEventListener("click", rtOpenDrawer);
+    $("rtX").addEventListener("click", rtCloseDrawerUI);
+    $("rtDim").addEventListener("click", function(e){ if (e.target === $("rtDim")) rtCloseDrawerUI(); });
+    document.addEventListener("click", rtOnClick);
+    rtSyncUi();
+    if (rt.items.length) rtPrewarm(rt.items);
+  }
+
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open) load();
   });
@@ -9617,6 +10407,7 @@
   fmCacheRead();       /* 농장 목록도 저장해 둔 게 있으면 바로 */
   ptCacheRead();       /* 거래처 명부도 저장해 둔 게 있으면 바로 */
   paintCache();        /* 저장해 둔 주문 목록을 먼저 0.1초 안에 그리고 */
+  rtInit();            /* 🧭 담아 둔 경로(경유지)가 있으면 버튼·바를 먼저 맞춰 둠 */
   load();              /* 그다음 최신 데이터를 받아 자연스럽게 갱신 */
   paidBanner();        /* 💳 결제창에서 ?paid=1&orderNo=… 로 돌아왔으면 완료 표시 배너 */
   timer = setInterval(function(){
