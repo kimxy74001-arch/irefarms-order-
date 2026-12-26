@@ -1026,6 +1026,61 @@
   .hb-b2 .hb-ml{font-size:12.5px;font-weight:800;color:#6b7280;margin:0 2px 4px}
   .hb-b2 .os-in{height:50px;font-size:15.5px;padding:0 9px;border-radius:11px}
   .hb-sel{height:54px;font-size:16px;font-weight:700;background:#fff}
+
+  /* ⭐ 후기 관리 */
+  #topBtns #btnReviews{grid-column:1 / -1;border-color:#C8933F;background:#FFF8EA;color:#7A5600}
+  #topBtns #btnReviews:active{background:#FBEBC9}
+  #rvDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
+  #rvDim.on{display:block}
+  #rvSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
+  #rvSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
+    background:#fff;border-bottom:1px solid #e6e9ef}
+  #rvSheet .os-head b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:-.6px}
+  #rvX{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:12px;background:#eef1f6;color:#374151;
+    font-size:21px;font-weight:800;font-family:inherit;padding:0}
+  #rvSheet .os-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+  #rvSheet .os-foot{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;
+    border-top:1px solid #e6e9ef}
+  #rvSave{width:100%;height:62px;border:0;border-radius:15px;background:#B07A26;color:#fff;font-size:20px;
+    font-weight:900;font-family:inherit;letter-spacing:-.6px}
+  #rvSave:active{background:#8F621C}
+  #rvSave[disabled]{opacity:.6}
+  #rvOpen{background:#173D30;color:#fff;border:0}
+  #rvAddTop{background:#FFF8EA;color:#7A5600;border:2px solid #E4C68A}
+  #rvAdd{display:block;width:100%;height:58px;margin:4px 0 12px;border:2px dashed #C8933F;border-radius:14px;
+    background:#FFF8EA;color:#7A5600;font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
+  #rvAdd:active{background:#FBEBC9}
+  .rv-note{margin:10px 0 10px;padding:10px 12px;border:1px solid #E4C68A;border-radius:12px;background:#FFFAF0;
+    font-size:13.5px;font-weight:700;color:#7A5600;line-height:1.45;word-break:keep-all}
+  .rvi .rv-flag{flex:0 0 auto;font-size:12.5px;font-weight:900;border-radius:8px;padding:3px 8px;letter-spacing:0}
+  .rvi .rv-flag.on{background:#e7f4ec;color:#155239}
+  .rvi .rv-flag.off{background:#eef1f6;color:#4b5563}
+  .rvi .rv-flag.rep{background:#fff3d6;color:#7a5600}
+  .rvi .rv-stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .rvi .rv-stars button{min-height:52px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#cbd2dc;
+    font-size:24px;font-weight:900;line-height:1;font-family:inherit;padding:0}
+  .rvi .rv-stars button.on{border-color:#C8933F;background:#FFF8EA;color:#C8933F}
+  .rvi .rv-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rvi .rv-2 .os-lbl{margin-top:11px}
+  .rvi .os-lbl{margin-top:12px}
+  .rvi .rv-sel{height:54px;font-size:16px;font-weight:700;background:#fff}
+  .rvi textarea.os-in{height:auto;min-height:82px;padding:10px 12px;line-height:1.45;resize:vertical;font-size:16.5px}
+  .rvi .rv-cnt{float:right;font-size:12px;font-weight:700;color:#8a93a3}
+  .rvi .rv-photo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rvi .rv-photo img{display:block;width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid #dfe3ea;background:#f2f4f7}
+  .rvi .rv-noph{display:inline-flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:12px;
+    border:1.5px dashed #cfd6e2;background:#f7f8fa;color:#8a93a3;font-size:13px;font-weight:800}
+  .rvi .rv-phbtn{min-height:50px;padding:0 13px;border:2px solid #C8933F;border-radius:12px;background:#FFF8EA;
+    color:#7A5600;font-size:15px;font-weight:900;font-family:inherit;white-space:nowrap}
+  .rvi .rv-phbtn.un{border-color:#f0c2be;background:#fff;color:#b42318}
+  .rvi .rv-tog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .rvi .rv-tog button{min-height:52px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;color:#6b7280;
+    font-size:15.5px;font-weight:900;font-family:inherit;letter-spacing:-.4px;padding:0 4px;white-space:nowrap}
+  .rvi .rv-tog .pub-on{border-color:#1f7a4c;background:#effaf1;color:#175c39}
+  .rvi .rv-tog .hid-on{border-color:#4b5563;background:#eef1f6;color:#374151}
+  .rvi .rv-tog .rv-del{border-color:#f0c2be;background:#fff;color:#b42318}
+  .rvi .rv-tog .rv-del-ask{border-color:#d92d20;background:#d92d20;color:#fff}
+  .rvi.off{background:#f7f8fa}
   #prDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
   #prDim.on{display:block}
   #prSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
@@ -1586,6 +1641,7 @@
           <button id="btnSeongseong" type="button">🌿 성성호수연합 주문서<span class="tb2" id="ssSub">품목·가격 관리</span></button>
           <button id="btnGonggu" type="button">🤝 공구 설정<span class="tb2" id="ggSub">꺼짐</span></button>
           <button id="btnNotice" type="button">📢 공지 관리<span class="tb2" id="ntSub">기본 공지 그대로</span></button>
+          <button id="btnReviews" type="button">⭐ 후기 관리<span class="tb2" id="rvSub">고객 후기 · 사진 · 답글</span></button>
         </div>
       </div>
     </div>
@@ -2030,6 +2086,30 @@
     </div>
   </div>
 </div>
+
+<div id="rvDim">
+  <div id="rvSheet" role="dialog" aria-modal="true" aria-label="후기 관리">
+    <div class="os-head">
+      <b>⭐ 후기 관리</b>
+      <button id="rvX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="os-scroll">
+      <div class="ss-linkrow">
+        <a id="rvOpen" href="https://kimxy74001-arch.github.io/irefarms-order-/order-hub/#reviews" target="_blank" rel="noopener">👁 허브 후기 보기</a>
+        <button id="rvAddTop" type="button">➕ 직접 후기 추가</button>
+      </div>
+      <div class="os-hint">손님이 <b>order-hub</b>에서 남긴 사진·후기와, 사장님이 스마트스토어·당근 후기를 옮겨 적은 후기를 한곳에서 봅니다. <b>공개/숨김 · 사장님 답글 · 삭제</b>는 아래 <b>💾 저장</b>을 누르면 고객 화면에 바로 반영돼요(손님 화면은 30초 안에 따라갑니다).</div>
+      <div class="rv-note" id="rvNote">손님이 허브에서 직접 남긴 후기는 앱스크립트에 <b>reviewAdd</b> 가 붙어 있을 때만 저장돼요.</div>
+      <div id="rvList"></div>
+      <button id="rvAdd" type="button">➕ 직접 후기 추가</button>
+      <div class="ss-dirty" id="rvDirty" hidden>저장하지 않은 변경이 있어요 · 아래 💾 저장을 눌러 주세요</div>
+    </div>
+    <div class="os-foot">
+      <button id="rvSave" type="button">💾 저장 (고객 화면에 즉시 반영)</button>
+    </div>
+  </div>
+</div>
+<input id="rvFile" type="file" accept="image/*" hidden>
 
 <div id="fmDim">
   <div id="fmSheet" role="dialog" aria-modal="true" aria-label="농장 추가·수정">
@@ -2640,6 +2720,11 @@
       else if (!ss.loaded) ssAdopt(ssBase());
       if (kv[HB_KEY]) hbAdopt(kv[HB_KEY]);
       else if (!hb.loaded) hbAdopt(hbBase());
+      /* ⭐ 후기 (reviews_v1 + rvph_ 사진) */
+      var rvPhotos = {};
+      for (k in kv) if (k.indexOf(RV_PH_PREFIX) === 0 && kv[k]) rvPhotos[k] = kv[k];
+      if (kv[RV_KEY]) rvAdopt(kv[RV_KEY], rvPhotos);
+      else if (!rv.loaded) rvAdopt(null, rvPhotos);
       if (!fmDrag.active){
         if (kv[FARM_KEY]) fmAdopt(kv[FARM_KEY]);
         else if (!fm.loaded) fmAdopt({});
@@ -9219,6 +9304,358 @@
   });
   $("hbSave").addEventListener("click", hbSave);
 
+  /* ══ ⭐ 후기 관리 (order-hub 손님 구매 후기) ═══════════════════════════
+     판데이터 KV: reviews_v1 (후기 목록 JSON) · rvph_<id> (사진 data URL)
+     · 손님 화면(order-hub)은 이 두 가지만 공개 gviz 로 읽기만 합니다.
+     · 여기서 고친 공개/숨김·사장님 답글·삭제·직접 추가는 💾 저장을 누르면
+       kvSet 으로 reviews_v1 에 들어가고, 손님 화면은 30초 안에 따라갑니다.
+     · 사진은 판데이터 한 칸(50,000자) 한도가 있어 data URL 42,000자 안으로 줄여
+       넣습니다(시트 한도 보호). */
+  var RV_KEY = "reviews_v1";
+  var RV_PH_PREFIX = "rvph_";
+  var RV_PH_MAX = 42000;
+  var RV_PRODS = [
+    {k: "welfare40", label: "1번 동물복지 40구"},
+    {k: "bangsa", label: "1번 방사유정란"},
+    {k: "wang", label: "2번 왕란"},
+    {k: "baked", label: "2번 구운계란"},
+    {k: "gift", label: "1번 선물세트"}
+  ];
+  var rv = {open: false, loaded: false, saving: false, dirty: false, delAsk: "",
+            items: [], photos: {}, savedPhotoKeys: {}, photoTarget: "", photoDirty: {},
+            updated: ""};
+
+  function rvToday(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
+  }
+  function rvNewId(){ return "rv-" + Date.now().toString(36) + Math.floor(100 + Math.random() * 900); }
+  function rvPhotoKey(it){ return RV_PH_PREFIX + it.id; }
+  function rvFind(id){ for (var i = 0; i < rv.items.length; i++) if (rv.items[i].id === id) return rv.items[i]; return null; }
+  function rvCopy(it){
+    return {id: it.id, rating: it.rating, product: it.product, name: it.name, text: it.text,
+      date: it.date, source: it.source, photo: it.photo, hidden: !!it.hidden, reply: it.reply,
+      replyDate: it.replyDate};
+  }
+  function rvCleanItem(it, i){
+    it = it || {};
+    var id = String(it.id == null ? "" : it.id).replace(/[^0-9A-Za-z_-]/g, "").slice(0, 40) || ("rv-" + (1000 + i));
+    var r = parseInt(it.rating, 10); if (!(r >= 1 && r <= 5)) r = 5;
+    var ph = String(it.photo == null ? "" : it.photo).trim();
+    if (!/^rvph_[0-9A-Za-z_-]{1,36}$/.test(ph)) ph = "";
+    var dt = String(it.date == null ? "" : it.date).trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) dt = "";
+    var rd = String(it.replyDate == null ? "" : it.replyDate).trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rd)) rd = "";
+    var pk = String(it.product == null ? "" : it.product).replace(/[^0-9A-Za-z_-]/g, "").slice(0, 20);
+    return {
+      id: id, rating: r, product: pk,
+      name: String(it.name == null ? "" : it.name).replace(/\s+/g, " ").trim().slice(0, 20),
+      text: String(it.text == null ? "" : it.text).replace(/\r\n/g, "\n").trim().slice(0, 300),
+      date: dt,
+      source: String(it.source == null ? "" : it.source).replace(/\s+/g, " ").trim().slice(0, 20),
+      photo: ph, hidden: it.hidden === true,
+      reply: String(it.reply == null ? "" : it.reply).replace(/\r\n/g, "\n").trim().slice(0, 300),
+      replyDate: rd
+    };
+  }
+  function rvClean(o){
+    if (typeof o === "string"){ try { o = JSON.parse(o); } catch (e){ o = null; } }
+    var list = null;
+    if (Object.prototype.toString.call(o) === "[object Array]") list = o;
+    else if (o && typeof o === "object" && Object.prototype.toString.call(o.items) === "[object Array]") list = o.items;
+    var out = [];
+    (list || []).forEach(function(it, i){
+      var c = rvCleanItem(it, i);
+      if (!c.text && !c.photo) return;
+      out.push(c);
+    });
+    return {v: 1, updated: (o && typeof o === "object" && o.updated != null) ? String(o.updated) : "", items: out};
+  }
+  function rvAdopt(raw, photos, force){
+    if (rv.saving && !force) return;
+    if (!force && rv.open) return;
+    var cfg = rvClean(raw);
+    rv.loaded = true;
+    rv.items = cfg.items.map(rvCopy);
+    rv.updated = cfg.updated;
+    rv.photos = {};
+    rv.savedPhotoKeys = {};
+    for (var i = 0; i < rv.items.length; i++){
+      var it = rv.items[i];
+      if (!it.photo) continue;
+      if (photos && photos[it.photo]){ rv.photos[it.id] = photos[it.photo]; rv.savedPhotoKeys[it.photo] = 1; }
+      else it.photo = "";        /* 사진 칸이 비었으면 사진 없음으로 */
+    }
+    rv.photoDirty = {};
+    rv.dirty = false;
+    rv.delAsk = "";
+    rvSyncBadge();
+    if (rv.open) rvRender();
+  }
+  function rvSyncBadge(dirty){
+    var b = $("rvSub");
+    if (!b) return;
+    var n = rv.items.length, pub = 0, i;
+    for (i = 0; i < n; i++) if (!rv.items[i].hidden) pub++;
+    if (rv.open) b.textContent = n + "건 · 공개 " + pub + (dirty ? " · 저장 전" : "");
+    else b.textContent = rv.loaded ? ("후기 " + n + "건 · 공개 " + pub + " · 숨김 " + (n - pub)) : "고객 후기 · 사진 · 답글";
+  }
+  function rvMarkDirty(){
+    rv.dirty = true;
+    rvSyncBadge(true);
+    $("rvDirty").hidden = false;
+  }
+  function rvRender(){
+    var html = "", i, it, n = rv.items.length, q, s;
+    for (i = 0; i < n; i++){
+      it = rv.items[i];
+      var ask = (rv.delAsk === it.id);
+      var ph = rv.photos[it.id] || "";
+      var opts = '<option value="">— 상품 고르기 —</option>';
+      for (q = 0; q < RV_PRODS.length; q++){
+        opts += '<option value="' + RV_PRODS[q].k + '"' + (RV_PRODS[q].k === it.product ? ' selected' : '') + '>' + esc(RV_PRODS[q].label) + '</option>';
+      }
+      var stars = "";
+      for (s = 1; s <= 5; s++) stars += '<button type="button" data-rvs="' + s + '" class="' + (s <= it.rating ? "on" : "") + '" aria-label="별 ' + s + '개">★</button>';
+      html += '<div class="ss-item rvi' + (it.hidden ? " off" : "") + '" data-i="' + i + '" data-id="' + esc(it.id) + '">'
+        + '<div class="ss-hd"><span class="ss-n">⭐ 후기 ' + (i + 1) + '</span>'
+        + (it.hidden ? '<small class="rv-flag off">숨김</small>' : '<small class="rv-flag on">공개</small>')
+        + (it.reply ? '<small class="rv-flag rep">사장님 답글</small>' : '')
+        + '</div>'
+        + '<div class="os-lbl first">⭐ 별점</div>'
+        + '<div class="rv-stars">' + stars + '</div>'
+        + '<div class="rv-2">'
+        + '<div><div class="os-lbl">🥚 상품</div><select class="os-in rv-sel" data-f="product">' + opts + '</select></div>'
+        + '<div><div class="os-lbl">📅 날짜</div><input class="os-in" type="date" data-f="date" value="' + esc(it.date) + '"></div>'
+        + '</div>'
+        + '<div class="rv-2">'
+        + '<div><div class="os-lbl">👤 닉네임</div><input class="os-in" type="text" data-f="name" value="' + esc(it.name) + '" placeholder="예: 김*연" maxlength="20" autocomplete="off"></div>'
+        + '<div><div class="os-lbl">🏷️ 출처</div><input class="os-in" type="text" data-f="source" value="' + esc(it.source) + '" placeholder="예: 당근 후기" maxlength="20" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="os-lbl">📝 후기 내용 <span class="rv-cnt">' + it.text.length + '/300</span></div>'
+        + '<textarea class="os-in" data-f="text" maxlength="300" rows="3" placeholder="손님이 쓴 후기 그대로">' + esc(it.text) + '</textarea>'
+        + '<div class="os-lbl">📷 사진 (1장 · 손님 화면에 사진 카드로 보여요)</div>'
+        + '<div class="rv-photo">'
+        + (ph ? '<img src="' + esc(ph) + '" alt="후기 사진">' : '<span class="rv-noph">사진 없음</span>')
+        + '<button type="button" class="rv-phbtn" data-a="photo">' + (ph ? '📷 사진 바꾸기' : '📷 사진 고르기') + '</button>'
+        + (ph ? '<button type="button" class="rv-phbtn un" data-a="unphoto">✕ 사진 빼기</button>' : '')
+        + '</div>'
+        + '<div class="os-lbl">🌱 사장님 답글 (비우면 답글 없음)</div>'
+        + '<textarea class="os-in" data-f="reply" maxlength="300" rows="2" placeholder="예: 감사합니다! 다음에도 신선하게 보내 드릴게요.">' + esc(it.reply) + '</textarea>'
+        + '<div class="rv-tog">'
+        + '<button type="button" data-a="pub" class="' + (it.hidden ? "" : "pub-on") + '" aria-pressed="' + (it.hidden ? "false" : "true") + '">' + (it.hidden ? '🙈 숨김 · 누르면 공개' : '👁 공개 중 · 누르면 숨김') + '</button>'
+        + '<button type="button" data-a="del" class="rv-del' + (ask ? ' rv-del-ask' : '') + '">' + (ask ? '🗑️ 정말 삭제?' : '🗑️ 삭제') + '</button>'
+        + '</div>'
+        + (ask ? '<div class="ss-delbox"><p>이 후기를 지울까요? 아래 [정말 삭제]를 한 번 더 누르면 지워지고, 💾 저장해야 고객 화면에서도 빠져요.</p><div class="ss-del2"><button type="button" class="no" data-a="delno">그만두기</button><button type="button" class="yes" data-a="delyes">정말 삭제</button></div></div>' : '')
+        + '</div>';
+    }
+    if (!n) html = '<p class="doc-empty">아직 올라온 후기가 없어요. 손님이 order-hub에서 후기를 남기면 여기에 자동으로 들어오고, <b>➕ 직접 후기 추가</b>로 스마트스토어·당근 후기를 옮겨 적을 수 있어요.</p>';
+    $("rvList").innerHTML = html;
+    $("rvDirty").hidden = !rv.dirty;
+    rvSyncBadge(rv.dirty);
+  }
+  function rvOpen(){
+    rv.open = true;
+    rv.delAsk = "";
+    if (!rv.loaded) rvAdopt(null, {}, true);
+    $("rvDim").classList.add("on");
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    rvSyncBadge();
+    rvRender();
+    $("rvSheet").scrollTop = 0;
+    try { $("btnReviews").scrollIntoView({block: "center"}); } catch (e){}
+    navPushOverlay();
+    boardAuthed({op: "data"}).then(function(j){
+      if (j && j.ok && rv.open && !rv.dirty && !rv.saving){
+        var photos = {}, k;
+        if (j.kv) for (k in j.kv) if (k.indexOf(RV_PH_PREFIX) === 0 && j.kv[k]) photos[k] = j.kv[k];
+        rvAdopt(j.kv ? j.kv[RV_KEY] : null, photos);
+      }
+    }, function(){});
+  }
+  function rvClose(){
+    rv.open = false;
+    rv.delAsk = "";
+    $("rvDim").classList.remove("on");
+    rvSyncBadge();
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function rvCloseUI(){
+    var was = rv.open;
+    rvClose();
+    if (was) navUnwind();
+  }
+  function rvCollect(){
+    var items = [], i, it;
+    for (i = 0; i < rv.items.length; i++){
+      it = rv.items[i];
+      var rep = String(it.reply || "").replace(/\r\n/g, "\n").trim().slice(0, 300);
+      var rd = String(it.replyDate || "").slice(0, 10);
+      if (rep && !/^\d{4}-\d{2}-\d{2}$/.test(rd)) rd = rvToday();
+      if (!rep) rd = "";
+      items.push({
+        id: it.id, rating: it.rating,
+        product: String(it.product || ""),
+        name: String(it.name || "").replace(/\s+/g, " ").trim().slice(0, 20),
+        text: String(it.text || "").replace(/\r\n/g, "\n").trim().slice(0, 300),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || "")) ? it.date : rvToday(),
+        source: String(it.source || "").replace(/\s+/g, " ").trim().slice(0, 20),
+        photo: rv.photos[it.id] ? rvPhotoKey(it) : "",
+        hidden: !!it.hidden,
+        reply: rep, replyDate: rd
+      });
+    }
+    return {v: 1, updated: ssKst(), items: items};
+  }
+  function rvSave(){
+    if (rv.saving) return;
+    var cfg = rvCollect(), i;
+    for (i = 0; i < cfg.items.length; i++){
+      var itx = cfg.items[i];
+      if (!itx.text && !rv.photos[itx.id]){ toast("후기 " + (i + 1) + "번 내용을 넣어 주세요 (빼려면 🗑️ 삭제)"); return; }
+    }
+    var json = JSON.stringify(cfg);
+    if (json.length > 48000){ toast("후기가 너무 많아 한 번에 저장할 수 없어요. 오래된 후기를 지워 주세요"); return; }
+    var set = {}, del = [], k, want = {}, phKeys = {};
+    set[RV_KEY] = json;
+    for (i = 0; i < cfg.items.length; i++){
+      var id = cfg.items[i].id;
+      if (rv.photos[id]){
+        var pk = rvPhotoKey(cfg.items[i]);
+        want[pk] = 1;
+        phKeys[pk] = rv.photos[id];
+        if (rv.photoDirty[id] || !rv.savedPhotoKeys[pk]) set[pk] = rv.photos[id];
+      }
+    }
+    for (k in rv.savedPhotoKeys){ if (!want[k]) del.push(k); }
+    rv.saving = true;
+    $("rvSave").disabled = true;
+    boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
+      rv.saving = false;
+      $("rvSave").disabled = false;
+      if (j && j.ok && !j.skipped){
+        rvAdopt(cfg, phKeys, true);
+        toast("💾 후기를 저장했어요 · 고객 화면에 바로 반영돼요");
+        rvCloseUI();
+      } else if (j && j.ok && j.skipped){
+        toast("사진 용량이 커서 저장하지 못했어요. 사진을 빼고 다시 저장해 주세요");
+      } else {
+        toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요");
+      }
+    }).catch(function(){
+      rv.saving = false;
+      $("rvSave").disabled = false;
+      toast("저장하지 못했어요. 인터넷 상태를 확인하고 다시 눌러 주세요");
+    });
+  }
+  function rvAddNew(){
+    var it = {id: rvNewId(), rating: 5, product: "", name: "", text: "", date: rvToday(), source: "", photo: "", hidden: false, reply: "", replyDate: ""};
+    rv.items.unshift(it);
+    rv.delAsk = "";
+    rvMarkDirty();
+    rvRender();
+    try { $("rvSheet").scrollTop = 0; } catch (e){}
+    var first = $("rvList").querySelector('.rvi textarea[data-f="text"]');
+    if (first){ try { first.focus(); } catch (e){} try { first.scrollIntoView({block: "center"}); } catch (e2){} }
+  }
+  /* 사진 줄이기 — 640px · JPEG q=0.7에서 시작, 한 칸(50,000자) 한도를 넘으면
+     품질(0.7→0.6→0.5→0.4)과 크기(×0.85)를 낮춰 42,000자 안에 맞춥니다 */
+  function rvShrink(file, cb){
+    if (!file || !/^image\//.test(file.type || "")){ cb(""); return; }
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h){ cb(""); return; }
+        var sc = Math.min(1, 640 / Math.max(w, h));
+        w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
+        var q = 0.7, url = "", n;
+        for (n = 0; n < 10; n++){
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          var x = c.getContext("2d");
+          x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h);
+          x.drawImage(img, 0, 0, w, h);
+          url = c.toDataURL("image/jpeg", q);
+          if (url.length <= RV_PH_MAX) break;
+          if (q > 0.45){ q = Math.max(0.4, q - 0.1); }
+          else { w = Math.max(1, Math.round(w * 0.85)); h = Math.max(1, Math.round(h * 0.85)); q = 0.6; }
+        }
+        cb(url.length <= RV_PH_MAX ? url : "");
+      };
+      img.onerror = function(){ cb(""); };
+      img.src = fr.result;
+    };
+    fr.onerror = function(){ cb(""); };
+    fr.readAsDataURL(file);
+  }
+
+  $("btnReviews").addEventListener("click", rvOpen);
+  $("rvX").addEventListener("click", rvCloseUI);
+  $("rvDim").addEventListener("click", function(e){ if (e.target === $("rvDim")) rvCloseUI(); });
+  $("rvAdd").addEventListener("click", rvAddNew);
+  $("rvAddTop").addEventListener("click", rvAddNew);
+  $("rvSave").addEventListener("click", rvSave);
+  $("rvList").addEventListener("input", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var f = el.getAttribute("data-f");
+    if (!f || f === "product") return;
+    var card = el.closest ? el.closest(".rvi") : null;
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !rv.items[i]) return;
+    rv.items[i][f] = el.value;
+    if (f === "text"){ var c = card.querySelector(".rv-cnt"); if (c) c.textContent = String(el.value || "").length + "/300"; }
+    rvMarkDirty();
+  });
+  $("rvList").addEventListener("change", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute || el.getAttribute("data-f") !== "product") return;
+    var card = el.closest ? el.closest(".rvi") : null;
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !rv.items[i]) return;
+    rv.items[i].product = el.value || "";
+    rvMarkDirty();
+  });
+  $("rvList").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    var card = b.closest(".rvi");
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !rv.items[i]) return;
+    var it = rv.items[i];
+    var rs = b.getAttribute("data-rvs");
+    if (rs){ it.rating = Math.max(1, Math.min(5, parseInt(rs, 10) || 5)); rvMarkDirty(); rvRender(); return; }
+    var a = b.getAttribute("data-a");
+    if (a === "pub"){ it.hidden = !it.hidden; rvMarkDirty(); rvRender(); return; }
+    if (a === "del"){ rv.delAsk = (rv.delAsk === it.id) ? "" : it.id; rvRender(); return; }
+    if (a === "delno"){ rv.delAsk = ""; rvRender(); return; }
+    if (a === "delyes"){ rv.items.splice(i, 1); rv.delAsk = ""; rvMarkDirty(); rvRender(); toast("🗑️ 후기를 뺐어요 · 💾 저장을 눌러야 고객 화면에서도 빠져요"); return; }
+    if (a === "photo"){ rv.photoTarget = it.id; try { $("rvFile").click(); } catch (err){} return; }
+    if (a === "unphoto"){ delete rv.photos[it.id]; it.photo = ""; rv.photoDirty[it.id] = 1; rvMarkDirty(); rvRender(); return; }
+  });
+  $("rvFile").addEventListener("change", function(){
+    var f = this.files && this.files[0]; this.value = "";
+    var id = rv.photoTarget; rv.photoTarget = "";
+    if (!f || !id) return;
+    var it = rvFind(id);
+    if (!it) return;
+    toast("📷 사진 줄이는 중…");
+    rvShrink(f, function(url){
+      if (!url){ toast("사진을 읽지 못했어요. 다른 사진으로 다시 골라 주세요"); return; }
+      rv.photos[id] = url;
+      it.photo = RV_PH_PREFIX + id;
+      rv.photoDirty[id] = 1;
+      rvMarkDirty();
+      rvRender();
+      toast("📷 사진을 넣었어요 · 💾 저장을 눌러야 손님 화면에 보여요");
+    });
+  });
+
   /* ── 🤝 공구 설정 창 ─────────────────────── */
   $("btnGonggu").addEventListener("click", ggOpen);
   /* 🔗 주문서 탭별 링크 복사 — 손님에게 보낼 주소를 바로 복사 */
@@ -9479,6 +9916,7 @@
     if (pr.open){ prClose(); return; }          /* 뒤로가기로 상품·단가 관리 창만 닫기 */
     if (ss.open){ ssClose(); return; }          /* 뒤로가기로 성성호수연합 주문서 창만 닫기 */
     if (hb.open){ hbClose(); return; }          /* 뒤로가기로 허브 상품관리 창만 닫기 */
+    if (rv.open){ rvClose(); return; }          /* 뒤로가기로 후기 관리 창만 닫기 */
     var st = e.state;
     if (!st || st.board !== 1) return;          /* 주문판 밖으로 나가는 뒤로가기 */
   });
@@ -11342,7 +11780,7 @@
   }
 
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open) load();
+    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open) load();
   });
 
   loadPhotos();
@@ -11364,7 +11802,7 @@
   timer = setInterval(function(){
     /* 설정 창·주문 입력창·결제창을 열어 놓고 고치는 중에는 새로고침하지 않습니다
        (고친 값이 서버 값으로 조용히 되돌아가던 원인) */
-    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active) return;
+    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active || rv.open) return;
     load();
   }, 30000);
 })();
