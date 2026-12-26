@@ -43,6 +43,9 @@ nav{position:fixed;inset:0 0 auto 0;z-index:40;height:78px;display:flex;align-it
   background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%),
              linear-gradient(180deg,rgba(0,0,0,.45) 0,transparent 18%,transparent 66%,rgba(0,0,0,.58) 100%),
              radial-gradient(60% 55% at 12% 88%,rgba(3,6,4,.55),transparent 70%)}
+.scrim{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;
+  background:radial-gradient(90% 78% at 6% 96%,rgba(8,5,3,.84) 0,rgba(8,5,3,.5) 44%,rgba(8,5,3,0) 78%),
+             linear-gradient(0deg,rgba(8,5,3,.66) 0,rgba(8,5,3,.3) 28%,rgba(8,5,3,0) 52%)}
 .grain{position:absolute;inset:-60px;pointer-events:none;z-index:3;opacity:.10;mix-blend-mode:overlay;will-change:transform;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
@@ -71,6 +74,7 @@ nav{position:fixed;inset:0 0 auto 0;z-index:40;height:78px;display:flex;align-it
 
 .after{position:relative;background:linear-gradient(180deg,#0a0705,#150e09 45%,#20170d);padding:clamp(90px,14vh,150px) clamp(24px,7vw,120px) 56px}
 .after h2{font-family:var(--fr);font-weight:380;font-size:clamp(44px,6vw,96px);line-height:.95;letter-spacing:-.03em;font-variation-settings:"SOFT" 60,"opsz" 144}
+.show + h2{margin-top:clamp(72px,11vh,130px)}
 .after h2 small{display:block;font-family:var(--kr);font-size:15px;letter-spacing:.02em;font-weight:600;color:var(--amber);margin-bottom:18px}
 .list{margin-top:52px;border-top:1px solid rgba(245,239,230,.16)}
 .row{display:grid;grid-template-columns:1.5fr 1.6fr .7fr;gap:24px;align-items:baseline;padding:26px 0;border-bottom:1px solid rgba(245,239,230,.16);text-decoration:none;transition:padding .25s ease,background .25s ease}
@@ -89,6 +93,38 @@ nav{position:fixed;inset:0 0 auto 0;z-index:40;height:78px;display:flex;align-it
 .after .btn2{display:inline-flex;align-items:center;gap:10px;margin-top:44px;background:var(--light);color:var(--ink);border-radius:999px;padding:15px 24px;font-size:14px;font-weight:750;text-decoration:none}
 .btn2 i{width:16px;height:1.5px;background:currentColor;position:relative;display:block}
 .btn2 i:after{content:"";position:absolute;right:0;top:-3.5px;width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+
+/* product identity chip on the 3D stage */
+.pchip{position:absolute;left:clamp(24px,6.2vw,104px);top:96px;z-index:6;display:inline-flex;align-items:center;gap:10px;padding:6px 15px 6px 6px;border-radius:999px;
+  background:rgba(10,12,10,.44);border:1px solid rgba(245,239,230,.24);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  text-decoration:none;color:var(--light);transition:background .25s,border-color .25s}
+.pchip:hover{background:rgba(10,12,10,.66);border-color:rgba(245,239,230,.45)}
+.pchip img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(245,239,230,.28);background:#1a1a1a}
+.pchip span{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.pchip b{font-size:12.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.pchip small{font-size:10.5px;font-weight:650;color:var(--amber);letter-spacing:.05em;margin-top:3px;white-space:nowrap}
+
+/* showcase: real product photo right below the 3D stage */
+.show{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(26px,4.4vw,68px);align-items:center}
+.show-media{position:relative;border-radius:30px;padding:clamp(8px,1vw,14px);border:1px solid rgba(245,239,230,.17);
+  background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 55%,rgba(255,255,255,.05));
+  box-shadow:0 34px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.show-media img{display:block;width:auto;max-width:100%;height:auto;max-height:min(70vh,640px);object-fit:contain;border-radius:20px}
+.show-copy .eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.2em;font-weight:700;color:var(--amber)}
+.show-copy .eyebrow:before{content:"";width:30px;height:1px;background:currentColor;opacity:.85}
+.show-copy h3{margin-top:18px;font-family:var(--kr);font-weight:800;font-size:clamp(30px,3.3vw,50px);line-height:1.1;letter-spacing:-.025em;word-break:keep-all;color:#F6EFE3}
+.show-copy p{margin-top:18px;font-size:clamp(16px,1.3vw,19px);line-height:1.65;font-weight:500;color:rgba(245,239,230,.82);word-break:keep-all;max-width:34ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tags span{display:inline-flex;align-items:center;border:1px solid rgba(245,239,230,.2);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:650;color:rgba(245,239,230,.86);background:rgba(255,255,255,.03);white-space:nowrap}
+.show .btn2{margin-top:30px}
+
+/* final CTA card with thumbnail badge */
+.cta-card{margin-top:48px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 22px;border-radius:24px;border:1px solid rgba(245,239,230,.16);background:rgba(255,255,255,.03)}
+.cta-thumb{width:68px;height:68px;border-radius:18px;object-fit:cover;flex:none;border:1px solid rgba(245,239,230,.18);box-shadow:0 10px 30px rgba(0,0,0,.4);background:#1a1a1a}
+.cta-txt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 200px}
+.cta-txt b{font-size:18px;font-weight:750;letter-spacing:-.01em}
+.cta-txt span{font-size:14px;color:rgba(245,239,230,.62);word-break:keep-all}
+.cta-card .btn2{margin-top:0;margin-left:auto}
 footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px;color:rgba(245,239,230,.42)}
 
 .nogl .stage{background:radial-gradient(70% 60% at 50% 60%,#2a1c10,var(--night))}
@@ -106,7 +142,22 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
   .hud .idx{font-size:20px}
   .hud .lens{margin-top:0}
   .hud .bar{display:none}
-  .rec{top:74px;right:22px;font-size:10px;letter-spacing:.1em}
+  .rec{top:114px;right:22px;font-size:10px;letter-spacing:.1em}
+  .pchip{left:22px;top:72px;padding:5px 12px 5px 5px;gap:8px}
+  .pchip img{width:32px;height:32px}
+  .pchip b{font-size:11.5px}
+  .pchip small{font-size:9px;margin-top:2px}
+  .show{grid-template-columns:1fr;gap:26px}
+  .show-media{border-radius:24px}
+  .show-media img{border-radius:16px;max-height:56vh}
+  .show-copy h3{margin-top:14px}
+  .show-copy p{margin-top:12px}
+  .tags{margin-top:16px}
+  .show .btn2{width:100%;justify-content:center;margin-top:24px;padding:17px 28px;font-size:15px}
+  .cta-card{padding:16px;gap:14px;margin-top:40px}
+  .cta-thumb{width:56px;height:56px;border-radius:15px}
+  .cta-txt b{font-size:16px}
+  .cta-card .btn2{width:100%;justify-content:center;margin-left:0;padding:17px 28px;font-size:15px}
   .row{grid-template-columns:1fr;gap:6px}
   .row em{text-align:left}
   .ship{grid-template-columns:1fr}
@@ -124,7 +175,7 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
 <nav>
   <a class="logo" href="#"><b>IREFARMS</b><small>이레팜스 유정란</small></a>
   <div class="links"><a href="#story">이야기</a><a href="#order">제품</a><a href="#delivery">배송</a></div>
-  <a class="pill" href="https://litt.ly/ire.farms" target="_blank" rel="noopener"><span>주문 · 가격 보기</span></a>
+  <a class="pill" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener"><span>주문 · 가격 보기</span></a>
 </nav>
 
 <section id="flow">
@@ -132,7 +183,9 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
     <canvas id="gl"></canvas>
     <div class="vig"></div>
     <div class="grain"></div>
+    <div class="scrim" id="scrim"></div>
     <div class="rec">2번 동물복지유정란</div>
+    <a class="pchip" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener"><img src="./product.jpg" alt="2번 동물복지유정란 실제 상품 사진" style="object-position:50% 55%" decoding="async"><span><b>2번 동물복지유정란</b><small>주문 · 가격 보기 →</small></span></a>
     <div class="chap" data-a="0" data-b=".19">
       <div class="k">01 · 큼직한 한 알</div>
       <div class="w">Hearty</div>
@@ -152,7 +205,7 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
       <div class="k">04 · 식탁</div>
       <div class="w">Table</div>
       <p>큼직한 한 알로 온 가족 식탁을 든든하게.</p>
-      <a class="btn" href="https://litt.ly/ire.farms" target="_blank" rel="noopener">주문 · 가격 보기 <i></i></a>
+      <a class="btn" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">주문 · 가격 보기 <i></i></a>
     </div>
     <div class="hud">
       <div class="idx">01<span> / 04</span></div>
@@ -163,6 +216,18 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
 </section>
 
 <section class="after" id="order">
+  <div class="show" id="product">
+    <figure class="show-media">
+      <img src="./product.jpg" alt="2번 동물복지유정란 실제 상품 사진" loading="lazy" decoding="async">
+    </figure>
+    <div class="show-copy">
+      <div class="eyebrow">실제 상품 사진</div>
+      <h3>2번 동물복지유정란</h3>
+      <p>큼직하고 든든한 한 알, 온 가족이 함께 즐기기 좋은 2번 동물복지유정란입니다.</p>
+      <div class="tags"><span>큼직한 왕란</span><span>동물복지 사육</span><span>천안 직배달 · 매장 픽업</span></div>
+      <a class="btn2" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">주문 · 가격 보기 <i class="arr"></i></a>
+    </div>
+  </div>
   <h2><small>이레팜스 유정란</small>Hearty for<br>the table.</h2>
   <div class="list">
     <a class="row" href="../3d-welfare-bangsa/"><b>1번 동물복지 방사유정란</b><span>넓은 방사 환경 · 동물복지 인증</span><em>보기 →</em></a>
@@ -173,10 +238,14 @@ footer{margin-top:90px;display:flex;justify-content:space-between;gap:20px;flex-
   </div>
   <div class="ship" id="delivery">
     <div class="sh"><b>직배달 · 픽업</b><span>천안 직배달 · 매장 픽업 전용</span></div>
-    <div class="sh"><b>주문 · 가격</b><span><a href="https://litt.ly/ire.farms" target="_blank" rel="noopener">리틀리에서 확인 →</a></span></div>
+    <div class="sh"><b>주문 · 가격</b><span><a href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">주문서에서 확인 →</a></span></div>
     <div class="sh"><b>문의</b><span><a href="tel:041-522-7974">041-522-7974</a></span></div>
   </div>
-  <a class="btn2" href="https://litt.ly/ire.farms" target="_blank" rel="noopener">주문 · 가격 보기 <i class="arr"></i></a>
+  <div class="cta-card" id="cta">
+    <img class="cta-thumb" src="./product.jpg" alt="2번 동물복지유정란 실제 상품 사진" style="object-position:50% 55%" loading="lazy" decoding="async">
+    <div class="cta-txt"><b>2번 동물복지유정란</b><span>천안 직배달 · 매장 픽업 전용 · 문의 041-522-7974</span></div>
+    <a class="btn2" href="https://kimxy74001-arch.github.io/irefarms-order-/order-simple/?tab=delivery" target="_blank" rel="noopener">주문 · 가격 보기 <i class="arr"></i></a>
+  </div>
   <footer><span>© 이레팜스 IREFARMS</span><span>3D: three.js (MIT) · 계란은 코드로 그렸습니다</span></footer>
 </section>
 
@@ -188,6 +257,7 @@ const CFG = {"G0": {"key": "#d9b48f", "keyI": 1.9, "rim": "#c9d2e8", "rimI": 4.4
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flow = document.getElementById('flow');
 const canvas = document.getElementById('gl');
+const scrimEl = document.getElementById('scrim');
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
@@ -632,6 +702,7 @@ function frame(ts){
   updateFG(p,H*renderer.getPixelRatio());
   renderer.render(scene,camera);
   updateText(p);
+  if(scrimEl&&CFG.scrim)scrimEl.style.opacity=sstep(.42,.74,p).toFixed(3);
   if(!RM){grain.style.transform=`translate3d(${(Math.floor(t*24)*37%60)-30}px,${(Math.floor(t*24)*53%60)-30}px,0)`}
 }
 requestAnimationFrame(frame);
