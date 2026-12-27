@@ -609,7 +609,10 @@ body.pw-open{overflow:hidden}
 .nh-buy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:16px;background:var(--green);color:#FFFDF6;font-size:17.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;text-align:center;box-shadow:0 8px 20px rgba(23,61,48,.22);-webkit-tap-highlight-color:transparent}
 .nh-buy:active{transform:translateY(1px)}
 .nh-buy.tel{background:#173D30}
+.nh-buy{border:0;width:100%;font-family:inherit;cursor:pointer}
 .nh-hint{text-align:center;font-size:12.5px;font-weight:650;color:var(--muted)}
+.nhcard.live .nh-main .nh-ptag{margin-bottom:6px}
+.nhcard.live .nh-thumb{width:104px;height:104px}
 @media (min-width:760px){
   .fbtn{font-size:15px;min-height:50px}
   .nhgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -1336,7 +1339,11 @@ function loadProducts(){
       hubSyncInline();
       LIVE_LOADED = true;
       LIVE_FAILED = false;
+      /* 사용자가 카드에서 눌러 이미 담아 둔 허브·라이브 1탭 상품 수량은 새 상품 목록을 받아도 유지 */
+      var keepHub = {};
+      PRODUCTS.forEach(function(p){ if (p.hub && (qty[p.id] || 0) > 0) keepHub[p.id] = qty[p.id]; });
       resetQty(false);
+      PRODUCTS.forEach(function(p){ if (keepHub[p.id] != null) qty[p.id] = keepHub[p.id]; });
       ggApplyMethod();
       renderGroups();
       setMethod(method, true);
@@ -2074,7 +2081,8 @@ function hubInlineParcelList(){
   return out;
 }
 function hubSyncInline(){
-  var extra = hubInlineParcelList();
+  /* 🔴 라이브 상품을 맨 앞에 — 라이브 탭에서 1탭으로 열면 담은 상품이 목록 맨 위에 보입니다 */
+  var extra = liveInlineList().concat(hubInlineParcelList());
   PRODUCTS = PRODUCTS.filter(function(p){ return !p.hub; });
   extra.forEach(function(e){ PRODUCTS.push(e); });
   PRODUCTS.forEach(function(p){ if (qty[p.id] == null) qty[p.id] = 0; });
@@ -2661,6 +2669,7 @@ function sendOrder(){
   var memo = [];
   /* 공구 주문은 메모 맨 앞에 [공동구매 날짜] 표시 — 주문 확인판에서 🤝 공구로 구분되고, 남은 수량 계산에도 쓰입니다 */
   if (ggInCart() > 0 && ggActiveOrder()) memo.push(ggMarker());
+  if (liveInCart() > 0) memo.push("[라이브 특가]");
   memo.push(payText(isCard));
   if (method !== "pickup" && $("#shipMsg").value.trim()) memo.push("배송요청 " + $("#shipMsg").value.trim());
   if ($("#orderMsg").value.trim()) memo.push("요청 " + $("#orderMsg").value.trim());
@@ -3358,18 +3367,60 @@ function saleCardHtml(it){
     + (it.note ? '<p class="nh-desc">' + esc(it.note) + '</p>' : '')
     + price + buy + '</article>';
 }
+/* 🔴 라이브 상품 — order_live_v1 에 체크된 상품을 이 화면의 인라인 카드결제(#co)로 바로 연결합니다.
+   · payappUrl 이 있으면 그 페이앱 링크를 먼저 씁니다.
+   · payappUrl 이 비어 있으면 버튼·사진 1탭으로 기본 내장 페이앱 카드결제창(#co, 전국택배)이 바로 열립니다. */
+function livePidOf(it){ return 'lv-' + String(it && it.id != null ? it.id : '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 36); }
+function liveImgOf(it){
+  var s = String((it && it.name) || '') + ' ' + String((it && it.id) || '');
+  if (/구운|baked|roast/i.test(s)) return 'img-baked.jpg';
+  if (/왕란|wang/i.test(s)) return 'img-wang.jpg';
+  if (/선물|gift/i.test(s)) return 'img-gift.jpg';
+  if (/동물복지|welfare/i.test(s)) return 'img-welfare-bangsa.jpg';
+  return 'img-bangsa.jpg';
+}
+function liveInlineList(){
+  var cfg = LIVE_C.cfg;
+  if (!cfg || !cfg.active) return [];
+  var out = [];
+  cfg.items.forEach(function(it){
+    if (!it || !it.enabled || !(it.price > 0)) return;
+    out.push({id: livePidOf(it), g: 'parcel', modes: ['parcel'],
+              nm: '🔴 라이브 특가 · ' + it.name, price: it.price,
+              badge: '', spec: [], desc: it.note || '', hub: 1, live: 1});
+  });
+  return out;
+}
+function liveInCart(){
+  var n = 0;
+  PRODUCTS.forEach(function(p){ if (p.live) n += qty[p.id] || 0; });
+  return n;
+}
 function liveCardHtml(it){
   var price = it.price > 0
-    ? '<div class="nh-price"><b>' + won(it.price) + '</b><small>원</small></div>'
+    ? '<div class="nh-price"><b>' + hubNumTxt(it.price) + '</b><small>원</small></div>'
     : '<div class="nh-price unset"><b>가격 문의 · 041-522-7974</b></div>';
-  var buy = it.payappUrl
-    ? '<a class="nh-buy" href="' + esc(it.payappUrl) + '" target="_blank" rel="noopener">바로 결제하기 →</a>'
-      + '<div class="nh-hint">💳 누르면 페이앱 결제창으로 바로 이어집니다</div>'
-    : '<a class="nh-buy tel" href="tel:041-522-7974">📞 전화로 주문하기 · 041-522-7974</a>';
+  var buy;
+  if (it.payappUrl){
+    buy = '<a class="nh-buy" href="' + esc(it.payappUrl) + '" target="_blank" rel="noopener">'
+      + (it.price > 0 ? '💳 ' + hubNumTxt(it.price) + '원 바로 결제하기 →' : '💳 바로 결제하기 →') + '</a>'
+      + '<div class="nh-hint">💳 누르면 페이앱 결제창으로 바로 이어집니다</div>';
+  } else if (it.price > 0){
+    buy = '<button type="button" class="nh-buy" data-hubbuy="' + esc(livePidOf(it)) + '">💳 ' + hubNumTxt(it.price) + '원 바로 결제하기 →</button>'
+      + '<div class="nh-hint">💳 누르면 카드·간편결제 창이 바로 열려요 · 전국 무료배송</div>';
+  } else {
+    buy = '<a class="nh-buy tel" href="tel:041-522-7974">📞 전화로 주문하기 · 041-522-7974</a>';
+  }
   return '<article class="nhcard live" data-id="' + esc(it.id) + '">'
+    + '<div class="nh-top">'
+    + '<div class="nh-thumb" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 바로 결제하기">'
+    + '<img src="./' + esc(liveImgOf(it)) + '" alt="' + esc(it.name) + ' 사진" loading="lazy" decoding="async">'
+    + '</div>'
+    + '<div class="nh-main">'
     + '<span class="nh-ptag live">🔴 LIVE 특가</span>'
     + '<h3>' + esc(it.name) + '</h3>'
     + (it.note ? '<p class="nh-desc">' + esc(it.note) + '</p>' : '')
+    + '</div></div>'
     + price + buy + '</article>';
 }
 function paintSale(){
@@ -3412,6 +3463,8 @@ function paintLive(){
     bn.hidden = false;
     list.innerHTML = '';
   }
+  /* 🔴 라이브 상품도 이 화면의 인라인 카드결제(#co, 전국택배) 상품 목록에 붙여 둡니다 */
+  hubSyncInline();
 }
 function loadSaleCfg(){
   if (SALE_C.busy) return;

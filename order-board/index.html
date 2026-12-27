@@ -556,6 +556,10 @@
     font-family:inherit;letter-spacing:-.6px;box-shadow:0 3px 10px rgba(234,115,23,.35);white-space:nowrap}
   #btnPartnerOrder:active{filter:brightness(.95)}
   #btnPartnerOrder[hidden]{display:none}
+  /* ➕ 직접 주문 넣기 — 🚚 택배 · 🛵 배달 · 🏬 픽업 · 🏭 납품 4개 탭 모두 주문 목록 바로 위에 항상 크게 */
+  #directOrderBar{margin:0 0 10px}
+  #directOrderBar[hidden]{display:none}
+  #directOrderBar #btnPartnerOrder{height:62px;min-height:52px;margin:0;font-size:20px;border:2px solid #c2410c}
 
   /* 못난이 · 거래처 주문 넣기 — 한 화면 시트 */
   #ordDim{position:fixed;inset:0;z-index:68;display:none;background:#f2f4f7}
@@ -1139,9 +1143,23 @@
   .sli .rv-tog .rv-del,.lvi .rv-tog .rv-del{border-color:#f0c2be;background:#fff;color:#b42318}
   .sli .rv-tog .rv-del-ask,.lvi .rv-tog .rv-del-ask{border-color:#d92d20;background:#d92d20;color:#fff}
   .sli.off,.lvi.off{background:#f7f8fa}
-  #lv2Add{display:block;width:100%;height:58px;margin:4px 0 12px;border:2px dashed #D92D20;border-radius:14px;
-    background:#FFF1EE;color:#A81C12;font-size:18px;font-weight:900;font-family:inherit;letter-spacing:-.4px}
-  #lv2Add:active{background:#FEE2DC}
+  #lv2Add{display:block;width:100%;height:60px;min-height:52px;margin:8px 0 10px;border:0;border-radius:15px;
+    background:linear-gradient(180deg,#ef4444,#d92d20);color:#fff;font-size:19px;font-weight:900;font-family:inherit;letter-spacing:-.4px;
+    box-shadow:0 4px 12px rgba(217,45,32,.3)}
+  #lv2Add:active{filter:brightness(.95)}
+  #lv2ItemsHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 2px 2px;font-size:18px;font-weight:900;color:#b42318;letter-spacing:-.4px}
+  #lv2ItemsHead small{margin-left:auto;font-size:12.5px;font-weight:800;color:#6b7280;letter-spacing:0}
+  .lvi .lv2-prow{display:flex;gap:8px;align-items:stretch}
+  .lvi .lv2-pin{flex:1 1 auto;min-width:0;position:relative}
+  .lvi .lv2-price{height:64px;min-height:64px;padding:0 42px 0 14px;font-size:27px;font-weight:900;letter-spacing:-.5px;text-align:right;
+    border:2px solid #d1d5db;border-radius:13px;background:#fff;color:#16181d}
+  .lvi .lv2-price:focus{outline:none;border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.14)}
+  .lvi .lv2-price::placeholder{font-size:18px;font-weight:800;color:#c2c8d2}
+  .lvi .lv2-pin span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;color:#6b7280;pointer-events:none}
+  .lvi .lv2-psave{flex:0 0 auto;min-width:102px;height:64px;border:0;border-radius:13px;background:#d92d20;color:#fff;
+    font-size:17px;font-weight:900;font-family:inherit;letter-spacing:-.5px;box-shadow:0 3px 9px rgba(217,45,32,.28);white-space:nowrap}
+  .lvi .lv2-psave:active{background:#a81c12}
+  .lvi .lv2-psave[disabled]{opacity:.6}
   #prDim{position:fixed;inset:0;z-index:65;display:none;background:#f2f4f7}
   #prDim.on{display:block}
   #prSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
@@ -1636,6 +1654,27 @@
   #partnerQuick .pq-tab.on{background:#b45309;border-color:#b45309;color:#fff}
   #partnerQuick .pq-tab.on .pq-sub{color:#ffe7c7}
   #partnerQuick .pq-tab:active{filter:brightness(.95)}
+
+  /* 📦 매장 재고 요약 — 첫 화면 2×2 (읽기 전용 · 📦 재고 탭과 같은 invlog_* 데이터) · 누르면 재고 탭으로 */
+  #stockStrip{margin:0 0 10px;padding:10px 10px 10px;background:#fff;border:2px solid #dfe3ea;border-radius:16px;
+    box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  #stockStrip[hidden]{display:none}
+  .sstrip-hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+  .sstrip-hd b{font-size:16.5px;font-weight:900;letter-spacing:-.5px;color:#111827}
+  .sstrip-hd span{margin-left:auto;font-size:12px;font-weight:800;color:#6b7280}
+  .sstrip-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .sstrip-cell{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:78px;padding:9px 11px;
+    border:2px solid #e5e8ef;border-radius:13px;background:#fbfcfe;color:#16181d;font-family:inherit;text-align:left}
+  .sstrip-cell:active{transform:translateY(1px);filter:brightness(.97)}
+  .sstrip-cell .ss-nm{font-size:14px;font-weight:900;letter-spacing:-.4px;line-height:1.25;color:#374151;word-break:keep-all}
+  .sstrip-cell .ss-qty{display:flex;align-items:baseline;gap:3px;line-height:1.05}
+  .sstrip-cell .ss-qty b{font-size:28px;font-weight:900;letter-spacing:-.8px;color:#0f766e}
+  .sstrip-cell .ss-qty small{font-size:13px;font-weight:900;color:#6b7280}
+  .sstrip-cell .ss-sub{font-size:11.5px;font-weight:800;color:#8a93a3;letter-spacing:-.1px;line-height:1.25}
+  .sstrip-cell.zero{border-color:#f5c8c3;background:#fff7f6}
+  .sstrip-cell.zero .ss-qty b{color:#b42318}
+  .sstrip-cell.low{border-color:#f2dcae;background:#fffbf0}
+  .sstrip-cell.low .ss-qty b{color:#b45309}
   .eb-cap{font-size:13px;font-weight:900;color:#6b7280;margin:0 4px 6px;letter-spacing:-.2px}
   .eb-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   .ebtn{height:58px;border-radius:14px;border:2px solid #dfe3ea;background:#fff;display:flex;align-items:center;justify-content:center;
@@ -1740,6 +1779,34 @@
     <button type="button" class="tab pq-tab" data-m="partners" id="btnPartnersTop">🏪 거래처<span class="pq-sub">납품 · 픽업 · 배달 · 못난이계란</span></button>
   </div>
 
+  <!-- 📦 매장 재고 — 첫 화면 2×2 요약. 📦 재고 탭과 같은 invlog_* 데이터를 읽기 전용으로 그대로 보여 주고,
+       칸을 누르면 그 품목의 매장 재고 화면으로 바로 이동합니다. -->
+  <div id="stockStrip" aria-label="매장 재고 요약">
+    <div class="sstrip-hd"><b>📦 매장 재고</b><span>🏠 매장 기준 · 누르면 재고 탭에서 수정</span></div>
+    <div class="sstrip-grid" id="stockStripGrid">
+      <button type="button" class="sstrip-cell" data-sstrip="special" data-sg="유정란" data-sp="특대란" data-snm="1번 방사유정란 30구">
+        <span class="ss-nm">1번 방사유정란 30구</span>
+        <span class="ss-qty"><b id="ssq-special">0</b><small>판</small></span>
+        <span class="ss-sub" id="sss-special">특대란 풀 · 1번+2번 합산</span>
+      </button>
+      <button type="button" class="sstrip-cell" data-sstrip="wang" data-sg="유정란" data-sp="왕란" data-snm="2번 동물복지유정란 30구">
+        <span class="ss-nm">2번 동물복지유정란 30구</span>
+        <span class="ss-qty"><b id="ssq-wang">0</b><small>판</small></span>
+        <span class="ss-sub" id="sss-wang">유정란 왕란 풀</span>
+      </button>
+      <button type="button" class="sstrip-cell" data-sstrip="baked" data-sg="구운계란" data-sp="" data-snm="2번 구운계란">
+        <span class="ss-nm">2번 구운계란</span>
+        <span class="ss-qty"><b id="ssq-baked">0</b><small>판</small></span>
+        <span class="ss-sub" id="sss-baked">구운계란</span>
+      </button>
+      <button type="button" class="sstrip-cell" data-sstrip="ugly" data-sg="못난이계란" data-sp="" data-snm="못난이계란">
+        <span class="ss-nm">못난이계란</span>
+        <span class="ss-qty"><b id="ssq-ugly">0</b><small>판</small></span>
+        <span class="ss-sub" id="sss-ugly">못난이계란</span>
+      </button>
+    </div>
+  </div>
+
   <!-- 주문 받는 방법 — 한 줄 4칸 (살아 있는 진행 중 건수 배지) -->
   <div id="tabs" role="group" aria-label="주문 받는 방법">
     <button class="tab on" type="button" data-m="parcel">🚚 택배<span class="badge" id="b-parcel">0</span></button>
@@ -1753,18 +1820,21 @@
     <button id="btnUnpaid" type="button" class="unpaid-pill" aria-pressed="false">⚠️ 미수 <b id="unpaidN">0</b>건<span class="up-sub">완료된 주문까지 모아보기</span></button>
   </div>
 
+  <!-- ➕ 직접 주문 넣기 — 🚚 택배 · 🛵 배달 · 🏬 픽업 · 🏭 납품 4개 탭 모두, 주문 목록 바로 위에 항상 보입니다(▾ 필터·요약·정렬 밖) -->
+  <div id="directOrderBar">
+    <button id="btnPartnerOrder" type="button">➕ 직접 주문 넣기</button>
+  </div>
+
   <!-- 단골·거래처·농장·재고·서류를 볼 때만 나오는 뒤로가기 알약 -->
   <div id="backBar" hidden>
     <button id="btnBackOrders" type="button">← 주문 목록으로</button>
     <span id="curPanelName"></span>
   </div>
 
-  <!-- ▾ 필터 · 요약 · 정렬 (기본 접힘) → 누르면 완료·취소 필터, 요약·정렬, ➕ 직접 주문 넣기 -->
+  <!-- ▾ 필터 · 요약 · 정렬 (기본 접힘) → 누르면 완료·취소 필터, 요약·정렬 -->
   <div id="obMoreBox">
     <button id="obMoreBtn" type="button" aria-expanded="false" aria-controls="obMore">▾ 필터 · 요약 · 정렬</button>
-    <div id="partnerSlot"></div>
     <div id="obMore" hidden>
-      <button id="btnPartnerOrder" type="button" hidden>➕ 직접 주문 넣기</button>
 
       <div id="filters">
         <button class="filt on" type="button" data-f="open" id="f-open">진행 중 (0)</button>
@@ -2331,7 +2401,7 @@
         <a id="lv2Open" href="https://kimxy74001-arch.github.io/irefarms-order-/order-live/" target="_blank" rel="noopener">👁 라이브 페이지 보기</a>
       </div>
       <div class="ss-url" id="lv2Url">https://kimxy74001-arch.github.io/irefarms-order-/order-live/</div>
-      <div class="os-hint">방송 중에만 열리는 <b>라이브 전용 특가 페이지</b>예요. 아래 <b>● 라이브 켜짐</b>을 누르면 손님 화면에 체크한 라이브 상품만 보이고, <b>○ 라이브 꺼짐</b>이면 ‘지금은 라이브 시간이 아니에요 · 다음 방송’ 안내만 보여요. 링크는 늘 그대로라 방송 때마다 복사해서 붙이면 돼요.</div>
+      <div class="os-hint">방송 중에만 열리는 <b>라이브 전용 특가 페이지</b>예요. 아래 <b>● 라이브 켜짐</b>을 누르면 손님 화면에 체크한 라이브 상품만 보이고, <b>○ 라이브 꺼짐</b>이면 ‘지금은 라이브 시간이 아니에요 · 다음 방송’ 안내만 보여요. 링크는 늘 그대로라 방송 때마다 복사해서 붙이면 돼요.<br>🔴 <b>라이브 상품</b>은 [➕ 라이브 상품 추가]로 넣고, 가격을 고친 뒤 <b>[💾 저장]</b>만 누르면 손님 화면(<b>order-hub 라이브 탭 · order-live</b>)에 바로 반영돼요. <b>페이앱 링크를 비워두면 기본 카드결제창(페이앱)이 1탭으로 열려요.</b></div>
 
       <div class="os-lbl">🔛 라이브 주문서 ON / OFF <span class="sl-meta">누르면 바로 저장돼요</span></div>
       <div class="sl-onrow">
@@ -2340,6 +2410,10 @@
       </div>
       <div class="os-hint" id="lv2OnHint"></div>
 
+      <div id="lv2ItemsHead">🔴 라이브 상품<small>가격 고치고 💾 저장 한 번 → 손님 화면 바로 반영</small></div>
+      <button id="lv2Add" type="button">➕ 라이브 상품 추가</button>
+      <div id="lv2List"></div>
+
       <div class="os-lbl">📣 방송 문구 <span class="sl-meta">라이브 헤더 아래 · 안 넣어도 돼요</span></div>
       <input id="lv2Head" class="os-in" type="text" maxlength="60" placeholder="예: 오늘 밤 8시 30분 라이브 — 1번 방사유정란 40구" autocomplete="off">
       <div class="os-lbl">📺 꺼져 있을 때 ‘다음 방송’ 안내</div>
@@ -2347,8 +2421,6 @@
       <div class="os-lbl">📝 맨 아래 안내 <span class="sl-meta">안 넣어도 돼요</span></div>
       <input id="lv2Note" class="os-in" type="text" maxlength="120" placeholder="예: 방송 종료 후 30분까지만 결제돼요" autocomplete="off">
 
-      <div id="lv2List"></div>
-      <button id="lv2Add" type="button">➕ 라이브 상품 추가</button>
       <div class="ss-dirty" id="lv2Dirty" hidden>저장하지 않은 변경이 있어요 · 아래 💾 저장을 눌러 주세요</div>
     </div>
     <div class="os-foot">
@@ -3447,6 +3519,7 @@
   function uiSyncChrome(){
     var m = state.method, ord = isOrderMethod(m), i;
     if ($("unpaidBar")) $("unpaidBar").hidden = !ord;
+    if ($("stockStrip")) $("stockStrip").hidden = !ord;   /* 📦 매장 재고 요약 — 주문 탭 첫 화면에만 */
     if ($("obMoreBox")) $("obMoreBox").hidden = !ord || state.filter === "unpaid";
     if ($("folders")) $("folders").hidden = !ord || state.filter === "unpaid";   /* 미수 보기에서는 목록이 바로 보이게 */
     if ($("backBar")){
@@ -3456,12 +3529,9 @@
     if ($("folders")) $("folders").hidden = !ord || state.filter === "unpaid";   /* 폴더 메뉴는 주문 목록(홈)에서만 — 다른 화면은 뒤로가기 알약으로 */
     var fl = document.querySelectorAll("#folders .fld");
     for (i = 0; i < fl.length; i++) fl[i].classList.toggle("cur", FOLDER_OF[m] === fl[i].getAttribute("data-fld"));
-    /* 🏭 납품 탭에서는 ➕ 직접 주문 넣기를 토글 바로 옆에 (접혀 있어도 보이게) */
-    var bp = $("btnPartnerOrder"), slot = $("partnerSlot"), more = $("obMore");
-    if (bp && slot && more){
-      if (m === "supply"){ if (bp.parentNode !== slot) slot.appendChild(bp); }
-      else if (bp.parentNode !== more){ more.insertBefore(bp, more.firstChild); }
-    }
+    /* ➕ 직접 주문 넣기 — 🚚 택배 · 🛵 배달 · 🏬 픽업 · 🏭 납품 4개 탭 모두 주문 목록 바로 위에 항상 보입니다 */
+    var dob = $("directOrderBar");
+    if (dob) dob.hidden = !ord;
   }
 
   function setTab(m, filter){
@@ -10543,6 +10613,8 @@
     if (document.activeElement !== $("lv2Next")) $("lv2Next").value = lv2.nextText;
     if (document.activeElement !== $("lv2Note")) $("lv2Note").value = lv2.note;
     var html = "", i, it, n = lv2.items.length;
+    var hd = $("lv2ItemsHead");
+    if (hd) hd.innerHTML = '🔴 라이브 상품 ' + n + '개<small>가격 고치고 💾 저장 한 번 → 손님 화면 바로 반영</small>';
     for (i = 0; i < n; i++){
       it = lv2.items[i];
       var ask = (lv2.delAsk === it.id);
@@ -10551,21 +10623,24 @@
         + (it.enabled ? '<small class="rv-flag on">노출</small>' : '<small class="rv-flag off">숨김</small>')
         + '</div>'
         + '<label class="lv2-chk' + (it.enabled ? ' on' : '') + '"><input type="checkbox" data-a="visible"' + (it.enabled ? ' checked' : '') + '><span>라이브에 노출<small>' + (it.enabled ? '손님 화면에 이 상품이 보여요' : '체크 해제 — 손님 화면에 안 보여요') + '</small></span></label>'
+        + '<div class="os-lbl">💰 라이브 가격 (원) <span class="sl-meta">숫자만 넣어도 돼요 · 비우면 ‘가격 문의’</span></div>'
+        + '<div class="lv2-prow">'
+        +   '<div class="lv2-pin"><input class="os-in lv2-price" type="text" inputmode="numeric" data-f="price" value="' + (it.price > 0 ? won(it.price) : "") + '" placeholder="예: 19800" autocomplete="off" aria-label="라이브 가격 (원)"><span>원</span></div>'
+        +   '<button type="button" class="lv2-psave" data-a="save">💾 저장</button>'
+        + '</div>'
         + '<div class="os-lbl">🥚 상품 이름</div>'
         + '<input class="os-in" type="text" data-f="name" value="' + esc(it.name) + '" maxlength="60" placeholder="예: 1번 방사유정란 40구" autocomplete="off">'
-        + '<div class="os-lbl">💰 라이브 특가 (원) <span class="sl-meta">비우면 ‘가격 문의’로 보여요</span></div>'
-        + '<input class="os-in" type="number" inputmode="numeric" min="0" step="100" data-f="price" value="' + (it.price > 0 ? it.price : "") + '" placeholder="예: 19800">'
         + '<div class="os-lbl">📦 수량·옵션 안내</div>'
         + '<input class="os-in" type="text" data-f="note" value="' + esc(it.note) + '" maxlength="100" placeholder="예: 1박스(20구×2=40구) · 방송 한정 수량" autocomplete="off">'
-        + '<div class="os-lbl">💳 페이앱 결제 링크 <span class="sl-meta">비우면 전화 주문으로 보여요</span></div>'
-        + '<input class="os-in" type="url" data-f="payappUrl" value="' + esc(it.payappUrl) + '" placeholder="https://… 페이앱 결제 링크" autocomplete="off">'
+        + '<div class="os-lbl">💳 페이앱 결제 링크 <span class="sl-meta">선택 · 비워두면 기본 카드결제창 바로 열림</span></div>'
+        + '<input class="os-in" type="url" data-f="payappUrl" value="' + esc(it.payappUrl) + '" placeholder="선택 · 비워두면 바로 카드결제" autocomplete="off">'
         + '<div class="rv-tog one">'
         + '<button type="button" data-a="del" class="rv-del' + (ask ? ' rv-del-ask' : '') + '">' + (ask ? '🗑️ 정말 삭제?' : '🗑️ 삭제') + '</button>'
         + '</div>'
         + (ask ? '<div class="ss-delbox"><p>‘' + esc(it.name || "라이브 상품") + '’을(를) 라이브 페이지에서 지울까요? 아래 [정말 삭제]를 한 번 더 누르면 지워지고, 💾 저장해야 손님 화면에서도 빠져요.</p><div class="ss-del2"><button type="button" class="no" data-a="delno">그만두기</button><button type="button" class="yes" data-a="delyes">정말 삭제</button></div></div>' : '')
         + '</div>';
     }
-    if (!n) html = '<p class="doc-empty">라이브 상품이 없어요. <b>➕ 라이브 상품 추가</b>로 방송에서 팔 특가 상품을 넣어 주세요.</p>';
+    if (!n) html = '<p class="doc-empty">라이브 상품이 없어요. 위 <b>➕ 라이브 상품 추가</b>를 눌러 방송에서 팔 특가 상품을 넣어 주세요.</p>';
     $("lv2List").innerHTML = html;
     $("lv2Dirty").hidden = !lv2.dirty;
     lv2SyncBadge(lv2.dirty);
@@ -10595,6 +10670,7 @@
     lv2.items.push(it);
     lv2.delAsk = "";
     lv2MarkDirty(); lv2Render();
+    toast("➕ 빈 라이브 상품 카드를 추가했어요 · 상품 이름과 가격을 넣고 💾 저장해 주세요");
     var box = $("lv2List").querySelectorAll(".lvi");
     var last = box.length ? box[box.length - 1].querySelector('input[data-f="name"]') : null;
     if (last){ try { last.focus(); } catch (e){} try { last.scrollIntoView({block: "center"}); } catch (e2){} }
@@ -10665,20 +10741,24 @@
   $("lv2Off").addEventListener("click", function(){ lv2Toggle(false); });
   $("lv2List").addEventListener("change", function(e){
     var el = e.target;
-    if (!el || !el.getAttribute || el.getAttribute("data-a") !== "visible") return;
-    var card = el.closest ? el.closest(".lvi") : null;
-    if (!card) return;
-    var i = Number(card.getAttribute("data-i"));
-    if (isNaN(i) || !lv2.items[i]) return;
-    lv2.items[i].enabled = el.checked === true;
-    lv2MarkDirty(); lv2Render();
+    if (!el || !el.getAttribute) return;
+    if (el.getAttribute("data-a") === "visible"){
+      var card = el.closest ? el.closest(".lvi") : null;
+      if (!card) return;
+      var i = Number(card.getAttribute("data-i"));
+      if (isNaN(i) || !lv2.items[i]) return;
+      lv2.items[i].enabled = el.checked === true;
+      lv2MarkDirty(); lv2Render();
+      return;
+    }
+    if (el.getAttribute("data-f")) lv2SetField(el);
   });
   $("lv2Head").addEventListener("input", function(){ lv2.headline = this.value; lv2MarkDirty(); });
   $("lv2Next").addEventListener("input", function(){ lv2.nextText = this.value; lv2MarkDirty(); });
   $("lv2Note").addEventListener("input", function(){ lv2.note = this.value; lv2MarkDirty(); });
   $("lv2Add").addEventListener("click", lv2AddNew);
-  $("lv2List").addEventListener("input", function(e){
-    var el = e.target;
+  /* 🔴 라이브 상품 카드의 입력칸 — 가격은 숫자만 남기고(콤마 제거) 바로 반영 */
+  function lv2SetField(el){
     if (!el || !el.getAttribute) return;
     var f = el.getAttribute("data-f");
     if (!f) return;
@@ -10686,9 +10766,16 @@
     if (!card) return;
     var i = Number(card.getAttribute("data-i"));
     if (isNaN(i) || !lv2.items[i]) return;
-    lv2.items[i][f] = el.value;
+    if (f === "price"){
+      var dv = String(el.value == null ? "" : el.value).replace(/[^0-9]/g, "").slice(0, 9);
+      if (el.value !== dv) el.value = dv;
+      lv2.items[i].price = dv ? parseInt(dv, 10) : 0;
+    } else {
+      lv2.items[i][f] = el.value;
+    }
     lv2MarkDirty();
-  });
+  }
+  $("lv2List").addEventListener("input", function(e){ lv2SetField(e.target); });
   $("lv2List").addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!b) return;
@@ -10699,6 +10786,7 @@
     var it = lv2.items[i];
     var a = b.getAttribute("data-a");
     if (a === "enabled"){ it.enabled = !(it.enabled !== false); lv2MarkDirty(); lv2Render(); return; }
+    if (a === "save"){ lv2Save({keepOpen: true, toastMsg: "💾 저장했어요 · 손님 화면에 바로 반영돼요"}); return; }
     if (a === "del"){ lv2.delAsk = (lv2.delAsk === it.id) ? "" : it.id; lv2Render(); return; }
     if (a === "delno"){ lv2.delAsk = ""; lv2Render(); return; }
     if (a === "delyes"){ lv2.items.splice(i, 1); lv2.delAsk = ""; lv2MarkDirty(); lv2Render(); toast("🗑️ 라이브 상품을 뺐어요 · 💾 저장을 눌러야 손님 화면에서도 빠져요"); return; }
@@ -11330,7 +11418,73 @@
     stock.logs = out;
     stock.loaded = true;
     stockCacheWrite();
+    stockStripRender();
     if (state.method === "stock") stockRender();
+  }
+
+  /* ══ 📦 매장 재고 요약 (첫 화면 2×2) ══════════════════════════════════
+     📦 재고 탭과 같은 invlog_* 데이터(ifbCalcLite)를 읽기 전용으로 그대로 보여 줍니다.
+     · 1번 방사유정란 30구     → 유정란 › 특대란 풀(1번·2번 특대란 합상) · 매장
+     · 2번 동물복지유정란 30구 → 유정란 › 왕란 풀 · 매장
+     · 2번 구운계란            → 구운계란 · 매장
+     · 못난이계란              → 못난이계란 · 매장
+     같은 풀에 품목 이름이 2종 이상 섞여 쌓인 매장 재고는 작은 글씨로 나눠 보여 주고,
+     0판은 빨간색, 1~5판은 주황색으로 은은하게 강조합니다. 숫자는 절대 바꾸지 않습니다. */
+  var STOCK_STRIP_ITEMS = [
+    {k: "special", key: "특대란", sub: "특대란 풀 · 1번+2번 합산"},
+    {k: "wang", key: "왕란", sub: "유정란 왕란 풀"},
+    {k: "baked", key: "구운계란", sub: "구운계란"},
+    {k: "ugly", key: "못난이계란", sub: "못난이계란"}
+  ];
+  function stockStripData(){
+    var c = ifbCalcLite();
+    var st = {
+      special: (c.pools["특대란"] || {})["매장"] || 0,
+      wang: (c.pools["왕란"] || {})["매장"] || 0,
+      baked: c.groupTotals["구운계란"]["매장"] || 0,
+      ugly: c.groupTotals["못난이계란"]["매장"] || 0
+    };
+    var split = {};
+    loadInvLogs().forEach(function(l){
+      var b = ifbRecBucket(l);
+      if (!b || b.legacySpecial || b.legacyWang) return;
+      if (ifbRecLoc(l) !== "매장") return;
+      var k = null;
+      if (b.group === "유정란" && b.pool === "특대란") k = "special";
+      else if (b.group === "유정란" && b.pool === "왕란") k = "wang";
+      else if (b.group === "구운계란") k = "baked";
+      else if (b.group === "못난이계란") k = "ugly";
+      if (!k) return;
+      var nm = String(l.item || "").replace(/\s+/g, " ").trim();
+      if (!nm) return;
+      split[k] = split[k] || {};
+      split[k][nm] = (split[k][nm] || 0) + ifbNet(l);
+    });
+    return {st: st, split: split};
+  }
+  function stockStripRender(){
+    var grid = $("stockStripGrid");
+    if (!grid) return;
+    var d = stockStripData();
+    STOCK_STRIP_ITEMS.forEach(function(it){
+      var q = Number(d.st[it.k] || 0);
+      var cell = grid.querySelector('[data-sstrip="' + it.k + '"]');
+      if (!cell) return;
+      var qEl = cell.querySelector(".ss-qty b");
+      if (qEl) qEl.textContent = ifbNum(q);
+      var subEl = cell.querySelector(".ss-sub");
+      if (subEl){
+        var names = d.split[it.k] ? Object.keys(d.split[it.k]) : [];
+        var sub = it.sub;
+        if (names.length > 1){
+          sub = names.map(function(n){ return n + " " + ifbNum(d.split[it.k][n]) + "판"; }).join(" · ");
+        }
+        subEl.textContent = sub;
+      }
+      cell.classList.toggle("zero", q <= 0);
+      cell.classList.toggle("low", q > 0 && q <= 5);
+      cell.setAttribute("aria-label", cell.getAttribute("data-snm") + " 매장 재고 " + ifbNum(q) + "판 · 누르면 재고 탭으로 이동");
+    });
   }
   function loadInvLogs(){
     var arr = [], id;
@@ -12105,10 +12259,26 @@
   function stockRender(){
     renderFolderBoard();
     renderLogList();
+    stockStripRender();
   }
 
   function stockInit(){
     var locBtns = document.querySelectorAll("#ifbLocTabs [data-ifb-loc]"), i;
+    /* 📦 매장 재고 요약 칸 — 누르면 그 품목(매장)의 재고 화면으로 바로 이동 */
+    var sgrid = $("stockStripGrid");
+    if (sgrid) sgrid.addEventListener("click", function(e){
+      var cell = e.target && e.target.closest ? e.target.closest("[data-sstrip]") : null;
+      if (!cell) return;
+      var g = cell.getAttribute("data-sg") || "유정란";
+      var p = cell.getAttribute("data-sp") || "";
+      ifbLoc = "매장";
+      ifbGroup = g;
+      if (g === "유정란") ifbPool = (p === "왕란") ? "왕란" : "특대란";
+      ifbCloseForm();
+      ifbMsg("", false);
+      setTab("stock");
+      toast("📦 " + (cell.getAttribute("data-snm") || "") + " 매장 재고를 열었어요");
+    });
     for (i = 0; i < locBtns.length; i++){
       locBtns[i].addEventListener("click", function(){
         ifbLoc = this.getAttribute("data-ifb-loc");
@@ -12884,6 +13054,7 @@
   shipCacheRead();     /* 발송 날짜도 저장해 둔 게 있으면 바로 */
   stockCacheRead();    /* 📦 재고 기록도 저장해 둔 게 있으면 바로 */
   stockInit();         /* 📦 재고 탭 버튼 연결 */
+  stockStripRender();  /* 📦 첫 화면 2×2 매장 재고 요약 (읽기 전용) */
   renderDocs();        /* 📄 서류·제안서 탭 목록 */
   partnerCacheRead();  /* 거래처 명부는 저장해 둔 게 있으면 바로 */
   osItemsRead();       /* 사장님이 추가한 품목도 저장해 둔 게 있으면 바로 */
