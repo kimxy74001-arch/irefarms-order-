@@ -2849,6 +2849,8 @@ function payappOpen(orderNo, items, price){
       smsuse: "n",
       openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay,rbank,myaccount",
       returnurl: base + "?tab=" + method + "&paid=1&orderNo=" + encodeURIComponent(orderNo),
+      feedbackurl: "https://irefarms-payapp-relay.irefarms.workers.dev/",
+      checkretry: "y",
       skip_cstpage: "n",
       redirectpay: "1",   /* 중간 확인 화면 없이 카드·간편결제창으로 바로 이동 */
       charset: "utf-8"

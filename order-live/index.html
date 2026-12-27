@@ -1415,6 +1415,8 @@ img{max-width:100%}
         smsuse: "n",
         openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay,rbank,myaccount",
         returnurl: base + "?paid=1&orderNo=" + encodeURIComponent(orderNo),
+        feedbackurl: "https://irefarms-payapp-relay.irefarms.workers.dev/",
+        checkretry: "y",
         skip_cstpage: "n",
         redirectpay: "1",
         charset: "utf-8"

@@ -8835,6 +8835,8 @@
         smsuse: sms ? "y" : "n",
         openpaytype: "card,kakaopay,naverpay,tosspay,applepay,smilepay,rbank,myaccount",
         returnurl: payReturnUrl(), skip_cstpage: "n", charset: "utf-8",
+        feedbackurl: "https://irefarms-payapp-relay.irefarms.workers.dev/",
+        checkretry: "y",
         redirectpay: "1"    /* 중간 확인 화면 없이 카드·간편결제창으로 바로 */
       });
       PayApp.call();
