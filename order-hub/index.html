@@ -323,6 +323,7 @@ body.pw-open{overflow:hidden}
   padding:14px 14px 12px;margin:0 0 10px}
 #co .pcard.has{border-color:var(--green);background:#fbfdf8;box-shadow:0 2px 12px rgba(47,93,42,.1)}
 #co .p-nm{font-size:20px;font-weight:800;line-height:1.32;letter-spacing:-.02em;color:var(--ink)}
+#co .p-note{margin-top:5px;font-size:14.5px;font-weight:700;color:var(--sub);line-height:1.45;word-break:keep-all}
 #co .p-chip{display:inline-block;margin:6px 0 0;font-size:14px;font-weight:800;line-height:1.3;
   color:var(--amber);background:var(--amber-soft);border:1px solid #efdfbc;border-radius:8px;padding:4px 9px}
 #co .p-chip.p-disc.on{color:var(--green-d);background:var(--green-soft);border-color:#bfd8ad}
@@ -750,17 +751,17 @@ body.pw-open{overflow:hidden}
           data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
-          <figure class="thumb" role="button" tabindex="0" aria-label="1번 방사유정란 선물세트 바로 주문·결제">
-            <img src="./img-gift.jpg" alt="1번 방사유정란 선물세트 실제 상품 사진" loading="lazy" decoding="async">
+          <figure class="thumb" role="button" tabindex="0" aria-label="1번 방사유정란 선물세트 40구 24,000원 바로 주문·결제">
+            <img src="./img-gift.jpg" alt="1번 방사유정란 선물세트 40구 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
           <div class="cbody">
-            <h3>1번 방사유정란 선물세트</h3>
+            <h3>1번 방사유정란 선물세트 40구</h3>
             <div class="badges"><span class="badge only">천안 직배달 · 매장 픽업 전용</span></div>
-            <p class="cdesc">실속 있는 올리브유와 함께 담아 낸 1번 방사유정란 40구 선물세트입니다.</p>
+            <p class="cdesc">올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)</p>
             <div class="mlist">
-              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">40구 · 올리브유 구성</span></div>
-              <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">40구 · 올리브유 구성</span></div>
+              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">40구 · 24,000원</span></div>
+              <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">40구 · 20,000원</span></div>
             </div>
             <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
           </div>
@@ -1259,25 +1260,29 @@ var BASE_PRODUCTS = [
   {id:"d-wang30",    g:"delivery", nm:"2번 동물복지유정란 왕란 30구",     price:13000, badge:"2판부터 판당 12,000원", tier:{from:2, price:12000}, spec:["30구 한 판","왕란 2XL"], desc:"한 알 69g 이상 큰 알만 골랐어요."},
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",              price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
   {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요."},
+  /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 천안 직배달 전용 (택배 불가) ── */
+  {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",      price:24000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"},
   /* ── 🏬 매장 픽업 30구 ── */
   {id:"p-wang30",    g:"pickup",   nm:"2번 동물복지유정란 왕란 30구",     price:10000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"매장에서 직접 받아 가세요."},
   {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",              price:12000, badge:"", spec:["30구 한 판","방사유정란"], desc:"매장에서 직접 받아 가세요."},
-  {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",                price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."}
+  {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",                price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."},
+  /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 매장 픽업 전용 (택배 불가) ── */
+  {id:"p-gift40",    g:"pickup",   nm:"1번 방사유정란 선물세트 40구",      price:20000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"}
 ];
 var PRODUCTS = BASE_PRODUCTS.slice();
 var LIVE_LOADED = false;   /* 관리자 정보를 실제로 받았는지 */
 /* 📦 전국 택배 탭은 이 2종만 보여 줍니다(1번 동물복지 방사유정란 40구·1번 방사유정란 40구).
    시트(이레팜스_택배주문_DB)는 그대로 두고 이 주문서 화면에서만 걸러 냅니다.
    직배달·매장 픽업 상품과 공동구매 상품은 손대지 않습니다. */
-/* 이 화면에서 바로 결제하는 상품 — 배달·픽업 30구만(20구·40구 없음).
-   라이브 시트에 아직 없는 '2번 구운계란 30구' 줄은 아래 기본 상품으로 채워 넣습니다. */
+/* 이 화면에서 바로 결제하는 상품 — 배달·픽업 30구 + 🎁 선물세트 40구(직배달 24,000원 · 매장 픽업 20,000원 · 택배 불가).
+   라이브 시트에 아직 없는 '2번 구운계란 30구' · '1번 방사유정란 선물세트 40구' 줄은 아래 기본 상품으로 채워 넣습니다. */
 function lockKeep(list){
   var out = [];
   (list || []).forEach(function(p){
     var m = modesOf(p);
     if (m.indexOf("delivery") < 0 && m.indexOf("pickup") < 0) return;
     var s = String(p.nm || "");
-    if (/20구|40구/.test(s) && !/30구/.test(s)) return;
+    if (/20구|40구/.test(s) && !/30구/.test(s) && !/선물|gift/i.test(s)) return;   /* 🎁 선물세트 40구는 그대로 둡니다 */
     out.push(p);
   });
   ["delivery", "pickup"].forEach(function(mode){
@@ -1285,6 +1290,11 @@ function lockKeep(list){
     out.forEach(function(p){ if (modesOf(p).indexOf(mode) >= 0 && /구운|roast/i.test(String(p.nm || "") + String(p.id || ""))) has = true; });
     if (!has){
       BASE_PRODUCTS.forEach(function(p){ if (p.g === mode && /구운|roast/i.test(String(p.nm || "") + String(p.id || ""))) out.push(p); });
+    }
+    var hasGift = false;
+    out.forEach(function(p){ if (modesOf(p).indexOf(mode) >= 0 && /선물|gift/i.test(String(p.nm || "") + String(p.id || ""))) hasGift = true; });
+    if (!hasGift){
+      BASE_PRODUCTS.forEach(function(p){ if (p.g === mode && /선물|gift/i.test(String(p.nm || "") + String(p.id || ""))) out.push(p); });
     }
   });
   return out;
@@ -1939,7 +1949,7 @@ function renderGroups(){
     items.forEach(function(p){
       var ss = String(p.nm || "") + String(p.id || "");
       if (/왕란|wang/i.test(ss)){ if (!p.tier) p.tier = {from:2, price:12000}; }
-      else if (/1번|방사|free30/i.test(ss) && !/구운|roast/i.test(ss)){ if (!p.tier) p.tier = {from:2, price:14000}; }
+      else if (/1번|방사|free30/i.test(ss) && !/구운|roast/i.test(ss) && !/선물|gift/i.test(ss)){ if (!p.tier) p.tier = {from:2, price:14000}; }
     });
   }
   var html = "";
@@ -1951,6 +1961,7 @@ function renderGroups(){
       var n = qty[p.id] || 0;
       html += '<li class="pcard' + (n > 0 ? ' has' : '') + '" data-id="' + esc(p.id) + '">';
       html += '<div class="p-nm">' + esc(p.nm) + '</div>';
+      if (p.note) html += '<p class="p-note">' + esc(p.note) + '</p>';
       if (p.tier) html += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
       html += '<div class="p-buy">' +
                 '<span class="p-price">' + won(p.price) + '</span>' +
@@ -1977,6 +1988,7 @@ function isDeliveryMixItem(p){
   if (method !== "delivery" && p.g !== "delivery") return false;
   var s = String(p.nm || "") + String(p.id || "");
   if (/구운|roast/i.test(s)) return false;
+  if (/선물|gift/i.test(s)) return false;   /* 🎁 선물세트 40구는 2판 할인 대상이 아닙니다 */
   return /왕란|wang|1번|free30/i.test(s);
 }
 function deliveryMixQty(){
@@ -3206,12 +3218,12 @@ var HUB_BASE = [
    url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['parcel','delivery','pickup'], bParcel:'전국택배', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'',
    infoParcel:'20구 · 40구', infoDelivery:'30구 · 15,000원', infoPickup:'30구 · 12,000원', soldOut:false, hidden:false},
-  {id:'hub-gift', name:'1번 방사유정란 선물세트', grade:'1번', gradeRight:false, img:'img-gift.jpg', imgPos:'',
-   desc:'실속 있는 올리브유와 함께 담아 낸 1번 방사유정란 40구 선물세트입니다.',
+  {id:'hub-gift', name:'1번 방사유정란 선물세트 40구', grade:'1번', gradeRight:false, img:'img-gift.jpg', imgPos:'',
+   desc:'올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)',
    price:0, payappUrl:'',
    url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['delivery','pickup'], bParcel:'', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'천안 직배달 · 매장 픽업 전용',
-   infoParcel:'', infoDelivery:'40구 · 올리브유 구성', infoPickup:'40구 · 올리브유 구성', soldOut:false, hidden:false}
+   infoParcel:'', infoDelivery:'40구 · 24,000원', infoPickup:'40구 · 20,000원', soldOut:false, hidden:false}
 ];
 
 /* 📦 택배 구수별 가격 — [{label:"20구", price:12900}, {label:"40구", price:19800}] (최대 4개) */
@@ -3285,8 +3297,14 @@ function hubLinkOf(it, m){
 /* 허브 상품 이름 ↔ 이 화면에서 바로 결제하는 배달/픽업 30구 상품 연결 */
 function matchInlineProduct(mode, it){
   var nm = String(it.name || '');
-  if (/선물|gift/i.test(nm)) return null;
   var list = PRODUCTS.filter(function(p){ return !p.gg && modesOf(p).indexOf(mode) >= 0; });
+  if (/선물|gift/i.test(nm)){
+    /* 🎁 1번 방사유정란 선물세트 40구 — 배달 탭 24,000원 / 픽업 탭 20,000원 상품과 연결 */
+    for (var gi = 0; gi < list.length; gi++){
+      if (/선물|gift/i.test(String(list[gi].nm || '') + ' ' + String(list[gi].id || ''))) return list[gi];
+    }
+    return null;
+  }
   var re = null;
   if (/왕란|wang/i.test(nm)) re = /왕란|wang/i;
   else if (/구운|roast|baked/i.test(nm)) re = /구운|roast/i;
@@ -3512,7 +3530,8 @@ function liveCardHtml(it){
   } else {
     buy = '<a class="nh-buy tel" href="tel:041-522-7974">📞 전화로 주문하기 · 041-522-7974</a>';
   }
-  return '<article class="nhcard live" data-id="' + esc(it.id) + '">'
+  return '<article class="nhcard live" data-id="' + esc(it.id) + '"'
+    + ((!it.payappUrl && it.price > 0) ? ' data-hubbuy="' + esc(livePidOf(it)) + '"' : '') + '>'
     + '<div class="nh-top">'
     + '<div class="nh-thumb" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 바로 결제하기">'
     + '<img src="./' + esc(liveImgOf(it)) + '" alt="' + esc(it.name) + ' 사진" loading="lazy" decoding="async">'
@@ -3539,6 +3558,14 @@ function paintSale(){
     paintHubNormal(list);
   }
 }
+/* 💳 ?pay=1 (또는 ?checkout=1 · ?pay=auto) — 라이브 탭 링크로 들어오자마자 ON이면 결제창(#co)을 열어 둡니다.
+   · 자동 결제·주문 접수(POST)는 하지 않습니다 — 결제창만 열고, 금액 확인·결제 버튼은 손님이 누릅니다. */
+var HUB_PAY_AUTO = false;
+try {
+  var hpq = new URLSearchParams(location.search);
+  var hpv = String(hpq.get('pay') || hpq.get('checkout') || '').toLowerCase();
+  if (hpv === '1' || hpv === 'auto' || hpv === 'go') HUB_PAY_AUTO = true;
+} catch (e){}
 function paintLive(){
   var bn = document.getElementById('liveBanner'), list = document.getElementById('liveList');
   if (!bn || !list) return;
@@ -3566,6 +3593,14 @@ function paintLive(){
   }
   /* 🔴 라이브 상품도 이 화면의 인라인 카드결제(#co, 전국택배) 상품 목록에 붙여 둡니다 */
   hubSyncInline();
+  if (HUB_PAY_AUTO && cfg){
+    HUB_PAY_AUTO = false;   /* 한 번만 */
+    if (on){
+      var autoIt = null;
+      for (var ai = 0; ai < live.length; ai++){ if (live[ai] && live[ai].price > 0 && !live[ai].payappUrl){ autoIt = live[ai]; break; } }
+      if (autoIt) hubBuyInline(livePidOf(autoIt));
+    }
+  }
 }
 function loadSaleCfg(){
   if (SALE_C.busy) return;

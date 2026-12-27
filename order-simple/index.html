@@ -91,6 +91,7 @@ ul.prods{margin:0;padding:0;list-style:none}
   padding:14px 14px 12px;margin:0 0 10px}
 .pcard.has{border-color:var(--green);background:#fbfdf8;box-shadow:0 2px 12px rgba(47,93,42,.1)}
 .p-nm{font-size:20px;font-weight:800;line-height:1.32;letter-spacing:-.02em;color:var(--ink)}
+.p-note{margin-top:5px;font-size:14.5px;font-weight:700;color:var(--sub);line-height:1.45;word-break:keep-all}
 .p-chip{display:inline-block;margin:6px 0 0;font-size:14px;font-weight:800;line-height:1.3;
   color:var(--amber);background:var(--amber-soft);border:1px solid #efdfbc;border-radius:8px;padding:4px 9px}
 .p-chip.p-disc.on{color:var(--green-d);background:var(--green-soft);border-color:#bfd8ad}
@@ -743,10 +744,14 @@ var BASE_PRODUCTS = [
   {id:"d-wang30",    g:"delivery", nm:"2번 왕란 30구",                 price:13000, badge:"직배달 2판부터 판당 12,000원", tier:{from:2, price:12000}, spec:["30구 한 판","왕란 2XL"], desc:"한 알 69g 이상 큰 알만 골랐어요."},
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",           price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
   {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",             price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요."},
+  /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 천안 직배달 전용 (택배 불가) ── */
+  {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",     price:24000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"},
   /* ── 🏬 매장 픽업 ── */
   {id:"p-wang30",    g:"pickup",   nm:"2번 왕란 30구",                 price:10000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"매장에서 직접 받아 가세요."},
   {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",           price:12000, badge:"", spec:["30구 한 판","방사유정란"], desc:"매장에서 직접 받아 가세요."},
-  {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",             price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."}
+  {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",             price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."},
+  /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 매장 픽업 전용 (택배 불가) ── */
+  {id:"p-gift40",    g:"pickup",   nm:"1번 방사유정란 선물세트 40구",     price:20000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"}
 ];
 var PRODUCTS = BASE_PRODUCTS.slice();
 var LIVE_LOADED = false;   /* 관리자 정보를 실제로 받았는지 */
@@ -763,6 +768,20 @@ function parcelKeep(list){
       p.modes = m.filter(function(x){ return x !== "parcel"; });
       if (p.g === "parcel") p.g = p.modes[0];
       out.push(p);
+    }
+  });
+  return out;
+}
+/* 🎁 1번 방사유정란 선물세트 40구 — 관리자 상품 시트에 없어도 항상 붙여 줍니다 (직배달 24,000원 · 매장 픽업 20,000원 · 택배 불가) */
+function withGift(list){
+  var out = list.slice();
+  ["delivery", "pickup"].forEach(function(mode){
+    var has = false;
+    out.forEach(function(p){ if (modesOf(p).indexOf(mode) >= 0 && /선물|gift/i.test(String(p.nm || "") + String(p.id || ""))) has = true; });
+    if (!has){
+      BASE_PRODUCTS.forEach(function(p){
+        if (p.g === mode && /선물|gift/i.test(String(p.nm || "") + String(p.id || ""))) out.push(p);
+      });
     }
   });
   return out;
@@ -894,7 +913,7 @@ function loadProducts(){
       if (!list.length) { liveFail(); return; }
       var picked = false;
       PRODUCTS.forEach(function(p){ if ((qty[p.id] || 0) > 0) picked = true; });
-      PRODUCTS = ggAttach(parcelKeep(list));
+      PRODUCTS = ggAttach(withGift(parcelKeep(list)));
       LIVE_LOADED = true;
       LIVE_FAILED = false;
       resetQty(false);
@@ -1420,7 +1439,7 @@ function renderGroups(){
           var s = String(p.nm || "") + String(p.id || "");
           if (/왕란|wang/i.test(s)){
             if (!p.tier) p.tier = {from:2, price:12000};
-          } else if (/1번|free30/i.test(s) && !/구운|roast/i.test(s)){
+          } else if (/1번|free30/i.test(s) && !/구운|roast/i.test(s) && !/선물|gift/i.test(s)){
             if (!p.tier) p.tier = {from:2, price:14000};
           }
         });
@@ -1437,6 +1456,7 @@ function renderGroups(){
       var n = qty[p.id] || 0;
       html += '<li class="pcard' + (n > 0 ? ' has' : '') + '" data-id="' + esc(p.id) + '">';
       html += '<div class="p-nm">' + esc(p.nm) + '</div>';
+      if (p.note) html += '<p class="p-note">' + esc(p.note) + '</p>';
       if (p.tier) html += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
       html += '<div class="p-buy">' +
                 '<span class="p-price">' + won(p.price) + '</span>' +
@@ -1461,6 +1481,7 @@ function isDeliveryMixItem(p){
   if (method !== "delivery" && p.g !== "delivery") return false;
   var s = String(p.nm || "") + String(p.id || "");
   if (/구운|roast/i.test(s)) return false;
+  if (/선물|gift/i.test(s)) return false;   /* 🎁 선물세트 40구는 2판 할인 대상이 아닙니다 */
   return /왕란|wang|1번|free30/i.test(s);
 }
 function deliveryMixQty(){

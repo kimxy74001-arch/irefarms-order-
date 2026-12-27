@@ -75,6 +75,7 @@ img{max-width:100%}
 .livewrap{flex:1 1 auto;padding-bottom:16px}
 .lgrid{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 0 6px}
 .lcard{background:var(--paper);border:2px solid #F3C9A5;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(168,28,18,.12);padding:18px 16px 16px;display:flex;flex-direction:column}
+.lcard[data-lvbuy]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lthumb{display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:#EFE7D6;aspect-ratio:16/9;cursor:pointer;margin:0 0 13px;-webkit-tap-highlight-color:transparent;text-decoration:none}
 .lthumb img{display:block;width:100%;height:100%;object-fit:cover}
 .lthumb:active img{transform:scale(.99)}
@@ -340,7 +341,7 @@ img{max-width:100%}
       <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE NOW</span>
       <h1>🔴 LIVE 특가</h1>
       <div class="live-headline" id="liveHeadline" hidden></div>
-      <p class="live-sub">지금 방송에서 안내한 특가 상품이에요. 아래 <b>바로 결제하기</b> 버튼을 누르면 결제창으로 바로 이어집니다.</p>
+      <p class="live-sub">지금 방송에서 안내한 특가 상품이에요. 아래 <b>상품 카드</b> 어디를 눌러도 결제창으로 바로 이어집니다.</p>
     </div>
   </section>
   <section class="livewrap wrap" aria-label="라이브 특가 상품">
@@ -641,12 +642,14 @@ img{max-width:100%}
         + '<div class="fhint">💳 누르면 페이앱 결제창으로 바로 이어집니다</div>';
     } else if (it.price > 0){
       buy = '<button type="button" class="buy" data-lvbuy="' + esc(it.id) + '">💳 ' + won(it.price) + '원 바로 결제하기 →</button>'
-        + '<div class="fhint">💳 누르면 카드·간편결제 창이 바로 열려요 · 전국 무료배송</div>';
+        + '<div class="fhint">💳 카드·사진 어디를 눌러도 카드·간편결제 창이 바로 열려요 · 전국 무료배송</div>';
     } else {
       buy = '<a class="buy telbuy" href="tel:041-522-7974">📞 전화로 주문하기 · 041-522-7974</a>'
         + '<div class="fhint">전화로 주문·문의해 주세요</div>';
     }
-    return '<article class="lcard" data-id="' + esc(it.id) + '">'
+    /* 카드·사진·가격·버튼 어느 곳을 눌러도 1탭으로 인라인 결제창(#co)이 열립니다 */
+    var inline = !it.payappUrl && it.price > 0;
+    return '<article class="lcard" data-id="' + esc(it.id) + '"' + (inline ? ' data-lvbuy="' + esc(it.id) + '"' : '') + '>'
       + img
       + '<span class="ltag">🔴 LIVE 특가</span>'
       + '<h3>' + esc(it.name) + '</h3>'
@@ -746,6 +749,7 @@ img{max-width:100%}
       S.cfg = cfg || {active: false, headline: '', note: '', nextText: NEXT_DEF, items: []};
       paint();
       if (typeof window.LIVE_SYNC_CHECKOUT === 'function') window.LIVE_SYNC_CHECKOUT();
+      if (typeof window.LIVE_MAYBE_AUTO === 'function') window.LIVE_MAYBE_AUTO();
     };
     var url = 'https://docs.google.com/spreadsheets/d/' + SS_SHEET + '/gviz/tq'
       + '?tqx=' + encodeURIComponent('out:json;responseHandler:' + name)
@@ -758,6 +762,26 @@ img{max-width:100%}
     document.head.appendChild(sc);
   }
 
+
+  /* 💳 ?pay=1 (또는 ?checkout=1 · ?pay=auto) — 라이브 링크로 들어오자마자 결제창(#co)을 열어 둡니다.
+     · 라이브가 켜짐(ON)이고 바로 결제할 수 있는 라이브 상품이 있을 때만 한 번 열립니다.
+     · 자동 결제·주문 접수(POST)는 하지 않습니다 — 결제창만 열고, 금액 확인·결제 버튼은 손님이 누릅니다. */
+  var PAY_AUTO = false;
+  try {
+    var pq = new URLSearchParams(location.search);
+    var pv = String(pq.get('pay') || pq.get('checkout') || '').toLowerCase();
+    if (pv === '1' || pv === 'auto' || pv === 'go') PAY_AUTO = true;
+  } catch (e){}
+  window.LIVE_MAYBE_AUTO = function(){
+    if (!PAY_AUTO) return;
+    var st = (typeof window.LIVE_GET === 'function') ? window.LIVE_GET() : null;
+    if (!st) return;
+    PAY_AUTO = false;   /* 한 번만 */
+    if (!st.active) return;
+    var items = (st.items || []).filter(function(x){ return x && x.enabled && x.price > 0 && !x.payappUrl; });
+    if (!items.length) return;
+    if (typeof window.LIVE_OPEN_CHECKOUT === 'function') window.LIVE_OPEN_CHECKOUT(items[0].id);
+  };
 
   loadLive();
   setInterval(function(){ if (!document.hidden) loadLive(); }, POLL_MS);
