@@ -80,6 +80,11 @@ input,textarea{font-family:inherit;}
 .chb{flex:none; font-size:12.5px; font-weight:900; color:#14528f; background:#eef6ff; border:1px solid #c9ddf5; border-radius:999px; padding:3px 8px; white-space:nowrap;}
 /* 📍 천안 택배 배지 — 눈에 바로 띄는 주황빛 진한 배지 */
 .chb.chn{font-size:13px; color:#fff; background:#e8451c; border-color:#c9370f; padding:4px 10px;}
+/* 🧭 유입경로 배지 — 주문이 들어온 경로(당근·리틀리·문자…)를 크게 */
+.c-inflow{margin-top:8px; display:flex;}
+.inflowb{display:inline-flex; align-items:center; max-width:100%; height:42px; padding:0 14px; border-radius:999px;
+  background:#eef2ff; border:2px solid #6366f1; color:#3730a3; font-size:17px; font-weight:900; letter-spacing:-.2px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .c-name{font-size:24px; font-weight:900; letter-spacing:-.4px; word-break:keep-all; line-height:1.22; min-width:0;}
 .call{flex:none; height:56px; padding:0 16px; border-radius:16px; background:#e6f4ec; border:2px solid #b7e0c8;
   color:#0a6a3c; font-size:20px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
@@ -644,6 +649,93 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 </section>
 
 <script>
+/* ══ 🧭 주문 유입경로 자동 추적 (2026-12-27) ═══════════════════════════════════
+   · 주소의 ?src= (또는 ?utm_source=) 값을 먼저 보고, 없으면 document.referrer 호스트로 판별합니다.
+   · 판별한 유입경로는 sessionStorage(ire_inflow_v1)에 저장해 탭 이동·페이앱 결제창 복귀(?paid=1)에도 유지합니다.
+   · 주문 메모에 "유입 당근"처럼 남겨 주문확인판·주문 라이트 카드에서 🧭 유입 배지로 보입니다. */
+var INFLOW_KEY = "ire_inflow_v1";
+var INFLOW_PARAM_MAP = {
+  carrot: "당근", danggeun: "당근", place: "플레이스", naverplace: "플레이스",
+  sms: "문자", msg: "문자", littly: "리틀리", kakao: "카톡·오픈채팅", openchat: "카톡·오픈채팅",
+  live: "라이브·틱톡", tiktok: "라이브·틱톡", yt: "유튜브", youtube: "유튜브",
+  insta: "인스타", instagram: "인스타", threads: "스레드",
+  cafe: "성성호수연합", seongseong: "성성호수연합", "3d": "3D 페이지", store: "스마트스토어",
+  band: "밴드", blog: "네이버블로그", naverblog: "네이버블로그"
+};
+function inflowMapParam(v){
+  var s = String(v == null ? "" : v).replace(/^\s+|\s+$/g, "");
+  var k = s.toLowerCase();
+  if (!k) return "";
+  if (INFLOW_PARAM_MAP[k]) return INFLOW_PARAM_MAP[k];
+  return s.length <= 20 ? s : "";
+}
+function inflowFromUrl(){
+  var q = ""; try { q = String(location.search || ""); } catch (e){ return ""; }
+  if (!q) return "";
+  var pairs = q.replace(/^\?/, "").split("&"), i, kv, k, v;
+  for (i = 0; i < pairs.length; i++){
+    kv = pairs[i].split("=");
+    try { k = decodeURIComponent(kv[0] || "").toLowerCase(); v = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")); } catch (e){ continue; }
+    if (k === "src" || k === "utm_source"){ var lab = inflowMapParam(v); if (lab) return lab; }
+  }
+  return "";
+}
+function inflowFromRef(ref){
+  var host = "", path = "";
+  try { var a = new URL(String(ref || "")); host = String(a.hostname || "").toLowerCase(); path = String(a.pathname || ""); } catch (e){ return ""; }
+  if (!host) return "";
+  if (host.indexOf("litt.ly") >= 0) return "리틀리";
+  if (host.indexOf("daangn.com") >= 0) return "당근";
+  if (host.indexOf("map.naver") === 0 || host.indexOf("place.naver") === 0) return "플레이스";
+  if (host.indexOf("cafe.naver.com") >= 0) return "네이버카페";
+  if (host.indexOf("smartstore.naver.com") >= 0) return "스마트스토어";
+  if (host.indexOf("blog.naver.com") >= 0) return "네이버블로그";
+  if (host.indexOf("instagram.com") >= 0) return "인스타";
+  if (host.indexOf("threads.net") >= 0 || host.indexOf("threads.com") >= 0) return "스레드";
+  if (host.indexOf("tiktok.com") >= 0) return "틱톡";
+  if (host.indexOf("youtube.com") >= 0 || host.indexOf("youtu.be") >= 0) return "유튜브";
+  if (host.indexOf("kakao") >= 0) return "카톡";
+  if (host.indexOf("band.us") >= 0) return "밴드";
+  if (host === "kimxy74001-arch.github.io" && path.indexOf("/3d-") >= 0) return "3D 페이지";
+  return "";
+}
+(function(){
+  var fresh = "";
+  try { fresh = inflowFromUrl() || inflowFromRef(document.referrer); } catch (e){ fresh = ""; }
+  var saved = "";
+  try { saved = sessionStorage.getItem(INFLOW_KEY) || ""; } catch (e){}
+  var label = fresh || saved || "직접·기타";
+  if (fresh){ try { sessionStorage.setItem(INFLOW_KEY, fresh); } catch (e){} }
+  else if (!saved){ try { sessionStorage.setItem(INFLOW_KEY, label); } catch (e){} }
+  try { window.IRE_INFLOW = {label: label, fresh: !!fresh}; } catch (e){}
+})();
+function inflowLabel(){
+  try { if (window.IRE_INFLOW && window.IRE_INFLOW.label) return String(window.IRE_INFLOW.label); } catch (e){}
+  return "직접·기타";
+}
+function inflowFresh(){
+  try { return !!(window.IRE_INFLOW && window.IRE_INFLOW.fresh); } catch (e){ return false; }
+}
+function inflowMemoPart(){ return "유입 " + inflowLabel(); }
+/* 휴대폰 번호 정리 — 앞자리 0 복구(010→10으로 저장된 번호) + 하이픈 형식(시트에 글자로 저장돼 0이 사라지지 않게) */
+function phoneFixText(v){
+  var s = String(v == null ? "" : v).replace(/^\s+|\s+$/g, "");
+  var d = s.replace(/[^0-9]/g, "");
+  var fixed = false;
+  if (d.length === 10 && /^1[0-9]/.test(d)){ d = "0" + d; fixed = true; }          /* 1047651126 → 01047651126 */
+  else if (d.length === 9 && /^1[1-9]/.test(d)){ d = "0" + d; fixed = true; }      /* 111234567 → 0111234567 */
+  if (!fixed && s.indexOf("-") >= 0) return s;                                       /* 이미 하이픈이 있으면 그대로(시트에 글자로 저장됨) */
+  if (!fixed && !(d.length === 11 && /^01[016789]/.test(d))) return s;              /* 휴대폰 11자리만 하이픈 형식으로 통일 */
+  if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+  return s;
+}
+function phoneFixDigits(v){
+  var d = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+  if (d.length === 10 && /^1[0-9]/.test(d)) d = "0" + d;
+  else if (d.length === 9 && /^1[1-9]/.test(d)) d = "0" + d;
+  return d;
+}
 
 (function(){
   "use strict";
@@ -1083,6 +1175,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (ph) h += '<a class="call" href="tel:' + esc(ph) + '">📞 ' + esc(fmtPhone(ph)) + '</a>';
     else h += '<span class="nocall">연락처 없음</span>';
     h += '</div>';
+    if (o.inflow) h += '<div class="c-inflow"><span class="inflowb">🧭 유입: ' + esc(o.inflow) + '</span></div>';
     /* 🥚 품목 배너(무엇을 몇 판) → 💳 결제 배지 순으로 카드 위쪽에 크게 */
     h += '<div class="c-prods">' + prods + '</div>';
     var pb = payBadgeOf(o);
@@ -1521,6 +1614,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       updatedAt: now
     };
     if (pchip){ rec.payStatus = pchip.st; rec.payMethod = pchip.m; }
+    if (inflowFresh() && inflowLabel() !== "직접·기타") rec.inflow = inflowLabel();
     var set = {};
     set[key] = JSON.stringify(rec);
     /* 📦 택배면 발송 예정일을 다음 평일로 (order-board 주문 넣기의 기본값과 같음) */
@@ -1692,10 +1786,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var dm = memo.match(/입금자명\s*([^\s·,]+)/);
     if (dm) dep = dm[1];
     var req = [];
+    var inflow = "";
     var parts = memo.split("·");
     for (var k = 0; k < parts.length; k++){
       var s = parts[k].replace(/^\s+|\s+$/g, "");
       if (!s) continue;
+      if (s.indexOf("유입 ") === 0){ inflow = s.replace(/^유입\s+/, "").replace(/^\s+|\s+$/g, ""); continue; }   /* 🧭 유입경로는 요청사항이 아니라 배지로 */
       if (s.indexOf("결제") === 0) continue;
       if (s.indexOf("💳 카드결제 완료") === 0) continue;
       if (s.indexOf("❌ 카드결제") === 0) continue;
@@ -1727,7 +1823,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       open: !!OPEN[status],
       method: m,
       name: String(o.name || ""),
-      phone: String(o.phone || ""),
+      phone: phoneFixText(o.phone),   /* 구글시트가 잃은 앞자리 0 복구 */
       address: String(o.address || ""),
       door: String(p.door || ""),
       total: Number(o.amount || 0),
@@ -1739,6 +1835,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       mulNo: (memo.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       payText: "",
       channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : ""),
+      inflow: inflow,
       gonggu: ggm ? 1 : 0,
       live: live,
       seongseong: ssTag,
@@ -1797,6 +1894,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     }
     var status = String(o.status || "접수").replace(/^\s+|\s+$/g, "") || "접수";
     var id = String(o.id || key.replace(/^order_/, ""));
+    var chRaw = String(o.channel || "");
+    var inflow = String(o.inflow || "").replace(/^\s+|\s+$/g, "");
+    if (!inflow && chRaw && chRaw.indexOf("거래처") !== 0) inflow = chRaw;   /* 판데이터 주문은 channel 이 곧 들어온 경로 */
     var at = "";
     try { at = new Date(Number(o.createdAt) || 0).toISOString(); } catch (e2){ at = ""; }
     /* 결제·메모줄에 발송기한·발송일이 적혀 있으면 같이 읽는다 */
@@ -1813,7 +1913,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       open: !!OPEN[status],
       method: m,
       name: name,
-      phone: ph,
+      phone: phoneFixText(ph),
       address: parts[0] ? String(parts[0]).replace(/^\s+|\s+$/g, "") : "",
       door: String(o.door || ""),
       total: total,
@@ -1828,7 +1928,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       payChannel: String(o.payChannel || ""),
       payVia: String(o.payVia || ""),
       mulNo: (payText.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
-      channel: String(o.channel || ""),
+      channel: chRaw,
+      inflow: inflow,
       gonggu: String(o.channel || "").indexOf("공동구매") >= 0 ? 1 : 0,
       items: o.item ? [{name: String(o.item), qty: 0}] : [],
       req: req,
@@ -4181,6 +4282,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     dlBlob("이레팜스_" + c + "_송장_" + kstStamp() + ".csv", new Blob([csvText(rows)], {type: "text/csv;charset=utf-8"}));
     toast("🚚 " + c + " CSV " + pick.length + "건을 내려받았어요");
   }
+  /* 엑셀 채널 칸 — 기존 channel + 새 유입경로(같으면 한 번만) */
+  function inflowColText(o){
+    var a = String(o.channel || "").replace(/^\s+|\s+$/g, ""), b = String(o.inflow || "").replace(/^\s+|\s+$/g, "");
+    if (!a) return b;
+    if (!b || a === b) return a;
+    return a + " · " + b;
+  }
   function adExportAll(){
     var all = [], i, o, av, pi, t, b;
     for (i = 0; i < state.orders.length; i++){
@@ -4194,7 +4302,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       var memoParts = [], rq = o.req || [];
       for (var mi = 0; mi < rq.length; mi++){ if (!addrLooksLikeDoor(String(rq[mi] || ""))) memoParts.push(String(rq[mi])); }
       rows.push([
-        kstDateTime(o.at), METHOD_NAME[o.method], o.channel || "", o.name || "", fmtPhone(digits(o.phone)) || o.phone || "",
+        kstDateTime(o.at), METHOD_NAME[o.method], inflowColText(o), o.name || "", fmtPhone(digits(o.phone)) || o.phone || "",
         ordAddrCsv(o), av.door || "", pi.name || "", pi.qty || "", Number(o.total) || 0,
         b ? payCatName(b.cls) : "미확인", payMethodName(o),
         o.method === "parcel" ? t.carrier : "", o.method === "parcel" ? t.no : "",

@@ -1140,6 +1140,93 @@ body.pw-open{overflow:hidden}
 <script id="postcodeJs" src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
 <script id="payappLite" src="https://lite.payapp.kr/public/api/v2/payapp-lite.js" async></script>
 <script>
+/* ══ 🧭 주문 유입경로 자동 추적 (2026-12-27) ═══════════════════════════════════
+   · 주소의 ?src= (또는 ?utm_source=) 값을 먼저 보고, 없으면 document.referrer 호스트로 판별합니다.
+   · 판별한 유입경로는 sessionStorage(ire_inflow_v1)에 저장해 탭 이동·페이앱 결제창 복귀(?paid=1)에도 유지합니다.
+   · 주문 메모에 "유입 당근"처럼 남겨 주문확인판·주문 라이트 카드에서 🧭 유입 배지로 보입니다. */
+var INFLOW_KEY = "ire_inflow_v1";
+var INFLOW_PARAM_MAP = {
+  carrot: "당근", danggeun: "당근", place: "플레이스", naverplace: "플레이스",
+  sms: "문자", msg: "문자", littly: "리틀리", kakao: "카톡·오픈채팅", openchat: "카톡·오픈채팅",
+  live: "라이브·틱톡", tiktok: "라이브·틱톡", yt: "유튜브", youtube: "유튜브",
+  insta: "인스타", instagram: "인스타", threads: "스레드",
+  cafe: "성성호수연합", seongseong: "성성호수연합", "3d": "3D 페이지", store: "스마트스토어",
+  band: "밴드", blog: "네이버블로그", naverblog: "네이버블로그"
+};
+function inflowMapParam(v){
+  var s = String(v == null ? "" : v).replace(/^\s+|\s+$/g, "");
+  var k = s.toLowerCase();
+  if (!k) return "";
+  if (INFLOW_PARAM_MAP[k]) return INFLOW_PARAM_MAP[k];
+  return s.length <= 20 ? s : "";
+}
+function inflowFromUrl(){
+  var q = ""; try { q = String(location.search || ""); } catch (e){ return ""; }
+  if (!q) return "";
+  var pairs = q.replace(/^\?/, "").split("&"), i, kv, k, v;
+  for (i = 0; i < pairs.length; i++){
+    kv = pairs[i].split("=");
+    try { k = decodeURIComponent(kv[0] || "").toLowerCase(); v = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")); } catch (e){ continue; }
+    if (k === "src" || k === "utm_source"){ var lab = inflowMapParam(v); if (lab) return lab; }
+  }
+  return "";
+}
+function inflowFromRef(ref){
+  var host = "", path = "";
+  try { var a = new URL(String(ref || "")); host = String(a.hostname || "").toLowerCase(); path = String(a.pathname || ""); } catch (e){ return ""; }
+  if (!host) return "";
+  if (host.indexOf("litt.ly") >= 0) return "리틀리";
+  if (host.indexOf("daangn.com") >= 0) return "당근";
+  if (host.indexOf("map.naver") === 0 || host.indexOf("place.naver") === 0) return "플레이스";
+  if (host.indexOf("cafe.naver.com") >= 0) return "네이버카페";
+  if (host.indexOf("smartstore.naver.com") >= 0) return "스마트스토어";
+  if (host.indexOf("blog.naver.com") >= 0) return "네이버블로그";
+  if (host.indexOf("instagram.com") >= 0) return "인스타";
+  if (host.indexOf("threads.net") >= 0 || host.indexOf("threads.com") >= 0) return "스레드";
+  if (host.indexOf("tiktok.com") >= 0) return "틱톡";
+  if (host.indexOf("youtube.com") >= 0 || host.indexOf("youtu.be") >= 0) return "유튜브";
+  if (host.indexOf("kakao") >= 0) return "카톡";
+  if (host.indexOf("band.us") >= 0) return "밴드";
+  if (host === "kimxy74001-arch.github.io" && path.indexOf("/3d-") >= 0) return "3D 페이지";
+  return "";
+}
+(function(){
+  var fresh = "";
+  try { fresh = inflowFromUrl() || inflowFromRef(document.referrer); } catch (e){ fresh = ""; }
+  var saved = "";
+  try { saved = sessionStorage.getItem(INFLOW_KEY) || ""; } catch (e){}
+  var label = fresh || saved || "직접·기타";
+  if (fresh){ try { sessionStorage.setItem(INFLOW_KEY, fresh); } catch (e){} }
+  else if (!saved){ try { sessionStorage.setItem(INFLOW_KEY, label); } catch (e){} }
+  try { window.IRE_INFLOW = {label: label, fresh: !!fresh}; } catch (e){}
+})();
+function inflowLabel(){
+  try { if (window.IRE_INFLOW && window.IRE_INFLOW.label) return String(window.IRE_INFLOW.label); } catch (e){}
+  return "직접·기타";
+}
+function inflowFresh(){
+  try { return !!(window.IRE_INFLOW && window.IRE_INFLOW.fresh); } catch (e){ return false; }
+}
+function inflowMemoPart(){ return "유입 " + inflowLabel(); }
+/* 휴대폰 번호 정리 — 앞자리 0 복구(010→10으로 저장된 번호) + 하이픈 형식(시트에 글자로 저장돼 0이 사라지지 않게) */
+function phoneFixText(v){
+  var s = String(v == null ? "" : v).replace(/^\s+|\s+$/g, "");
+  var d = s.replace(/[^0-9]/g, "");
+  var fixed = false;
+  if (d.length === 10 && /^1[0-9]/.test(d)){ d = "0" + d; fixed = true; }          /* 1047651126 → 01047651126 */
+  else if (d.length === 9 && /^1[1-9]/.test(d)){ d = "0" + d; fixed = true; }      /* 111234567 → 0111234567 */
+  if (!fixed && s.indexOf("-") >= 0) return s;                                       /* 이미 하이픈이 있으면 그대로(시트에 글자로 저장됨) */
+  if (!fixed && !(d.length === 11 && /^01[016789]/.test(d))) return s;              /* 휴대폰 11자리만 하이픈 형식으로 통일 */
+  if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+  return s;
+}
+function phoneFixDigits(v){
+  var d = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+  if (d.length === 10 && /^1[0-9]/.test(d)) d = "0" + d;
+  else if (d.length === 9 && /^1[1-9]/.test(d)) d = "0" + d;
+  return d;
+}
 (function(){
 'use strict';
 
@@ -2673,6 +2760,7 @@ function sendOrder(){
   memo.push(payText(isCard));
   if (method !== "pickup" && $("#shipMsg").value.trim()) memo.push("배송요청 " + $("#shipMsg").value.trim());
   if ($("#orderMsg").value.trim()) memo.push("요청 " + $("#orderMsg").value.trim());
+  memo.push(inflowMemoPart());   /* 🧭 유입경로 — 주문확인판·주문 라이트에서 🧭 유입 배지로 보임 */
 
   var addr = "";
   if (method !== "pickup"){
@@ -2687,7 +2775,7 @@ function sendOrder(){
     method: method,
     methodLabel: METHOD_LABEL[method],
     name: $("#name").value.trim(),
-    phone: $("#phone").value.trim(),
+    phone: phoneFixText($("#phone").value.trim()),
     address: addr,
     zip: method === "pickup" ? "" : $("#postcode").value.trim(),
     zone: method === "pickup" ? "" : $("#postcode").value.trim(),
@@ -2842,7 +2930,7 @@ function payappOpen(orderNo, items, price){
     PayApp.setParam({
       goodname: goodNameSum(items),
       price: String(price),
-      recvphone: digits($("#phone").value),
+      recvphone: phoneFixDigits($("#phone").value),
       memo: orderNo,
       var1: orderNo,
       var2: "order-hub",

@@ -216,6 +216,11 @@
     background:#eef2f7;color:#1f2937;font-size:15.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
   .srcline .srcv{display:inline-flex;align-items:center;min-height:36px;padding:2px 12px;border-radius:10px;
     background:#e0edff;color:#1d4ed8;border:1.5px solid #bcd2ff;font-size:17px;font-weight:900;letter-spacing:-.3px;word-break:keep-all}
+  /* 🧭 유입경로 배지 — 주문이 들어온 경로(당근·리틀리·문자…)를 크게 */
+  .inflowline{margin-top:8px;display:flex;flex-wrap:wrap}
+  .inflowb{display:inline-flex;align-items:center;max-width:100%;min-height:40px;padding:2px 14px;border-radius:999px;
+    background:#eef2ff;border:2px solid #6366f1;color:#3730a3;font-size:18px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 📝 메모·요청사항 — 공동현관 비번 바로 아래, 눈에 확 띄는 강조 박스 */
   .reqbox{margin-top:10px;display:flex;gap:8px;align-items:flex-start;padding:11px 12px;border-radius:13px;
     background:#fff8db;border:1.5px solid #e3b341;color:#111827;line-height:1.45;word-break:keep-all}
@@ -2764,6 +2769,93 @@
 <!-- 💳 페이앱 결제 JS(payapp-lite.js)는 결제창을 열 때만 받아옵니다.
      (전에는 이 스크립트가 화면 맨 앞을 막고 있어서, 페이앱 서버가 느릴 때 주문판이 20초씩 멈췄습니다) -->
 <script>
+/* ══ 🧭 주문 유입경로 자동 추적 (2026-12-27) ═══════════════════════════════════
+   · 주소의 ?src= (또는 ?utm_source=) 값을 먼저 보고, 없으면 document.referrer 호스트로 판별합니다.
+   · 판별한 유입경로는 sessionStorage(ire_inflow_v1)에 저장해 탭 이동·페이앱 결제창 복귀(?paid=1)에도 유지합니다.
+   · 주문 메모에 "유입 당근"처럼 남겨 주문확인판·주문 라이트 카드에서 🧭 유입 배지로 보입니다. */
+var INFLOW_KEY = "ire_inflow_v1";
+var INFLOW_PARAM_MAP = {
+  carrot: "당근", danggeun: "당근", place: "플레이스", naverplace: "플레이스",
+  sms: "문자", msg: "문자", littly: "리틀리", kakao: "카톡·오픈채팅", openchat: "카톡·오픈채팅",
+  live: "라이브·틱톡", tiktok: "라이브·틱톡", yt: "유튜브", youtube: "유튜브",
+  insta: "인스타", instagram: "인스타", threads: "스레드",
+  cafe: "성성호수연합", seongseong: "성성호수연합", "3d": "3D 페이지", store: "스마트스토어",
+  band: "밴드", blog: "네이버블로그", naverblog: "네이버블로그"
+};
+function inflowMapParam(v){
+  var s = String(v == null ? "" : v).replace(/^\s+|\s+$/g, "");
+  var k = s.toLowerCase();
+  if (!k) return "";
+  if (INFLOW_PARAM_MAP[k]) return INFLOW_PARAM_MAP[k];
+  return s.length <= 20 ? s : "";
+}
+function inflowFromUrl(){
+  var q = ""; try { q = String(location.search || ""); } catch (e){ return ""; }
+  if (!q) return "";
+  var pairs = q.replace(/^\?/, "").split("&"), i, kv, k, v;
+  for (i = 0; i < pairs.length; i++){
+    kv = pairs[i].split("=");
+    try { k = decodeURIComponent(kv[0] || "").toLowerCase(); v = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")); } catch (e){ continue; }
+    if (k === "src" || k === "utm_source"){ var lab = inflowMapParam(v); if (lab) return lab; }
+  }
+  return "";
+}
+function inflowFromRef(ref){
+  var host = "", path = "";
+  try { var a = new URL(String(ref || "")); host = String(a.hostname || "").toLowerCase(); path = String(a.pathname || ""); } catch (e){ return ""; }
+  if (!host) return "";
+  if (host.indexOf("litt.ly") >= 0) return "리틀리";
+  if (host.indexOf("daangn.com") >= 0) return "당근";
+  if (host.indexOf("map.naver") === 0 || host.indexOf("place.naver") === 0) return "플레이스";
+  if (host.indexOf("cafe.naver.com") >= 0) return "네이버카페";
+  if (host.indexOf("smartstore.naver.com") >= 0) return "스마트스토어";
+  if (host.indexOf("blog.naver.com") >= 0) return "네이버블로그";
+  if (host.indexOf("instagram.com") >= 0) return "인스타";
+  if (host.indexOf("threads.net") >= 0 || host.indexOf("threads.com") >= 0) return "스레드";
+  if (host.indexOf("tiktok.com") >= 0) return "틱톡";
+  if (host.indexOf("youtube.com") >= 0 || host.indexOf("youtu.be") >= 0) return "유튜브";
+  if (host.indexOf("kakao") >= 0) return "카톡";
+  if (host.indexOf("band.us") >= 0) return "밴드";
+  if (host === "kimxy74001-arch.github.io" && path.indexOf("/3d-") >= 0) return "3D 페이지";
+  return "";
+}
+(function(){
+  var fresh = "";
+  try { fresh = inflowFromUrl() || inflowFromRef(document.referrer); } catch (e){ fresh = ""; }
+  var saved = "";
+  try { saved = sessionStorage.getItem(INFLOW_KEY) || ""; } catch (e){}
+  var label = fresh || saved || "직접·기타";
+  if (fresh){ try { sessionStorage.setItem(INFLOW_KEY, fresh); } catch (e){} }
+  else if (!saved){ try { sessionStorage.setItem(INFLOW_KEY, label); } catch (e){} }
+  try { window.IRE_INFLOW = {label: label, fresh: !!fresh}; } catch (e){}
+})();
+function inflowLabel(){
+  try { if (window.IRE_INFLOW && window.IRE_INFLOW.label) return String(window.IRE_INFLOW.label); } catch (e){}
+  return "직접·기타";
+}
+function inflowFresh(){
+  try { return !!(window.IRE_INFLOW && window.IRE_INFLOW.fresh); } catch (e){ return false; }
+}
+function inflowMemoPart(){ return "유입 " + inflowLabel(); }
+/* 휴대폰 번호 정리 — 앞자리 0 복구(010→10으로 저장된 번호) + 하이픈 형식(시트에 글자로 저장돼 0이 사라지지 않게) */
+function phoneFixText(v){
+  var s = String(v == null ? "" : v).replace(/^\s+|\s+$/g, "");
+  var d = s.replace(/[^0-9]/g, "");
+  var fixed = false;
+  if (d.length === 10 && /^1[0-9]/.test(d)){ d = "0" + d; fixed = true; }          /* 1047651126 → 01047651126 */
+  else if (d.length === 9 && /^1[1-9]/.test(d)){ d = "0" + d; fixed = true; }      /* 111234567 → 0111234567 */
+  if (!fixed && s.indexOf("-") >= 0) return s;                                       /* 이미 하이픈이 있으면 그대로(시트에 글자로 저장됨) */
+  if (!fixed && !(d.length === 11 && /^01[016789]/.test(d))) return s;              /* 휴대폰 11자리만 하이픈 형식으로 통일 */
+  if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+  return s;
+}
+function phoneFixDigits(v){
+  var d = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+  if (d.length === 10 && /^1[0-9]/.test(d)) d = "0" + d;
+  else if (d.length === 9 && /^1[1-9]/.test(d)) d = "0" + d;
+  return d;
+}
 (function(){
   "use strict";
 
@@ -2926,10 +3018,12 @@
     var dm = memo.match(/입금자명\s*([^\s·,]+)/);
     if (dm) dep = dm[1];
     var req = [];
+    var inflow = "";
     var parts = memo.split("·");
     for (var k = 0; k < parts.length; k++){
       var s = parts[k].replace(/^\s+|\s+$/g, "");
       if (!s) continue;
+      if (s.indexOf("유입 ") === 0){ inflow = s.replace(/^유입\s+/, "").replace(/^\s+|\s+$/g, ""); continue; }   /* 🧭 유입경로는 요청사항이 아니라 배지로 */
       if (s.indexOf("결제") === 0) continue;
       if (s.indexOf("💳 카드결제 완료") === 0) continue;
       if (s.indexOf("❌ 카드결제") === 0) continue;
@@ -2963,7 +3057,7 @@
       open: !!OPEN[status],
       method: m,
       name: String(o.name || ""),
-      phone: String(o.phone || ""),
+      phone: phoneFixText(o.phone),   /* 구글시트가 잃은 앞자리 0 복구 */
       address: String(o.address || ""),
       door: String(p.door || ""),
       total: Number(o.amount || 0),
@@ -2974,6 +3068,7 @@
       payRaw: memo,
       source: String(o.source || ""),
       channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : String(o.source || "")),
+      inflow: inflow,
       gonggu: ggm ? 1 : 0,
       live: live,
       seongseong: ssTag,
@@ -2994,8 +3089,8 @@
       : (type.indexOf("납품") >= 0 ? "supply" : (type.indexOf("택배") >= 0 ? "parcel" : "delivery"));
     var cust = String(o.customer || "");
     var addr = String(o.addr || "");
-    var ph = "";
-    var pm = cust.match(PHONE_RE);
+    var ph = String(o.phone || "").replace(/^\s+|\s+$/g, "");   /* order-lite 가 따로 저장한 phone 칸 먼저 */
+    var pm = ph ? null : cust.match(PHONE_RE);
     if (pm) ph = pm[1];
     if (!ph){
       var pm2 = addr.match(PHONE_RE);
@@ -3038,7 +3133,7 @@
       open: !!OPEN[status],
       method: m,
       name: name,
-      phone: ph,
+      phone: phoneFixText(ph),
       address: parts[0] ? String(parts[0]).replace(/^\s+|\s+$/g, "") : "",
       door: String(o.door || ""),
       total: total,
@@ -3058,6 +3153,7 @@
       cardX: cardX ? trim(cardX[0]) : "",
       mulNo: (payText.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       channel: String(o.channel || ""),
+      inflow: (function(){ var fv = String(o.inflow || "").replace(/^\s+|\s+$/g, ""); if (fv) return fv; var cv = String(o.channel || "").replace(/^\s+|\s+$/g, ""); return (cv && cv.indexOf("거래처") !== 0) ? cv : ""; })(),
       gonggu: String(o.channel || "").indexOf("공동구매") >= 0 ? 1 : 0,
       items: o.item ? [{name: String(o.item), qty: 0}] : [],
       req: req,
@@ -4077,6 +4173,7 @@
       + '<div class="who">' + esc(o.name || "이름 없음")
       + (o.phone ? '<a class="tel" href="tel:' + esc(digits(o.phone)) + '">📞 ' + esc(o.phone) + '</a>' : '')
       + '</div>'
+      + (o.inflow ? '<div class="inflowline"><span class="inflowb">🧭 유입: ' + esc(o.inflow) + '</span></div>' : '')
       + '<div class="itembox" role="note" aria-label="주문 상품"><span class="iico" aria-hidden="true">🥚</span><span class="ilines">' + (lines || "품목 없음") + '</span></div>'
       + payBarHtml(o)
       + (o.payAmt
@@ -9100,6 +9197,7 @@
       updatedBy: "주문확인판",
       updatedAt: now
     };
+    if (inflowFresh() && inflowLabel() !== "직접·기타") rec.inflow = inflowLabel();   /* 🧭 유입경로 */
     var set = {};
     set[key] = JSON.stringify(rec);
     /* 발송 예정일은 주문 기록과 다른 칸(ship_)에 같이 저장 */
