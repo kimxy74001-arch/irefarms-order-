@@ -107,6 +107,32 @@ button.buy{width:100%;border:0;font-family:inherit;cursor:pointer;-webkit-tap-hi
 .empty{display:none;padding:36px 16px;text-align:center;font-size:15px;font-weight:600;color:var(--muted)}
 .empty.show{display:block}
 
+/* 🖼️ 사진만 눌러도 결제창으로 — 사진 클릭 버튼 */
+.thumb[role="button"],.nh-thumb[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.thumb[role="button"] img,.nh-thumb[role="button"] img{transition:transform .18s}
+.thumb[role="button"]:active img,.nh-thumb[role="button"]:active img{transform:scale(.98)}
+.thumb[role="button"]:focus-visible,.nh-thumb[role="button"]:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+/* 📦 택배 구수별 가격 (20구 / 40구) — 1탭 바로 결제 버튼 2개 */
+.copts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.copt{display:inline-flex;align-items:center;gap:8px;border-radius:14px;border:1.5px solid #C6DDD0;background:#E9F3EC;padding:6px 12px}
+.copt-l{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:800;line-height:1.35;background:#173D30;color:#FFF7E2;white-space:nowrap}
+.copt-p{display:inline-flex;align-items:baseline;gap:2px}
+.copt-p b{font-size:23px;font-weight:900;letter-spacing:-.02em;line-height:1;color:var(--green-deep)}
+.copt-p small{font-size:13px;font-weight:800;color:var(--muted)}
+.cship{margin-top:7px;font-size:13.5px;font-weight:800;color:var(--muted)}
+.buy.buy-opt+.buy.buy-opt{margin-top:8px}
+/* 🔴 라이브 탭 — 라이브 방송 썸네일 카드 */
+.livethumb{position:relative;display:block;margin:14px 0 0;border-radius:22px;overflow:hidden;border:2px solid #D92D20;background:#0f2a22;box-shadow:0 12px 28px rgba(23,61,48,.2);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.livethumb:active{transform:translateY(1px)}
+.livethumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.livethumb .lt-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 28%,rgba(0,0,0,.78) 100%)}
+.livethumb .lt-top{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#D92D20;color:#fff;font-size:13px;font-weight:900;letter-spacing:.02em;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.livethumb .lt-top b{font-weight:900}
+.livethumb .lt-dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block}
+.livethumb .lt-bt{position:absolute;left:14px;right:14px;bottom:12px;display:block;color:#fff}
+.livethumb .lt-h{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.livethumb .lt-s{display:block;margin-top:3px;font-size:13.5px;font-weight:800;color:#FFE9A8;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.livethumb .lt-go{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:52px;border-radius:14px;background:#D92D20;color:#fff;font-size:16.5px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 /* ---------- 품절 (주문 확인판 → 허브 상품관리와 연동) ---------- */
 .card.sold .thumb img{filter:grayscale(.7) contrast(.95);opacity:.72}
 .card.sold .cdesc{color:#8a8f8b}
@@ -630,7 +656,7 @@ body.pw-open{overflow:hidden}
           data-url-parcel=""
           data-url-delivery=""
           data-url-pickup="">
-          <figure class="thumb">
+          <figure class="thumb" role="button" tabindex="0" aria-label="1번 동물복지 방사유정란 (40구) 바로 결제하기">
             <img src="./img-welfare-bangsa.jpg" alt="1번 동물복지 방사유정란 (40구) 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
@@ -645,12 +671,12 @@ body.pw-open{overflow:hidden}
           </div>
         </article>
 
-        <article class="card" data-methods="parcel delivery pickup"
+        <article class="card" data-methods="parcel delivery pickup" data-hubbuy="hub-bangsa"
           data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
-          data-url-parcel="https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/"
+          data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
-          <figure class="thumb">
+          <figure class="thumb" role="button" tabindex="0" aria-label="1번 방사유정란 40구 24,900원 바로 결제하기">
             <img src="./img-bangsa.jpg" alt="1번 방사유정란 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
@@ -658,11 +684,12 @@ body.pw-open{overflow:hidden}
             <h3>1번 방사유정란</h3>
             <p class="cdesc">매일의 식탁에 올리는 깔끔하고 고소한 1번 방사유정란입니다.</p>
             <div class="mlist">
-              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">20구 · 40구</span></div>
+              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">40구 전용</span></div>
               <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">30구 · 1판 15,000원 / 2판부터 14,000원</span></div>
               <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">30구 · 12,000원</span></div>
             </div>
-            <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
+            <div class="cprice"><b>24,900</b><small>원 · 전국 무료배송</small></div>
+            <button type="button" class="buy" data-hubbuy="hub-bangsa">💳 24,900원 바로 결제하기 <i></i></button>
           </div>
         </article>
 
@@ -671,7 +698,7 @@ body.pw-open{overflow:hidden}
           data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
-          <figure class="thumb">
+          <figure class="thumb" role="button" tabindex="0" aria-label="2번 동물복지유정란 (왕란) 바로 주문·결제">
             <img src="./img-wang.jpg" alt="2번 동물복지유정란 (왕란) 실제 상품 사진" style="object-position:50% 0%" loading="lazy" decoding="async">
             <span class="grade g2" style="left:auto;right:14px">2번</span>
           </figure>
@@ -687,12 +714,12 @@ body.pw-open{overflow:hidden}
           </div>
         </article>
 
-        <article class="card" data-methods="parcel delivery pickup"
+        <article class="card" data-methods="parcel delivery pickup" data-hubbuy="hub-baked-o0"
           data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
-          data-url-parcel="https://smartstore.naver.com/eggjireh"
+          data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
-          <figure class="thumb">
+          <figure class="thumb" role="button" tabindex="0" aria-label="2번 동물복지유정란 구운계란 20구 12,900원 바로 결제하기">
             <img src="./img-baked.jpg" alt="2번 동물복지유정란 구운계란 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g2">2번</span>
           </figure>
@@ -704,7 +731,13 @@ body.pw-open{overflow:hidden}
               <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">30구 · 15,000원</span></div>
               <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">30구 · 12,000원</span></div>
             </div>
-            <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
+            <div class="copts">
+              <div class="copt"><span class="copt-l">20구</span><span class="copt-p"><b>12,900</b><small>원</small></span></div>
+              <div class="copt"><span class="copt-l">40구</span><span class="copt-p"><b>19,800</b><small>원</small></span></div>
+            </div>
+            <div class="cship">전국 무료배송</div>
+            <button type="button" class="buy buy-opt" data-hubbuy="hub-baked-o0">💳 20구 12,900원 바로 결제하기 <i></i></button>
+            <button type="button" class="buy buy-opt" data-hubbuy="hub-baked-o1">💳 40구 19,800원 바로 결제하기 <i></i></button>
           </div>
         </article>
 
@@ -713,7 +746,7 @@ body.pw-open{overflow:hidden}
           data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
-          <figure class="thumb">
+          <figure class="thumb" role="button" tabindex="0" aria-label="1번 방사유정란 선물세트 바로 주문·결제">
             <img src="./img-gift.jpg" alt="1번 방사유정란 선물세트 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
@@ -740,6 +773,16 @@ body.pw-open{overflow:hidden}
 
       <!-- 🔴 라이브 탭 — order_live_v1 (ON: 특가 바로결제 / OFF: 1줄 안내 + 일반 주문 상품) -->
       <section id="livePanel" hidden aria-label="라이브 특가 상품">
+        <a class="livethumb" id="liveThumb" href="https://kimxy74001-arch.github.io/irefarms-order-/order-live/" target="_blank" rel="noopener" aria-label="이레팜스 라이브 전용 주문 페이지 열기">
+          <img src="./img-bangsa.jpg" alt="1번 방사유정란 40구 라이브 방송 상품 사진" loading="lazy" decoding="async">
+          <span class="lt-shade"></span>
+          <span class="lt-top"><i class="lt-dot"></i><b id="liveThumbTag">LIVE · 화·목 저녁 8:30</b></span>
+          <span class="lt-bt">
+            <span class="lt-h">1번 방사유정란 40구</span>
+            <span class="lt-s">라이브 전용 주문 · 방송 중에만 열려요</span>
+            <span class="lt-go">🔴 라이브 전용 주문하기 →</span>
+          </span>
+        </a>
         <div class="hub-banner" id="liveBanner" hidden></div>
         <div class="nhgrid" id="liveList"></div>
       </section>
@@ -2017,9 +2060,15 @@ function hubInlineParcelList(){
   ((cfg && cfg.items) || []).forEach(function(it){
     if (!it || it.hidden || it.soldOut) return;
     if (it.methods.indexOf('parcel') < 0) return;
-    if (!(it.price > 0)) return;
-    out.push({id: it.id, g: 'parcel', modes: ['parcel'], nm: it.name, price: it.price,
-              badge: '', spec: [], desc: it.desc || '', hub: 1});
+    /* 구수별 가격(parcelOpts)이 있으면 구수마다 1탭 결제 상품으로 — 없으면 기존처럼 price 하나 */
+    var opts = (it.parcelOpts && it.parcelOpts.length) ? it.parcelOpts : (it.price > 0 ? [{label: '', price: it.price}] : []);
+    if (!opts.length) return;
+    opts.forEach(function(o, i){
+      var oid = (opts.length > 1) ? (it.id + '-o' + i) : it.id;
+      out.push({id: oid, g: 'parcel', modes: ['parcel'],
+                nm: it.name + (o.label ? ' (' + o.label + ')' : ''), price: o.price,
+                badge: '', spec: [], desc: it.desc || '', hub: 1});
+    });
   });
   return out;
 }
@@ -3015,6 +3064,7 @@ var HUB_IMG_BASE = './';
 var ORD_DELIVERY = 'https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/';
 var ORD_PICKUP = 'https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/';
 var ORD_QUICK = 'https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/';
+var LIVE_URL = 'https://kimxy74001-arch.github.io/irefarms-order-/order-live/';   /* 라이브 전용 주문 페이지 */
 var NEXT_DEF = '다음 방송: 화·목 저녁 8:30';
 var SALE_OFF_TEXT = '현재 진행 중인 할인 행사가 없어 일반 주문 상품을 바로 보여드려요';
 var HUB_MK = [['parcel', 'Parcel', '📦 전국택배'], ['delivery', 'Delivery', '🛵 천안 직배달'], ['pickup', 'Pickup', '🏬 매장 픽업']];
@@ -3029,10 +3079,10 @@ var HUB_BASE = [
    methods:['parcel'], bParcel:'전국택배', bDelivery:'', bPickup:'', bOnly:'', infoParcel:'40구 전용', infoDelivery:'', infoPickup:'', soldOut:false, hidden:false},
   {id:'hub-bangsa', name:'1번 방사유정란', grade:'1번', gradeRight:false, img:'img-bangsa.jpg', imgPos:'',
    desc:'매일의 식탁에 올리는 깔끔하고 고소한 1번 방사유정란입니다.',
-   price:0, payappUrl:'',
-   url:ORD_DELIVERY, urlParcel:ORD_QUICK, urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
+   price:24900, payappUrl:'',
+   url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['parcel','delivery','pickup'], bParcel:'전국택배', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'',
-   infoParcel:'20구 · 40구', infoDelivery:'30구 · 1판 15,000원 / 2판부터 14,000원', infoPickup:'30구 · 12,000원', soldOut:false, hidden:false},
+   infoParcel:'40구 전용', infoDelivery:'30구 · 1판 15,000원 / 2판부터 14,000원', infoPickup:'30구 · 12,000원', soldOut:false, hidden:false},
   {id:'hub-wang', name:'2번 동물복지유정란 (왕란)', grade:'2번', gradeRight:true, img:'img-wang.jpg', imgPos:'50% 0%',
    desc:'동물복지 환경에서 길러 낸 믿음직한 한 알, 알이 크고 묵직한 2번 동물복지유정란 왕란입니다.',
    price:0, payappUrl:'',
@@ -3041,8 +3091,8 @@ var HUB_BASE = [
    infoParcel:'', infoDelivery:'30구 · 1판 13,000원 / 2판부터 12,000원', infoPickup:'30구 · 10,000원', soldOut:false, hidden:false},
   {id:'hub-baked', name:'2번 동물복지유정란 구운계란', grade:'2번', gradeRight:false, img:'img-baked.jpg', imgPos:'',
    desc:'2번 동물복지유정란을 껍질째 쫀득하게 구워 낸 고소한 구운계란입니다.',
-   price:0, payappUrl:'',
-   url:ORD_DELIVERY, urlParcel:'https://smartstore.naver.com/eggjireh', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
+   price:12900, payappUrl:'', parcelOpts:[{label:'20구', price:12900}, {label:'40구', price:19800}],
+   url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['parcel','delivery','pickup'], bParcel:'전국택배', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'',
    infoParcel:'20구 · 40구', infoDelivery:'30구 · 15,000원', infoPickup:'30구 · 12,000원', soldOut:false, hidden:false},
   {id:'hub-gift', name:'1번 방사유정란 선물세트', grade:'1번', gradeRight:false, img:'img-gift.jpg', imgPos:'',
@@ -3053,6 +3103,19 @@ var HUB_BASE = [
    infoParcel:'', infoDelivery:'40구 · 올리브유 구성', infoPickup:'40구 · 올리브유 구성', soldOut:false, hidden:false}
 ];
 
+/* 📦 택배 구수별 가격 — [{label:"20구", price:12900}, {label:"40구", price:19800}] (최대 4개) */
+function hubOptsClean(src){
+  var out = [];
+  if (Object.prototype.toString.call(src) !== '[object Array]') return out;
+  src.forEach(function(o){
+    if (out.length >= 4) return;
+    o = o || {};
+    var lb = String(o.label == null ? '' : o.label).replace(/\s+/g, ' ').trim().slice(0, 10);
+    var pr = parseInt(String(o.price == null ? '' : o.price).replace(/[^0-9]/g, ''), 10) || 0;
+    if (lb && pr > 0) out.push({label: lb, price: pr});
+  });
+  return out;
+}
 function hubMenuClean(o){
   if (typeof o === 'string'){ try { o = JSON.parse(o); } catch (e){ o = null; } }
   if (!o || typeof o !== 'object' || Object.prototype.toString.call(o.items) !== '[object Array]') return null;
@@ -3086,12 +3149,21 @@ function hubMenuClean(o){
       infoParcel: String(it.infoParcel == null ? '' : it.infoParcel).replace(/\s+/g, ' ').trim().slice(0, 80),
       infoDelivery: String(it.infoDelivery == null ? '' : it.infoDelivery).replace(/\s+/g, ' ').trim().slice(0, 80),
       infoPickup: String(it.infoPickup == null ? '' : it.infoPickup).replace(/\s+/g, ' ').trim().slice(0, 80),
+      parcelOpts: hubOptsClean(it.parcelOpts),
       soldOut: it.soldOut === true, hidden: it.hidden === true
     });
   });
   return {v: 1, updated: String(o.updated == null ? '' : o.updated), items: out};
 }
 function hubSafeUrl(u){ u = String(u || '').trim(); return /^(https?:\/\/|\/|\.\.?\/)/i.test(u) ? u : ''; }
+/* 📦 택배 구수별 가격 옵션 — 비어 있으면 [] */
+function hubOptsOf(p){
+  var src = (p && Object.prototype.toString.call(p.parcelOpts) === '[object Array]') ? p.parcelOpts : [];
+  var out = [];
+  src.forEach(function(x){ if (out.length < 4 && x && x.label && Number(x.price) > 0) out.push({label: String(x.label), price: Number(x.price)}); });
+  return out;
+}
+function hubNumTxt(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function hubImgSrc(f){ f = String(f || '').trim(); if (!f) return ''; return /^(https?:\/\/|\/|\.\.?\/)/i.test(f) ? f : (HUB_IMG_BASE + f); }
 function hubLinkOf(it, m){
   if (m === 'parcel') return hubSafeUrl(it.urlParcel) || (it.methods.length === 1 ? hubSafeUrl(it.url) : '');
@@ -3120,7 +3192,7 @@ function matchInlineProduct(mode, it){
 function hubNormalCardHtml(it){
   var grade = it.grade ? '<span class="nh-grade' + (/2/.test(it.grade) ? ' g2' : '') + '"' + (it.gradeRight ? ' style="left:auto;right:6px"' : '') + '>' + esc(it.grade) + '</span>' : '';
   var pos = it.imgPos || (/img-wang/i.test(it.img) ? '50% 0%' : '');
-  var img = it.img ? '<div class="nh-thumb"><img src="' + esc(hubImgSrc(it.img)) + '" alt="' + esc(it.name) + ' 사진" loading="lazy" decoding="async"' + (pos ? ' style="object-position:' + esc(pos) + '"' : '') + '>' + grade + '</div>' : '';
+  var img = it.img ? '<div class="nh-thumb" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 바로 주문·결제"><img src="' + esc(hubImgSrc(it.img)) + '" alt="' + esc(it.name) + ' 사진" loading="lazy" decoding="async"' + (pos ? ' style="object-position:' + esc(pos) + '"' : '') + '>' + grade + '</div>' : '';
   var html = '<article class="nhcard' + (it.soldOut ? ' sold' : '') + '" data-id="' + esc(it.id) + '">'
     + '<div class="nh-top">' + img
     + '<div class="nh-main"><h3>' + esc(it.name) + '</h3>'
@@ -3157,6 +3229,17 @@ function hubNormalCardHtml(it){
           + '<span class="nh-go">결제 →</span></a>';
         continue;
       }
+      var po = hubOptsOf(it);
+      if (po.length > 1){
+        /* 구수별 가격이 있으면 구수마다 1탭 결제 줄 */
+        for (var pi = 0; pi < po.length; pi++){
+          rows += '<a class="nh-link parcel" href="#" data-hubbuy="' + esc(it.id + '-o' + pi) + '">'
+            + '<span class="nh-tag">' + esc(tag) + '</span>'
+            + '<span class="nh-info">' + esc(po[pi].label + ' · ' + hubNumTxt(po[pi].price) + '원') + '</span>'
+            + '<span class="nh-go">결제 →</span></a>';
+        }
+        continue;
+      }
       if (it.price > 0){
         rows += '<a class="nh-link parcel" href="#" data-hubbuy="' + esc(it.id) + '">'
           + '<span class="nh-tag">' + esc(tag) + '</span>'
@@ -3176,11 +3259,16 @@ function hubNormalCardHtml(it){
   html += '<div class="nh-links">' + rows + '</div></article>';
   return html;
 }
-function paintHubNormal(listEl){
+function paintHubNormal(listEl, noWang){
   if (!listEl) return;
   var cfg = HUB_MENU || hubMenuClean({items: HUB_BASE});
   var list = [];
-  ((cfg && cfg.items) || []).forEach(function(it){ if (!it.hidden) list.push(it); });
+  ((cfg && cfg.items) || []).forEach(function(it){
+    if (it.hidden) return;
+    /* 🔴 라이브 탭은 2번 왕란 없이 (2번 왕란은 택배·라이브에 나오지 않습니다) */
+    if (noWang && /왕란|wang/i.test(String(it.name || '') + ' ' + String(it.id || ''))) return;
+    list.push(it);
+  });
   listEl.innerHTML = list.map(hubNormalCardHtml).join('') || '<p class="nh-empty">지금은 보여드릴 상품이 없어요 · ☎ 041-522-7974</p>';
 }
 
@@ -3235,6 +3323,7 @@ function cleanLiveCfg(o){
     headline: String(o.headline == null ? '' : o.headline).replace(/\s+/g, ' ').trim().slice(0, 60),
     note: String(o.note == null ? '' : o.note).replace(/\s+/g, ' ').trim().slice(0, 120),
     nextText: String(o.nextText == null ? '' : o.nextText).replace(/\s+/g, ' ').trim().slice(0, 60) || NEXT_DEF,
+    url: /^https?:\/\//i.test(String(o.url == null ? '' : o.url).trim()) ? String(o.url).trim().slice(0, 500) : '',
     items: items};
 }
 var SALE_MTAG = {parcel: '📦 전국택배', delivery: '🛵 천안 직배달', pickup: '🏬 매장 픽업'};
@@ -3303,13 +3392,21 @@ function paintLive(){
   var cfg = LIVE_C.cfg;
   var live = cfg ? cfg.items.filter(function(x){ return x.enabled; }) : [];
   var on = !!(cfg && cfg.active && live.length > 0);
+  /* 🔴 라이브 탭 맨 위 썸네일 — order_live_v1에 링크가 있으면 그 링크, 없으면 order-live/ 전용 링크 */
+  var lth = document.getElementById('liveThumb');
+  if (lth){
+    var lu = (cfg && /^https?:\/\//i.test(String(cfg.url || ''))) ? String(cfg.url) : LIVE_URL;
+    lth.setAttribute('href', lu);
+  }
+  var ltTag = document.getElementById('liveThumbTag');
+  if (ltTag) ltTag.textContent = 'LIVE · ' + String((cfg && cfg.nextText) || NEXT_DEF).replace(/^다음 방송:\s*/, '');
   if (on){
     bn.hidden = true;
     list.innerHTML = live.map(liveCardHtml).join('');
   } else {
     bn.textContent = '지금은 라이브 시간이 아니에요 · ' + ((cfg && cfg.nextText) || NEXT_DEF);
     bn.hidden = false;
-    paintHubNormal(list);
+    paintHubNormal(list, true);
   }
 }
 function loadSaleCfg(){
@@ -3471,6 +3568,14 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
   var MENU_CACHE='irefarms_hub_menu_v1';
   var MENU_POLL_MS=15000;
 
+  /* 📦 택배 구수별 가격 옵션 — 비어 있으면 [] (이 스크립트 안에서도 씁니다) */
+  function hubOptsOf(p){
+    var src=(p&&Object.prototype.toString.call(p.parcelOpts)==='[object Array]')?p.parcelOpts:[];
+    var out=[];
+    src.forEach(function(x){ if(out.length<4&&x&&x.label&&Number(x.price)>0) out.push({label:String(x.label),price:Number(x.price)}); });
+    return out;
+  }
+  function hubNumTxt(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function hubClean(o){
     if(typeof o==='string'){ try{ o=JSON.parse(o); }catch(e){ return null; } }
     if(!o||typeof o!=='object')return null;
@@ -3509,6 +3614,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
         infoParcel:String(it.infoParcel==null?'':it.infoParcel).replace(/\s+/g,' ').trim().slice(0,80),
         infoDelivery:String(it.infoDelivery==null?'':it.infoDelivery).replace(/\s+/g,' ').trim().slice(0,80),
         infoPickup:String(it.infoPickup==null?'':it.infoPickup).replace(/\s+/g,' ').trim().slice(0,80),
+        parcelOpts:(function(src){ var out=[]; if(Object.prototype.toString.call(src)!=='[object Array]')return out; src.forEach(function(o){ if(out.length>=4)return; o=o||{}; var lb=String(o.label==null?'':o.label).replace(/\s+/g,' ').trim().slice(0,10); var pr=parseInt(String(o.price==null?'':o.price).replace(/[^0-9]/g,''),10)||0; if(lb&&pr>0) out.push({label:lb,price:pr}); }); return out; })(it.parcelOpts),
         soldOut:it.soldOut===true,
         hidden:it.hidden===true
       });
@@ -3553,11 +3659,24 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
     var price=parseInt(String(p.price||0).replace(/[^0-9]/g,''),10)||0;
     var priceTxt=String(price).replace(/\B(?=(\d{3})+(?!\d))/g,',');
     var inline=!p.soldOut&&!payUrl&&price>0;
-    var buy;
+    var optList=hubOptsOf(p);
+    var multiOpt=inline&&optList.length>1&&p.methods.indexOf('parcel')>=0;
+    var buy, priceHtml='', primaryId=p.id;
     if(p.soldOut){
       buy='<span class="buy sold" aria-disabled="true">품절 · 주문 마감</span>';
     }else if(payUrl){
       buy='<a class="buy" href="'+esc(payUrl)+'" target="_blank" rel="noopener">💳 바로 결제하기 <i></i></a>';
+    }else if(multiOpt){
+      /* 구수별 가격(20구/40구) — 가격 알약 + 구수마다 1탭 바로 결제 버튼 */
+      var opHtml='', btns='';
+      for(var oi=0; oi<optList.length; oi++){
+        var otxt=String(optList[oi].price).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+        opHtml+='<div class="copt"><span class="copt-l">'+esc(optList[oi].label)+'</span><span class="copt-p"><b>'+esc(otxt)+'</b><small>원</small></span></div>';
+        btns+='<button type="button" class="buy buy-opt" data-hubbuy="'+esc(p.id+'-o'+oi)+'">💳 '+esc(optList[oi].label)+' '+esc(otxt)+'원 바로 결제하기 <i></i></button>';
+      }
+      priceHtml='<div class="copts">'+opHtml+'</div><div class="cship">전국 무료배송</div>';
+      buy=btns;
+      primaryId=p.id+'-o0';
     }else if(inline){
       buy='<button type="button" class="buy" data-hubbuy="'+esc(p.id)+'">💳 '+esc(priceTxt)+'원 바로 결제하기 <i></i></button>';
     }else if(href){
@@ -3565,17 +3684,17 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
     }else{
       buy='<span class="buy sold" aria-disabled="true">전화 주문 · 041-522-7974</span>';
     }
-    var priceHtml=inline?'<div class="cprice"><b>'+esc(priceTxt)+'</b><small>원 · 전국 무료배송</small></div>':'';
+    if(inline&&!multiOpt) priceHtml='<div class="cprice"><b>'+esc(priceTxt)+'</b><small>원 · 전국 무료배송</small></div>';
     return '<article class="card'+(p.soldOut?' sold':'')+'"'
       +' data-methods="'+esc(p.methods.join(' '))+'"'
       +(payUrl?' data-hubpay="'+esc(payUrl)+'"':'')
-      +(inline?' data-hubbuy="'+esc(p.id)+'"':'')
+      +(inline?' data-hubbuy="'+esc(primaryId)+'"':'')
       +' data-url="'+esc(safeUrl(p.url))+'"'
       +' data-url-parcel="'+esc(safeUrl(p.urlParcel))+'"'
       +' data-url-delivery="'+esc(safeUrl(p.urlDelivery))+'"'
       +' data-url-pickup="'+esc(safeUrl(p.urlPickup))+'"'
       +'>'
-      +'<figure class="thumb">'
+      +'<figure class="thumb" role="button" tabindex="0" aria-label="'+esc(p.name+(multiOpt?' '+optList[0].label:'')+' 바로 결제하기')+'">'
       +'<img src="'+esc(imgSrc(p.img))+'" alt="'+esc(p.name)+' 실제 상품 사진" loading="lazy" decoding="async"'+style+'>'
       +grades
       +(p.soldOut?'<span class="soldtag">품절</span>':'')
@@ -3682,12 +3801,31 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
   loadCachedMenu();
   loadMenu();
 
+  /* 🖼️ 사진만 눌러도 그 카드의 결제 버튼과 똑같이 1탭 결제 (택배·할인·라이브 카드 공통) */
+  function triggerCardAction(card){
+    if(!card||!card.querySelector)return false;
+    var hb=card.hasAttribute('data-hubbuy')?card:card.querySelector('[data-hubbuy]');
+    if(hb&&typeof window.HUB_BUY_INLINE==='function'){ window.HUB_BUY_INLINE(hb.getAttribute('data-hubbuy')); return true; }
+    var hp=card.hasAttribute('data-hubpay')?card:card.querySelector('[data-hubpay]');
+    if(hp){ var pu=hp.getAttribute('data-hubpay')||''; if(/^https?:\/\//i.test(pu)){ window.open(pu,'_blank','noopener'); return true; } }
+    var gt=card.querySelector('.nh-link[data-gotab]');
+    if(gt){ gt.click(); return true; }
+    var a=card.querySelector('a.buy[href],a.nh-buy[href],a.nh-link[href]:not([href="#"])');
+    if(a){ var au=a.getAttribute('href')||''; if(/^tel:/i.test(au)){ location.href=au; return true; } if(/^https?:\/\//i.test(au)){ window.open(au,'_blank','noopener'); return true; } }
+    return false;
+  }
+  window.HUB_CARD_ACTION=triggerCardAction;
   /* 🛒 상품 카드·버튼 1탭 → 바로 주문·결제
      · data-hubbuy : 허브 택배 상품 인라인 결제(#co)를 바로 엽니다
      · data-hubpay : 페이앱 결제 링크로 바로 이동합니다 */
   document.addEventListener('click', function(e){
     var t=e.target;
     if(!t||!t.closest)return;
+    var th=t.closest('.thumb[role="button"],.nh-thumb[role="button"]');
+    if(th&&!t.closest('a,button')){
+      var tc=th.closest('.card,.nhcard');
+      if(tc&&triggerCardAction(tc)){ e.preventDefault(); return; }
+    }
     var hb=t.closest('[data-hubbuy]');
     if(hb){
       e.preventDefault();
@@ -3699,6 +3837,13 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
       var u=hp.getAttribute('data-hubpay')||'';
       if(/^https?:\/\//i.test(u)) window.open(u,'_blank','noopener');
     }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar')return;
+    var th=e.target&&e.target.closest?e.target.closest('.thumb[role="button"],.nh-thumb[role="button"]'):null;
+    if(!th)return;
+    var tc=th.closest('.card,.nhcard');
+    if(tc&&triggerCardAction(tc)) e.preventDefault();
   });
   setInterval(function(){ if(!document.hidden)loadMenu(); },MENU_POLL_MS);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden)loadMenu(); });
