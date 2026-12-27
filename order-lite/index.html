@@ -785,7 +785,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (m){ nm = m[1]; q = m[2] + "판"; }
     if (!q && Number(qty) > 0) q = Number(qty) + "판";
     if (!q){
-      m = nm.match(/^(.*\S)\s*\(?\s*(\d+)\s*개\s*\)?\s*$/);
+      m = nm.match(/^(.*\S)\s*\(\s*(\d+)\s*개\s*\)\s*$/) || nm.match(/^(.*\S)\s*(\d+)\s*개\s*$/);
       if (m){ nm = m[1]; q = m[2] + "개"; }
     }
     if (!nm) nm = "품목 없음";
