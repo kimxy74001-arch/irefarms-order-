@@ -124,6 +124,7 @@ button.buy{width:100%;border:0;font-family:inherit;cursor:pointer;-webkit-tap-hi
 /* 🔴 라이브 탭 — 라이브 방송 썸네일 카드 */
 .livethumb{position:relative;display:block;margin:14px 0 0;border-radius:22px;overflow:hidden;border:2px solid #D92D20;background:#0f2a22;box-shadow:0 12px 28px rgba(23,61,48,.2);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .livethumb:active{transform:translateY(1px)}
+.livethumb[hidden]{display:none !important}
 .livethumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .livethumb .lt-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 28%,rgba(0,0,0,.78) 100%)}
 .livethumb .lt-top{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#D92D20;color:#fff;font-size:13px;font-weight:900;letter-spacing:.02em;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
@@ -771,7 +772,7 @@ body.pw-open{overflow:hidden}
         <div class="nhgrid" id="saleList"></div>
       </section>
 
-      <!-- 🔴 라이브 탭 — order_live_v1 (ON: 특가 바로결제 / OFF: 1줄 안내 + 일반 주문 상품) -->
+      <!-- 🔴 라이브 탭 — order_live_v1 (ON: 체크된 라이브 상품만 바로결제 / OFF: 1번 방사유정란 40구 라이브 썸네일 + 다음 방송 안내만 · 일반 상품 없음) -->
       <section id="livePanel" hidden aria-label="라이브 특가 상품">
         <a class="livethumb" id="liveThumb" href="https://kimxy74001-arch.github.io/irefarms-order-/order-live/" target="_blank" rel="noopener" aria-label="이레팜스 라이브 전용 주문 페이지 열기">
           <img src="./img-bangsa.jpg" alt="1번 방사유정란 40구 라이브 방송 상품 사진" loading="lazy" decoding="async">
@@ -3392,9 +3393,12 @@ function paintLive(){
   var cfg = LIVE_C.cfg;
   var live = cfg ? cfg.items.filter(function(x){ return x.enabled; }) : [];
   var on = !!(cfg && cfg.active && live.length > 0);
-  /* 🔴 라이브 탭 맨 위 썸네일 — order_live_v1에 링크가 있으면 그 링크, 없으면 order-live/ 전용 링크 */
+  /* 🔴 라이브 탭에는 일반 상품을 절대 섞지 않습니다.
+     ON  → order_live_v1에 체크된 라이브 상품 카드(라이브 가격·결제 버튼)만
+     OFF → 1번 방사유정란 40구 라이브 썸네일(order-live/ 연결) + ‘지금은 라이브 시간이 아니에요 · 다음 방송’ 안내만 */
   var lth = document.getElementById('liveThumb');
   if (lth){
+    lth.hidden = on;
     var lu = (cfg && /^https?:\/\//i.test(String(cfg.url || ''))) ? String(cfg.url) : LIVE_URL;
     lth.setAttribute('href', lu);
   }
@@ -3406,7 +3410,7 @@ function paintLive(){
   } else {
     bn.textContent = '지금은 라이브 시간이 아니에요 · ' + ((cfg && cfg.nextText) || NEXT_DEF);
     bn.hidden = false;
-    paintHubNormal(list, true);
+    list.innerHTML = '';
   }
 }
 function loadSaleCfg(){

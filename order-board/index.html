@@ -1114,6 +1114,18 @@
     font-size:15px;font-weight:900;font-family:inherit;letter-spacing:-.4px;padding:6px 4px;line-height:1.25}
   #slSheet .sl-onrow button.on{border-color:#1f7a4c;background:#effaf1;color:#175c39}
   #lv2Sheet .sl-onrow button.on{border-color:#d92d20;background:#fdeceb;color:#b42318}
+  /* 🔴 라이브 주문서 ON/OFF — 크고 선명한 스위치 (누르면 바로 저장) */
+  #lv2Sheet .sl-onrow{gap:10px}
+  #lv2Sheet .sl-onrow button{min-height:78px;border-width:3px;border-radius:16px;font-size:21px;font-weight:900;letter-spacing:-.6px;color:#4b5563}
+  #lv2Sheet .sl-onrow button:active{transform:translateY(1px)}
+  #lv2Sheet .sl-onrow button.on{box-shadow:0 8px 18px rgba(217,45,32,.22)}
+  #lv2Sheet #lv2Off.on{border-color:#9ca3af;background:#f3f4f6;color:#374151;box-shadow:none}
+  .lv2-chk{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 12px;border:2px solid #dfe3ea;border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .lv2-chk input{flex:0 0 auto;width:24px;height:24px;margin:0;accent-color:#d92d20}
+  .lv2-chk span{font-size:16px;font-weight:900;color:#1f2937;letter-spacing:-.4px}
+  .lv2-chk small{display:block;font-size:12px;font-weight:700;color:#6b7280;letter-spacing:0}
+  .lv2-chk.on{border-color:#1f7a4c;background:#effaf1}
+  .lv2-chk.on span{color:#175c39}
   .sli .os-lbl,.lvi .os-lbl{margin-top:12px}
   .sli .os-lbl.first,.lvi .os-lbl.first{margin-top:0}
   .sli .rv-flag,.lvi .rv-flag{flex:0 0 auto;font-size:12.5px;font-weight:900;border-radius:8px;padding:3px 8px;letter-spacing:0}
@@ -1984,7 +1996,7 @@
     <div class="os-scroll">
       <div class="gg-tabs" id="ggTabs" role="tablist" aria-label="공구 설정 종류">
         <button type="button" data-m="gonggu" role="tab">🤝 공동구매</button>
-        <button type="button" data-m="live" role="tab">📺 라이브 주문서</button>
+        <button type="button" data-m="live" role="tab">🔴 라이브 주문서 켜기·끄기</button>
       </div>
 
       <div class="os-link">
@@ -2308,9 +2320,9 @@
 </div>
 
 <div id="lv2Dim">
-  <div id="lv2Sheet" role="dialog" aria-modal="true" aria-label="라이브 링크 관리">
+  <div id="lv2Sheet" role="dialog" aria-modal="true" aria-label="라이브 주문서 켜짐 꺼짐">
     <div class="os-head">
-      <b>🔴 라이브 링크 관리</b>
+      <b>🔴 라이브 주문서 · 켜짐/꺼짐</b>
       <button id="lv2X" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="os-scroll">
@@ -2319,12 +2331,12 @@
         <a id="lv2Open" href="https://kimxy74001-arch.github.io/irefarms-order-/order-live/" target="_blank" rel="noopener">👁 라이브 페이지 보기</a>
       </div>
       <div class="ss-url" id="lv2Url">https://kimxy74001-arch.github.io/irefarms-order-/order-live/</div>
-      <div class="os-hint">방송 중에만 열리는 <b>라이브 전용 특가 페이지</b>예요. <b>🔴 라이브 ON</b>이면 위에 🔴 LIVE 특가 헤더와 특가 상품이 뜨고, <b>⚪ 끄면</b> ‘지금은 라이브 방송 시간이 아니에요’ 안내가 나와요. 링크는 늘 그대로라 방송 때마다 복사해서 붙이면 돼요.</div>
+      <div class="os-hint">방송 중에만 열리는 <b>라이브 전용 특가 페이지</b>예요. 아래 <b>● 라이브 켜짐</b>을 누르면 손님 화면에 체크한 라이브 상품만 보이고, <b>○ 라이브 꺼짐</b>이면 ‘지금은 라이브 시간이 아니에요 · 다음 방송’ 안내만 보여요. 링크는 늘 그대로라 방송 때마다 복사해서 붙이면 돼요.</div>
 
-      <div class="os-lbl">🔛 라이브 ON / OFF</div>
+      <div class="os-lbl">🔛 라이브 주문서 ON / OFF <span class="sl-meta">누르면 바로 저장돼요</span></div>
       <div class="sl-onrow">
-        <button id="lv2On" type="button">🔴 라이브 ON · 특가 보여주기</button>
-        <button id="lv2Off" type="button" class="on">⚪ 끄기 · 방송 시간 아님</button>
+        <button id="lv2On" type="button">● 라이브 켜짐</button>
+        <button id="lv2Off" type="button" class="on">○ 라이브 꺼짐</button>
       </div>
       <div class="os-hint" id="lv2OnHint"></div>
 
@@ -10525,8 +10537,8 @@
     $("lv2On").classList.toggle("on", lv2.active === true);
     $("lv2Off").classList.toggle("on", lv2.active === false);
     $("lv2OnHint").textContent = lv2.active
-      ? "지금 손님 화면에 🔴 LIVE 특가 헤더와 특가 상품이 보여요. 방송이 끝나면 꼭 ⚪ 끄기로 바꿔 주세요."
-      : "지금은 손님 화면에 ‘지금은 라이브 방송 시간이 아니에요’ + 다음 방송 안내만 보여요.";
+      ? "지금 손님 화면에 체크한 라이브 상품만 보여요. 방송이 끝나면 꼭 [○ 라이브 꺼짐]을 눌러 주세요."
+      : "지금은 손님 화면에 1번 방사유정란 40구 라이브 썸네일 + ‘지금은 라이브 시간이 아니에요 · " + (lv2.nextText || LIVE2_NEXT_DEF) + "’ 안내만 보여요.";
     if (document.activeElement !== $("lv2Head")) $("lv2Head").value = lv2.headline;
     if (document.activeElement !== $("lv2Next")) $("lv2Next").value = lv2.nextText;
     if (document.activeElement !== $("lv2Note")) $("lv2Note").value = lv2.note;
@@ -10536,9 +10548,10 @@
       var ask = (lv2.delAsk === it.id);
       html += '<div class="ss-item lvi' + (it.enabled ? "" : " off") + '" data-i="' + i + '" data-id="' + esc(it.id) + '">'
         + '<div class="ss-hd"><span class="ss-n">🔴 라이브 상품 ' + (i + 1) + '</span>'
-        + (it.enabled ? '<small class="rv-flag on">판매 중</small>' : '<small class="rv-flag off">숨김</small>')
+        + (it.enabled ? '<small class="rv-flag on">노출</small>' : '<small class="rv-flag off">숨김</small>')
         + '</div>'
-        + '<div class="os-lbl first">🥚 상품 이름</div>'
+        + '<label class="lv2-chk' + (it.enabled ? ' on' : '') + '"><input type="checkbox" data-a="visible"' + (it.enabled ? ' checked' : '') + '><span>라이브에 노출<small>' + (it.enabled ? '손님 화면에 이 상품이 보여요' : '체크 해제 — 손님 화면에 안 보여요') + '</small></span></label>'
+        + '<div class="os-lbl">🥚 상품 이름</div>'
         + '<input class="os-in" type="text" data-f="name" value="' + esc(it.name) + '" maxlength="60" placeholder="예: 1번 방사유정란 40구" autocomplete="off">'
         + '<div class="os-lbl">💰 라이브 특가 (원) <span class="sl-meta">비우면 ‘가격 문의’로 보여요</span></div>'
         + '<input class="os-in" type="number" inputmode="numeric" min="0" step="100" data-f="price" value="' + (it.price > 0 ? it.price : "") + '" placeholder="예: 19800">'
@@ -10546,8 +10559,7 @@
         + '<input class="os-in" type="text" data-f="note" value="' + esc(it.note) + '" maxlength="100" placeholder="예: 1박스(20구×2=40구) · 방송 한정 수량" autocomplete="off">'
         + '<div class="os-lbl">💳 페이앱 결제 링크 <span class="sl-meta">비우면 전화 주문으로 보여요</span></div>'
         + '<input class="os-in" type="url" data-f="payappUrl" value="' + esc(it.payappUrl) + '" placeholder="https://… 페이앱 결제 링크" autocomplete="off">'
-        + '<div class="rv-tog">'
-        + '<button type="button" data-a="enabled" class="' + (it.enabled ? "pub-on" : "") + '">' + (it.enabled ? "👁 판매 중 · 숨기기" : "🙈 숨김 · 판매하기") + '</button>'
+        + '<div class="rv-tog one">'
         + '<button type="button" data-a="del" class="rv-del' + (ask ? ' rv-del-ask' : '') + '">' + (ask ? '🗑️ 정말 삭제?' : '🗑️ 삭제') + '</button>'
         + '</div>'
         + (ask ? '<div class="ss-delbox"><p>‘' + esc(it.name || "라이브 상품") + '’을(를) 라이브 페이지에서 지울까요? 아래 [정말 삭제]를 한 번 더 누르면 지워지고, 💾 저장해야 손님 화면에서도 빠져요.</p><div class="ss-del2"><button type="button" class="no" data-a="delno">그만두기</button><button type="button" class="yes" data-a="delyes">정말 삭제</button></div></div>' : '')
@@ -10566,7 +10578,7 @@
     lv2SyncBadge(); lv2Render();
     $("lv2Sheet").scrollTop = 0;
     try { $("btnLive").scrollIntoView({block: "center"}); } catch (e){}
-    navPushOverlay();
+    try { if (!(history.state && history.state.board === 1 && history.state.ov)) navPushOverlay(); } catch (e){ navPushOverlay(); }
     boardAuthed({op: "data"}).then(function(j){
       if (j && j.ok && lv2.open && !lv2.dirty && !lv2.saving) lv2Adopt(j.kv && j.kv[LIVE2_KEY] != null ? j.kv[LIVE2_KEY] : live2Base(), true);
     }, function(){});
@@ -10587,7 +10599,8 @@
     var last = box.length ? box[box.length - 1].querySelector('input[data-f="name"]') : null;
     if (last){ try { last.focus(); } catch (e){} try { last.scrollIntoView({block: "center"}); } catch (e2){} }
   }
-  function lv2Save(){
+  function lv2Save(opts){
+    opts = opts || {};
     if (lv2.saving) return;
     var items = [], i;
     for (i = 0; i < lv2.items.length; i++){
@@ -10611,20 +10624,55 @@
     var set = {}; set[LIVE2_KEY] = json;
     boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
       lv2.saving = false; $("lv2Save").disabled = false;
-      if (j && j.ok && !j.skipped){ lv2Adopt(cfg, true); toast("💾 라이브 설정을 저장했어요 · 손님 화면에 바로 반영돼요"); lv2CloseUI(); }
-      else toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요");
+      if (j && j.ok && !j.skipped){
+        lv2Adopt(cfg, true);
+        toast(opts.toastMsg || "💾 라이브 설정을 저장했어요 · 손님 화면에 바로 반영돼요");
+        if (opts.keepOpen) lv2Render(); else lv2CloseUI();
+      }
+      else {
+        toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요");
+        if (opts.keepOpen){ lv2MarkDirty(); lv2Render(); }
+      }
     }).catch(function(){
       lv2.saving = false; $("lv2Save").disabled = false;
       toast("저장하지 못했어요. 인터넷 상태를 확인하고 다시 눌러 주세요");
+      if (opts.keepOpen){ lv2MarkDirty(); lv2Render(); }
     });
+  }
+  /* ● 라이브 켜짐 / ○ 라이브 꺼짐 — 누르는 즉시 order_live_v1에 저장 */
+  function lv2Toggle(active){
+    if (lv2.saving) return;
+    if (lv2.active === active && !lv2.dirty){ toast(active ? "● 라이브 켜짐 상태예요" : "○ 라이브 꺼짐 상태예요"); return; }
+    if (active){
+      var hasVisible = false;
+      for (var i = 0; i < lv2.items.length; i++){
+        if (lv2.items[i].enabled !== false && String(lv2.items[i].name || "").trim()) hasVisible = true;
+      }
+      if (!hasVisible){ toast("🔴 라이브에 보여줄 상품을 먼저 넣고 [라이브에 노출]을 체크해 주세요"); return; }
+    }
+    lv2.active = active;
+    lv2MarkDirty(); lv2Render();
+    lv2Save({keepOpen: true, toastMsg: active
+      ? "● 라이브 켜짐 · 저장 완료 · 손님 화면에 바로 보여요"
+      : "○ 라이브 꺼짐 · 저장 완료 · 손님 화면에는 방송 안내만 보여요"});
   }
 
   var btnLiveEl = $("btnLive"); if (btnLiveEl) btnLiveEl.addEventListener("click", lv2Open);
   $("lv2X").addEventListener("click", lv2CloseUI);
   $("lv2Dim").addEventListener("click", function(e){ if (e.target === $("lv2Dim")) lv2CloseUI(); });
   $("lv2CopyLink").addEventListener("click", function(){ copyText(LIVE2_URL, "라이브 링크"); });
-  $("lv2On").addEventListener("click", function(){ lv2.active = true; lv2MarkDirty(); lv2Render(); });
-  $("lv2Off").addEventListener("click", function(){ lv2.active = false; lv2MarkDirty(); lv2Render(); });
+  $("lv2On").addEventListener("click", function(){ lv2Toggle(true); });
+  $("lv2Off").addEventListener("click", function(){ lv2Toggle(false); });
+  $("lv2List").addEventListener("change", function(e){
+    var el = e.target;
+    if (!el || !el.getAttribute || el.getAttribute("data-a") !== "visible") return;
+    var card = el.closest ? el.closest(".lvi") : null;
+    if (!card) return;
+    var i = Number(card.getAttribute("data-i"));
+    if (isNaN(i) || !lv2.items[i]) return;
+    lv2.items[i].enabled = el.checked === true;
+    lv2MarkDirty(); lv2Render();
+  });
   $("lv2Head").addEventListener("input", function(){ lv2.headline = this.value; lv2MarkDirty(); });
   $("lv2Next").addEventListener("input", function(){ lv2.nextText = this.value; lv2MarkDirty(); });
   $("lv2Note").addEventListener("input", function(){ lv2.note = this.value; lv2MarkDirty(); });
@@ -10722,7 +10770,10 @@
   /* ── 📺 라이브 주문서 설정 ──────────────── */
   $("ggTabs").addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("button[data-m]") : null;
-    if (b) ggSetMode(b.getAttribute("data-m"));
+    if (!b) return;
+    /* 🔴 라이브 주문서 탭은 새 ‘🔴 라이브 주문서 · 켜짐/꺼짐’ 시트 하나로 통일 — 누르면 바로 열기 */
+    if (b.getAttribute("data-m") === "live"){ ggClose(); lv2Open(); return; }
+    ggSetMode(b.getAttribute("data-m"));
   });
   $("lvCopy").addEventListener("click", function(){ copyText(LIVE_URL, "라이브 주문서 주소"); });
   $("lvBanner").addEventListener("input", function(){ lv.banner = this.value; });
