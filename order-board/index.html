@@ -558,7 +558,7 @@
   #btnPartnerOrder[hidden]{display:none}
 
   /* 못난이 · 거래처 주문 넣기 — 한 화면 시트 */
-  #ordDim{position:fixed;inset:0;z-index:60;display:none;background:#f2f4f7}
+  #ordDim{position:fixed;inset:0;z-index:68;display:none;background:#f2f4f7}
   #ordDim.on{display:block}
   #ordSheet{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;background:#f2f4f7}
   #ordSheet .os-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;
@@ -1613,6 +1613,79 @@
   .rtmisc button.arm{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
   .rtmisc button:active{filter:brightness(.96)}
   .rtempty{padding:26px 12px;text-align:center;font-size:15.5px;font-weight:700;color:#64748b;line-height:1.55}
+
+  /* ══ ✏️ 손님 화면 상품 빠른 수정 5버튼 (2026-12-27) ═══════════════ */
+  #editBar{margin:0 0 10px}
+  .eb-cap{font-size:13px;font-weight:900;color:#6b7280;margin:0 4px 6px;letter-spacing:-.2px}
+  .eb-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .ebtn{height:58px;border-radius:14px;border:2px solid #dfe3ea;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:13.5px;font-weight:900;letter-spacing:-.7px;color:#374151;font-family:inherit;padding:0 1px;white-space:nowrap;line-height:1.1}
+  .ebtn:active{filter:brightness(.94)}
+  .ebtn.eb-parcel{border-color:#bfd3fb;background:#eff5ff;color:#1d4ed8}
+  .ebtn.eb-delivery{border-color:#f6d2a8;background:#fff5e9;color:#b45309}
+  .ebtn.eb-pickup{border-color:#b8e0c6;background:#eefaf2;color:#0b7d45}
+  .ebtn.eb-sale{border-color:#e7cf9e;background:#fff8ea;color:#7a5600}
+  .ebtn.eb-live{border-color:#f4b8b2;background:#fff1ee;color:#a81c12}
+
+  /* ══ ⚠️ 미수(미입금) 한눈에 보기 ══════════════════════════════════ */
+  #unpaidBar{margin:0 0 8px}
+  #unpaidBar[hidden]{display:none}
+  .unpaid-pill{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:0 13px;border-radius:14px;
+    border:2px solid #f4b8b2;background:#fff1ee;color:#a81c12;font-family:inherit;font-size:17px;font-weight:900;letter-spacing:-.5px;text-align:left}
+  .unpaid-pill b{font-size:21px;font-weight:900;letter-spacing:-.3px}
+  .unpaid-pill .up-sub{margin-left:auto;font-size:12.5px;font-weight:800;color:#b45353;letter-spacing:-.3px;white-space:nowrap}
+  .unpaid-pill.on{background:#b42318;border-color:#b42318;color:#fff}
+  .unpaid-pill.on .up-sub{color:#fecaca}
+  .unpaid-pill:active{filter:brightness(.95)}
+
+  /* ══ 💰 결제 상태 배지 · 1~2탭 변경 (카드마다) ═══════════════════ */
+  .paybar{margin-top:9px;border-radius:13px;border:2px solid #dfe5ee;background:#f8fafc;padding:8px 9px}
+  .paypill{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 12px;border-radius:11px;
+    font-family:inherit;font-size:18px;font-weight:900;letter-spacing:-.5px;text-align:left}
+  .paypill .ptxt{flex:1 1 auto;min-width:0;word-break:keep-all}
+  .paypill .pdate{flex:0 0 auto;font-size:13.5px;font-weight:800;opacity:.85;letter-spacing:0;white-space:nowrap}
+  .paypill .pcaret{flex:0 0 auto;font-size:15px;opacity:.75;margin-left:2px}
+  .paypill.st-paid{background:#e7f7ee;color:#0b7d45;border:2px solid #9fd9b8}
+  .paypill.st-unpaid{background:#fdeceb;color:#b42318;border:2px solid #f4b8b2}
+  .paypill.st-visit{background:#eef4ff;color:#1d4ed8;border:2px solid #bfd3fb}
+  .paypill.st-none{background:#fff;color:#374151;border:2px solid #cfd6e2}
+  .payopts{display:none;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+  .paybar.open .payopts{display:grid}
+  .payopt{height:52px;border-radius:11px;border:2px solid #dfe3ea;background:#fff;color:#1f2937;font-family:inherit;
+    font-size:15.5px;font-weight:900;letter-spacing:-.6px;white-space:nowrap;padding:0 4px}
+  .payopt:active{filter:brightness(.96)}
+  .payopt.p-card{border-color:#9fd9b8;background:#e7f7ee;color:#0b7d45}
+  .payopt.p-bank{border-color:#bfd3fb;background:#eef4ff;color:#1d4ed8}
+  .payopt.p-cash{border-color:#b8e0c6;background:#eefaf2;color:#0b7d45}
+  .payopt.p-unpaid{border-color:#f4b8b2;background:#fdeceb;color:#b42318}
+  .payopt.p-visit{border-color:#e7cf9e;background:#fff8ea;color:#7a5600}
+  .payopt.p-cancel{grid-column:span 2;border-color:#e5e7eb;background:#f9fafb;color:#6b7280}
+  .payfinal{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:8px;border:0;border-radius:12px;
+    background:#0f9d58;color:#fff;font-family:inherit;font-size:19.5px;font-weight:900;letter-spacing:-.5px}
+  .payfinal:active{background:#0b7d45}
+
+  /* ══ 🥚 주문 상품 이름·수량 — 큰 배너 상자 ════════════════════════ */
+  .itembox{margin-top:10px;display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;
+    background:#fff5e6;border:2.5px solid #e9a23b;box-shadow:0 2px 8px rgba(180,120,10,.13)}
+  .itembox .iico{flex:0 0 auto;font-size:27px;line-height:1}
+  .itembox .ilines{flex:1 1 auto;min-width:0;font-size:21px;font-weight:900;letter-spacing:-.4px;line-height:1.3;color:#3a2a05;word-break:keep-all}
+
+  /* ══ 🛒 허브 상품관리 — 받는 방법별 보기 · 복붙 주문 버튼 ═════════════ */
+  .hb-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}
+  .hb-modes button{min-height:50px;border-radius:12px;border:2px solid #dfe3ea;background:#fff;color:#4b5563;
+    font-family:inherit;font-size:14.5px;font-weight:900;letter-spacing:-.6px;white-space:nowrap;padding:0 2px}
+  .hb-modes button.on{background:#111827;border-color:#111827;color:#fff}
+  .hb-modes button.on[data-hbmode="parcel"]{background:#2563eb;border-color:#2563eb}
+  .hb-modes button.on[data-hbmode="delivery"]{background:#ea7317;border-color:#ea7317}
+  .hb-modes button.on[data-hbmode="pickup"]{background:#0f9d58;border-color:#0f9d58}
+  .hb-paste{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:58px;margin:0 0 8px;
+    border:0;border-radius:14px;background:#0f9d58;color:#fff;font-family:inherit;font-size:18px;font-weight:900;letter-spacing:-.5px}
+  .hb-paste:active{filter:brightness(.95)}
+  .hb-paste[hidden]{display:none}
+  .hb-focus{margin:0 0 8px;font-size:14px;font-weight:900;color:#1d4ed8;text-align:center}
+  .hb-focus[hidden]{display:none}
+  .hb-sub{font-weight:700;color:#9aa3b2;font-size:12.5px;letter-spacing:0}
+  .hbi .hb-flag.pay{background:#eef4ff;color:#1d4ed8}
 </style>
 </head>
 <body>
@@ -1630,12 +1703,29 @@
     </div>
   </header>
 
+  <!-- ✏️ 손님 화면 상품·가격 빠른 수정 — order-hub 5탭과 1:1. 누르면 바로 그 탭 편집 창이 열립니다 -->
+  <div id="editBar" role="group" aria-label="손님 화면 상품 수정">
+    <div class="eb-cap">✏️ 손님 화면 상품 수정 · 누르면 바로 편집</div>
+    <div class="eb-row">
+      <button type="button" class="ebtn eb-parcel" data-edit="parcel">🚚 택배</button>
+      <button type="button" class="ebtn eb-delivery" data-edit="delivery">🛵 배달</button>
+      <button type="button" class="ebtn eb-pickup" data-edit="pickup">🏪 픽업</button>
+      <button type="button" class="ebtn eb-sale" data-edit="sale">🏷 할인</button>
+      <button type="button" class="ebtn eb-live" data-edit="live">🔴 라이브</button>
+    </div>
+  </div>
+
   <!-- 주문 받는 방법 — 한 줄 4칸 (살아 있는 진행 중 건수 배지) -->
   <div id="tabs" role="group" aria-label="주문 받는 방법">
     <button class="tab on" type="button" data-m="parcel">🚚 택배<span class="badge" id="b-parcel">0</span></button>
     <button class="tab" type="button" data-m="delivery">🛵 배달<span class="badge" id="b-delivery">0</span></button>
     <button class="tab" type="button" data-m="pickup">🏬 픽업<span class="badge" id="b-pickup">0</span></button>
     <button class="tab" type="button" data-m="supply">🏭 납품<span class="badge" id="b-supply">0</span></button>
+  </div>
+
+  <!-- ⚠️ 미수(미입금) — 진행 중·완료 상관없이 아직 돈을 못 받은 주문만 한곳에 -->
+  <div id="unpaidBar">
+    <button id="btnUnpaid" type="button" class="unpaid-pill" aria-pressed="false">⚠️ 미수 <b id="unpaidN">0</b>건<span class="up-sub">완료된 주문까지 모아보기</span></button>
   </div>
 
   <!-- 단골·거래처·농장·재고·서류를 볼 때만 나오는 뒤로가기 알약 -->
@@ -2127,7 +2217,16 @@
       </div>
       <div class="ss-url" id="hbUrl">https://kimxy74001-arch.github.io/irefarms-order-/order-hub/</div>
 
-      <div class="os-hint">여기서 고친 <b>상품·구수·가격 줄·받는 방법별 링크·순서·품절·숨김</b>은 <b>고객용 주문 허브(order-hub)</b>에 바로 반영돼요(손님 화면은 15초 안에 따라갑니다). 허브 위 탭(전체·전국택배·천안 직배달·매장 픽업)을 고르면 <b>그 받는 방법의 구수·가격 줄과 주문 링크</b>만 보여요.</div>
+      <div class="hb-modes" id="hbModes" role="group" aria-label="받는 방법별 상품 보기">
+        <button type="button" data-hbmode="">전체</button>
+        <button type="button" data-hbmode="parcel">🚚 택배</button>
+        <button type="button" data-hbmode="delivery">🛵 배달</button>
+        <button type="button" data-hbmode="pickup">🏪 픽업</button>
+      </div>
+      <button type="button" id="hbPasteOrder" class="hb-paste" hidden>📋 복붙으로 직접 주문 넣기</button>
+      <div class="hb-focus" id="hbFocus" hidden></div>
+
+      <div class="os-hint">여기서 고친 <b>상품·가격·페이앱 바로결제·받는 방법별 링크·순서·품절</b>은 <b>고객용 주문 허브(order-hub)</b>에 바로 반영돼요(15초 안).<br>· <b>💰 바로결제 가격</b> → 누르자마자 페이앱 주문·결제<br>· <b>💳 페이앱 링크</b> → 그 링크로 바로 이동 · 둘 다 없으면 <b>🔗 주문 링크</b>로</div>
 
       <div id="hbList"></div>
       <button id="hbAdd" type="button">➕ 새 상품 추가</button>
@@ -2739,6 +2838,7 @@
       cardX: cardX ? trim(cardX[0]) : "",
       mulNo: (memo.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       payText: "",
+      payRaw: memo,
       channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : ""),
       gonggu: ggm ? 1 : 0,
       live: live,
@@ -2808,6 +2908,11 @@
       door: String(o.door || ""),
       total: total,
       payText: payText,
+      payRaw: payText,
+      payStatus: String(o.payStatus || ""),
+      payMethod: String(o.payMethod || ""),
+      payAt: String(o.payAt || ""),
+      payBy: String(o.payBy || ""),
       payAmt: payAmt,
       payNote: payNote,
       cardPaid: cardM ? trim(cardM[0]) : "",
@@ -2873,6 +2978,8 @@
         ptCacheWrite();
         if (state.method === "partners") partnerRender();
       }
+      /* 💰 결제 상태(pay_status_v1)도 같이 반영 (저장 중에는 덮어쓰지 않음) */
+      if (!payBusy) payAdopt(kv[PAY_KEY]);
       /* 🚚 발송 날짜(ship_)도 같이 반영 */
       shipAdopt(kv);
       /* 📦 재고(invlog_*)도 같이 반영 — 4인판과 같은 KV */
@@ -3317,12 +3424,14 @@
   }
   function uiSyncChrome(){
     var m = state.method, ord = isOrderMethod(m), i;
-    if ($("obMoreBox")) $("obMoreBox").hidden = !ord;
+    if ($("unpaidBar")) $("unpaidBar").hidden = !ord;
+    if ($("obMoreBox")) $("obMoreBox").hidden = !ord || state.filter === "unpaid";
+    if ($("folders")) $("folders").hidden = !ord || state.filter === "unpaid";   /* 미수 보기에서는 목록이 바로 보이게 */
     if ($("backBar")){
       $("backBar").hidden = ord;
       if (!ord) $("curPanelName").textContent = (PANEL_NAME[m] || "") + " 보는 중";
     }
-    if ($("folders")) $("folders").hidden = !ord;   /* 폴더 메뉴는 주문 목록(홈)에서만 — 다른 화면은 뒤로가기 알약으로 */
+    if ($("folders")) $("folders").hidden = !ord || state.filter === "unpaid";   /* 폴더 메뉴는 주문 목록(홈)에서만 — 다른 화면은 뒤로가기 알약으로 */
     var fl = document.querySelectorAll("#folders .fld");
     for (i = 0; i < fl.length; i++) fl[i].classList.toggle("cur", FOLDER_OF[m] === fl[i].getAttribute("data-fld"));
     /* 🏭 납품 탭에서는 ➕ 직접 주문 넣기를 토글 바로 옆에 (접혀 있어도 보이게) */
@@ -3451,7 +3560,7 @@
     var t = $("smTitle"), c = $("smChips");
     if (!t || !c) return;
     var s = sumOrders(list || []);
-    var fl = state.filter === "open" ? "진행 중" : (state.filter === "done" ? "완료" : "취소");
+    var fl = state.filter === "open" ? "진행 중" : (state.filter === "done" ? "완료" : (state.filter === "unpaid" ? "⚠️ 미수" : "취소"));
     t.textContent = fl + " · 총 " + won(s.orders) + "건 · " + won(s.pans) + "판";
     var html = "", i;
     for (i = 0; i < s.chips.length; i++){
@@ -3556,6 +3665,195 @@
     return html;
   }
 
+  /* ══ 💰 결제 상태 — order-lite 와 같은 칸(payStatus · payMethod) ══════════════
+     · 판데이터 주문(order_<id>): 그 주문 칸에 payStatus(prepaid|unpaid|visit) · payMethod(card|bank|cash),
+       pay 글 끝에 같은 뜻 표시(💳 카드결제 완료 (선결제) · 🏦 계좌이체 입금완료 · 💵 현금 수금완료 · ⏳ 미입금 · 🏪 방문결제).
+       → order-lite 도 그대로 읽어요.
+     · 웹주문서(시트) 주문: pay_status_v1(map[uid]) 에 같은 모양으로 저장.
+     · 저장 전에는 주문 글에서 확실한 것만 미리 보여 줄 뿐(가짜 결제완료 표시 없음). */
+  var PAY_KEY = "pay_status_v1";
+  var PAYMAP = {};
+  var payOpenUid = "";
+  var payBusy = false;
+  var PAY_CHIP = {
+    paid_card: {st: "prepaid", m: "card", mark: "💳 카드결제 완료 (선결제)"},
+    paid_bank: {st: "prepaid", m: "bank", mark: "🏦 계좌이체 입금완료"},
+    paid_cash: {st: "prepaid", m: "cash", mark: "💵 현금 수금완료"},
+    unpaid:    {st: "unpaid",  m: "",     mark: "⏳ 미입금"},
+    visit:     {st: "visit",   m: "",     mark: "🏪 방문결제"}
+  };
+  var PAY_MARK_RE = /💳\s*카드결제 완료[^·]*|❌\s*카드결제[^·]*|🏦\s*계좌이체\s*입금완료|💵\s*현금\s*수금완료|⏳\s*미입금|🏪\s*방문결제/g;
+  function payStripMarks(t){
+    var s = String(t == null ? "" : t).replace(PAY_MARK_RE, "");
+    var parts = s.split(/\s*·\s*/), out = [], i, v;
+    for (i = 0; i < parts.length; i++){
+      v = parts[i].replace(/\s+/g, " ").replace(/^[\s·\-–]+|[\s·\-–]+$/g, "");
+      if (v) out.push(v);
+    }
+    return out.join(" · ");
+  }
+  function payTextWith(payText, mark){
+    var base = payStripMarks(payText);
+    if (!mark) return base;
+    return base ? (base + " · " + mark) : mark;
+  }
+  /* payStatus(prepaid|unpaid|visit) + payMethod(card|bank|cash) → 화면용 {payStatus: paid|unpaid|visit, payMethod} */
+  function payNormRec(st, me){
+    st = String(st || "").toLowerCase(); me = String(me || "").toLowerCase();
+    if (st === "prepaid") return {payStatus: "paid", payMethod: (me === "card" || me === "bank" || me === "cash") ? me : ""};
+    if (st === "unpaid") return {payStatus: "unpaid", payMethod: (me === "card" || me === "bank") ? me : ""};
+    if (st === "visit") return {payStatus: "visit", payMethod: "visit"};
+    return null;
+  }
+  function payClean(raw){
+    if (typeof raw === "string"){ try { raw = JSON.parse(raw); } catch (e){ raw = null; } }
+    var out = {};
+    if (raw && typeof raw === "object"){
+      var m = (raw.map && typeof raw.map === "object") ? raw.map : raw;
+      for (var k in m){
+        if (k === "v" || k === "updated" || k === "map" || !m[k] || typeof m[k] !== "object") continue;
+        var e = m[k], st = String(e.payStatus || ""), me = String(e.payMethod || "");
+        if (st !== "paid" && st !== "unpaid" && st !== "visit") continue;
+        out[k] = {payStatus: st, payMethod: me, at: String(e.at || ""), by: String(e.by || "")};
+      }
+    }
+    return out;
+  }
+  function payAdopt(raw){ PAYMAP = payClean(raw); }
+  function payOf(o){
+    /* 1) 판데이터 주문 칸의 payStatus·payMethod (order-lite 와 같은 칸) */
+    var rec = payNormRec(o.payStatus, o.payMethod);
+    if (rec){ rec.at = String(o.payAt || ""); rec.by = String(o.payBy || ""); return rec; }
+    /* 2) 웹주문서(시트) 주문 — pay_status_v1 */
+    var r = PAYMAP[o.uid];
+    if (r) return r;
+    /* 3) 저장 전 글에서 확실한 것만 미리 보여 줌(저장 안 함) */
+    if (o.cardPaid) return {payStatus: "paid", payMethod: "card", at: "", by: "", auto: 1};
+    var t = String(o.payRaw || "") + " " + String(o.payText || "");
+    if (/⏳\s*미입금|❌\s*카드결제|미수|미입금|입금\s*전/.test(t)) return {payStatus: "unpaid", payMethod: "", at: "", by: "", auto: 1};
+    if (/💳\s*카드결제\s*완료/.test(t)) return {payStatus: "paid", payMethod: "card", at: "", by: "", auto: 1};
+    if (/🏦\s*계좌이체\s*입금완료/.test(t)) return {payStatus: "paid", payMethod: "bank", at: "", by: "", auto: 1};
+    if (/💵\s*현금\s*수금완료/.test(t)) return {payStatus: "paid", payMethod: "cash", at: "", by: "", auto: 1};
+    if (/🏪\s*방문결제|방문\s*결제|현장\s*결제/.test(t)) return {payStatus: "visit", payMethod: "visit", at: "", by: "", auto: 1};
+    if (/결제\s*카드결제\s*\(?\s*결제대기\s*\)?|결제대기/.test(t)) return {payStatus: "unpaid", payMethod: "card", at: "", by: "", auto: 1};
+    if (/무통장|계좌\s*이체/.test(t)) return {payStatus: "unpaid", payMethod: "bank", at: "", by: "", auto: 1};
+    if (/결제방법\s*안내|안내\s*필요/.test(t)) return {payStatus: "unpaid", payMethod: "", at: "", by: "", auto: 1};
+    if (/결제완료|입금완료|수금완료/.test(t)) return {payStatus: "paid", payMethod: "", at: "", by: "", auto: 1};
+    return {payStatus: "", payMethod: "", at: "", by: ""};
+  }
+  function payShortDate(at){
+    var m = String(at || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (Number(m[2]) + "/" + Number(m[3])) : "";
+  }
+  function payPillTxt(rec){
+    if (rec.payStatus === "paid"){
+      if (rec.payMethod === "bank") return "✅ 입금완료 (계좌이체)";
+      if (rec.payMethod === "cash") return "✅ 수금완료 (현금)";
+      if (rec.payMethod === "card") return "✅ 결제완료 (카드)";
+      return "✅ 결제완료";
+    }
+    if (rec.payStatus === "unpaid") return rec.payMethod === "bank" ? "⚠️ 미수(계좌이체 입금 전)" : (rec.payMethod === "card" ? "⚠️ 미수(카드결제 전)" : "⚠️ 미수(미입금)");
+    if (rec.payStatus === "visit") return "🏪 방문결제";
+    return "💳 결제 미확인";
+  }
+  function payHasSaved(o){ return !!(o.payStatus || PAYMAP[o.uid]); }
+  function payBarHtml(o){
+    var rec = payOf(o);
+    var cls = rec.payStatus === "paid" ? "st-paid" : (rec.payStatus === "unpaid" ? "st-unpaid" : (rec.payStatus === "visit" ? "st-visit" : "st-none"));
+    var open = (payOpenUid === o.uid);
+    var dt = payShortDate(rec.at);
+    var inUnpaid = (state.filter === "unpaid");
+    var uidA = esc(o.uid);
+    var h = '<div class="paybar' + (open ? " open" : "") + '" data-paybar="' + uidA + '">'
+      + '<button type="button" class="paypill ' + cls + '" data-paytoggle="' + uidA + '" aria-expanded="' + (open ? "true" : "false") + '">'
+      + '<span class="ptxt">' + esc(payPillTxt(rec)) + '</span>'
+      + (dt ? '<span class="pdate">' + esc(dt) + '</span>' : '')
+      + '<span class="pcaret">' + (open ? "▴" : "▾") + '</span></button>';
+    if (inUnpaid && !open){
+      h += '<button type="button" class="payfinal" data-paytoggle="' + uidA + '">✅ 최종 결제완료</button>';
+    }
+    if (open){
+      h += '<div class="payopts">';
+      h += '<button type="button" class="payopt p-card" data-payset="paid_card" data-payno="' + uidA + '">✅ 카드 완료</button>'
+         + '<button type="button" class="payopt p-bank" data-payset="paid_bank" data-payno="' + uidA + '">✅ 계좌이체 완료</button>'
+         + '<button type="button" class="payopt p-cash" data-payset="paid_cash" data-payno="' + uidA + '">✅ 현금 완료</button>'
+         + '<button type="button" class="payopt p-visit" data-payset="visit" data-payno="' + uidA + '">🏪 방문결제</button>';
+      if (inUnpaid){
+        h += '<button type="button" class="payopt p-cancel" data-paytoggle="' + uidA + '">닫기</button>';
+      } else {
+        h += '<button type="button" class="payopt p-unpaid" data-payset="unpaid" data-payno="' + uidA + '">⚠️ 미수(미입금)</button>'
+           + '<button type="button" class="payopt p-cancel' + (payHasSaved(o) ? '' : ' p-clear') + '" data-payset="clear" data-payno="' + uidA + '">↩️ 결제 표시 지우기</button>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function paySet(uid, val){
+    var o = findOrder(uid);
+    if (!o || payBusy) return;
+    var chip = (val === "clear") ? null : PAY_CHIP[val];
+    if (val !== "clear" && !chip) return;
+    var now = ssKst();
+    var isBoard = (o.src === "board" && o.raw && o.key);
+    var prev = {ps: o.payStatus || "", pm: o.payMethod || "", pat: o.payAt || "", pby: o.payBy || "",
+                raw: o.raw ? JSON.parse(JSON.stringify(o.raw)) : null, payRaw: o.payRaw || "", payText: o.payText || "",
+                hadMap: !!PAYMAP[uid], map: PAYMAP[uid] ? JSON.parse(JSON.stringify(PAYMAP[uid])) : null};
+    var set = {};
+    var screenRec = null;
+    if (isBoard){
+      var raw = {};
+      for (var k in o.raw) raw[k] = o.raw[k];
+      if (chip){
+        raw.payStatus = chip.st; raw.payMethod = chip.m;
+        raw.pay = payTextWith(raw.pay, chip.mark);
+        raw.payAt = now; raw.payBy = "주문확인판";
+        screenRec = payNormRec(chip.st, chip.m); screenRec.at = now; screenRec.by = "주문확인판";
+      } else {
+        delete raw.payStatus; delete raw.payMethod; delete raw.payAt; delete raw.payBy;
+        raw.pay = payStripMarks(raw.pay);
+        screenRec = null;
+      }
+      raw.updatedAt = Date.now(); raw.updatedBy = "주문확인판";
+      set[o.key] = JSON.stringify(raw);
+      /* 화면 즉시 반영 */
+      o.raw = raw;
+      o.payStatus = raw.payStatus || ""; o.payMethod = raw.payMethod || "";
+      o.payAt = raw.payAt || ""; o.payBy = raw.payBy || "";
+      o.payRaw = String(raw.pay || ""); o.payText = String(raw.pay || "");
+    } else {
+      var m2 = {}, pk;
+      for (pk in PAYMAP) m2[pk] = PAYMAP[pk];
+      if (chip){
+        screenRec = {payStatus: chip.st === "prepaid" ? "paid" : chip.st, payMethod: chip.st === "prepaid" ? (chip.m || "") : (chip.st === "visit" ? "visit" : ""), at: now, by: "주문확인판"};
+        m2[uid] = screenRec;
+      } else delete m2[uid];
+      set[PAY_KEY] = JSON.stringify({v: 1, updated: now, map: m2});
+      PAYMAP = payClean({map: m2});
+    }
+    payBusy = true;
+    payOpenUid = "";
+    render();
+    function rollback(msg){
+      payBusy = false;
+      if (isBoard){
+        if (prev.raw) o.raw = prev.raw;
+        o.payStatus = prev.ps; o.payMethod = prev.pm; o.payAt = prev.pat; o.payBy = prev.pby;
+        o.payRaw = prev.payRaw; o.payText = prev.payText;
+      } else {
+        if (prev.hadMap) PAYMAP[uid] = prev.map; else delete PAYMAP[uid];
+      }
+      toast(msg);
+      render();
+    }
+    boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      if (j && j.ok){
+        payBusy = false;
+        toast(screenRec ? (payPillTxt(screenRec) + " 저장했어요") : "결제 표시를 지웠어요");
+      } else rollback("결제 상태를 저장하지 못했어요. 다시 눌러 주세요");
+    }).catch(function(){ rollback("결제 상태를 저장하지 못했어요. 인터넷을 확인해 주세요"); });
+  }
+
   function cardHtml(o){
     var i, it, lines = "", html;
     for (i = 0; i < o.items.length; i++){
@@ -3578,7 +3876,8 @@
       + '<div class="who">' + esc(o.name || "이름 없음")
       + (o.phone ? '<a class="tel" href="tel:' + esc(digits(o.phone)) + '">📞 ' + esc(o.phone) + '</a>' : '')
       + '</div>'
-      + '<div class="items">' + (lines || "품목 없음") + '</div>'
+      + '<div class="itembox" role="note" aria-label="주문 상품"><span class="iico" aria-hidden="true">🥚</span><span class="ilines">' + (lines || "품목 없음") + '</span></div>'
+      + payBarHtml(o)
       + (o.payAmt
           ? '<div class="total"><small>금액</small>' + esc(o.payAmt) + '</div>'
             + (o.payNote ? '<div class="pnote">' + esc(o.payNote) + '</div>' : '')
@@ -3702,6 +4001,13 @@
       else if (String(o.status) === "취소") c.cancel++;
       else c.done++;
     }
+    var unpaidAll = 0;
+    for (i = 0; i < state.orders.length; i++){ if (payOf(state.orders[i]).payStatus === "unpaid") unpaidAll++; }
+    if ($("unpaidN")) $("unpaidN").textContent = unpaidAll;
+    if ($("btnUnpaid")){
+      $("btnUnpaid").classList.toggle("on", state.filter === "unpaid");
+      $("btnUnpaid").setAttribute("aria-pressed", state.filter === "unpaid" ? "true" : "false");
+    }
     var cur = byTab[state.method] || byTab.parcel;
     $("b-parcel").textContent = openBy.parcel;
     $("b-delivery").textContent = openBy.delivery;
@@ -3717,7 +4023,7 @@
     var isStock = state.method === "stock";
     var isDocs = state.method === "docs";
     var noList = isReg || isFarm || isPt || isStock || isDocs;
-    $("filters").style.display = noList ? "none" : "grid";
+    $("filters").style.display = (noList || state.filter === "unpaid") ? "none" : "grid";
     $("obSummary").style.display = noList ? "none" : "block";
     $("regPanel").style.display = isReg ? "block" : "none";
     $("farmPanel").style.display = isFarm ? "block" : "none";
@@ -3753,12 +4059,20 @@
     }
 
     var show = [];
-    for (i = 0; i < state.orders.length; i++){
-      o = state.orders[i];
-      if (o.method !== state.method) continue;
-      if (fMatch(o, state.filter)) show.push(o);
+    if (state.filter === "unpaid"){
+      /* ⚠️ 미수 — 진행 중·완료·택배·배달·픽업·납품 상관없이 아직 돈을 못 받은 주문만(최신순) */
+      for (i = 0; i < state.orders.length; i++){
+        o = state.orders[i];
+        if (payOf(o).payStatus === "unpaid") show.push(o);
+      }
+    } else {
+      for (i = 0; i < state.orders.length; i++){
+        o = state.orders[i];
+        if (o.method !== state.method) continue;
+        if (fMatch(o, state.filter)) show.push(o);
+      }
     }
-    show = sortShow(show, state.sort);
+    show = sortShow(show, state.filter === "unpaid" ? "new" : state.sort);
     clsIdxNow = clsIndex();
     paintSummary(show);
 
@@ -3768,7 +4082,10 @@
     $("list").innerHTML = html;
     rtSyncUi();
     $("empty").style.display = show.length ? "none" : "block";
-    if (state.filter === "open"){
+    if (state.filter === "unpaid"){
+      $("emptyT").textContent = "미수(미입금) 주문이 없어요";
+      $("emptyS").textContent = "받지 못한 돈이 모두 정리됐어요 🎉";
+    } else if (state.filter === "open"){
       $("emptyT").textContent = state.method === "pickup" ? "픽업 진행 중인 주문이 없어요"
         : (state.method === "delivery" ? "직배달 진행 중인 주문이 없어요"
         : (state.method === "supply" ? "납품 진행 중인 주문이 없어요" : "택배 진행 중인 주문이 없어요"));
@@ -6550,7 +6867,7 @@
     for (i = 0; i < list.length; i++){
       s.push(list[i].uid + ":" + list[i].status + ":" + (list[i].open ? 1 : 0));
     }
-    return s.join("|") + "|" + state.method + "|" + state.filter;
+    return s.join("|") + "|" + state.method + "|" + state.filter + "|" + JSON.stringify(PAYMAP) + "|" + payOpenUid;
   }
 
   /* 주문 목록이 뜬 뒤, 단골 명단이 오래됐으면 뒤에서 새로 받습니다. */
@@ -7106,7 +7423,7 @@
   var CACHE_ITEMS = "ob_os_items_v1";     /* 사장님이 추가한 품목은 이 브라우저에 기억 */
   var OS_ITEMS = OS_BASE.slice();
   var os = {open: false, qty: 1, item: OS_ITEMS[0], partner: "", all: false, busy: false,
-            method: "delivery", fromPaste: false, pay: "bank", ptAdmin: false, delArm: ""};
+            method: "delivery", fromPaste: false, pay: "bank", payv: "", ptAdmin: false, delArm: ""};
   var partnerBusy = false;
   var npBusy = false;
   var npEdit = "";        /* 수정 중인 업체 id (비어 있으면 새 업체) */
@@ -7976,6 +8293,33 @@
     return out;
   }
 
+  /* 📋 붙여넣은 글에서 결제 상태 감지 — 카드 / 계좌이체 / 입금 / 미입금 / 미수 / 방문결제 / 현장결제
+     돌려주는 값: paid_card · paid_bank · paid_cash · unpaid · visit · ""(모름) */
+  function parsePayText(raw){
+    var t = String(raw == null ? "" : raw);
+    if (!t) return "";
+    if (/방문\s*결제|현장\s*결제|가서\s*결제|만나서\s*결제|수령\s*시\s*결제/.test(t)) return "visit";
+    var unpaidCue = /미수|미입금|입금\s*전|아직\s*(?:안|못)\s*(?:냄|냈|보냄|입금|결제)|결제\s*안\s*(?:함|했|됨)|아직\s*결제\s*전|나중에\s*(?:결제|입금|드림|송금)|외상|후불|입금\s*예정|입금\s*할게|입금\s*합니다|입금\s*드려/.test(t);
+    var paidCue = /(?:결제|입금|수금|송금)\s*(?:완료|했습니다|했어요|했음|함|됨|드렸|보냈|마침|했습)|이체\s*(?:완료|했|함|했습니다)|카드\s*결제\s*(?:완료|했|함)|현금\s*(?:완료|받|수금)/.test(t);
+    var method = "";
+    if (/카드|페이앱/i.test(t)) method = "card";
+    else if (/계좌\s*이체|이체|무통장|입금|송금|뱅크|토스|카카오뱅크|국민|신한|농협|하나|우리|기업|지역농협/.test(t)) method = "bank";
+    else if (/현금/.test(t)) method = "cash";
+    if (unpaidCue) return "unpaid";
+    if (paidCue) return method === "card" ? "paid_card" : (method === "bank" ? "paid_bank" : (method === "cash" ? "paid_cash" : ""));
+    if (method === "bank") return "unpaid";     /* 계좌이체·입금 예정 → 아직 입금 전 */
+    if (method === "card") return "unpaid";     /* 카드로 결제한다는 말 → 아직 카드결제 전 */
+    return "";
+  }
+  function payTxtBrief(v){
+    if (v === "paid_card") return "✅ 카드결제 완료";
+    if (v === "paid_bank") return "✅ 계좌이체 입금완료";
+    if (v === "paid_cash") return "✅ 현금 수금완료";
+    if (v === "unpaid") return "⚠️ 미입금";
+    if (v === "visit") return "🏪 방문결제";
+    return "";
+  }
+
   /* ── 📋 문자·카톡 붙여넣기 → 주문 넣기 칸 채우기 ─── */
   function defaultOsItem(){
     return OS_ITEMS.indexOf("1번 방사 30구") >= 0 ? "1번 방사 30구" : OS_ITEMS[0];
@@ -8028,6 +8372,9 @@
       setOrdMethod(r.method);
       got.push("받는 방법 " + METHOD_BADGE[r.method]);
     }
+    var pv = parsePayText(text);
+    os.payv = pv || "";
+    if (pv) got.push("결제 " + payTxtBrief(pv));
     os.fromPaste = true;
     var hint = $("ordPasteHint");
     if (got.length){
@@ -8048,6 +8395,7 @@
     os.all = false;
     os.busy = false;
     os.fromPaste = false;
+    os.payv = "";
     /* 지금 보고 있던 탭(📦 택배 · 🚚 직배달 · 🏬 픽업 · 🏭 납품)을 받는 방법 기본값으로 */
     os.method = (state.method === "parcel" || state.method === "pickup" || state.method === "supply") ? state.method : "delivery";
     os.ptAdmin = false;
@@ -8532,6 +8880,14 @@
     /* 발송 예정일은 주문 기록과 다른 칸(ship_)에 같이 저장 */
     if (shipDue){
       set[shipKeyOf("b:" + id)] = JSON.stringify({uid: "b:" + id, due: shipDue, sent: "", at: now});
+    }
+    /* 📋 붙여넣은 글에서 읽은 결제 상태가 있으면 주문 칸(order-lite 와 같은 payStatus·payMethod)에 같이 저장 */
+    if (os.payv && PAY_CHIP[os.payv]){
+      var pvchip = PAY_CHIP[os.payv];
+      rec.payStatus = pvchip.st; rec.payMethod = pvchip.m;
+      rec.pay = payTextWith(rec.pay, pvchip.mark);
+      rec.payAt = ssKst(); rec.payBy = "주문확인판";
+      set[key] = JSON.stringify(rec);
     }
     /* 🏭 납품 · 명부에 없는 새 업체 + ‘거래처 명부에도 함께 저장’ 체크 →
        서버의 최신 partners_v1 맨 위에 새 거래처(kind: 납품)를 더해 주문과 한 번에 저장합니다. */
@@ -9031,12 +9387,12 @@
     ["img-welfare.jpg", "2번 동물복지유정란 (예전 사진)"]
   ];
   var hb = {open: false, loaded: false, saving: false, dirty: false, delAsk: "",
-            items: [], updated: ""};
+            items: [], updated: "", mode: ""};
 
   function hbNewId(){ return "hub-" + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
   function hbCopy(it){
     return {id: it.id, name: it.name || "", grade: it.grade || "", gradeRight: !!it.gradeRight,
-      img: it.img || "", imgPos: it.imgPos || "", desc: it.desc || "", url: it.url || "",
+      img: it.img || "", imgPos: it.imgPos || "", desc: it.desc || "", price: Number(it.price) || 0, payappUrl: it.payappUrl || "", url: it.url || "",
       urlParcel: it.urlParcel || "", urlDelivery: it.urlDelivery || "", urlPickup: it.urlPickup || "",
       methods: (it.methods || []).slice(), bParcel: it.bParcel || "", bDelivery: it.bDelivery || "",
       bPickup: it.bPickup || "", bOnly: it.bOnly || "",
@@ -9065,6 +9421,8 @@
         img: String(it.img == null ? "" : it.img).trim().slice(0, 300),
         imgPos: String(it.imgPos == null ? "" : it.imgPos).trim().slice(0, 40),
         desc: String(it.desc == null ? "" : it.desc).replace(/\s+/g, " ").trim().slice(0, 160),
+        price: parseInt(String(it.price == null ? "" : it.price).replace(/[^0-9]/g, ""), 10) || 0,
+        payappUrl: /^https?:\/\//i.test(String(it.payappUrl == null ? "" : it.payappUrl).trim()) ? String(it.payappUrl).trim().slice(0, 500) : "",
         url: String(it.url == null ? "" : it.url).trim().slice(0, 500),
         urlParcel: String(it.urlParcel == null ? "" : it.urlParcel).trim().slice(0, 500),
         urlDelivery: String(it.urlDelivery == null ? "" : it.urlDelivery).trim().slice(0, 500),
@@ -9089,7 +9447,8 @@
       {id: "hub-welfare-bangsa", name: "1번 동물복지 방사유정란 (40구)", grade: "1번", gradeRight: false,
        img: "img-welfare-bangsa.jpg", imgPos: "",
        desc: "넓은 방사 환경에서 자란 닭이 낳은 동물복지 인증 1번 방사유정란 40구입니다. 전국택배 전용입니다.",
-       url: "https://naver.me/GHLa53Ce", urlParcel: "https://naver.me/GHLa53Ce", urlDelivery: "", urlPickup: "",
+       price: 26900, payappUrl: "",
+       url: "", urlParcel: "", urlDelivery: "", urlPickup: "",
        methods: ["parcel"],
        bParcel: "전국택배", bDelivery: "", bPickup: "", bOnly: "",
        infoParcel: "40구 전용", infoDelivery: "", infoPickup: "",
@@ -9097,6 +9456,7 @@
       {id: "hub-bangsa", name: "1번 방사유정란", grade: "1번", gradeRight: false,
        img: "img-bangsa.jpg", imgPos: "",
        desc: "매일의 식탁에 올리는 깔끔하고 고소한 1번 방사유정란입니다.",
+       price: 0, payappUrl: "",
        url: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlParcel: "https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlPickup: "https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/",
        methods: ["parcel", "delivery", "pickup"],
        bParcel: "전국택배", bDelivery: "천안 직배달", bPickup: "매장 픽업", bOnly: "",
@@ -9105,6 +9465,7 @@
       {id: "hub-wang", name: "2번 동물복지유정란 (왕란)", grade: "2번", gradeRight: true,
        img: "img-wang.jpg", imgPos: "50% 0%",
        desc: "동물복지 환경에서 길러 낸 믿음직한 한 알, 알이 크고 묵직한 2번 동물복지유정란 왕란입니다.",
+       price: 0, payappUrl: "",
        url: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlParcel: "", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlPickup: "https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/",
        methods: ["delivery", "pickup"],
        bParcel: "", bDelivery: "천안 직배달", bPickup: "매장 픽업", bOnly: "천안 직배달 · 매장 픽업 전용",
@@ -9113,6 +9474,7 @@
       {id: "hub-baked", name: "2번 동물복지유정란 구운계란", grade: "2번", gradeRight: false,
        img: "img-baked.jpg", imgPos: "",
        desc: "2번 동물복지유정란을 껍질째 쫀득하게 구워 낸 고소한 구운계란입니다.",
+       price: 0, payappUrl: "",
        url: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlParcel: "https://smartstore.naver.com/eggjireh", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlPickup: "https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/",
        methods: ["parcel", "delivery", "pickup"],
        bParcel: "전국택배", bDelivery: "천안 직배달", bPickup: "매장 픽업", bOnly: "",
@@ -9121,6 +9483,7 @@
       {id: "hub-gift", name: "1번 방사유정란 선물세트", grade: "1번", gradeRight: false,
        img: "img-gift.jpg", imgPos: "",
        desc: "실속 있는 올리브유와 함께 담아 낸 1번 방사유정란 40구 선물세트입니다.",
+       price: 0, payappUrl: "",
        url: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlParcel: "", urlDelivery: "https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/", urlPickup: "https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/",
        methods: ["delivery", "pickup"],
        bParcel: "", bDelivery: "천안 직배달", bPickup: "매장 픽업", bOnly: "천안 직배달 · 매장 픽업 전용",
@@ -9161,16 +9524,48 @@
     }
     return html;
   }
+  function hbModeIdxs(){
+    var out = [], i, it;
+    for (i = 0; i < hb.items.length; i++){
+      it = hb.items[i];
+      if (hb.mode && (it.methods || []).indexOf(hb.mode) < 0) continue;
+      out.push(i);
+    }
+    return out;
+  }
+  var HBM_NAME = {parcel: "🚚 택배", delivery: "🛵 배달", pickup: "🏪 픽업"};
   function hbRender(){
-    var html = "", i, it, n = hb.items.length;
-    for (i = 0; i < n; i++){
+    var html = "", i, it, n = hb.items.length, p, idxs = hbModeIdxs();
+    var mb = $("hbModes");
+    if (mb){
+      var mbs = mb.querySelectorAll("[data-hbmode]");
+      for (p = 0; p < mbs.length; p++){
+        var onm = (mbs[p].getAttribute("data-hbmode") || "") === (hb.mode || "");
+        mbs[p].className = onm ? "on" : "";
+        mbs[p].setAttribute("aria-pressed", onm ? "true" : "false");
+      }
+    }
+    var po = $("hbPasteOrder");
+    if (po){
+      var inMode = (hb.mode === "parcel" || hb.mode === "delivery" || hb.mode === "pickup");
+      po.hidden = !inMode;
+      if (inMode) po.textContent = "📋 복붙으로 직접 주문 넣기 · " + HBM_NAME[hb.mode];
+    }
+    var fo = $("hbFocus");
+    if (fo){
+      if (hb.mode){ fo.hidden = false; fo.textContent = HBM_NAME[hb.mode] + " 상품 " + idxs.length + "개만 보는 중"; }
+      else { fo.hidden = true; fo.textContent = ""; }
+    }
+    for (p = 0; p < idxs.length; p++){
+      i = idxs[p];
       it = hb.items[i];
       var ask = (hb.delAsk === it.id);
       var ms = it.methods || [];
       html += '<div class="ss-item hbi" data-i="' + i + '" data-id="' + esc(it.id) + '">'
-        + '<div class="ss-hd"><span class="ss-n">🛒 상품 ' + (i + 1) + '</span>'
+        + '<div class="ss-hd"><span class="ss-n">🛒 상품 ' + (p + 1) + '</span>'
         + (it.soldOut ? '<small class="hb-flag sold">품절</small>' : '')
         + (it.hidden ? '<small class="hb-flag off">숨김</small>' : '')
+        + (it.payappUrl ? '<small class="hb-flag pay">💳 페이앱 링크</small>' : (it.price > 0 ? '<small class="hb-flag pay">💳 ' + String(it.price).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + '원 바로결제</small>' : ''))
         + '</div>'
         + '<div class="os-lbl">🥚 상품 이름</div>'
         + '<input class="os-in" type="text" data-f="name" data-i="' + i + '" value="' + esc(it.name) + '" placeholder="예: 1번 방사유정란" autocomplete="off" maxlength="60">'
@@ -9190,6 +9585,10 @@
         + '<input class="os-in" type="text" data-f="img" data-i="' + i + '" value="' + esc(it.img) + '" placeholder="예: img-wang.jpg 또는 https://…" autocomplete="off">'
         + '<div class="os-lbl">📝 설명 (상품 이름 아래 문장)</div>'
         + '<textarea class="os-in gg-ta" rows="2" data-f="desc" data-i="' + i + '" placeholder="카드에 보여 줄 설명">' + esc(it.desc) + '</textarea>'
+        + '<div class="os-lbl">💰 바로결제 가격 (원) <span class="hb-sub">넣으면 누르자마자 페이앱 주문·결제로</span></div>'
+        + '<input class="os-in" type="text" inputmode="numeric" data-f="price" data-i="' + i + '" value="' + (it.price > 0 ? it.price : '') + '" placeholder="예: 26900 · 비우면 0" autocomplete="off">'
+        + '<div class="os-lbl">💳 페이앱 바로결제 링크 <span class="hb-sub">있으면 이 링크로 바로 이동</span></div>'
+        + '<input class="os-in" type="url" data-f="payappUrl" data-i="' + i + '" value="' + esc(it.payappUrl) + '" placeholder="https://www.payapp.kr/L/…" autocomplete="off">'
         + '<div class="os-lbl">🚚 받는 방법 (허브 위 탭에 보이는 곳 · 1개 이상)</div>'
         + '<div class="hb-m3">'
         + '<button type="button" data-m="parcel" class="' + (ms.indexOf("parcel") >= 0 ? "on" : "") + '">📦 전국택배</button>'
@@ -9222,20 +9621,21 @@
         + '<button type="button" data-t="hidden" class="' + (it.hidden ? "off-on" : "") + '" aria-pressed="' + (it.hidden ? "true" : "false") + '">' + (it.hidden ? "🙈 숨김 켜짐 · 누르면 보이기" : "👁 노출 중 · 누르면 숨김") + '</button>'
         + '</div>'
         + '<div class="ss-acts">'
-        + '<button type="button" data-a="up" data-i="' + i + '"' + (i <= 0 ? ' disabled' : '') + '>▲ 위</button>'
-        + '<button type="button" data-a="down" data-i="' + i + '"' + (i >= n - 1 ? ' disabled' : '') + '>▼ 아래</button>'
+        + '<button type="button" data-a="up" data-i="' + i + '"' + (p <= 0 ? ' disabled' : '') + '>▲ 위</button>'
+        + '<button type="button" data-a="down" data-i="' + i + '"' + (p >= idxs.length - 1 ? ' disabled' : '') + '>▼ 아래</button>'
         + '<button type="button" data-a="copy" data-i="' + i + '">📋 복제</button>'
         + '<button type="button" data-a="del" data-i="' + i + '" class="ss-del' + (ask ? ' ss-del-ask' : '') + '">' + (ask ? '🗑️ 정말 삭제?' : '🗑️ 삭제') + '</button>'
         + '</div>'
         + (ask ? '<div class="ss-delbox"><p>‘' + esc(it.name || "이름 없음") + '’ 상품을 허브에서 지울까요? 아래 [정말 삭제]를 한 번 더 누르면 지워지고, 💾 저장해야 고객 화면에서도 빠져요.</p><div class="ss-del2"><button type="button" class="no" data-a="delno" data-i="' + i + '">그만두기</button><button type="button" class="yes" data-a="delyes" data-i="' + i + '">정말 삭제</button></div></div>' : '')
         + '</div>';
     }
-    if (!n) html = '<p class="doc-empty">상품이 없어요. <b>➕ 새 상품 추가</b>로 첫 상품을 넣어 주세요.</p>';
+    if (!idxs.length) html = '<p class="doc-empty">' + (hb.mode ? '이 받는 방법의 상품이 없어요. 위 <b>전체</b>를 눌러 다른 상품을 확인해 주세요.' : '상품이 없어요. <b>➕ 새 상품 추가</b>로 첫 상품을 넣어 주세요.') + '</p>';
     $("hbList").innerHTML = html;
     $("hbDirty").hidden = !hb.dirty;
     hbSyncBadge(hb.dirty);
   }
-  function hbOpen(){
+  function hbOpen(mode){
+    hb.mode = (mode === "parcel" || mode === "delivery" || mode === "pickup") ? mode : "";
     hb.open = true;
     hb.delAsk = "";
     if (!hb.loaded) hbAdopt(hbBase(), true);
@@ -9278,6 +9678,8 @@
         grade: String(it.grade || "").trim().slice(0, 6), gradeRight: !!it.gradeRight,
         img: String(it.img || "").trim().slice(0, 300), imgPos: String(it.imgPos || "").trim().slice(0, 40),
         desc: String(it.desc || "").replace(/\s+/g, " ").trim().slice(0, 160),
+        price: parseInt(String(it.price == null ? "" : it.price).replace(/[^0-9]/g, ""), 10) || 0,
+        payappUrl: /^https?:\/\//i.test(String(it.payappUrl || "").trim()) ? String(it.payappUrl).trim().slice(0, 500) : "",
         url: String(it.url || "").trim().slice(0, 500),
         urlParcel: String(it.urlParcel || "").trim().slice(0, 500),
         urlDelivery: String(it.urlDelivery || "").trim().slice(0, 500),
@@ -9302,8 +9704,10 @@
     for (var i = 0; i < cfg.items.length; i++){
       var it = cfg.items[i];
       if (!it.methods.length){ toast("‘" + it.name + "’은(는) 받는 방법을 1개 이상 골라 주세요"); return; }
-      if (!it.url){ toast("‘" + it.name + "’ 주문 버튼 링크를 넣어 주세요"); return; }
-      if (!/^(https?:\/\/|\/|\.\/)/i.test(it.url)){ toast("‘" + it.name + "’ 링크는 https:// 로 시작해야 해요"); return; }
+      var hasPay = !!(it.payappUrl && /^https?:\/\//i.test(it.payappUrl));
+      if (it.payappUrl && !hasPay){ toast("‘" + it.name + "’ 페이앱 링크는 https:// 로 시작해야 해요"); return; }
+      if (!it.url && !hasPay && !(it.price > 0)){ toast("‘" + it.name + "’ 주문 링크·페이앱 링크·바로결제 가격 중 하나는 넣어 주세요"); return; }
+      if (it.url && !/^(https?:\/\/|\/|\.\/)/i.test(it.url)){ toast("‘" + it.name + "’ 링크는 https:// 로 시작해야 해요"); return; }
       var uKeys = ["urlParcel", "urlDelivery", "urlPickup"];
       for (var uk = 0; uk < uKeys.length; uk++){
         var uv = it[uKeys[uk]];
@@ -9333,7 +9737,24 @@
   }
 
   /* ── 🛒 허브 상품관리 창 ─────────────── */
-  $("btnHub").addEventListener("click", hbOpen);
+  $("btnHub").addEventListener("click", function(){ hbOpen(""); });
+  $("hbModes").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-hbmode]") : null;
+    if (!b) return;
+    hb.mode = b.getAttribute("data-hbmode") || "";
+    hb.delAsk = "";
+    hbRender();
+  });
+  $("hbPasteOrder").addEventListener("click", function(){
+    var mode = hb.mode;
+    if (mode !== "parcel" && mode !== "delivery" && mode !== "pickup") return;
+    openOrderSheet();
+    if (!os.open) return;
+    setOrdMethod(mode);
+    try { $("ordPaste").focus(); } catch (e){}
+    var osc = document.querySelector("#ordSheet .os-scroll"); if (osc) osc.scrollTop = 0;
+    toast("📋 복붙으로 " + METHOD_BADGE[mode] + " 주문을 넣어 보세요");
+  });
   $("hbX").addEventListener("click", hbCloseUI);
   $("hbDim").addEventListener("click", function(e){ if (e.target === $("hbDim")) hbCloseUI(); });
   $("hbCopyLink").addEventListener("click", function(){ copyText(HUB_URL, "허브 주소"); });
@@ -9373,14 +9794,13 @@
     if (isNaN(i) || !hb.items[i]) return;
     var it = hb.items[i];
     var a = b.getAttribute("data-a");
-    if (a === "up" && i > 0){
-      var tmp = hb.items[i - 1]; hb.items[i - 1] = hb.items[i]; hb.items[i] = tmp;
-      hb.delAsk = ""; hbMarkDirty(); hbRender();
-      return;
-    }
-    if (a === "down" && i < hb.items.length - 1){
-      var tmp2 = hb.items[i + 1]; hb.items[i + 1] = hb.items[i]; hb.items[i] = tmp2;
-      hb.delAsk = ""; hbMarkDirty(); hbRender();
+    if (a === "up" || a === "down"){
+      var mi = hbModeIdxs(), mp = mi.indexOf(i);
+      var mj = (a === "up") ? mi[mp - 1] : mi[mp + 1];
+      if (mp >= 0 && mj != null && mj !== undefined){
+        var tmp = hb.items[mj]; hb.items[mj] = hb.items[i]; hb.items[i] = tmp;
+        hb.delAsk = ""; hbMarkDirty(); hbRender();
+      }
       return;
     }
     if (a === "copy"){
@@ -9422,7 +9842,7 @@
     if (t === "hidden"){ it.hidden = !it.hidden; hbMarkDirty(); hbRender(); return; }
   });
   $("hbAdd").addEventListener("click", function(){
-    hb.items.push({id: hbNewId(), name: "", grade: "", gradeRight: false, img: "", imgPos: "", desc: "", url: "",
+    hb.items.push({id: hbNewId(), name: "", grade: "", gradeRight: false, img: "", imgPos: "", desc: "", price: 0, payappUrl: "", url: "",
       urlParcel: "", urlDelivery: "", urlPickup: "",
       methods: ["parcel", "delivery", "pickup"], bParcel: "", bDelivery: "", bPickup: "", bOnly: "",
       infoParcel: "", infoDelivery: "", infoPickup: "",
@@ -10455,6 +10875,15 @@
   document.addEventListener("click", function(e){
     var t = e.target;
     if (!t || !t.classList) return;
+    var pgb = t.closest ? t.closest("[data-paytoggle]") : null;
+    if (pgb){
+      var pu = pgb.getAttribute("data-paytoggle") || "";
+      payOpenUid = (payOpenUid === pu) ? "" : pu;
+      render();
+      return;
+    }
+    var psb = t.closest ? t.closest("[data-payset]") : null;
+    if (psb){ paySet(psb.getAttribute("data-payno") || "", psb.getAttribute("data-payset") || ""); return; }
     if (t.classList.contains("copy")){
       copyText(t.getAttribute("data-copy") || "", t.getAttribute("data-copy-label") || "");
       return;
@@ -10542,9 +10971,22 @@
   var tabs = document.querySelectorAll(".tab");
   for (var i = 0; i < tabs.length; i++){
     tabs[i].addEventListener("click", function(){
+      if (state.filter === "unpaid") state.filter = "open";
       setTab(this.getAttribute("data-m"));      /* 뒤로가기 기록은 쌓지 않습니다 */
     });
   }
+  /* ⚠️ 미수 버튼 — 누르면 진행 중·완료 상관없이 미수 주문만 모아 봅니다 */
+  $("btnUnpaid").addEventListener("click", function(){
+    if (state.filter === "unpaid"){ state.filter = "open"; }
+    else {
+      if (!isOrderMethod(state.method)) state.method = lastOrderTab || "parcel";
+      state.filter = "unpaid";
+    }
+    payOpenUid = "";
+    setTab(state.method, state.filter);
+    if (state.filter === "unpaid"){ setObMore(false); closeFolders(); }   /* 미수 카드가 첫 화면에 바로 보이게 */
+    try { window.scrollTo({top: 0, behavior: "smooth"}); } catch (e){}
+  });
   var filts = document.querySelectorAll(".filt");
   for (var j = 0; j < filts.length; j++){
     filts[j].addEventListener("click", function(){
@@ -12312,6 +12754,27 @@
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open && !sl.open && !lv2.open) load();
   });
+
+  /* ── ✏️ 손님 화면 상품 빠른 수정 5버튼 + ?edit= 딥링크 ─────────────────
+     ?edit=parcel|delivery|pickup → 🛒 허브 상품관리(그 받는 방법만)
+     ?edit=sale → 🏷️ 할인 링크 관리 · ?edit=live → 🔴 라이브 링크 관리 */
+  function quickEdit(kind){
+    if (kind === "sale"){ slOpen(); return; }
+    if (kind === "live"){ lv2Open(); return; }
+    if (kind === "parcel" || kind === "delivery" || kind === "pickup"){ hbOpen(kind); return; }
+  }
+  (function(){
+    var eb = $("editBar");
+    if (eb) eb.addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest("[data-edit]") : null;
+      if (!b) return;
+      quickEdit(b.getAttribute("data-edit"));
+    });
+    var v = "";
+    try { v = String(new URLSearchParams(location.search).get("edit") || "").toLowerCase(); } catch (e){}
+    if (["parcel", "delivery", "pickup", "sale", "live"].indexOf(v) < 0) return;
+    setTimeout(function(){ quickEdit(v); }, 300);
+  })();
 
   loadPhotos();
   shipCacheRead();     /* 발송 날짜도 저장해 둔 게 있으면 바로 */
