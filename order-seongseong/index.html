@@ -330,9 +330,9 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
   <div class="paidbanner" id="paidBanner" hidden>
     <div class="pb-ic">💳</div>
     <div>
-      <b>카드결제가 접수되었습니다</b>
+      <b id="paidBannerTitle">카드결제가 접수되었습니다</b>
       <span class="pb-no" id="paidBannerNo">주문번호 —</span>
-      <p>결제가 끝나면 매장에서 확인하고 문자로 알려드려요.</p>
+      <p id="paidBannerSub">결제가 끝나면 매장에서 확인하고 문자로 알려드려요.</p>
     </div>
   </div>
 
@@ -1795,6 +1795,17 @@ function initPaidBanner(){
   el.hidden = false;
   $("#paidBannerNo").textContent = no ? "주문번호 " + no : "주문번호 확인 중";
   try { window.scrollTo({top: 0}); } catch (e) {}
+  /* 2026-12-27 · 페이앱 결제창에서 돌아오면 주문을 '결제완료 확인됨(미수 아님)'으로 저장 (확정·취소된 결제는 서버가 건드리지 않음) */
+  if (no && typeof apiPost === "function"){
+    try {
+      apiPost({action: "payappClaim", orderNo: no, source: "order-seongseong"}).then(function(j){
+        if (j && j.ok){
+          if ($("#paidBannerTitle")) $("#paidBannerTitle").textContent = "결제 완료가 확인되었어요";
+          if ($("#paidBannerSub")) $("#paidBannerSub").textContent = "주문이 '결제완료'로 바뀌어 매장에 전달돼요. 매장에서 한 번 더 확인해 문자로 알려드려요.";
+        }
+      }).catch(function(){});
+    } catch (e2){}
+  }
 }
 
 /* ── 시작 ──────────────────────────────────────────── */

@@ -1,6 +1,6 @@
 /* 주문 라이트 서비스워커 — order-lite 폴더 파일만 캐시하고 늘 네트워크를 먼저 봅니다.
    다른 주소(주문 API·좌표 검색)는 손대지 않고 그대로 지나가게 합니다. */
-var CACHE = "order-lite-v3";
+var CACHE = "order-lite-v4";
 self.addEventListener("install", function(){ self.skipWaiting(); });
 self.addEventListener("activate", function(e){
   e.waitUntil(self.clients.claim().then(function(){

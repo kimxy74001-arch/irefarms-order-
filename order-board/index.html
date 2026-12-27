@@ -149,9 +149,11 @@
   .card.flash{animation:cardFlash 1.1s ease 2}
   @keyframes cardFlash{0%,100%{background:#fff}30%{background:#fff6d9}}
   .crow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .when{font-size:14px;color:#6b7280;font-weight:700}
-  .no{font-size:13px;color:#9aa3b2;font-weight:600}
-  .st{margin-left:auto;font-size:14px;font-weight:800;padding:4px 9px;border-radius:9px;white-space:nowrap}
+  /* 2026-12-27 김수연 님 요청 — 주문 날짜·시간을 진한 칩으로 큼직하게 */
+  .when{display:inline-flex;align-items:center;height:34px;padding:0 11px;border-radius:10px;background:#111827;color:#fff;
+    font-size:17px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+  .no{font-size:14.5px;color:#4b5563;font-weight:800}
+  .st{margin-left:auto;font-size:15.5px;font-weight:900;padding:5px 11px;border-radius:10px;white-space:nowrap}
   .st-접수{background:#fff1dd;color:#b45309}
   .st-진행중{background:#e0edff;color:#1d4ed8}
   .st-준비{background:#e0edff;color:#1d4ed8}
@@ -159,8 +161,8 @@
   .st-완료{background:#dcf5e5;color:#15803d}
   .st-취소{background:#edeef2;color:#6b7280}
   /* 카드 맨 위 수령방식 배지 — 택배(파랑)·직배달(주황)·픽업(초록) */
-  .mth{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 11px;border-radius:10px;
-    font-size:16px;font-weight:900;color:#fff;letter-spacing:-.4px;white-space:nowrap;
+  .mth{flex:0 0 auto;display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:10px;
+    font-size:17.5px;font-weight:900;color:#fff;letter-spacing:-.4px;white-space:nowrap;
     box-shadow:0 1px 3px rgba(16,24,40,.22)}
   .mth-parcel{background:#2563eb}
   .mth-delivery{background:#ea7317}
@@ -184,8 +186,8 @@
   .sortbtn:active{filter:brightness(.96)}
   /* 카드 자동 분류 태그 — 📍천안 · 수령방식 · ⭐단골 · 🏷 채널 */
   .cls{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-  .ctag{display:inline-flex;align-items:center;height:29px;padding:0 9px;border-radius:9px;
-    font-size:13.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;border:1.5px solid transparent}
+  .ctag{display:inline-flex;align-items:center;height:34px;padding:0 11px;border-radius:10px;
+    font-size:15.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;border:1.5px solid transparent}
   .ctag.cn{background:#e0f2fe;color:#075985;border-color:#bae6fd}
   .ctag.reg{background:#fef3c7;color:#92400e;border-color:#fcd34d}
   .ctag.ch{background:#f3ecff;color:#6d28d9;border-color:#ddd0ff}
@@ -194,35 +196,53 @@
   .ctag.mt-pickup{background:#eaf7ef;color:#0b7d45;border-color:#bfe6cf}
   .ctag.mt-supply{background:#eceef2;color:#374151;border-color:#d5d9e0}
   .who{margin-top:8px;font-size:21px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .tel{font-size:17px;font-weight:800;color:#1d4ed8;text-decoration:none;background:#eef4ff;
+  .tel{font-size:18px;font-weight:800;color:#1d4ed8;text-decoration:none;background:#eef4ff;
     border-radius:10px;padding:6px 10px;white-space:nowrap}
   .tel:active{background:#dbe7ff}
   .items{margin-top:9px;font-size:17px;font-weight:600;color:#2b313c;line-height:1.45}
   .total{margin-top:7px;font-size:24px;font-weight:900;letter-spacing:-.6px}
-  .total small{font-size:16px;font-weight:800;color:#6b7280;margin-right:5px;letter-spacing:0}
-  .pnote{margin-top:3px;font-size:14px;font-weight:700;color:#6b7280;line-height:1.4;word-break:keep-all}
-  .line{margin-top:8px;font-size:16px;color:#374151;display:flex;gap:6px;align-items:flex-start;line-height:1.4}
-  .line .k{flex:0 0 auto;font-weight:700}
-  .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:600}
-  .copy{margin-left:auto;flex:0 0 auto;height:36px;padding:0 11px;border:1.5px solid #cfd6e2;border-radius:10px;
-    background:#f8fafc;color:#1f2937;font-size:14px;font-weight:800;font-family:inherit}
+  .total small{font-size:17.5px;font-weight:800;color:#4b5563;margin-right:5px;letter-spacing:0}
+  .pnote{margin-top:3px;font-size:16px;font-weight:800;color:#4b5563;line-height:1.45;word-break:keep-all}
+  /* 2026-12-27 — 주소·메모·출처 글씨를 큼직하고 진하게(운전 중에도 1초에 읽히게) */
+  .line{margin-top:9px;font-size:17.5px;color:#111827;display:flex;gap:7px;align-items:flex-start;line-height:1.45;
+    font-weight:800;letter-spacing:-.2px}
+  .line .k{flex:0 0 auto;font-weight:900;color:#374151}
+  .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:800;color:#111827}
+  .copy{margin-left:auto;flex:0 0 auto;height:40px;padding:0 12px;border:1.5px solid #cfd6e2;border-radius:10px;
+    background:#f8fafc;color:#1f2937;font-size:15.5px;font-weight:900;font-family:inherit}
+  /* 🧾 주문 출처(문자·카톡·링크주문서·당근…) — 배경 있는 또렷한 배지 */
+  .srcline{margin-top:9px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .srcline .srck{display:inline-flex;align-items:center;height:34px;padding:0 10px;border-radius:10px;
+    background:#eef2f7;color:#1f2937;font-size:15.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
+  .srcline .srcv{display:inline-flex;align-items:center;min-height:36px;padding:2px 12px;border-radius:10px;
+    background:#e0edff;color:#1d4ed8;border:1.5px solid #bcd2ff;font-size:17px;font-weight:900;letter-spacing:-.3px;word-break:keep-all}
+  /* 📝 메모·요청사항 — 공동현관 비번 바로 아래, 눈에 확 띄는 강조 박스 */
+  .reqbox{margin-top:10px;display:flex;gap:8px;align-items:flex-start;padding:11px 12px;border-radius:13px;
+    background:#fff8db;border:1.5px solid #e3b341;color:#111827;line-height:1.45;word-break:keep-all}
+  .reqbox .rq-k{flex:0 0 auto;font-size:17px;font-weight:900;color:#7a4a00;letter-spacing:-.3px}
+  .reqbox .rq-v{flex:1 1 auto;min-width:0;font-size:18px;font-weight:800;color:#111827;letter-spacing:-.2px}
   /* 🔐 공동현관 비밀번호 — 주소·메모에 묻히지 않게 큰 배지로 따로 */
   .doorbox{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;
     border-radius:13px;background:#fff4cf;border:2.5px solid #f0a000;box-shadow:0 1px 3px rgba(180,110,0,.16)}
   .doorbox .dico{font-size:22px;line-height:1}
-  .doorbox .dlab{font-size:15px;font-weight:900;color:#7a4700;letter-spacing:-.3px}
+  .doorbox .dlab{font-size:16.5px;font-weight:900;color:#7a4700;letter-spacing:-.3px}
   .doorbox .dval{font-size:24px;font-weight:900;color:#1b1200;letter-spacing:.5px;line-height:1.25;
     word-break:break-all;background:#fffdf5;border-radius:9px;padding:3px 9px;border:1.5px solid #f3d27a}
   .doorbox.long .dval{font-size:18px;letter-spacing:0}
-  .line.adet{color:#6b7280}
-  .line.adet .v{font-weight:700}
+  .line.adet{color:#1f2937}
+  .line.adet .v{font-weight:800;color:#111827}
   /* 📦 택배 카드 — 📅 주문 날짜 · 🚚 발송 날짜 칩 */
   .dts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-  .dchip{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 11px;
-    border-radius:11px;font-size:16.5px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;
-    border:1.5px solid #dfe5ee;background:#f5f7fa;color:#1f2a3d}
-  .dchip .k{font-size:14.5px;font-weight:800;color:#6b7688}
+  .dchip{position:relative;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 13px;
+    border-radius:12px;font-size:17.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+    border:1.5px solid #dfe5ee;background:#f5f7fa;color:#111827}
+  .dchip .k{font-size:15.5px;font-weight:900;color:#374151}
   .dchip b{font-weight:900;letter-spacing:-.3px}
+  /* 🛵 직배달 — 📅 배달일 칩 */
+  .dchip.dl{background:#fff0e0;border-color:#f6c794;color:#b45309}
+  .dchip.dl .k{color:#b45309}
+  .dchip.dl.auto{background:#fffaf3;border-style:dashed;border-color:#efc08a;color:#b45309}
+  .dchip.dl.ok{background:#e9f8ef;border-color:#bfe6cd;color:#15803d}
   .dchip.jt{background:#fff7ea;border-color:#f2ddb9;color:#8a5300}
   .dchip.jt .k{color:#ab7a2c}
   .dchip.sp{background:#eef4ff;border-color:#c9dbff;color:#1d4ed8}
@@ -1278,10 +1298,10 @@
   .acts .b-bank{background:#0f766e;color:#fff}
   .acts .b-bank:active{background:#115e59}
   .acts a.b-bank{display:flex}
-  .payb{flex:0 0 auto;padding:3px 8px;border-radius:9px;background:#e7f7ee;color:#0b7d45;
-    border:1px solid #bfe6cf;font-size:12.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
-  .payx{flex:0 0 auto;padding:3px 8px;border-radius:9px;background:#fdeceb;color:#b42318;
-    border:1px solid #f5c8c3;font-size:12.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
+  .payb{flex:0 0 auto;padding:4px 10px;border-radius:10px;background:#e7f7ee;color:#0b7d45;
+    border:1px solid #bfe6cf;font-size:14.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
+  .payx{flex:0 0 auto;padding:4px 10px;border-radius:10px;background:#fdeceb;color:#b42318;
+    border:1px solid #f5c8c3;font-size:14.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
   #payDim{position:fixed;inset:0;z-index:80;display:none;background:rgba(15,23,42,.5)}
   #payDim.on{display:block}
   #paySheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;
@@ -1708,14 +1728,15 @@
 
   /* ══ 💰 결제 상태 배지 · 1~2탭 변경 (카드마다) ═══════════════════ */
   .paybar{margin-top:9px;border-radius:13px;border:2px solid #dfe5ee;background:#f8fafc;padding:8px 9px}
-  .paypill{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 12px;border-radius:11px;
-    font-family:inherit;font-size:18px;font-weight:900;letter-spacing:-.5px;text-align:left}
+  .paypill{display:flex;align-items:center;gap:6px;width:100%;min-height:56px;padding:0 13px;border-radius:12px;
+    font-family:inherit;font-size:20px;font-weight:900;letter-spacing:-.5px;text-align:left}
   .paypill .ptxt{flex:1 1 auto;min-width:0;word-break:keep-all}
-  .paypill .pdate{flex:0 0 auto;font-size:13.5px;font-weight:800;opacity:.85;letter-spacing:0;white-space:nowrap}
-  .paypill .pcaret{flex:0 0 auto;font-size:15px;opacity:.75;margin-left:2px}
+  .paypill .pdate{flex:0 0 auto;font-size:15.5px;font-weight:900;opacity:.9;letter-spacing:0;white-space:nowrap}
+  .paypill .pcaret{flex:0 0 auto;font-size:17px;opacity:.75;margin-left:2px}
   .paypill.st-paid{background:#e7f7ee;color:#0b7d45;border:2px solid #9fd9b8}
   .paypill.st-unpaid{background:#fdeceb;color:#b42318;border:2px solid #f4b8b2}
   .paypill.st-visit{background:#eef4ff;color:#1d4ed8;border:2px solid #bfd3fb}
+  .paypill.st-cancel{background:#fdeceb;color:#b42318;border:2px solid #f4b8b2}
   .paypill.st-none{background:#fff;color:#374151;border:2px solid #cfd6e2}
   .payopts{display:none;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
   .paybar.open .payopts{display:grid}
@@ -2912,6 +2933,8 @@
       if (s.indexOf("결제") === 0) continue;
       if (s.indexOf("💳 카드결제 완료") === 0) continue;
       if (s.indexOf("❌ 카드결제") === 0) continue;
+      if (s.indexOf("💳 결제완료") === 0) continue;
+      if (s.indexOf("🚫 결제취소") === 0) continue;
       if (s.indexOf("[PAYAPP:") === 0) continue;
       if (s.indexOf("[공동구매") === 0) continue;   /* 공구 표시는 카드 배지로만 */
       if (s.indexOf("[라이브") === 0) continue;     /* 📺 라이브 표시도 카드 배지로만 */
@@ -2949,7 +2972,8 @@
       mulNo: (memo.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       payText: "",
       payRaw: memo,
-      channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : ""),
+      source: String(o.source || ""),
+      channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : String(o.source || "")),
       gonggu: ggm ? 1 : 0,
       live: live,
       seongseong: ssTag,
@@ -2983,8 +3007,9 @@
     var am = payText.match(/^\s*([\d,]{3,}\s*원)\s*(.*)$/);
     var payAmt = am ? am[1] : "";
     var payNote = am ? am[2].replace(/^[·\-–\s]+/, "") : payText;
-    /* [PAYAPP:번호]는 결제취소용 내부 표시라 화면에서는 숨깁니다 */
+    /* [PAYAPP:번호]와 결제 표시(💳 결제완료… · 🚫 결제취소 …)는 배지로만 보여 주므로 결제칸 글에서 뺍니다 */
     payNote = payNote.replace(/\s*[·]?\s*\[PAYAPP:[^\]]*\]/g, "").trim();
+    payNote = payStripMarks(payNote).trim();
     /* 💳 카드결제 완료·취소 — 결제칸 안에 같이 적혀 있어도 배지로 따로 보여 줍니다 */
     var cardM = payText.match(/💳 카드결제 완료[^·]*/);
     var cardX = payText.match(/❌ 카드결제[^·]*/);
@@ -3023,6 +3048,10 @@
       payMethod: String(o.payMethod || ""),
       payAt: String(o.payAt || ""),
       payBy: String(o.payBy || ""),
+      payChannel: String(o.payChannel || ""),
+      payVia: String(o.payVia || ""),
+      payState: String(o.payState || ""),
+      payConfirmed: !!o.payConfirmed,
       payAmt: payAmt,
       payNote: payNote,
       cardPaid: cardM ? trim(cardM[0]) : "",
@@ -3598,6 +3627,24 @@
     return html + '</div>';
   }
 
+  /* 🛵 직배달 카드 — 📅 주문 날짜 · 📅 배달일 칩(누르면 달력, 고른 날짜가 ship_ 칸에 바로 저장) */
+  function deliveryDates(o){
+    var sh = shipOf(o), at = atText(o.at), open = !!o.open, html;
+    html = '<div class="dts">'
+      + '<span class="dchip jt"><span class="k">📅 주문</span><b>'
+      + (at ? esc(at) : "기록 없음") + '</b></span>';
+    if (String(o.status) === "취소" && !sh.due) return html + '</div>';
+    var val = sh.due || (open ? kstToday() : "");
+    html += '<label class="dchip dl' + (sh.due ? " ok" : (val ? " auto" : "")) + '">'
+      + '<span class="k">🛵 배달일</span>'
+      + '<b>' + (val ? esc(ymdText(val)) : "날짜 넣기") + '</b>'
+      + '<i class="pen">✏️</i>'
+      + '<input class="dtin" type="date" value="' + esc(val) + '" data-ship="' + esc(o.uid) + '"'
+      + ' data-kind="due" aria-label="배달일">'
+      + '</label>';
+    return html + '</div>';
+  }
+
   /* ══ 📊 주문 자동 분류 · 품목 요약 · 정렬 (2026-12-26) ═══════════════════
      · 카드마다 자동 태그: 📍천안 · 수령방식 · ⭐단골 · 🏷 채널
      · 목록 위 요약: 지금 보이는 주문의 건수·총 판수·품목별 합계
@@ -3752,6 +3799,7 @@
     function add(x){ if (out.indexOf(x) < 0) out.push(x); }
     if (/당근/.test(ch)) add("당근");
     if (/밴드/.test(ch)) add("밴드");
+    if (/링크주문서|주문서/.test(ch)) add("링크주문서");
     if (/스마트스토어/.test(ch)) add("스마트스토어");
     if (/토스/.test(ch)) add("토스쇼핑");
     if (/성성호수연합/.test(ch)) add("성성호수연합");
@@ -3790,12 +3838,28 @@
     unpaid:    {st: "unpaid",  m: "",     mark: "⏳ 미입금"},
     visit:     {st: "visit",   m: "",     mark: "🏪 방문결제"}
   };
-  var PAY_MARK_RE = /💳\s*카드결제 완료[^·]*|❌\s*카드결제[^·]*|🏦\s*계좌이체\s*입금완료|💵\s*현금\s*수금완료|⏳\s*미입금|🏪\s*방문결제/g;
+  var PAY_MARK_RE = /💳\s*결제완료\s*확인[^·]*|💳\s*결제완료[^·]*|💳\s*카드결제 완료[^·]*|❌\s*카드결제[^·]*|🚫\s*결제취소[^·]*|🏦\s*계좌이체\s*입금완료|💵\s*현금\s*수금완료|⏳\s*미입금|🏪\s*방문결제/g;
+  /* 💳 결제수단 이름 — 페이앱 pay_type(1 신용카드 · 15 카카오페이 · 16 네이버페이 · 25 토스페이 · 6 계좌이체 …) + 수동 칩(card · bank · cash) */
+  var PAY_METHOD_LABEL = {
+    card: "신용카드", bank: "계좌이체", cash: "현금",
+    kakaopay: "카카오페이", naverpay: "네이버페이", tosspay: "토스페이", applepay: "애플페이",
+    smilepay: "스마일페이", myaccount: "내통장결제", phone: "휴대전화 결제", vbank: "가상계좌",
+    face: "대면결제", bill: "등록결제", wechat: "위챗페이", payco: "페이코", rbank: "계좌이체"
+  };
+  function payMethodName(me){
+    me = String(me || "").toLowerCase();
+    if (!me) return "";
+    if (PAY_METHOD_LABEL[me]) return PAY_METHOD_LABEL[me];
+    var m = me.match(/^payapp(\d+)$/);
+    if (m) return "페이앱 결제(유형 " + m[1] + ")";
+    return "";
+  }
   function payStripMarks(t){
     var s = String(t == null ? "" : t).replace(PAY_MARK_RE, "");
     var parts = s.split(/\s*·\s*/), out = [], i, v;
     for (i = 0; i < parts.length; i++){
       v = parts[i].replace(/\s+/g, " ").replace(/^[\s·\-–]+|[\s·\-–]+$/g, "");
+      if (v === "수단 미기록") continue;
       if (v) out.push(v);
     }
     return out.join(" · ");
@@ -3805,13 +3869,24 @@
     if (!mark) return base;
     return base ? (base + " · " + mark) : mark;
   }
-  /* payStatus(prepaid|unpaid|visit) + payMethod(card|bank|cash) → 화면용 {payStatus: paid|unpaid|visit, payMethod} */
-  function payNormRec(st, me){
+  /* payStatus(prepaid|unpaid|visit|cancel) + payMethod → 화면용 {payStatus: paid|unpaid|visit|cancel, payMethod} */
+  function payNormRec(st, me, o){
     st = String(st || "").toLowerCase(); me = String(me || "").toLowerCase();
-    if (st === "prepaid") return {payStatus: "paid", payMethod: (me === "card" || me === "bank" || me === "cash") ? me : ""};
-    if (st === "unpaid") return {payStatus: "unpaid", payMethod: (me === "card" || me === "bank") ? me : ""};
-    if (st === "visit") return {payStatus: "visit", payMethod: "visit"};
-    return null;
+    var rec = null;
+    if (st === "prepaid" || st === "paid") rec = {payStatus: "paid", payMethod: (me === "cash" || payMethodName(me)) ? me : ""};
+    else if (st === "unpaid") rec = {payStatus: "unpaid", payMethod: (me === "card" || me === "bank") ? me : ""};
+    else if (st === "visit") rec = {payStatus: "visit", payMethod: "visit"};
+    else if (st === "cancel" || st === "cancelled") rec = {payStatus: "cancel", payMethod: ""};
+    if (!rec) return null;
+    if (o){
+      rec.payChannel = String(o.payChannel || "");
+      rec.payVia = String(o.payVia || "");
+      rec.payState = String(o.payState || "");
+      rec.payConfirmed = !!o.payConfirmed;
+      rec.mulNo = String(o.payMulNo || o.mulNo || "");
+    }
+    if (rec.payState && /^(8|9|32|64|70|71)$/.test(rec.payState)) rec.payStatus = "cancel";
+    return rec;
   }
   function payClean(raw){
     if (typeof raw === "string"){ try { raw = JSON.parse(raw); } catch (e){ raw = null; } }
@@ -3821,8 +3896,11 @@
       for (var k in m){
         if (k === "v" || k === "updated" || k === "map" || !m[k] || typeof m[k] !== "object") continue;
         var e = m[k], st = String(e.payStatus || ""), me = String(e.payMethod || "");
-        if (st !== "paid" && st !== "unpaid" && st !== "visit") continue;
-        out[k] = {payStatus: st, payMethod: me, at: String(e.at || ""), by: String(e.by || "")};
+        if (st !== "paid" && st !== "unpaid" && st !== "visit" && st !== "cancel") continue;
+        out[k] = {payStatus: st, payMethod: me, at: String(e.at || ""), by: String(e.by || ""),
+                  payChannel: String(e.payChannel || ""), payVia: String(e.payVia || ""),
+                  payState: String(e.payState || ""), payConfirmed: !!e.payConfirmed, mulNo: String(e.mulNo || "")};
+        if (st === "paid" && /^(8|9|32|64|70|71)$/.test(out[k].payState)) out[k].payStatus = "cancel";
       }
     }
     return out;
@@ -3830,15 +3908,24 @@
   function payAdopt(raw){ PAYMAP = payClean(raw); }
   function payOf(o){
     /* 1) 판데이터 주문 칸의 payStatus·payMethod (order-lite 와 같은 칸) */
-    var rec = payNormRec(o.payStatus, o.payMethod);
+    var rec = payNormRec(o.payStatus, o.payMethod, o);
     if (rec){ rec.at = String(o.payAt || ""); rec.by = String(o.payBy || ""); return rec; }
     /* 2) 웹주문서(시트) 주문 — pay_status_v1 */
     var r = PAYMAP[o.uid];
     if (r) return r;
     /* 3) 저장 전 글에서 확실한 것만 미리 보여 줌(저장 안 함) */
+    if (o.cardX) return {payStatus: "cancel", payMethod: "", at: "", by: "", auto: 1};
     if (o.cardPaid) return {payStatus: "paid", payMethod: "card", at: "", by: "", auto: 1};
     var t = String(o.payRaw || "") + " " + String(o.payText || "");
-    if (/⏳\s*미입금|❌\s*카드결제|미수|미입금|입금\s*전/.test(t)) return {payStatus: "unpaid", payMethod: "", at: "", by: "", auto: 1};
+    if (/🚫\s*결제취소|❌\s*카드결제/.test(t)) return {payStatus: "cancel", payMethod: "", at: "", by: "", auto: 1};
+    if (/💳\s*결제완료\s*확인/.test(t)) return {payStatus: "paid", payMethod: "", at: "", by: "", auto: 1, payChannel: "payapp", payVia: "return"};
+    var pmm = t.match(/💳\s*결제완료\(([^)]+)\)/);
+    if (pmm){
+      var pmk = "";
+      for (var pkk in PAY_METHOD_LABEL){ if (PAY_METHOD_LABEL[pkk] === pmm[1]){ pmk = pkk; break; } }
+      return {payStatus: "paid", payMethod: pmk, payChannel: "payapp", payVia: "feedback", at: "", by: "", auto: 1};
+    }
+    if (/⏳\s*미입금|미수|미입금|입금\s*전/.test(t)) return {payStatus: "unpaid", payMethod: "", at: "", by: "", auto: 1};
     if (/💳\s*카드결제\s*완료/.test(t)) return {payStatus: "paid", payMethod: "card", at: "", by: "", auto: 1};
     if (/🏦\s*계좌이체\s*입금완료/.test(t)) return {payStatus: "paid", payMethod: "bank", at: "", by: "", auto: 1};
     if (/💵\s*현금\s*수금완료/.test(t)) return {payStatus: "paid", payMethod: "cash", at: "", by: "", auto: 1};
@@ -3853,13 +3940,15 @@
     var m = String(at || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? (Number(m[2]) + "/" + Number(m[3])) : "";
   }
+  /* 결제 배지 글씨 — 결제완료 · 정확한 결제수단 / 확인됨(수단 미기록) / 취소 / 미수 */
   function payPillTxt(rec){
     if (rec.payStatus === "paid"){
-      if (rec.payMethod === "bank") return "✅ 입금완료 (계좌이체)";
-      if (rec.payMethod === "cash") return "✅ 수금완료 (현금)";
-      if (rec.payMethod === "card") return "✅ 결제완료 (카드)";
+      var nm = payMethodName(rec.payMethod);
+      if (nm) return "✅ 결제완료 · " + nm;
+      if (rec.payChannel === "payapp" || rec.payVia === "return" || rec.payVia === "feedback") return "✅ 결제완료 확인됨 · 결제수단 미기록";
       return "✅ 결제완료";
     }
+    if (rec.payStatus === "cancel") return "🚫 결제취소";
     if (rec.payStatus === "unpaid") return rec.payMethod === "bank" ? "⚠️ 미수(계좌이체 입금 전)" : (rec.payMethod === "card" ? "⚠️ 미수(카드결제 전)" : "⚠️ 미수(미입금)");
     if (rec.payStatus === "visit") return "🏪 방문결제";
     return "💳 결제 미확인";
@@ -3867,7 +3956,7 @@
   function payHasSaved(o){ return !!(o.payStatus || PAYMAP[o.uid]); }
   function payBarHtml(o){
     var rec = payOf(o);
-    var cls = rec.payStatus === "paid" ? "st-paid" : (rec.payStatus === "unpaid" ? "st-unpaid" : (rec.payStatus === "visit" ? "st-visit" : "st-none"));
+    var cls = rec.payStatus === "paid" ? "st-paid" : (rec.payStatus === "unpaid" ? "st-unpaid" : (rec.payStatus === "visit" ? "st-visit" : (rec.payStatus === "cancel" ? "st-cancel" : "st-none")));
     var open = (payOpenUid === o.uid);
     var dt = payShortDate(rec.at);
     var inUnpaid = (state.filter === "unpaid");
@@ -3916,6 +4005,8 @@
         raw.payStatus = chip.st; raw.payMethod = chip.m;
         raw.pay = payTextWith(raw.pay, chip.mark);
         raw.payAt = now; raw.payBy = "주문확인판";
+        /* 수동으로 결제수단을 고르면 페이앱 보조·통보 표시는 정리 */
+        delete raw.payVia; delete raw.payState; delete raw.payConfirmed; delete raw.payMulNo; raw.payChannel = "manual";
         screenRec = payNormRec(chip.st, chip.m); screenRec.at = now; screenRec.by = "주문확인판";
       } else {
         delete raw.payStatus; delete raw.payMethod; delete raw.payAt; delete raw.payBy;
@@ -3969,18 +4060,20 @@
       lines += esc(it.name) + (it.qty ? " × " + it.qty : "") + (i < o.items.length - 1 ? "<br>" : "");
     }
     var mb = METHOD_BADGE[o.method] || METHOD_BADGE.parcel;
+    var prec = payOf(o);
+    var pmName = payMethodName(prec.payMethod);
     html = '<div class="card" data-no="' + esc(o.uid) + '">'
       + '<div class="crow"><span class="mth mth-' + esc(o.method) + '">' + mb + '</span>'
       + (o.live ? '<span class="liveb">📺 라이브</span>' : '')
       + (o.gonggu ? '<span class="ggb">🤝 공구</span>' : '')
       + (o.seongseong ? '<span class="ssb">🌿 성성호수연합</span>' : '')
-      + (o.cardPaid ? '<span class="payb">💳 결제완료</span>' : '')
-      + (o.cardX && !o.cardPaid ? '<span class="payx">❌ 결제취소</span>' : '')
-      + (o.method === "parcel" ? '' : '<span class="when">' + esc(stamp(o.at)) + '</span>')
+      + (prec.payStatus === "cancel" ? '<span class="payx">🚫 결제취소</span>' : '')
+      + (prec.payStatus === "paid" && pmName ? '<span class="payb">💳 ' + esc(pmName) + '</span>' : (o.cardPaid ? '<span class="payb">💳 결제완료</span>' : ''))
+      + (o.method === "parcel" || o.method === "delivery" ? '' : '<span class="when">' + esc(stamp(o.at)) + '</span>')
       + '<span class="no">' + esc(o.src === "board" ? o.id : o.no) + '</span>'
       + '<span class="st st-' + esc(o.status) + '">' + esc(o.status) + '</span></div>'
       + clsRowHtml(o)
-      + (o.method === "parcel" ? parcelDates(o) : '')
+      + (o.method === "parcel" ? parcelDates(o) : (o.method === "delivery" ? deliveryDates(o) : ''))
       + '<div class="who">' + esc(o.name || "이름 없음")
       + (o.phone ? '<a class="tel" href="tel:' + esc(digits(o.phone)) + '">📞 ' + esc(o.phone) + '</a>' : '')
       + '</div>'
@@ -4003,7 +4096,7 @@
     }
 
     if (o.channel){
-      html += '<div class="line"><span class="k">🧾 주문</span><span class="v">' + esc(o.channel) + '</span></div>';
+      html += '<div class="srcline"><span class="srck">🧾 주문 출처</span><b class="srcv">' + esc(o.channel) + '</b></div>';
     }
     /* 주소·상세주소·공동현관 비밀번호·요청 메모를 깔끔하게 분리해서 보여 줍니다 */
     var av = orderAddrView(o);
@@ -4034,7 +4127,7 @@
       html += '<div class="line"><span class="k">🗓 받는 때</span><span class="v">' + esc(o.pickup) + '</span></div>';
     }
     if (av.req.length){
-      html += '<div class="line"><span class="k">' + (o.src === "board" ? "📝 메모" : "📝 요청") + '</span><span class="v">' + esc(av.req.join(" / ")) + '</span></div>';
+      html += '<div class="reqbox" role="note" aria-label="' + (o.src === "board" ? "메모" : "요청사항") + '"><span class="rq-k">' + (o.src === "board" ? "📝 메모" : "📝 요청") + '</span><span class="rq-v">' + esc(av.req.join(" / ")) + '</span></div>';
     }
     if (o.dep){
       html += '<div class="line"><span class="k">💰 입금자명</span><span class="v">' + esc(o.dep) + '</span></div>';
@@ -8899,11 +8992,33 @@
     if ((location.search || "").indexOf("paid=1") < 0) return;
     var m = (location.search || "").match(/orderNo=([^&]+)/);
     var no = m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
-    $("paidBarT").textContent = "💳 카드결제창에서 돌아왔어요" + (no ? " (주문 " + no + ")" : "")
-      + " — 결제를 마치셨으면 [결제 완료 표시]를 눌러 주세요.";
+    $("paidBarB").hidden = false;
+    $("paidBarB").disabled = false;
+    $("paidBarB").textContent = "💳 결제 완료 표시";
+    $("paidBarT").textContent = "💳 페이앱 결제창에서 돌아왔어요" + (no ? " (주문 " + no + ")" : "") + " — 결제완료로 표시하는 중…";
     $("paidBarB").setAttribute("data-no", no);
     $("paidBar").className = "on";
     try { history.replaceState({board: 1, ov: 0}, "", location.pathname); } catch (e){}
+    if (!no){ $("paidBarT").textContent = "💳 결제창에서 돌아왔어요 — 주문번호를 찾지 못했어요"; return; }
+    /* 2026-12-27 · 페이앱에서 돌아오면 자동으로 '결제완료 확인됨(수단 미기록)'으로 표시
+       (이미 확정·수동·취소로 저장된 결제는 서버가 건드리지 않음) */
+    apiPost({action: "payappClaim", key: KEY, orderNo: no, source: "order-board"}).then(function(j){
+      if (j && j.ok){
+        $("paidBarT").textContent = j.already
+          ? "✅ 결제 상태가 이미 기록돼 있어요" + " (주문 " + no + ")"
+          : "✅ 결제완료 확인됨으로 표시했어요" + " (주문 " + no + ")" + " · 결제수단은 확인 후 바꿀 수 있어요";
+        $("paidBarB").hidden = true;
+        load();
+        setTimeout(function(){ if ($("paidBar")) $("paidBar").className = ""; }, 6000);
+      } else if (j && j.error === "not_found"){
+        $("paidBarT").textContent = "💳 결제창에서 돌아왔어요" + " (주문 " + no + ")" + " — 주문을 찾지 못했어요";
+        $("paidBarB").hidden = true;
+      } else {
+        $("paidBarT").textContent = "💳 결제창에서 돌아왔어요" + " (주문 " + no + ")" + " — 결제를 마치셨으면 [결제 완료 표시]를 눌러 주세요.";
+      }
+    }).catch(function(){
+      $("paidBarT").textContent = "💳 결제창에서 돌아왔어요" + " (주문 " + no + ")" + " — 결제를 마치셨으면 [결제 완료 표시]를 눌러 주세요.";
+    });
   }
   function paidMark(){
     var no = trim($("paidBarB").getAttribute("data-no") || "");
@@ -11157,7 +11272,11 @@
     patch[sent ? "sent" : "due"] = v;
     saveShip(o, patch).then(function(ok){
       render();
-      if (!ok){ toast("발송 날짜를 저장하지 못했어요. 다시 눌러 주세요"); return; }
+      if (!ok){ toast("날짜를 저장하지 못했어요. 다시 눌러 주세요"); return; }
+      if (o.method === "delivery"){
+        toast(v ? ("🛵 배달일 " + ymdText(v) + " 저장했어요") : "🛵 배달일을 비웠어요");
+        return;
+      }
       toast(v ? ("🚚 " + (sent ? "발송" : "발송 예정") + " " + ymdText(v) + " 저장했어요")
              : "🚚 발송 날짜를 비웠어요");
     });

@@ -100,6 +100,7 @@ input,textarea{font-family:inherit;}
 .paypill.paid{background:#0b7d45; border-color:#075c32;}
 .paypill.unpaid{background:#c81e1e; border-color:#9f1414;}
 .paypill.visit{background:#4338ca; border-color:#2f27a0;}
+.paypill.cancel{background:#b42318; border-color:#8f1c14;}
 .payamt{margin-left:auto; font-size:19px; font-weight:900; color:#14202b; white-space:nowrap;}
 .c-addr{margin-top:10px; background:#f4f7fa; border-radius:16px; padding:10px 12px 8px; display:flex; flex-direction:column; gap:8px; border:1px solid #e6ecf2;}
 .c-addr-t{display:flex; align-items:flex-start; gap:6px; font-size:18px; font-weight:800; line-height:1.38; word-break:break-word;}
@@ -477,13 +478,68 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     {v: "visit",  label: "방문결제",         st: "visit",   m: "",     mark: "🏪 방문결제"}
   ];
   var PAY_BADGE = {
-    card:    {txt: "✅ 카드 선결제",     cls: "paid"},
-    bank:    {txt: "✅ 계좌이체 선결제", cls: "paid"},
-    prepaid: {txt: "✅ 선결제",          cls: "paid"},
+    card:    {txt: "✅ 결제완료 · 신용카드", cls: "paid"},
+    bank:    {txt: "✅ 결제완료 · 계좌이체", cls: "paid"},
+    prepaid: {txt: "✅ 결제완료",          cls: "paid"},
     unpaid:  {txt: "⏳ 미입금",          cls: "unpaid"},
-    visit:   {txt: "🏪 방문결제",        cls: "visit"}
+    visit:   {txt: "🏪 방문결제",        cls: "visit"},
+    cancel:  {txt: "🚫 결제취소",        cls: "cancel"}
   };
-  var PAY_MARK_RE = /💳\s*카드결제 완료[^·]*|❌\s*카드결제[^·]*|🏦\s*계좌이체\s*입금완료|⏳\s*미입금|🏪\s*방문결제/g;
+  /* 💳 결제수단 이름 — 페이앱 pay_type(1 신용카드 · 15 카카오페이 · 16 네이버페이 · 25 토스페이 · 6 계좌이체 …) + 수동 칩 */
+  var PAY_METHOD_LABEL_LITE = {
+    card: "신용카드", bank: "계좌이체", cash: "현금",
+    kakaopay: "카카오페이", naverpay: "네이버페이", tosspay: "토스페이", applepay: "애플페이",
+    smilepay: "스마일페이", myaccount: "내통장결제", phone: "휴대전화 결제", vbank: "가상계좌",
+    face: "대면결제", bill: "등록결제", wechat: "위챗페이", payco: "페이코", rbank: "계좌이체"
+  };
+  /* 웹주문(시트) 결제칸 pay_status_v1 — order-board 와 같은 키·같은 모양 (uid = w:<주문번호>) */
+  var PAYMAP_LITE = {};
+  function payCleanLite(raw){
+    if (typeof raw === "string"){ try { raw = JSON.parse(raw); } catch (e){ raw = null; } }
+    var out = {};
+    if (raw && typeof raw === "object"){
+      var m = (raw.map && typeof raw.map === "object") ? raw.map : raw;
+      for (var k in m){
+        if (k === "v" || k === "updated" || k === "map" || !m[k] || typeof m[k] !== "object") continue;
+        var e = m[k], st = String(e.payStatus || ""), me = String(e.payMethod || "");
+        if (st !== "paid" && st !== "unpaid" && st !== "visit" && st !== "cancel") continue;
+        out[k] = {payStatus: st, payMethod: me, at: String(e.at || ""), by: String(e.by || ""),
+                  payChannel: String(e.payChannel || ""), payVia: String(e.payVia || ""), payState: String(e.payState || "")};
+        if (st === "paid" && /^(8|9|32|64|70|71)$/.test(out[k].payState)) out[k].payStatus = "cancel";
+      }
+    }
+    return out;
+  }
+  function payAdoptLite(raw){ PAYMAP_LITE = payCleanLite(raw); }
+  /* 주문 하나의 결제 배지 — 페이앱 결제수단 · 보조 확인(수단 미기록) · 취소 · 미입금 · 방문결제 */
+  function payBadgeOf(o){
+    if (o.src === "web"){
+      var pm = PAYMAP_LITE[o.uid];
+      if (pm){
+        if (pm.payStatus === "cancel") return {txt: "🚫 결제취소", cls: "cancel"};
+        if (pm.payStatus === "unpaid") return {txt: "⏳ 미입금", cls: "unpaid"};
+        if (pm.payStatus === "visit") return {txt: "🏪 방문결제", cls: "visit"};
+        if (pm.payStatus === "paid"){
+          var pnm = PAY_METHOD_LABEL_LITE[pm.payMethod] || "";
+          if (pnm) return {txt: "✅ 결제완료 · " + pnm, cls: "paid"};
+          if (pm.payChannel === "payapp" || pm.payVia === "return") return {txt: "✅ 결제완료 확인됨 · 수단 미기록", cls: "paid"};
+          return {txt: "✅ 결제완료", cls: "paid"};
+        }
+      }
+    }
+    var s = String(o.payState || "");
+    if (s === "cancel") return {txt: "🚫 결제취소", cls: "cancel"};
+    if (s === "unpaid") return {txt: "⏳ 미입금", cls: "unpaid"};
+    if (s === "visit") return {txt: "🏪 방문결제", cls: "visit"};
+    if (s === "card") return {txt: "✅ 결제완료 · 신용카드", cls: "paid"};
+    if (s === "bank") return {txt: "✅ 결제완료 · 계좌이체", cls: "paid"};
+    if (PAY_METHOD_LABEL_LITE[s]) return {txt: "✅ 결제완료 · " + PAY_METHOD_LABEL_LITE[s], cls: "paid"};
+    if (s === "prepaid") return (o.payChannel === "payapp" || o.payVia === "return" || o.payVia === "feedback")
+      ? {txt: "✅ 결제완료 확인됨 · 수단 미기록", cls: "paid"}
+      : {txt: "✅ 결제완료", cls: "paid"};
+    return null;
+  }
+  var PAY_MARK_RE = /💳\s*결제완료\s*확인[^·]*|💳\s*결제완료[^·]*|💳\s*카드결제 완료[^·]*|❌\s*카드결제[^·]*|🚫\s*결제취소[^·]*|🏦\s*계좌이체\s*입금완료|⏳\s*미입금|🏪\s*방문결제/g;
   var PAY_WORD_RE = /^(?:카드|카드\s*결제|카드결제|페이앱|payapp|선\s*결제|계좌\s*이체|계좌이체|이체|입금|입금\s*완료|미입금|입금\s*전|방문\s*결제|방문결제|현장\s*결제|현장결제|와서\s*결제|가서\s*결제)\s*(?:했어요|했습니다|했음|완료|할게요|드려요|요|함)?$/i;
   var CACHE_ORDERS = "ol_cache_orders_v1";
   var CACHE_TAB = "ol_tab_v1";
@@ -596,6 +652,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         out.push(normBoard(k, o));
       }
       shipAdopt(kv);
+      payAdoptLite(kv["pay_status_v1"] || "");
       return out;
     });
   }
@@ -724,8 +781,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   /* 저장된 결제 칸(payStatus·payMethod) → 카드 · 계좌이체 · 선결제(방법 모름) · 미입금 · 방문결제 · ""(미확인) */
   function payStateOf(st, m){
     st = String(st || "").toLowerCase(); m = String(m || "").toLowerCase();
-    if (st === "prepaid") return m === "bank" ? "bank" : (m === "card" ? "card" : "prepaid");
+    if (st === "prepaid" || st === "paid"){
+      if (m === "bank") return "bank";
+      if (m === "card") return "card";
+      if (PAY_METHOD_LABEL_LITE[m]) return m;
+      return "prepaid";
+    }
     if (st === "unpaid" || st === "visit") return st;
+    if (st === "cancel" || st === "cancelled") return "cancel";
     return "";
   }
   /* 기존 order-board 주문은 별도 칸이 없으니 pay 글에서 읽어냄 (💳 카드결제 완료 · 계좌이체 · 방문결제 · 결제완료 …) */
@@ -824,7 +887,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     h += '</div>';
     /* 🥚 품목 배너(무엇을 몇 판) → 💳 결제 배지 순으로 카드 위쪽에 크게 */
     h += '<div class="c-prods">' + prods + '</div>';
-    var pb = PAY_BADGE[o.payState || ""];
+    var pb = payBadgeOf(o);
     if (pb){
       h += '<div class="c-pay"><span class="paypill ' + pb.cls + '">' + pb.txt + '</span>'
         + (o.payAmt ? '<span class="payamt">' + esc(o.payAmt) + '</span>' : '') + '</div>';
@@ -1523,8 +1586,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     /* 💳 결제 상태 — 새 칸(payStatus·payMethod)이 있으면 그것을, 없으면 pay 글에서 읽음.
        💳 카드결제 완료(페이앱)·❌ 카드결제 취소 표시가 새로 붙었으면 그게 가장 최신. */
     var paySt = payStateOf(o.payStatus, o.payMethod);
-    var payState = /💳\s*카드결제 완료/.test(payText) ? "card"
-      : (/❌\s*카드결제/.test(payText) ? "unpaid" : (paySt || payStateFromText(payText)));
+    var payState = (paySt === "cancel" || /^(8|9|32|64|70|71)$/.test(String(o.payState || o.pay_state || "")) || /🚫\s*결제취소|❌\s*카드결제/.test(payText)) ? "cancel"
+      : (/💳\s*카드결제 완료/.test(payText) ? "card" : (paySt || payStateFromText(payText)));
     var total = payAmt ? Number(payAmt.replace(/[^0-9]/g, "")) || 0 : 0;
     var parts = addr.split(/\s+\/\s+/);
     var req = [];
@@ -1562,6 +1625,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       payStatus: String(o.payStatus || ""),
       payMethod: String(o.payMethod || ""),
       payState: payState,
+      payChannel: String(o.payChannel || ""),
+      payVia: String(o.payVia || ""),
       mulNo: (payText.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       channel: String(o.channel || ""),
       gonggu: String(o.channel || "").indexOf("공동구매") >= 0 ? 1 : 0,
