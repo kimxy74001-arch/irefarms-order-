@@ -85,22 +85,37 @@ input,textarea{font-family:inherit;}
   color:#0a6a3c; font-size:20px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
 .call:active{background:#d3ebdd;}
 .nocall{flex:none; height:56px; display:inline-flex; align-items:center; font-size:18px; font-weight:800; color:#8a98a8;}
-.c-item{margin-top:14px; font-size:22px; font-weight:900; letter-spacing:-.3px; line-height:1.3; word-break:keep-all;}
-.c-addr{margin-top:14px; background:#f4f7fa; border-radius:16px; padding:12px 12px 10px; display:flex; flex-direction:column; gap:10px; border:1px solid #e6ecf2;}
+/* 🥚 주문 품목 배너 — 어떤 계란을 몇 판 주문했는지 0.5초에 보이게 크게 */
+.c-prods{margin-top:8px; display:flex; flex-direction:column; gap:7px;}
+.c-prod{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:52px;
+  background:#e4f7ec; border:2.5px solid #0f9d58; border-radius:16px; padding:7px 9px 7px 13px;}
+.p-name{font-size:22px; font-weight:900; color:#0b2e1c; letter-spacing:-.5px; line-height:1.22; word-break:keep-all; min-width:0;}
+.p-name.long{font-size:20px; letter-spacing:-.6px;}
+.p-qty{flex:none; font-size:21px; font-weight:900; color:#fff; background:#0b7d45; border-radius:12px; padding:4px 12px;
+  line-height:1.2; white-space:nowrap; letter-spacing:-.3px;}
+/* 💳 결제 배지 — 선결제(초록) · 미입금(빨강) · 방문결제(남보라) */
+.c-pay{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px;}
+.paypill{display:inline-flex; align-items:center; height:38px; padding:0 13px; border-radius:999px; border:2px solid transparent;
+  font-size:16.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; color:#fff;}
+.paypill.paid{background:#0b7d45; border-color:#075c32;}
+.paypill.unpaid{background:#c81e1e; border-color:#9f1414;}
+.paypill.visit{background:#4338ca; border-color:#2f27a0;}
+.payamt{margin-left:auto; font-size:19px; font-weight:900; color:#14202b; white-space:nowrap;}
+.c-addr{margin-top:10px; background:#f4f7fa; border-radius:16px; padding:10px 12px 8px; display:flex; flex-direction:column; gap:8px; border:1px solid #e6ecf2;}
 .c-addr-t{display:flex; align-items:flex-start; gap:6px; font-size:18px; font-weight:800; line-height:1.38; word-break:break-word;}
 .pin{flex:none;}
 .ad-txt{flex:1; min-width:0;}
-.copy{align-self:flex-start; height:50px; padding:0 18px; border-radius:13px; border:1.5px solid #c3d0dc; background:#fff;
+.copy{align-self:flex-start; height:46px; padding:0 18px; border-radius:13px; border:1.5px solid #c3d0dc; background:#fff;
   font-size:17px; font-weight:800; color:#26425f;}
 .copy:active{background:#e9eff5;}
-.doorbox{margin-top:14px; display:flex; align-items:center; gap:9px; flex-wrap:wrap;
-  background:#fff4c2; border:3px solid #f0b400; border-radius:18px; padding:10px 14px; color:#4a2f00;}
+.doorbox{margin-top:10px; display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+  background:#fff4c2; border:3px solid #f0b400; border-radius:18px; padding:8px 14px; color:#4a2f00;}
 .dico{font-size:26px; line-height:1;}
 .dlab{font-size:16px; font-weight:900; color:#7a4d00;}
 .dval{font-size:32px; font-weight:900; letter-spacing:.5px; line-height:1.15; word-break:break-all;}
 .doorbox.long .dval{font-size:22px;}
 /* 카드 버튼 두 줄 — 1줄: 🧭 네비 + ＋ 경로 / 2줄: ✏️ 수정 + ✅ 완료 */
-.acts{display:flex; flex-direction:column; gap:8px; margin-top:16px;}
+.acts{display:flex; flex-direction:column; gap:8px; margin-top:12px;}
 .acts-nav{display:flex; gap:8px;}
 .acts-main{display:flex; gap:8px;}
 .navgo{flex:1; min-width:0; height:60px; padding:0 8px; border-radius:17px; border:2px solid #1a73e8; background:#1a73e8;
@@ -185,6 +200,15 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .mm{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;}
 .mm button{height:56px; border-radius:14px; border:2px solid #cfd9e3; background:#fff; font-size:17px; font-weight:900; color:#3d4b59;}
 .mm button.on{background:var(--green); border-color:var(--green); color:#fff;}
+/* 💳 결제 칩 (복붙 넣기·수정 시트) */
+.pms{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;}
+.pms button{height:56px; padding:0 6px; border-radius:14px; border:2px solid #cfd9e3; background:#fff;
+  font-size:16.5px; font-weight:900; color:#3d4b59; white-space:nowrap; letter-spacing:-.4px;}
+.pms button.on{color:#fff;}
+.pms button[data-pv="card"].on, .pms button[data-pv="bank"].on{background:#0b7d45; border-color:#0b7d45;}
+.pms button[data-pv="unpaid"].on{background:#c81e1e; border-color:#c81e1e;}
+.pms button[data-pv="visit"].on{background:#4338ca; border-color:#4338ca;}
+.pms button:disabled{opacity:.5;}
 .savebtn{width:100%; height:60px; border:0; border-radius:16px; background:var(--green); color:#fff; font-size:22px; font-weight:900; box-shadow:0 3px 0 #0a6a3c;}
 .savebtn:active{background:var(--green-d); box-shadow:0 1px 0 #0a6a3c; transform:translateY(1px);}
 .savebtn:disabled{opacity:.6;}
@@ -281,6 +305,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   .mgmtbtn{font-size:14.5px; padding:0 9px;}
   .brand{font-size:18px;}
   .stamp{max-width:96px;}
+  .p-name{font-size:20px;}
+  .p-name.long{font-size:19px;}
+  .p-qty{font-size:19px; padding:4px 9px;}
+  .paypill{font-size:15px; height:36px; padding:0 10px;}
+  .payamt{font-size:17px;}
+  .pms button{font-size:15px; letter-spacing:-.5px; padding:0 4px;}
 }
 </style>
 </head>
@@ -345,6 +375,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <button type="button" data-mm="pickup">🏬 픽업</button>
         </div>
       </div>
+      <div class="fld fld-full"><span>💳 결제 (안 고르면 미확인)</span>
+        <div class="pms" id="psPay" role="group" aria-label="결제">
+          <button type="button" data-pv="card">카드(선결제)</button>
+          <button type="button" data-pv="bank">계좌이체(선결제)</button>
+          <button type="button" data-pv="unpaid">미입금</button>
+          <button type="button" data-pv="visit">방문결제</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="sheet-ft"><button id="psSave" class="savebtn" type="button">✅ 저장</button></div>
@@ -366,6 +404,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <button type="button" data-emm="parcel">🚚 택배</button>
           <button type="button" data-emm="delivery">🛵 배달</button>
           <button type="button" data-emm="pickup">🏬 픽업</button>
+        </div>
+      </div>
+      <div class="fld fld-full"><span>💳 결제 (다시 누르면 해제·미확인)</span>
+        <div class="pms" id="edPay" role="group" aria-label="결제">
+          <button type="button" data-pv="card">카드(선결제)</button>
+          <button type="button" data-pv="bank">계좌이체(선결제)</button>
+          <button type="button" data-pv="unpaid">미입금</button>
+          <button type="button" data-pv="visit">방문결제</button>
         </div>
       </div>
       <label class="fld fld-2"><span>품목</span><input id="edItem" type="text" placeholder="1번 방사 30구" autocomplete="off"></label>
@@ -422,6 +468,23 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   var METHOD_NAME = {parcel: "택배", delivery: "배달", pickup: "픽업"};
   var METHOD_EMOJI = {parcel: "🚚", delivery: "🛵", pickup: "🏬"};
   var DONE_SHORT = {parcel: "택배 발송 완료", delivery: "배달 완료", pickup: "픽업 완료"};
+  /* 💳 결제 상태 — 판데이터 주문 칸(order_<id>)에 payStatus(prepaid|unpaid|visit)·payMethod(card|bank)로 저장하고,
+     order-board 도 같이 볼 수 있게 pay 글 끝에 같은 뜻의 표시를 붙임(💳 카드결제 완료 · 🏦 계좌이체 입금완료 · ⏳ 미입금 · 🏪 방문결제). */
+  var PAY_CHIPS = [
+    {v: "card",   label: "카드(선결제)",     st: "prepaid", m: "card", mark: "💳 카드결제 완료 (선결제)"},
+    {v: "bank",   label: "계좌이체(선결제)", st: "prepaid", m: "bank", mark: "🏦 계좌이체 입금완료"},
+    {v: "unpaid", label: "미입금",           st: "unpaid",  m: "",     mark: "⏳ 미입금"},
+    {v: "visit",  label: "방문결제",         st: "visit",   m: "",     mark: "🏪 방문결제"}
+  ];
+  var PAY_BADGE = {
+    card:    {txt: "✅ 카드 선결제",     cls: "paid"},
+    bank:    {txt: "✅ 계좌이체 선결제", cls: "paid"},
+    prepaid: {txt: "✅ 선결제",          cls: "paid"},
+    unpaid:  {txt: "⏳ 미입금",          cls: "unpaid"},
+    visit:   {txt: "🏪 방문결제",        cls: "visit"}
+  };
+  var PAY_MARK_RE = /💳\s*카드결제 완료[^·]*|❌\s*카드결제[^·]*|🏦\s*계좌이체\s*입금완료|⏳\s*미입금|🏪\s*방문결제/g;
+  var PAY_WORD_RE = /^(?:카드|카드\s*결제|카드결제|페이앱|payapp|선\s*결제|계좌\s*이체|계좌이체|이체|입금|입금\s*완료|미입금|입금\s*전|방문\s*결제|방문결제|현장\s*결제|현장결제|와서\s*결제|가서\s*결제)\s*(?:했어요|했습니다|했음|완료|할게요|드려요|요|함)?$/i;
   var CACHE_ORDERS = "ol_cache_orders_v1";
   var CACHE_TAB = "ol_tab_v1";
   var CACHE_MAX = 1500000;
@@ -653,6 +716,82 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     return {open: openBy, done: doneBy};
   }
 
+  /* ── 💳 결제 (선결제 카드·계좌이체 / 미입금 / 방문결제) ─────────── */
+  function payChipOf(v){
+    for (var i = 0; i < PAY_CHIPS.length; i++) if (PAY_CHIPS[i].v === v) return PAY_CHIPS[i];
+    return null;
+  }
+  /* 저장된 결제 칸(payStatus·payMethod) → 카드 · 계좌이체 · 선결제(방법 모름) · 미입금 · 방문결제 · ""(미확인) */
+  function payStateOf(st, m){
+    st = String(st || "").toLowerCase(); m = String(m || "").toLowerCase();
+    if (st === "prepaid") return m === "bank" ? "bank" : (m === "card" ? "card" : "prepaid");
+    if (st === "unpaid" || st === "visit") return st;
+    return "";
+  }
+  /* 기존 order-board 주문은 별도 칸이 없으니 pay 글에서 읽어냄 (💳 카드결제 완료 · 계좌이체 · 방문결제 · 결제완료 …) */
+  function payStateFromText(txt){
+    var s = String(txt || "");
+    if (!s) return "";
+    if (/💳\s*카드결제 완료/.test(s)) return "card";
+    if (/❌\s*카드결제/.test(s)) return "unpaid";
+    if (/방문\s*결제|현장\s*결제/.test(s)) return "visit";
+    if (/미입금|입금\s*전/.test(s)) return "unpaid";
+    if (/계좌\s*이체|이체\s*완료|입금\s*완료|송금\s*완료/.test(s)) return "bank";
+    if (/카드\s*결제|카드\s*선결제/.test(s)) return "card";
+    if (/결제\s*완료|선\s*결제/.test(s)) return "prepaid";
+    return "";
+  }
+  /* 복붙 글에서 결제 방법 읽기 — 미입금·방문결제를 먼저 보고, 그다음 계좌이체(입금·이체) → 카드(페이앱·선결제) */
+  function payStateFromPaste(text){
+    var s = String(text || "");
+    if (!s) return "";
+    if (/미입금|입금\s*전/.test(s)) return "unpaid";
+    if (/방문\s*결제|현장\s*결제|현장\s*에서\s*결제|(?:와서|가서|방문해서|방문\s*시|픽업\s*시)\s*결제/.test(s)) return "visit";
+    if (/계좌\s*이체|이체|입금/.test(s)) return "bank";
+    if (/카드|페이앱|payapp|선\s*결제/i.test(s)) return "card";
+    return "";
+  }
+  /* pay 글에서 결제 표시만 지우고 새 표시를 붙임 — "28,000원 · 💳 카드결제 완료 (선결제)" 꼴 */
+  function payStripMarks(t){
+    var s = String(t == null ? "" : t).replace(PAY_MARK_RE, "");
+    var parts = s.split(/\s*·\s*/), out = [], i, v;
+    for (i = 0; i < parts.length; i++){
+      v = parts[i].replace(/\s+/g, " ").replace(/^[\s·\-–]+|[\s·\-–]+$/g, "");
+      if (v) out.push(v);
+    }
+    return out.join(" · ");
+  }
+  function payTextWith(payText, pv){
+    var base = payStripMarks(payText), c = payChipOf(pv);
+    if (!c) return base;
+    return base ? (base + " · " + c.mark) : c.mark;
+  }
+  /* 결제 글자만 있는 메모 조각은 결제 칩으로 옮겼으니 메모에서 뺌 (예: "카드결제") */
+  function cleanPayMemo(memo, pv){
+    var s = String(memo == null ? "" : memo);
+    if (!pv || !s) return s;
+    var segs = s.split(/\s*[\/·]\s*/), out = [], i, v;
+    for (i = 0; i < segs.length; i++){
+      v = segs[i].replace(/^\s+|\s+$/g, "");
+      if (!v || PAY_WORD_RE.test(v)) continue;
+      out.push(v);
+    }
+    return out.join(" / ");
+  }
+  /* 주문 품목 — "1번 방사 30구 2판" → 이름 "1번 방사 30구" + 수량 배지 "2판"("(1개)" → "1개") */
+  function prodParts(name, qty){
+    var nm = String(name == null ? "" : name).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""), q = "", m;
+    m = nm.match(/^(.*\S)\s*(\d+)\s*판\s*$/);
+    if (m){ nm = m[1]; q = m[2] + "판"; }
+    if (!q && Number(qty) > 0) q = Number(qty) + "판";
+    if (!q){
+      m = nm.match(/^(.*\S)\s*\(?\s*(\d+)\s*개\s*\)?\s*$/);
+      if (m){ nm = m[1]; q = m[2] + "개"; }
+    }
+    if (!nm) nm = "품목 없음";
+    return {name: nm, qty: q};
+  }
+
   /* 택배 주문 주소(기본 주소)에 '천안'이 있으면 천안 택배 — 카드에 📍 천안 배지로 표시 */
   function isCheonanParcel(o){
     if (!o || o.method !== "parcel") return false;
@@ -662,12 +801,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   }
 
   function cardHtml(o){
-    var i, it, lines = "", av = orderAddrView(o);
+    var i, it, prods = "", pp, av = orderAddrView(o);
     for (i = 0; i < o.items.length; i++){
-      it = o.items[i];
-      lines += esc(it.name) + (it.qty ? " × " + it.qty : "") + (i < o.items.length - 1 ? "<br>" : "");
+      it = o.items[i] || {};
+      pp = prodParts(it.name, it.qty);
+      prods += '<div class="c-prod"><span class="p-name' + (pp.name.length >= 11 ? " long" : "") + '">' + esc(pp.name) + '</span>'
+        + (pp.qty ? '<span class="p-qty">' + esc(pp.qty) + '</span>' : '') + '</div>';
     }
-    if (!lines) lines = "품목 없음";
+    if (!prods) prods = '<div class="c-prod"><span class="p-name">품목 없음</span></div>';
     var nav = (o.method !== "pickup" && av.base) ? navQueryFull(av) : "";
     var dval = (o.method !== "pickup" && av.door) ? addrDoorVal(av.door) : "";
     var ph = digits(o.phone);
@@ -681,7 +822,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (ph) h += '<a class="call" href="tel:' + esc(ph) + '">📞 ' + esc(fmtPhone(ph)) + '</a>';
     else h += '<span class="nocall">연락처 없음</span>';
     h += '</div>';
-    h += '<div class="c-item">' + lines + '</div>';
+    /* 🥚 품목 배너(무엇을 몇 판) → 💳 결제 배지 순으로 카드 위쪽에 크게 */
+    h += '<div class="c-prods">' + prods + '</div>';
+    var pb = PAY_BADGE[o.payState || ""];
+    if (pb){
+      h += '<div class="c-pay"><span class="paypill ' + pb.cls + '">' + pb.txt + '</span>'
+        + (o.payAmt ? '<span class="payamt">' + esc(o.payAmt) + '</span>' : '') + '</div>';
+    }
     if (av.base || av.detail){
       h += '<div class="c-addr"><div class="c-addr-t"><span class="pin" aria-hidden="true">📍</span><span class="ad-txt">'
         + esc(av.base) + (av.detail ? " " + esc(av.detail) : "") + '</span></div>';
@@ -956,7 +1103,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   }
 
   /* ── 📋 주문 복붙 넣기 ────────────────────────────────────────── */
-  var ps = {open: false, busy: false, method: "delivery", amt: "", channel: ""};
+  var ps = {open: false, busy: false, method: "delivery", amt: "", channel: "", payv: ""};
+
+  function paintPsPay(){
+    var bs = document.querySelectorAll("#psPay [data-pv]"), i, v;
+    for (i = 0; i < bs.length; i++){
+      v = bs[i].getAttribute("data-pv");
+      bs[i].className = (v === ps.payv) ? "on" : "";
+      bs[i].setAttribute("aria-pressed", v === ps.payv ? "true" : "false");
+    }
+  }
 
   function paintPsMethod(){
     if (ps.method !== "parcel" && ps.method !== "pickup") ps.method = "delivery";
@@ -979,6 +1135,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     $("psQty").value = "1";
     ps.amt = "";
     ps.channel = "";
+    ps.payv = "";
+    paintPsPay();
   }
   function psOpen(){
     if (ps.open) return;
@@ -1029,12 +1187,20 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (r.addr){ $("psAddr").value = r.addr; got.push("주소"); }
     if (r.door){ $("psDoor").value = r.door; got.push("🔐 공동현관 " + addrDoorVal(r.door)); }
     if (r.amt){ ps.amt = r.amt; got.push("금액 " + won(Number(r.amt)) + "원"); }
-    if (r.memo){ $("psMemo").value = r.memo; got.push("메모"); }
     if (r.method === "parcel" || r.method === "delivery" || r.method === "pickup"){
       ps.method = r.method;
       paintPsMethod();
       got.push("받는 방법 " + METHOD_EMOJI[r.method] + " " + METHOD_NAME[r.method]);
     }
+    /* 💳 결제 방법 자동 읽기 — 카드·계좌이체·미입금·방문결제 글자가 있으면 칩을 골라 둠 */
+    var pv = payStateFromPaste(text), pchip = payChipOf(pv);
+    if (pchip){
+      ps.payv = pv;
+      paintPsPay();
+      got.push("결제 " + pchip.label);
+    }
+    var memoVal = cleanPayMemo(r.memo, pv);
+    if (memoVal){ $("psMemo").value = memoVal; got.push("메모"); }
     if (got.length){
       hint.textContent = "✨ " + got.join(" · ") + " — 자동으로 채웠어요. 틀린 곳은 고쳐 주세요.";
       hint.className = "pshint ok";
@@ -1067,6 +1233,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var mm = (ps.method === "parcel" || ps.method === "pickup") ? ps.method : "delivery";
     var typeText = mm === "parcel" ? "택배" : (mm === "pickup" ? "픽업" : "배달");
     var amt = Number(digits(ps.amt)) || 0;
+    var pchip = payChipOf(ps.payv || "");
+    var payBase = amt ? won(amt) + "원" : "";
+    var payTxt = pchip ? (payBase ? payBase + " · " + pchip.mark : pchip.mark) : payBase;
     var now = Date.now();
     var id = now + "_" + rand3();
     var key = "order_" + id;
@@ -1084,12 +1253,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       phone: phone,
       addr: (addr0 || name) + (memo ? " / " + memo : ""),
       door: door0,
-      pay: amt ? won(amt) + "원" : "",
+      pay: payTxt,
       status: "접수",
       createdAt: now,
       updatedBy: "주문 라이트",
       updatedAt: now
     };
+    if (pchip){ rec.payStatus = pchip.st; rec.payMethod = pchip.m; }
     var set = {};
     set[key] = JSON.stringify(rec);
     /* 📦 택배면 발송 예정일을 다음 평일로 (order-board 주문 넣기의 기본값과 같음) */
@@ -1177,6 +1347,22 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     $("psMethod").addEventListener("click", function(e){
       var b = e.target && e.target.closest ? e.target.closest("[data-mm]") : null;
       if (b){ ps.method = b.getAttribute("data-mm") || "delivery"; paintPsMethod(); }
+    });
+    /* 💳 결제 칩 — 누르면 고르고, 고른 걸 다시 누르면 해제(미확인) */
+    $("psPay").addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest("[data-pv]") : null;
+      if (!b || b.disabled) return;
+      var v = b.getAttribute("data-pv") || "";
+      ps.payv = (ps.payv === v) ? "" : v;
+      paintPsPay();
+    });
+    $("edPay").addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest("[data-pv]") : null;
+      if (!b || b.disabled) return;
+      var v = b.getAttribute("data-pv") || "";
+      ed.payv = (ed.payv === v) ? "" : v;
+      ed.payTouched = true;
+      paintEdPay();
     });
     document.addEventListener("click", function(e){
       var t = e.target;
@@ -1284,6 +1470,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       total: Number(o.amount || 0),
       cardPaid: cardM ? trim(cardM[0]) : "",
       cardX: cardX ? trim(cardX[0]) : "",
+      payStatus: "",
+      payMethod: "",
+      payState: cardM ? "card" : (cardX ? "unpaid" : ""),
       mulNo: (memo.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       payText: "",
       channel: ggTag ? ("공동구매" + (ggDate ? " " + ggDate : "")) : (ssTag ? "성성호수연합" : ""),
@@ -1331,6 +1520,11 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     /* 💳 카드결제 완료·취소 — 결제칸 안에 같이 적혀 있어도 배지로 따로 보여 줍니다 */
     var cardM = payText.match(/💳 카드결제 완료[^·]*/);
     var cardX = payText.match(/❌ 카드결제[^·]*/);
+    /* 💳 결제 상태 — 새 칸(payStatus·payMethod)이 있으면 그것을, 없으면 pay 글에서 읽음.
+       💳 카드결제 완료(페이앱)·❌ 카드결제 취소 표시가 새로 붙었으면 그게 가장 최신. */
+    var paySt = payStateOf(o.payStatus, o.payMethod);
+    var payState = /💳\s*카드결제 완료/.test(payText) ? "card"
+      : (/❌\s*카드결제/.test(payText) ? "unpaid" : (paySt || payStateFromText(payText)));
     var total = payAmt ? Number(payAmt.replace(/[^0-9]/g, "")) || 0 : 0;
     var parts = addr.split(/\s+\/\s+/);
     var req = [];
@@ -1365,6 +1559,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       payNote: payNote,
       cardPaid: cardM ? trim(cardM[0]) : "",
       cardX: cardX ? trim(cardX[0]) : "",
+      payStatus: String(o.payStatus || ""),
+      payMethod: String(o.payMethod || ""),
+      payState: payState,
       mulNo: (payText.match(/\[PAYAPP:([0-9]+)\]/) || [])[1] || "",
       channel: String(o.channel || ""),
       gonggu: String(o.channel || "").indexOf("공동구매") >= 0 ? 1 : 0,
@@ -3165,7 +3362,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
      · 판데이터 주문(order_*)은 order-board 와 같은 kvSet 으로 그 주문 칸만 고칩니다.
      · 웹주문서 주문은 기존 updateOrder(action) 로 주소·품목/수량·메모만 저장(이름·연락처·공동현관 칸 잠금).
      · 저장 뒤 ire_geo_cache_v1(rt.geo) 의 옛 주소·새 주소 좌표 캐시를 지워 새 주소를 바로 다시 찾습니다. */
-  var ed = {open: false, busy: false, order: null, hits: [], method: "delivery"};
+  var ed = {open: false, busy: false, order: null, hits: [], method: "delivery", payv: "", payTouched: false};
+
+  function paintEdPay(){
+    var bs = document.querySelectorAll("#edPay [data-pv]"), i, v;
+    for (i = 0; i < bs.length; i++){
+      v = bs[i].getAttribute("data-pv");
+      bs[i].className = (v === ed.payv) ? "on" : "";
+      bs[i].setAttribute("aria-pressed", v === ed.payv ? "true" : "false");
+    }
+  }
 
   function paintEdMethod(){
     if (ed.method !== "parcel" && ed.method !== "delivery" && ed.method !== "pickup") ed.method = "delivery";
@@ -3226,9 +3432,15 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     paintEdMethod();
     var embs = document.querySelectorAll("#edMethod [data-emm]"), ei;
     for (ei = 0; ei < embs.length; ei++) embs[ei].disabled = kd;
+    /* 💳 지금 결제 상태를 칩에 미리 골라 둠 — 안 건드리면 저장해도 그대로 */
+    ed.payv = (o.payState === "card" || o.payState === "bank" || o.payState === "unpaid" || o.payState === "visit") ? o.payState : "";
+    ed.payTouched = false;
+    paintEdPay();
+    var epbs = document.querySelectorAll("#edPay [data-pv]"), ei2;
+    for (ei2 = 0; ei2 < epbs.length; ei2++) epbs[ei2].disabled = kd;
     $("edNote").textContent = kd
-      ? "웹주문서로 들어온 주문은 주소·품목/수량·메모만 고칠 수 있어요 (이름·연락처·공동현관·받는 방법은 주문서에서 온 값이라 잠겨 있어요)."
-      : "고친 내용은 이 주문 칸에만 저장돼요. 받는 방법(택배·배달·픽업)을 바꿔 저장하면 그 탭으로 옮겨요. 주문번호·결제·상태는 그대로예요.";
+      ? "웹주문서로 들어온 주문은 주소·품목/수량·메모만 고칠 수 있어요 (이름·연락처·공동현관·받는 방법·결제는 주문서에서 온 값이라 잠겨 있어요)."
+      : "고친 내용은 이 주문 칸에만 저장돼요. 받는 방법(택배·배달·픽업)을 바꿔 저장하면 그 탭으로 옮겨요. 주문번호·상태는 그대로예요.";
     $("edNote").className = "ednote" + (kd ? " warn" : "");
     $("edHistQ").value = o.name || "";
     $("edSave").disabled = false; $("edSave").textContent = "💾 고친 내용 저장";
@@ -3371,6 +3583,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       raw.updatedAt = Date.now();
       var set = {}, del = [];
       if (mm !== "parcel"){ delete raw.shipDue; delete raw.shipSent; delete raw.shipDate; }
+      /* 💳 결제 칩을 건드렸을 때만 바꿈 — payStatus·payMethod 새 칸 + order-board 도 읽는 pay 글 표시 */
+      if (ed.payTouched){
+        var echip = payChipOf(ed.payv || "");
+        if (echip){ raw.payStatus = echip.st; raw.payMethod = echip.m; }
+        else { delete raw.payStatus; delete raw.payMethod; }
+        raw.pay = payTextWith(raw.pay, ed.payv || "");
+      }
       set[o.key] = JSON.stringify(raw);
       /* 택배 → 다른 방법으로 바꾸면 남아 있던 택배 발송 날짜(ship_<주문>)도 지움 */
       var clearShip = (oldMethod === "parcel" && mm !== "parcel" && !!state.ships[o.uid]);
