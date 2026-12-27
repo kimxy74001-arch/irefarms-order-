@@ -37,6 +37,11 @@ input,textarea{font-family:inherit;}
 .stamp{font-size:12px; color:var(--muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:186px;}
 .refbtn{width:46px; height:46px; flex:none; border-radius:14px; border:1.5px solid var(--line); background:#f7f9fb; font-size:19px; line-height:1;}
 .refbtn:disabled{opacity:.5;}
+/* ⚙️ 상품관리 — 지금 보고 있는 탭(택배·배달·픽업)의 상품을 order-board 에서 바로 열기 */
+.mgmtbtn{flex:none; height:46px; padding:0 12px; border-radius:14px; border:2px solid #1a73e8; background:#1a73e8; color:#fff;
+  font-size:16px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; text-decoration:none;
+  display:inline-flex; align-items:center; gap:4px; box-shadow:0 2px 0 #14528f;}
+.mgmtbtn:active{background:#14528f; border-color:#14528f; transform:translateY(1px); box-shadow:none;}
 
 /* 3 탭 */
 .tabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:8px 10px 6px; background:var(--bg);
@@ -73,6 +78,8 @@ input,textarea{font-family:inherit;}
 .c-top{display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap;}
 .c-who{display:flex; align-items:center; gap:7px; flex-wrap:wrap; min-width:0;}
 .chb{flex:none; font-size:12.5px; font-weight:900; color:#14528f; background:#eef6ff; border:1px solid #c9ddf5; border-radius:999px; padding:3px 8px; white-space:nowrap;}
+/* 📍 천안 택배 배지 — 눈에 바로 띄는 주황빛 진한 배지 */
+.chb.chn{font-size:13px; color:#fff; background:#e8451c; border-color:#c9370f; padding:4px 10px;}
 .c-name{font-size:24px; font-weight:900; letter-spacing:-.4px; word-break:keep-all; line-height:1.22; min-width:0;}
 .call{flex:none; height:56px; padding:0 16px; border-radius:16px; background:#e6f4ec; border:2px solid #b7e0c8;
   color:#0a6a3c; font-size:20px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
@@ -106,6 +113,10 @@ input,textarea{font-family:inherit;}
 .editbtn{flex:none; height:60px; padding:0 14px; border-radius:17px; border:2px solid #cdbdf3; background:#f4f0ff;
   color:#4a2f8f; font-size:19px; font-weight:900; white-space:nowrap;}
 .editbtn:active{background:#e7deff;}
+/* 🛵 배달로 — 택배 카드에서 1탭으로 자체 배달 전환 */
+.todel{flex:none; height:60px; padding:0 12px; border-radius:17px; border:2px solid #f2a03d; background:#fff3e2;
+  color:#a84100; font-size:19px; font-weight:900; white-space:nowrap;}
+.todel:active{background:#ffe3c2;}
 .donebtn{flex:1; min-width:0; height:60px; border:0; border-radius:17px; background:var(--green); color:#fff;
   font-size:23px; font-weight:900; letter-spacing:-.2px; box-shadow:0 3px 0 #0a6a3c; padding:0 8px;}
 .donebtn:active{background:var(--green-d); box-shadow:0 1px 0 #0a6a3c; transform:translateY(1px);}
@@ -131,6 +142,10 @@ input,textarea{font-family:inherit;}
   z-index:70; max-width:92vw; padding:12px 18px; border-radius:22px; background:rgba(20,28,36,.94); color:#fff;
   font-size:15px; font-weight:800; text-align:center; opacity:0; pointer-events:none; transition:opacity .16s, transform .16s;}
 .toast.on{opacity:1; transform:translate(-50%, 0);}
+.toast.hasact{display:flex; align-items:center; gap:10px; padding:8px 10px 8px 16px; text-align:left; pointer-events:auto;}
+.toast.hasact>span{min-width:0;}
+.tact{flex:none; height:46px; padding:0 15px; border-radius:13px; border:0; background:#ff5a1f; color:#fff; font-size:16px; font-weight:900; white-space:nowrap;}
+.tact:active{background:#d9420e;}
 
 /* 딤 · 시트 */
 .dim{position:fixed; inset:0; z-index:40; background:rgba(8,16,26,.52); opacity:0; pointer-events:none; transition:opacity .18s;}
@@ -253,13 +268,19 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .sheet-bd.edbd{padding-bottom:20px;}
 
 @media (max-width:360px){
+  .top{padding:0 8px 0 12px;}
+  .topr{gap:4px;}
   .tab .tl{font-size:17px;}
   .c-name{font-size:21px;}
   .pastebtn{font-size:19px;}
   .donebtn{font-size:20px;}
   .navgo{font-size:18px;}
-  .rtadd,.editbtn{font-size:17px;}
+  .rtadd,.editbtn,.todel{font-size:17px;}
   .editbtn{padding:0 10px;}
+  .todel{padding:0 9px;}
+  .mgmtbtn{font-size:14.5px; padding:0 9px;}
+  .brand{font-size:18px;}
+  .stamp{max-width:96px;}
 }
 </style>
 </head>
@@ -269,6 +290,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 <header class="top">
   <div class="brand"><span class="bico" aria-hidden="true">🥚</span>주문 라이트</div>
   <div class="topr">
+    <a id="btnMgmt" class="mgmtbtn" href="../order-board/?edit=parcel" aria-label="지금 탭의 상품 관리 열기">⚙️ 상품관리</a>
     <span id="stamp" class="stamp">불러오는 중…</span>
     <button id="btnRefresh" class="refbtn" type="button" aria-label="새로고침" title="새로고침">🔄</button>
   </div>
@@ -631,6 +653,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     return {open: openBy, done: doneBy};
   }
 
+  /* 택배 주문 주소(기본 주소)에 '천안'이 있으면 천안 택배 — 카드에 📍 천안 배지로 표시 */
+  function isCheonanParcel(o){
+    if (!o || o.method !== "parcel") return false;
+    var a1 = String(o.address || "").split(/\s+\/\s+/)[0];
+    var a2 = String((o.raw && o.raw.addr) || "").split(/\s+\/\s+/)[0];
+    return /천안/.test(a1 + " " + a2);
+  }
+
   function cardHtml(o){
     var i, it, lines = "", av = orderAddrView(o);
     for (i = 0; i < o.items.length; i++){
@@ -644,8 +674,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     /* 유입 채널(당근·밴드·카톡…)은 고객명과 따로 저장된 값이라 작은 배지로만 보여 줌 */
     var chName = String(o.channel || "").replace(/^\s+|\s+$/g, "");
     var chb = (chName && chName !== "문자·카톡") ? '<span class="chb">🏷 ' + esc(chName) + '</span>' : "";
+    /* 📍 천안 — 택배 주소가 천안이면 고객명 옆에 눈에 띄는 배지 */
+    var cnb = (o.open && isCheonanParcel(o)) ? '<span class="chb chn">📍 천안</span>' : "";
     var h = '<article class="card' + (o.open ? "" : " don") + '" data-uid="' + esc(o.uid) + '">';
-    h += '<div class="c-top"><div class="c-who">' + chb + '<b class="c-name">' + esc(o.name || "이름 없음") + '</b></div>';
+    h += '<div class="c-top"><div class="c-who">' + chb + cnb + '<b class="c-name">' + esc(o.name || "이름 없음") + '</b></div>';
     if (ph) h += '<a class="call" href="tel:' + esc(ph) + '">📞 ' + esc(fmtPhone(ph)) + '</a>';
     else h += '<span class="nocall">연락처 없음</span>';
     h += '</div>';
@@ -665,8 +697,11 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       var stc = rtOrderStop(o, nav, dval);
       h += '<div class="acts-nav">' + rtNavBtnHtml(stc) + rtAddBtnHtml(stc, "경로") + '</div>';
     }
-    h += '<div class="acts-main">'
-      + '<button class="editbtn" type="button" data-ed="1" data-uid="' + esc(o.uid) + '">✏️ 수정</button>';
+    h += '<div class="acts-main">';
+    if (o.open && o.method === "parcel" && o.src === "board"){
+      h += '<button class="todel" type="button" data-todel="1" data-uid="' + esc(o.uid) + '">🛵 배달로</button>';
+    }
+    h += '<button class="editbtn" type="button" data-ed="1" data-uid="' + esc(o.uid) + '">✏️ 수정</button>';
     if (o.open){
       h += '<button class="donebtn" type="button" data-act="done" data-uid="' + esc(o.uid) + '">✅ 완료</button>';
     } else {
@@ -678,6 +713,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 
   function render(){
     var i, o, c = counts();
+    var mg = $("btnMgmt");
+    if (mg) mg.setAttribute("href", "../order-board/?edit=" + state.method);
     var tabs = document.querySelectorAll(".tab");
     for (i = 0; i < tabs.length; i++){
       var m = tabs[i].getAttribute("data-m");
@@ -801,15 +838,105 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     });
   }
 
+  /* ── 🛵 1탭 전환 — 택배 주문 한 건을 자체 배달로(또는 되돌리기) ──────────
+     · 판데이터 주문 칸(order_<id>) 하나만 고침 — type=배달, method=delivery, 나머지 칸은 그대로
+     · 택배 발송 날짜(ship_<주문>)가 있으면 지움 (되돌리면 원래 날짜 그대로 살림)
+     · 먼저 화면을 옮기고(낙관적) 저장에 실패하면 원래 자리로 되돌리고 알림 */
+  function orderRawCopy(raw){
+    var r = {}, k;
+    for (k in raw) r[k] = raw[k];
+    return r;
+  }
+  function switchMethod(uid, to, opt){
+    var o = findOrder(uid);
+    if (!o || o.src !== "board" || !o.raw || !o.key) return false;
+    if (to !== "parcel" && to !== "delivery") return false;
+    if (o.method === to || (o.method !== "parcel" && o.method !== "delivery")) return false;
+    if (state.writing){ toast("잠시 뒤 다시 눌러 주세요"); return false; }
+    var curShip = state.ships[o.uid] ? {due: ymdOf(state.ships[o.uid].due), sent: ymdOf(state.ships[o.uid].sent)} : null;
+    var prevShip = (opt && opt.ship !== undefined) ? opt.ship : curShip;
+    var raw = orderRawCopy(o.raw);
+    raw.type = (to === "parcel") ? "택배" : "배달";
+    raw.method = to;
+    if (to !== "parcel"){
+      /* 배달로 옮기면 택배 발송기한은 필요 없음 */
+      delete raw.shipDue; delete raw.shipSent; delete raw.shipDate;
+    }
+    raw.updatedBy = "주문 라이트";
+    raw.updatedAt = Date.now();
+    var set = {}, del = [], sk = shipKeyOf(o.uid);
+    set[o.key] = JSON.stringify(raw);
+    if (to !== "parcel"){
+      if (curShip && (curShip.due || curShip.sent)) del.push(sk);
+    } else if (prevShip && (prevShip.due || prevShip.sent)){
+      /* 되돌리기 — 원래 택배 발송 날짜가 있었으면 그대로 되살림 */
+      set[sk] = JSON.stringify({uid: o.uid, due: prevShip.due, sent: prevShip.sent, at: Date.now()});
+    }
+    var nw = normBoard(o.key, raw);
+    state.writing = true;
+    /* ── 낙관적 화면 이동 ── */
+    edSwapLocal(o, nw);
+    if (to !== "parcel") delete state.ships[o.uid];
+    else if (prevShip && (prevShip.due || prevShip.sent)) state.ships[o.uid] = {due: prevShip.due, sent: prevShip.sent};
+    shipCacheWrite();
+    render();
+    function rollback(){
+      var cur = findOrder(uid) || nw;
+      edSwapLocal(cur, o);
+      if (curShip) state.ships[o.uid] = curShip; else delete state.ships[o.uid];
+      shipCacheWrite();
+      render();
+      state.sig = orderSig(state.orders);
+    }
+    boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
+      state.writing = false;
+      if (!j || !j.ok){ rollback(); toast("저장하지 못했어요. 다시 눌러 주세요"); return; }
+      state.sig = orderSig(state.orders);
+      if (opt && opt.undo){
+        toast("↩ 택배로 되돌렸어요");
+      } else {
+        toast("🛵 배달로 옮겼어요", {label: "되돌리기", fn: function(){ switchMethod(uid, "parcel", {undo: true, ship: prevShip}); }});
+      }
+    }).catch(function(){
+      state.writing = false;
+      rollback();
+      toast("저장하지 못했어요. 다시 눌러 주세요");
+    });
+    return true;
+  }
+
   /* ── 토스트 · 복사 ───────────────────────────────────────────── */
-  var toastT = null;
-  function toast(msg){
+  var toastT = null, toastAction = null;
+  function hideToast(){
+    var el = $("toast");
+    if (el) el.className = "toast";
+    toastAction = null;
+  }
+  function toast(msg, act){
     var el = $("toast");
     if (!el) return;
-    el.textContent = msg;
-    el.className = "toast on";
+    el.innerHTML = "";
+    var sp = document.createElement("span");
+    sp.textContent = msg;
+    el.appendChild(sp);
+    toastAction = null;
+    if (act && act.label && typeof act.fn === "function"){
+      toastAction = act.fn;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tact";
+      b.textContent = act.label;
+      b.addEventListener("click", function(e){
+        e.preventDefault(); e.stopPropagation();
+        var fn = toastAction;
+        hideToast();
+        if (fn) fn();
+      });
+      el.appendChild(b);
+    }
+    el.className = "toast on" + (toastAction ? " hasact" : "");
     if (toastT) clearTimeout(toastT);
-    toastT = setTimeout(function(){ el.className = "toast"; }, 2800);
+    toastT = setTimeout(hideToast, toastAction ? 6000 : 2800);
   }
   function copyText(text, label){
     if (navigator.clipboard && navigator.clipboard.writeText){
@@ -1056,6 +1183,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       if (!t || !t.closest) return;
       var cp = t.closest(".copy");
       if (cp){ copyText(cp.getAttribute("data-copy") || "", cp.getAttribute("data-copy-label") || "주소"); return; }
+      var tdb = t.closest("[data-todel]");
+      if (tdb){ switchMethod(tdb.getAttribute("data-uid") || "", "delivery"); return; }
       var edb = t.closest("[data-ed]");
       if (edb){ edOpen(edb.getAttribute("data-uid") || ""); return; }
       var eh = t.closest("[data-edhit]");
@@ -3240,11 +3369,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       raw.qty = qty;
       raw.updatedBy = "주문 라이트";
       raw.updatedAt = Date.now();
-      var set = {};
+      var set = {}, del = [];
+      if (mm !== "parcel"){ delete raw.shipDue; delete raw.shipSent; delete raw.shipDate; }
       set[o.key] = JSON.stringify(raw);
-      boardAuthed({op: "kvSet", set: set, del: []}).then(function(j){
+      /* 택배 → 다른 방법으로 바꾸면 남아 있던 택배 발송 날짜(ship_<주문>)도 지움 */
+      var clearShip = (oldMethod === "parcel" && mm !== "parcel" && !!state.ships[o.uid]);
+      if (clearShip) del.push(shipKeyOf(o.uid));
+      boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
         if (!j || !j.ok){ done(false); return; }
         var nw = normBoard(o.key, raw);
+        if (clearShip){ delete state.ships[o.uid]; shipCacheWrite(); }
         edSwapLocal(o, nw);
         edRouteSync(oldNav, nw);
         done(true);
