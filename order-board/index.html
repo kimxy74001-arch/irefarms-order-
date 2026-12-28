@@ -215,10 +215,10 @@
   .total small{font-size:17.5px;font-weight:800;color:#4b5563;margin-right:5px;letter-spacing:0}
   .pnote{margin-top:3px;font-size:16px;font-weight:800;color:#4b5563;line-height:1.45;word-break:keep-all}
   /* 2026-12-27 — 주소·메모·출처 글씨를 큼직하고 진하게(운전 중에도 1초에 읽히게) */
-  .line{margin-top:9px;font-size:17.5px;color:#111827;display:flex;gap:7px;align-items:flex-start;line-height:1.45;
-    font-weight:800;letter-spacing:-.2px}
+  .line{margin-top:9px;font-size:19px;color:#111827;display:flex;gap:7px;align-items:flex-start;line-height:1.4;
+    font-weight:900;letter-spacing:-.3px}
   .line .k{flex:0 0 auto;font-weight:900;color:#374151}
-  .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:800;color:#111827}
+  .line .v{flex:1 1 auto;min-width:0;word-break:break-all;font-weight:900;color:#111827}
   .copy{margin-left:auto;flex:0 0 auto;height:40px;padding:0 12px;border:1.5px solid #cfd6e2;border-radius:10px;
     background:#f8fafc;color:#1f2937;font-size:15.5px;font-weight:900;font-family:inherit}
   /* 🧾 주문 출처(문자·카톡·링크주문서·당근…) — 배경 있는 또렷한 배지 */
@@ -237,16 +237,16 @@
     background:#fff8db;border:1.5px solid #e3b341;color:#111827;line-height:1.45;word-break:keep-all}
   .reqbox .rq-k{flex:0 0 auto;font-size:17px;font-weight:900;color:#7a4a00;letter-spacing:-.3px}
   .reqbox .rq-v{flex:1 1 auto;min-width:0;font-size:18px;font-weight:800;color:#111827;letter-spacing:-.2px}
-  /* 🔐 공동현관 비밀번호 — 주소·메모에 묻히지 않게 큰 배지로 따로 */
-  .doorbox{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;
-    border-radius:13px;background:#fff4cf;border:2.5px solid #f0a000;box-shadow:0 1px 3px rgba(180,110,0,.16)}
-  .doorbox .dico{font-size:22px;line-height:1}
-  .doorbox .dlab{font-size:16.5px;font-weight:900;color:#7a4700;letter-spacing:-.3px}
-  .doorbox .dval{font-size:24px;font-weight:900;color:#1b1200;letter-spacing:.5px;line-height:1.25;
-    word-break:break-all;background:#fffdf5;border-radius:9px;padding:3px 9px;border:1.5px solid #f3d27a}
-  .doorbox.long .dval{font-size:18px;letter-spacing:0}
+  /* 🔒 공동현관 비밀번호 — 컴팩트 칩 (2026-12-28 김수연 님 요청: 주소보다 크지 않게) */
+  .doorbox{margin-top:8px;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;padding:6px 10px;
+    border-radius:11px;background:#fff4cf;border:2px solid #f0a000;box-shadow:0 1px 3px rgba(180,110,0,.12)}
+  .doorbox .dico{font-size:15px;line-height:1}
+  .doorbox .dlab{font-size:13px;font-weight:900;color:#7a4700;letter-spacing:-.3px;white-space:nowrap}
+  .doorbox .dval{font-size:17.5px;font-weight:900;color:#1b1200;letter-spacing:.2px;line-height:1.25;
+    word-break:keep-all;overflow-wrap:anywhere;background:#fffdf5;border-radius:7px;padding:2px 8px;border:1.5px solid #f3d27a}
+  .doorbox.long .dval{font-size:16px;letter-spacing:0}
   .line.adet{color:#1f2937}
-  .line.adet .v{font-weight:800;color:#111827}
+  .line.adet .v{font-weight:900;color:#111827}
   /* 📦 택배 카드 — 📅 주문 날짜 · 🚚 발송 날짜 칩 */
   .dts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
   .dchip{position:relative;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 13px;
@@ -4252,7 +4252,7 @@ function phoneFixDigits(v){
     if (o.method !== "pickup" && av.door){
       var dval = addrDoorVal(av.door);
       html += '<div class="doorbox' + (dval.length > 26 ? " long" : "") + '" role="note" aria-label="공동현관 비밀번호">'
-        + '<span class="dico" aria-hidden="true">🔐</span>'
+        + '<span class="dico" aria-hidden="true">🔒</span>'
         + '<span class="dlab">공동현관 비밀번호</span>'
         + '<b class="dval">' + esc(dval) + '</b></div>';
     }

@@ -119,18 +119,19 @@ input,textarea{font-family:inherit;}
 .paypill.cancel{background:#b42318; border-color:#8f1c14;}
 .payamt{margin-left:auto; font-size:19px; font-weight:900; color:#14202b; white-space:nowrap;}
 .c-addr{margin-top:10px; background:#f4f7fa; border-radius:16px; padding:10px 12px 8px; display:flex; flex-direction:column; gap:8px; border:1px solid #e6ecf2;}
-.c-addr-t{display:flex; align-items:flex-start; gap:6px; font-size:18px; font-weight:800; line-height:1.38; word-break:break-word;}
-.pin{flex:none;}
+.c-addr-t{display:flex; align-items:flex-start; gap:6px; font-size:20px; font-weight:900; line-height:1.38; letter-spacing:-.3px; word-break:break-word;}
+.pin{flex:none; font-size:18px; line-height:1.4;}
 .ad-txt{flex:1; min-width:0;}
 .copy{align-self:flex-start; height:46px; padding:0 18px; border-radius:13px; border:1.5px solid #c3d0dc; background:#fff;
   font-size:17px; font-weight:800; color:#26425f;}
 .copy:active{background:#e9eff5;}
-.doorbox{margin-top:10px; display:flex; align-items:center; gap:9px; flex-wrap:wrap;
-  background:#fff4c2; border:3px solid #f0b400; border-radius:18px; padding:8px 14px; color:#4a2f00;}
-.dico{font-size:26px; line-height:1;}
-.dlab{font-size:16px; font-weight:900; color:#7a4d00;}
-.dval{font-size:32px; font-weight:900; letter-spacing:.5px; line-height:1.15; word-break:break-all;}
-.doorbox.long .dval{font-size:22px;}
+/* 🔒 공동현관 비밀번호 — 주소보다 튀지 않게 한 줄 컴팩트 노란 칩 (2026-12-28 김수연 님 요청) */
+.doorbox{margin-top:8px; display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; max-width:100%;
+  background:#fff4c2; border:2px solid #f0b400; border-radius:12px; padding:8px 12px; color:#4a2f00;}
+.dico{font-size:15px; line-height:1;}
+.dlab{font-size:13px; font-weight:900; color:#7a4d00; letter-spacing:-.2px; white-space:nowrap;}
+.dval{font-size:18px; font-weight:900; letter-spacing:.2px; line-height:1.25; word-break:keep-all; overflow-wrap:anywhere;}
+.doorbox.long .dval{font-size:16.5px; letter-spacing:0;}
 /* 카드 버튼 두 줄 — 1줄: 🧭 네비 + ＋ 경로 / 2줄: ✏️ 수정 + ✅ 완료 */
 .acts{display:flex; flex-direction:column; gap:8px; margin-top:12px;}
 .acts-nav{display:flex; gap:8px;}
@@ -1225,7 +1226,7 @@ function phoneFixDigits(v){
     }
     if (dval){
       h += '<div class="doorbox' + (dval.length > 18 ? " long" : "") + '" role="note" aria-label="공동현관 비밀번호">'
-        + '<span class="dico" aria-hidden="true">🔐</span><span class="dlab">공동현관</span><b class="dval">' + esc(dval) + '</b></div>';
+        + '<span class="dico" aria-hidden="true">🔒</span><span class="dlab">공동현관</span><b class="dval">' + esc(dval) + '</b></div>';
     }
     h += '<div class="acts">';
     if (nav){
