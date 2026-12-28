@@ -115,6 +115,13 @@ ul.prods{margin:0;padding:0;list-style:none}
 .qnum{width:58px;height:58px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
   text-align:center;font-size:21px;font-weight:800;padding:0}
 .qnum:focus{outline:2px solid var(--green);outline-offset:1px}
+
+/* ── 품절 상품 (구운계란 등) — 배지 + 수량 선택 차단 ── */
+.pcard.sold{background:#f7f6f3;border-color:#e3ded3}
+.pcard.sold .p-nm{color:#8a8478}
+.pcard.sold .p-price{color:#9a9488;text-decoration:line-through}
+.p-soldtag{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;padding:3px 11px;border-radius:999px;background:#b42318;color:#fff;font-size:14px;font-weight:900;letter-spacing:.02em;vertical-align:middle}
+.p-soldend{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 18px;border-radius:14px;background:#9aa39c;color:#fff;font-size:16px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
 /* ── 🔗 지금 탭 주소 복사 ────────────────────────────── */
 .copyrow{display:flex;justify-content:flex-end;margin:2px 0}
 .copybtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 13px;
@@ -745,7 +752,7 @@ var BASE_PRODUCTS = [
   /* ── 🛵 천안 직배달 30구 전용 (20구·40구 없음) ── */
   {id:"d-wang30",    g:"delivery", nm:"2번 동물복지유정란 왕란 30구",     price:13000, badge:"2판부터 판당 12,000원", tier:{from:2, price:12000}, spec:["30구 한 판","왕란 2XL"], desc:"한 알 69g 이상 큰 알만 골랐어요."},
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",              price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
-  {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요."},
+  {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요.", soldOut:true},
   /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 천안 직배달 전용 (택배 불가) ── */
   {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",      price:24000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"}
 ];
@@ -1448,18 +1455,27 @@ function renderGroups(){
     html += '<ul class="prods">';
     items.forEach(function(p){
       var n = qty[p.id] || 0;
-      html += '<li class="pcard' + (n > 0 ? ' has' : '') + '" data-id="' + esc(p.id) + '">';
-      html += '<div class="p-nm">' + esc(p.nm) + '</div>';
+      var so = p.soldOut === true;
+      html += '<li class="pcard' + (n > 0 ? ' has' : '') + (so ? ' sold' : '') + '" data-id="' + esc(p.id) + '">';
+      html += '<div class="p-nm">' + esc(p.nm) + (so ? ' <span class="p-soldtag">품절</span>' : '') + '</div>';
       if (p.note) html += '<p class="p-note">' + esc(p.note) + '</p>';
       if (p.tier) html += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
-      html += '<div class="p-buy">' +
-                '<span class="p-price">' + won(p.price) + '</span>' +
-                '<span class="qty">' +
-                  '<button type="button" class="qbtn" data-act="minus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 줄이기"' + (n <= 0 ? ' disabled' : '') + '>−</button>' +
-                  '<input class="qnum" type="text" inputmode="numeric" value="' + n + '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량">' +
-                  '<button type="button" class="qbtn" data-act="plus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 늘리기">+</button>' +
-                '</span>' +
-              '</div>';
+      if (so){
+        /* 품절 상품 — 수량 버튼·입력칸 없이 안내만 (선택·담기 차단) */
+        html += '<div class="p-buy">' +
+                  '<span class="p-price">' + won(p.price) + '</span>' +
+                  '<span class="p-soldend">품절 · 주문 마감</span>' +
+                '</div>';
+      } else {
+        html += '<div class="p-buy">' +
+                  '<span class="p-price">' + won(p.price) + '</span>' +
+                  '<span class="qty">' +
+                    '<button type="button" class="qbtn" data-act="minus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 줄이기"' + (n <= 0 ? ' disabled' : '') + '>−</button>' +
+                    '<input class="qnum" type="text" inputmode="numeric" value="' + n + '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량">' +
+                    '<button type="button" class="qbtn" data-act="plus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 늘리기">+</button>' +
+                  '</span>' +
+                '</div>';
+      }
       html += '</li>';
     });
     html += '</ul></div>';
@@ -1515,6 +1531,7 @@ function setQty(id, v){
   v = parseInt(v, 10);
   if (isNaN(v) || v < 0) v = 0;
   var p = byId(id);
+  if (p && p.soldOut){ toast("이 상품은 품절이에요. 입고되면 다시 주문할 수 있어요."); return; }
   if (p && p.gg){
     var cap = (p.ggMax > 0) ? p.ggMax : 99;
     if (p.ggLimit > 0) cap = Math.min(cap, p.ggRemain);
@@ -1531,7 +1548,7 @@ function setQty(id, v){
   refresh();
 }
 function recalc(){
-  var items = PRODUCTS.filter(function(p){ return (qty[p.id] || 0) > 0; });
+  var items = PRODUCTS.filter(function(p){ return (qty[p.id] || 0) > 0 && !p.soldOut; });
   var amt = calcAmounts(items);
   var sub = amt.sub, dis = amt.dis;
   $("#subAmt").textContent = won(sub);
@@ -1596,7 +1613,8 @@ document.addEventListener("input", function(e){
     var id = e.target.getAttribute("data-id");
     var raw = (v === "") ? 0 : Math.min(99, parseInt(v, 10));
     var p = byId(id);
-    if (p && p.gg){
+    if (p && p.soldOut){ raw = 0; }
+    else if (p && p.gg){
       var cap = (p.ggMax > 0) ? p.ggMax : 99;
       if (p.ggLimit > 0) cap = Math.min(cap, p.ggRemain);
       if (raw > cap) raw = Math.max(0, cap);
@@ -1616,6 +1634,7 @@ document.addEventListener("blur", function(e){
 function pickProduct(id){
   var p = byId(id);
   if (!p) return;
+  if (p.soldOut){ toast("이 상품은 품절이에요. 입고되면 다시 주문할 수 있어요."); return; }
   if (p.gg && p.ggLimit > 0 && p.ggRemain <= 0){
     toast("이 품목은 수량이 다 나갔어요(마감).");
     return;
@@ -1947,7 +1966,7 @@ function submitLabel(total){
   return t >= 1000 ? "💳 " + wonNum(t) + "원 결제하기" : "💳 결제하기";
 }
 function cartTotal(){
-  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
+  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0 && !p.soldOut; });
   return calcAmounts(items).total;
 }
 var payCardEl = $("#payCard");
@@ -2093,6 +2112,14 @@ $("#btnSubmit").addEventListener("click", function(){
     $("#err-product").classList.add("on");
     errs.push("마감된 공구 품목이 담겨 있어요.");
   }
+  /* 1-2) 품절 상품이 담겨 있으면 내려 달라고 안내 */
+  var soldIn = items.filter(function(p){ return p.soldOut === true; });
+  if (soldIn.length){
+    $("#err-product").textContent = "품절된 상품이 담겨 있어요: " +
+      soldIn.map(function(p){ return p.nm; }).join(", ") + ". 수량을 0으로 바꾸고 다시 보내 주세요.";
+    $("#err-product").classList.add("on");
+    errs.push("품절된 상품이 담겨 있어요.");
+  }
 
   /* 2) 배송방법과 상품 수령방법 일치 */
   var method = $("#method").value;
@@ -2197,7 +2224,7 @@ function payText(isCard){
 function sendOrder(){
   var method = $("#method").value;
   var isCard = $("#payCard").checked;
-  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0; });
+  var items = PRODUCTS.filter(function(p){ return qty[p.id] > 0 && !p.soldOut; });
   var amt = calcAmounts(items);
   var btn = $("#btnSubmit");
 

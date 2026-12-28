@@ -339,6 +339,13 @@ body.pw-open{overflow:hidden}
 #co .qnum{width:58px;height:58px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
   text-align:center;font-size:21px;font-weight:800;padding:0}
 #co .qnum:focus{outline:2px solid var(--green);outline-offset:1px}
+
+/* ── 품절 상품 (구운계란 등) — 배지 + 수량 선택 차단 ── */
+#co .pcard.sold{background:#f7f6f3;border-color:#e3ded3}
+#co .pcard.sold .p-nm{color:#8a8478}
+#co .pcard.sold .p-price{color:#9a9488;text-decoration:line-through}
+#co .p-soldtag{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;padding:3px 11px;border-radius:999px;background:#b42318;color:#fff;font-size:14px;font-weight:900;letter-spacing:.02em;vertical-align:middle}
+#co .p-soldend{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 18px;border-radius:14px;background:#9aa39c;color:#fff;font-size:16px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
 #co .copyrow{display:flex;justify-content:flex-end;margin:2px 0}
 #co .copybtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 13px;
   border:1.5px solid #e0d8c8;border-radius:999px;background:#fff;color:#6b5f4d;
@@ -795,14 +802,15 @@ body.pw-open{overflow:hidden}
           </div>
         </article>
 
-        <article class="card" data-methods="parcel delivery pickup" data-hubbuy="hub-baked-o0"
+        <article class="card sold" data-methods="parcel delivery pickup"
           data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
-          <figure class="thumb" role="button" tabindex="0" aria-label="2번 동물복지유정란 구운계란 20구 12,900원 바로 결제하기">
+          <figure class="thumb" role="button" tabindex="0" aria-label="2번 동물복지유정란 구운계란 품절">
             <img src="./img-baked.jpg" alt="2번 동물복지유정란 구운계란 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g2">2번</span>
+            <span class="soldtag">품절</span>
           </figure>
           <div class="cbody">
             <h3>2번 동물복지유정란 구운계란</h3>
@@ -812,13 +820,7 @@ body.pw-open{overflow:hidden}
               <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">30구 · 15,000원</span></div>
               <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">30구 · 12,000원</span></div>
             </div>
-            <div class="copts">
-              <div class="copt"><span class="copt-l">20구</span><span class="copt-p"><b>12,900</b><small>원</small></span></div>
-              <div class="copt"><span class="copt-l">40구</span><span class="copt-p"><b>19,800</b><small>원</small></span></div>
-            </div>
-            <div class="cship">전국 무료배송</div>
-            <button type="button" class="buy buy-opt" data-hubbuy="hub-baked-o0">💳 20구 12,900원 바로 결제하기 <i></i></button>
-            <button type="button" class="buy buy-opt" data-hubbuy="hub-baked-o1">💳 40구 19,800원 바로 결제하기 <i></i></button>
+            <span class="buy sold" aria-disabled="true">품절 · 주문 마감</span>
           </div>
         </article>
 
@@ -1335,13 +1337,13 @@ var BASE_PRODUCTS = [
   /* ── 🛵 천안 직배달 30구 ── */
   {id:"d-wang30",    g:"delivery", nm:"2번 동물복지유정란 왕란 30구",     price:13000, badge:"2판부터 판당 12,000원", tier:{from:2, price:12000}, spec:["30구 한 판","왕란 2XL"], desc:"한 알 69g 이상 큰 알만 골랐어요."},
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",              price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
-  {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요."},
+  {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요.", soldOut:true},
   /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 천안 직배달 전용 (택배 불가) ── */
   {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",      price:24000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"},
   /* ── 🏬 매장 픽업 30구 ── */
   {id:"p-wang30",    g:"pickup",   nm:"2번 동물복지유정란 왕란 30구",     price:10000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"매장에서 직접 받아 가세요."},
   {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",              price:12000, badge:"", spec:["30구 한 판","방사유정란"], desc:"매장에서 직접 받아 가세요."},
-  {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",                price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요."},
+  {id:"p-roast30",   g:"pickup",   nm:"2번 구운계란 30구",                price:12000, badge:"", spec:["30구 한 판","구운계란"], desc:"매장에서 직접 받아 가세요.", soldOut:true},
   /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 매장 픽업 전용 (택배 불가) ── */
   {id:"p-gift40",    g:"pickup",   nm:"1번 방사유정란 선물세트 40구",      price:20000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"}
 ];
@@ -2035,18 +2037,27 @@ function renderGroups(){
     html += '<ul class="prods">';
     items.forEach(function(p){
       var n = qty[p.id] || 0;
-      html += '<li class="pcard' + (n > 0 ? ' has' : '') + '" data-id="' + esc(p.id) + '">';
-      html += '<div class="p-nm">' + esc(p.nm) + '</div>';
+      var so = p.soldOut === true;
+      html += '<li class="pcard' + (n > 0 ? ' has' : '') + (so ? ' sold' : '') + '" data-id="' + esc(p.id) + '">';
+      html += '<div class="p-nm">' + esc(p.nm) + (so ? ' <span class="p-soldtag">품절</span>' : '') + '</div>';
       if (p.note) html += '<p class="p-note">' + esc(p.note) + '</p>';
       if (p.tier) html += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
-      html += '<div class="p-buy">' +
-                '<span class="p-price">' + won(p.price) + '</span>' +
-                '<span class="qty">' +
-                  '<button type="button" class="qbtn" data-act="minus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 줄이기"' + (n <= 0 ? ' disabled' : '') + '>−</button>' +
-                  '<input class="qnum" type="text" inputmode="numeric" value="' + n + '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량">' +
-                  '<button type="button" class="qbtn" data-act="plus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 늘리기">+</button>' +
-                '</span>' +
-              '</div>';
+      if (so){
+        /* 품절 상품 — 수량 버튼·입력칸 없이 안내만 (선택·담기 차단) */
+        html += '<div class="p-buy">' +
+                  '<span class="p-price">' + won(p.price) + '</span>' +
+                  '<span class="p-soldend">품절 · 주문 마감</span>' +
+                '</div>';
+      } else {
+        html += '<div class="p-buy">' +
+                  '<span class="p-price">' + won(p.price) + '</span>' +
+                  '<span class="qty">' +
+                    '<button type="button" class="qbtn" data-act="minus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 줄이기"' + (n <= 0 ? ' disabled' : '') + '>−</button>' +
+                    '<input class="qnum" type="text" inputmode="numeric" value="' + n + '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량">' +
+                    '<button type="button" class="qbtn" data-act="plus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 늘리기">+</button>' +
+                  '</span>' +
+                '</div>';
+      }
       html += '</li>';
     });
     html += '</ul>';
@@ -2104,6 +2115,7 @@ function setQty(id, v){
   v = parseInt(v, 10);
   if (isNaN(v) || v < 0) v = 0;
   var p = byId(id);
+  if (p && p.soldOut){ toast("이 상품은 품절이에요. 입고되면 다시 주문할 수 있어요."); return; }
   if (p && p.gg){
     var cap = (p.ggMax > 0) ? p.ggMax : 99;
     if (p.ggLimit > 0) cap = Math.min(cap, p.ggRemain);
@@ -2185,7 +2197,8 @@ document.addEventListener("input", function(e){
     var id = e.target.getAttribute("data-id");
     var raw = (v === "") ? 0 : Math.min(99, parseInt(v, 10));
     var p = byId(id);
-    if (p && p.gg){
+    if (p && p.soldOut){ raw = 0; }
+    else if (p && p.gg){
       var cap = (p.ggMax > 0) ? p.ggMax : 99;
       if (p.ggLimit > 0) cap = Math.min(cap, p.ggRemain);
       if (raw > cap) raw = Math.max(0, cap);
@@ -2205,6 +2218,7 @@ document.addEventListener("blur", function(e){
 function pickProduct(id){
   var p = byId(id);
   if (!p) return;
+  if (p.soldOut){ toast("이 상품은 품절이에요. 입고되면 다시 주문할 수 있어요."); return; }
   if (p.gg && p.ggLimit > 0 && p.ggRemain <= 0){
     toast("이 품목은 수량이 다 나갔어요(마감).");
     return;
@@ -2260,6 +2274,16 @@ function hubSyncInline(){
   var extra = liveInlineList().concat(hubInlineParcelList());
   PRODUCTS = PRODUCTS.filter(function(p){ return !p.hub; });
   extra.forEach(function(e){ PRODUCTS.push(e); });
+  /* 🍳 구운계란 30구(직배달·픽업) 품절 — 🛒 허브 상품관리(order_hub_menu_v1)의 구운계란 품절 스위치를 그대로 따라갑니다
+     (못 읽으면 위 기본 상품의 soldOut:true 그대로 · 나중에 허브 상품관리에서 1탭으로 풀면 함께 풀림) */
+  var bcfg = HUB_MENU || hubMenuClean({items: HUB_BASE});
+  var bakedSold = null;
+  ((bcfg && bcfg.items) || []).forEach(function(it){
+    if (bakedSold === null && it && /구운|roast|baked/i.test(String(it.name || '') + ' ' + String(it.id || ''))) bakedSold = it.soldOut === true;
+  });
+  if (bakedSold !== null) PRODUCTS.forEach(function(p){
+    if (p && !p.hub && /구운|roast|baked/i.test(String(p.nm || '') + ' ' + String(p.id || ''))) p.soldOut = bakedSold;
+  });
   PRODUCTS.forEach(function(p){ if (qty[p.id] == null) qty[p.id] = 0; });
   if (method === 'parcel' || HUB_INLINE_OPEN) renderGroups();
   refresh();
@@ -2728,6 +2752,14 @@ $("#btnSubmit").addEventListener("click", function(){
     $("#err-product").classList.add("on");
     errs.push("마감된 공구 품목이 담겨 있어요.");
   }
+  /* 1-2) 품절 상품이 담겨 있으면 내려 달라고 안내 */
+  var soldIn = items.filter(function(p){ return p.soldOut === true; });
+  if (soldIn.length){
+    $("#err-product").textContent = "품절된 상품이 담겨 있어요: " +
+      soldIn.map(function(p){ return p.nm; }).join(", ") + ". 수량을 0으로 바꾸고 다시 보내 주세요.";
+    $("#err-product").classList.add("on");
+    errs.push("품절된 상품이 담겨 있어요.");
+  }
 
   /* 2) 배송방법과 상품 수령방법 일치 */
   var method = $("#method").value;
@@ -2785,7 +2817,7 @@ $("#btnSubmit").addEventListener("click", function(){
 
 /* 지금 받는 방법(배달/픽업)으로 담은 상품만 — 방법을 바꿔도 각 방법의 장바구니가 따로 유지됩니다 */
 function cartItems(){
-  return PRODUCTS.filter(function(p){ return (qty[p.id] || 0) > 0 && modesOf(p).indexOf(method) >= 0; });
+  return PRODUCTS.filter(function(p){ return (qty[p.id] || 0) > 0 && !p.soldOut && modesOf(p).indexOf(method) >= 0; });
 }
 
 /* ── 금액 계산 (직배달 왕란·1번 혼합 2판 이상 판당 1,000원 할인) ─────────── */
@@ -3293,7 +3325,7 @@ var HUB_BASE = [
    price:12900, payappUrl:'', parcelOpts:[{label:'20구', price:12900}, {label:'40구', price:19800}],
    url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['parcel','delivery','pickup'], bParcel:'전국택배', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'',
-   infoParcel:'20구 · 40구', infoDelivery:'30구 · 15,000원', infoPickup:'30구 · 12,000원', soldOut:false, hidden:false},
+   infoParcel:'20구 · 40구', infoDelivery:'30구 · 15,000원', infoPickup:'30구 · 12,000원', soldOut:true, hidden:false},
   {id:'hub-gift', name:'1번 방사유정란 선물세트 40구', grade:'1번', gradeRight:false, img:'img-gift.jpg', imgPos:'',
    desc:'올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)',
    price:0, payappUrl:'',
@@ -3963,7 +3995,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
       +' data-url-delivery="'+esc(safeUrl(p.urlDelivery))+'"'
       +' data-url-pickup="'+esc(safeUrl(p.urlPickup))+'"'
       +'>'
-      +'<figure class="thumb" role="button" tabindex="0" aria-label="'+esc(p.name+(multiOpt?' '+optList[0].label:'')+' 바로 결제하기')+'">'
+      +'<figure class="thumb" role="button" tabindex="0" aria-label="'+esc(p.soldOut ? p.name+' 품절' : (p.name+(multiOpt?' '+optList[0].label:'')+' 바로 결제하기'))+'">'
       +'<img src="'+esc(imgSrc(p.img))+'" alt="'+esc(p.name)+' 실제 상품 사진" loading="lazy" decoding="async"'+style+'>'
       +grades
       +(p.soldOut?'<span class="soldtag">품절</span>':'')
