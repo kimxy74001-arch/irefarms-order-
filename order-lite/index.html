@@ -67,7 +67,7 @@ input,textarea{font-family:inherit;}
 .pill.on{background:#34495e; border-color:#34495e; color:#fff;}
 
 /* 목록 */
-.list{padding:8px 10px 6px; display:flex; flex-direction:column; gap:12px;}
+.list{padding:8px 10px 6px; display:flex; flex-direction:column; gap:14px;}
 .empty{margin:22px 6px; padding:30px 14px; text-align:center; background:#fff; border-radius:20px; border:1.5px dashed #cfd9e3;
   color:#5b6b7c; font-size:16px; font-weight:700; line-height:1.6;}
 
@@ -75,6 +75,17 @@ input,textarea{font-family:inherit;}
 .card{background:#fff; border-radius:22px; padding:16px; border:1px solid #e6ecf2;
   box-shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05);}
 .card.don{background:#f7f9fb;}
+/* ★ 주문 카드 순서 구분 (2026-12-28 김수연 님 요청) — 홀수 #1·#3·#5: 흰 바탕 + 진한 파랑 왼쪽 띠·번호 / 짝수 #2·#4·#6: 연한 크림 바탕 + 주황 왼쪽 띠·번호 */
+.card{position:relative;}
+.card.seq-odd{background:#fff; border-color:#b9d2f8; border-left:6px solid #1d4ed8; padding-left:12px;}
+.card.seq-even{background:#fff7e8; border-color:#f2c98f; border-left:6px solid #ea7317; padding-left:12px;}
+.card.seq-odd.don{background:#fff;}
+.card.seq-even.don{background:#fff7e8;}
+.c-lead{display:flex; align-items:center; gap:9px; min-width:0; flex:1 1 auto;}
+.seqno{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:50px; height:46px; padding:0 12px;
+  border-radius:999px; color:#fff; font-size:24px; font-weight:900; letter-spacing:-.5px; line-height:1; box-shadow:0 2px 0 rgba(0,0,0,.22);}
+.card.seq-odd .seqno{background:#1d4ed8;}
+.card.seq-even .seqno{background:#ea7317;}
 .c-top{display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap;}
 .c-who{display:flex; align-items:center; gap:7px; flex-wrap:wrap; min-width:0;}
 .chb{flex:none; font-size:12.5px; font-weight:900; color:#14528f; background:#eef6ff; border:1px solid #c9ddf5; border-radius:999px; padding:3px 8px; white-space:nowrap;}
@@ -847,7 +858,13 @@ function phoneFixDigits(v){
   var CACHE_MAX = 1500000;
   var SHIP_PREFIX = "ship_";
   var CACHE_SHIPS = "ob_cache_ships_v1";
-  var PHONE_RE = /(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}|0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})/;
+  /* 전화번호 찾기 — 휴대폰(010…)을 먼저, 없으면 숫자 경계가 맞는 유선번호.
+     이름에 숫자가 있어도(예: "두정포레나 102-603 010-4870-4669") 번호를 잘못 잘라내지 않게 */
+  var PHONE_RE = /(01[016789])[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?!\d)|(?:^|\s|\()(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?!\d)/;
+  function phoneMatchStr(m){
+    if (!m) return "";
+    return m[1] ? (m[1] + "-" + m[2] + "-" + m[3]) : (m[4] + "-" + m[5] + "-" + m[6]);
+  }
 
   /* parseOrderPaste 가 품목을 고를 때 쓰는 기본 품목 (order-board 와 같은 목록 · 같은 저장칸) */
   var OS_BASE = ["못난이계란 (등외란)", "1번 방사 30구", "2번 왕란 30구"];
@@ -1166,8 +1183,10 @@ function phoneFixDigits(v){
     return /천안/.test(a1 + " " + a2);
   }
 
-  function cardHtml(o){
+  function cardHtml(o, seq){
     var i, it, prods = "", pp, av = orderAddrView(o);
+    /* ★ 카드 맨 위 왼쪽 순서 번호(#1·#2·#3…) + 홀·짝 교차 색 구분 */
+    var seqCls = seq ? ((seq % 2) ? " seq-odd" : " seq-even") : "";
     for (i = 0; i < o.items.length; i++){
       it = o.items[i] || {};
       pp = prodParts(it.name, it.qty);
@@ -1183,8 +1202,10 @@ function phoneFixDigits(v){
     var chb = (chName && chName !== "문자·카톡") ? '<span class="chb">🏷 ' + esc(chName) + '</span>' : "";
     /* 📍 천안 — 택배 주소가 천안이면 고객명 옆에 눈에 띄는 배지 */
     var cnb = (o.open && isCheonanParcel(o)) ? '<span class="chb chn">📍 천안</span>' : "";
-    var h = '<article class="card' + (o.open ? "" : " don") + '" data-uid="' + esc(o.uid) + '">';
-    h += '<div class="c-top"><div class="c-who">' + chb + cnb + '<b class="c-name">' + esc(o.name || "이름 없음") + '</b></div>';
+    var h = '<article class="card' + (o.open ? "" : " don") + seqCls + '" data-uid="' + esc(o.uid) + '">';
+    h += '<div class="c-top"><div class="c-lead">'
+      + (seq ? '<span class="seqno" aria-label="주문 순서 ' + seq + '">#' + seq + '</span>' : '')
+      + '<div class="c-who">' + chb + cnb + '<b class="c-name">' + esc(o.name || "이름 없음") + '</b></div></div>';
     if (ph) h += '<a class="call" href="tel:' + esc(ph) + '">📞 ' + esc(fmtPhone(ph)) + '</a>';
     else h += '<span class="nocall">연락처 없음</span>';
     h += '</div>';
@@ -1265,7 +1286,7 @@ function phoneFixDigits(v){
         ? (METHOD_EMOJI[state.method] + " 진행 중인 " + METHOD_NAME[state.method] + " 주문이 없어요")
         : ("완료된 " + METHOD_NAME[state.method] + " 주문이 없어요")) + '</div>';
     } else {
-      for (i = 0; i < list.length; i++) h += cardHtml(list[i]);
+      for (i = 0; i < list.length; i++) h += cardHtml(list[i], i + 1);
       box.innerHTML = h;
     }
     if (typeof rtSyncUi === "function") rtSyncUi();
@@ -1553,7 +1574,10 @@ function phoneFixDigits(v){
     psResetFields();
     ps.channel = r.channel || "";
     if (r.channel) got.push("채널 " + r.channel);
-    if (r.name){ $("psName").value = r.name; got.push("고객명 " + r.name); }
+    /* ★ 이름이 없는 문구(★★ … / 주소만)면 주소의 건물·동호수로 이름을 채워 저장이 막히지 않게 */
+    var autoNm = (!r.name && r.addr) ? autoNameFromAddr(r.addr) : "";
+    if (autoNm) r.name = autoNm;
+    if (r.name){ $("psName").value = r.name; got.push(autoNm ? ("고객명(주소로) " + autoNm) : ("고객명 " + r.name)); }
     if (r.phone){ $("psPhone").value = r.phone; got.push("연락처"); }
     if (r.item){ $("psItem").value = r.item; got.push("품목 " + r.item); }
     if (r.qty){ setPsQty(r.qty); got.push("수량 " + r.qty + "판"); }
@@ -1586,7 +1610,23 @@ function phoneFixDigits(v){
   function savePaste(btn){
     if (ps.busy || state.writing) return;
     var name = trim($("psName").value);
-    if (!name){ toast("이름을 넣어 주세요"); try { $("psName").focus(); } catch (e){} return; }
+    var addrPre = trim($("psAddr").value);
+    var phonePre = trim($("psPhone").value);
+    var itemPre = trim($("psItem").value);
+    var rawPre = trim($("psText").value);
+    /* 붙여넣기만 하고 칸이 비어 있으면 저장할 때 한 번 채워 줍니다 */
+    if (!name && !addrPre && !phonePre && !itemPre && rawPre){
+      applyPasteText(rawPre);
+      name = trim($("psName").value); addrPre = trim($("psAddr").value); phonePre = trim($("psPhone").value); itemPre = trim($("psItem").value);
+    }
+    /* ★ 이름이 비어도 조용히 막지 않음 — 주소·동호수로 이름을 채워 저장("두정포레나 102-603"), 주소도 없으면 "미기재 고객" */
+    if (!name){
+      if (!addrPre && !phonePre && !itemPre){
+        toast("이름을 넣어 주세요"); try { $("psName").focus(); } catch (e){} return;
+      }
+      name = autoCustNameOf(addrPre);
+      try { $("psName").value = name; } catch (e){}
+    }
     var item = trim($("psItem").value);
     var qty = Math.min(999, Math.max(1, Math.floor(Number(digits($("psQty").value)) || 1)));
     var phone = trim($("psPhone").value);
@@ -1879,11 +1919,11 @@ function phoneFixDigits(v){
     var ph = String(o.phone || "").replace(/^\s+|\s+$/g, "");
     if (!ph){
       var pm = cust.match(PHONE_RE);
-      if (pm) ph = pm[1];
+      if (pm) ph = phoneMatchStr(pm);
     }
     if (!ph){
       var pm2 = addr.match(PHONE_RE);
-      if (pm2) ph = pm2[1];
+      if (pm2) ph = phoneMatchStr(pm2);
     }
     var name = String(o.name || "").replace(/^\s+|\s+$/g, "");
     if (!name){
@@ -2491,6 +2531,25 @@ function phoneFixDigits(v){
   function psMemoish(s){
     return /(공동현관|현관|문\s*앞|문앞|비번|비밀번호|경비실|택배함|파손|깨지|조심|요청|메모|부탁|전화\s*주세요|연락\s*주세요|빨리|급해|오전|오후|내일|오늘|모레|당일|조금\s*늦|늦게|벨|출입구)/.test(s);
   }
+
+  /* ★ 이름 없이 주소만 온 주문(예: "★★ / 1번란 2판 / 두정포레나 102동 603호") — 주소의 건물·동호수로 고객명을 대신 만듦
+     "두정포레나 102동 603호" → "두정포레나 102-603" · 못 만들면 "" */
+  function autoNameFromAddr(addr){
+    var s = trim(String(addr == null ? "" : addr)).split(/\s+\/\s+/)[0];
+    if (!s) return "";
+    function bld(head){
+      var w = head.split(/\s+/).filter(function(x){ return x && /[가-힣A-Za-z]/.test(x); });
+      return w.length ? w[w.length - 1].slice(-14) : "";
+    }
+    var m = s.match(/(?:^|\s)(\d{1,4})\s*동\s*(\d{1,4})\s*호/);
+    if (m) return trim(bld(s.slice(0, m.index)) + " " + m[1] + "-" + m[2]);
+    m = s.match(/(?:^|\s)(\d{1,4})\s*호/);
+    if (m){ var b2 = bld(s.slice(0, m.index)); return trim((b2 ? b2 + " " : "") + m[1] + "호"); }
+    var toks = s.split(/\s+/);
+    if (toks.length >= 2 && /\d/.test(toks[toks.length - 1])) return trim(toks.slice(-2).join(" ")).slice(0, 24);
+    return "";
+  }
+  function autoCustNameOf(addr){ return autoNameFromAddr(addr) || "미기재 고객"; }
 
   function parseOrderPaste(raw){
     var out = {name:"", phone:"", addr:"", door:"", memo:"", item:"", qty:0, method:"", amt:"", channel:""};
