@@ -224,6 +224,15 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rtnote{font-size:13.5px; font-weight:700; line-height:1.45; padding:9px 12px; border-radius:12px; margin-top:8px;}
 .rtnote.info{background:#eef6ff; color:#14528f;}
 .rtnote.warn{background:#fff4c2; color:#5c3a00;}
+/* ⚡ 가까운 순 자동 정렬 버튼 (50px 이상 큼직하게) */
+.rtsort{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:56px;margin:8px 0 4px;padding:0 10px;
+  border:0;border-radius:14px;background:#f59e0b;color:#3b1d00;font-size:18.5px;font-weight:900;
+  letter-spacing:-.5px;white-space:nowrap;box-shadow:0 3px 10px rgba(245,158,11,.35);}
+.rtsort:active:not(:disabled){filter:brightness(.95);}
+.rtsort:disabled{opacity:.42;box-shadow:none;}
+.rtsorthint{margin:4px 2px 6px;font-size:13.5px;font-weight:800;color:#5b6b7c;line-height:1.4;word-break:keep-all;}
+.rtsortmsg{margin:4px 2px 6px;padding:9px 11px;border-radius:11px;background:#e6f4ec;border:1.5px solid #b7e0c8;color:#0a6a3c;
+  font-size:14.5px;font-weight:900;line-height:1.4;word-break:keep-all;}
 .rtrow{margin-top:8px; padding:10px 12px; border-radius:16px; border:1.5px solid var(--line); background:#fff;}
 .rtrow.warn{border-color:#f0b400; background:#fffaf0;}
 .rtr-top{display:flex; align-items:center; gap:7px;}
@@ -2733,7 +2742,8 @@ function phoneFixDigits(v){
   var RT_ICON = {order: "🚚", farm: "🚜", dis: "🧽", partner: "🏪"};
   var RT_PROV = {"충북":"충청북도","충남":"충청남도","경북":"경상북도","경남":"경상남도",
                  "전북":"전북특별자치도","전남":"전라남도","경기":"경기도","강원":"강원특별자치도","제주":"제주특별자치도"};
-  var rt = {items: [], open: false, geo: {}, q: [], qBusy: false, lastReq: 0, clearArm: 0, armT: 0, saveT: 0};
+  var rt = {items: [], open: false, geo: {}, q: [], qBusy: false, lastReq: 0, clearArm: 0, armT: 0, saveT: 0,
+            sorting: false, sortMsg: ""};
   var NAV_APP_KEY = "ire_nav_app_v1";
   var rtNav = {app: "nv"};
   function rtNavRead(){ try { var v = localStorage.getItem(NAV_APP_KEY); if (v === "kk" || v === "nv") rtNav.app = v; } catch (e){} }
@@ -2743,6 +2753,7 @@ function phoneFixDigits(v){
     return String(s == null ? "" : s).toLowerCase().replace(/[()（）,.·]/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
   }
   function rtSave(){
+    rt.sortMsg = "";   /* 순서가 바뀌면(담기·빼기·위아래·비우기) 지난 자동 정렬 안내는 지움 */
     try { localStorage.setItem(RT_KEY, JSON.stringify({v: 1, items: rt.items})); } catch (e){}
   }
   function rtGeoSave(){
@@ -3084,6 +3095,134 @@ function phoneFixDigits(v){
     return out.join("\n");
   }
 
+  /* ── ⚡ 가까운 순 자동 정렬 (무료 · 기기 안 계산) ─────────────────
+     · 좌표는 기존 좌표 캐시(ire_geo_cache_v1 = rt.geo)를 그대로 쓰고, 없으면 기존 지오코딩 줄(rtPrewarm·rtEnsureGeo)로 찾습니다.
+     · 현재 위치(GPS, 4초)를 짧게 시도해 성공하면 현재 위치에서 출발, 실패하면 맨 위(#1)를 출발 고정으로 삼습니다.
+     · 6곳 이하라 모든 순서(≤720가지)를 다 따져 직선거리(Haversine) 합이 가장 짧은 순서를 고릅니다.
+     · 좌표를 못 찾은 항목은 맨 뒤로 보내고 안내에 그대로 적습니다. */
+  function rtHaversine(a, b){
+    var R = 6371.0088, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+    var s1 = Math.sin(dLat / 2), s2 = Math.sin(dLng / 2);
+    var h = s1 * s1 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * s2 * s2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  /* 시작점(start)에서 출발해 coords 를 모두 도는 가장 짧은 순서 — N! 탐색(8곳 초과면 최근접 이웃) */
+  function rtBestOrder(coords, start){
+    var k = coords.length, i, j, best = null, bestD = Infinity;
+    if (!k) return {order: [], total: 0};
+    if (k === 1) return {order: [0], total: rtHaversine(start, coords[0])};
+    if (k <= 8){
+      var used = [], cur = [];
+      for (i = 0; i < k; i++) used.push(0);
+      (function dfs(depth, prev, acc){
+        if (acc >= bestD) return;
+        if (depth === k){ bestD = acc; best = cur.slice(); return; }
+        for (var x = 0; x < k; x++){
+          if (used[x]) continue;
+          used[x] = 1; cur[depth] = x;
+          dfs(depth + 1, coords[x], acc + rtHaversine(prev, coords[x]));
+          used[x] = 0;
+        }
+      })(0, start, 0);
+      return {order: best || [], total: bestD};
+    }
+    var left = [], ord = [], tot = 0, prev = start;
+    for (i = 0; i < k; i++) left.push(i);
+    while (left.length){
+      var bi = 0, bd = Infinity, dd, pick;
+      for (j = 0; j < left.length; j++){
+        dd = rtHaversine(prev, coords[left[j]]);
+        if (dd < bd){ bd = dd; bi = j; }
+      }
+      pick = left.splice(bi, 1)[0];
+      ord.push(pick); tot += bd; prev = coords[pick];
+    }
+    return {order: ord, total: tot};
+  }
+  /* 현재 위치(GPS) — 최대 4초만 기다리고 못 얻으면 null */
+  function rtGetPos(){
+    return new Promise(function(resolve){
+      var done = false, tm;
+      function fin(p){ if (done) return; done = true; if (tm) clearTimeout(tm); resolve(p); }
+      if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition) return fin(null);
+      tm = setTimeout(function(){ fin(null); }, 4300);
+      try {
+        navigator.geolocation.getCurrentPosition(function(p){
+          var c = p && p.coords;
+          if (c && isFinite(c.latitude) && isFinite(c.longitude)) fin({lat: Number(c.latitude), lng: Number(c.longitude)});
+          else fin(null);
+        }, function(){ fin(null); }, {enableHighAccuracy: false, timeout: 4000, maximumAge: 60000});
+      } catch (e){ fin(null); }
+    });
+  }
+  function rtSortBtnHtml(n){
+    if (rt.sorting){
+      return '<button type="button" class="rtsort" data-rtsort="1" disabled aria-busy="true">⏳ 위치 확인 중…</button>';
+    }
+    if (n < 2){
+      return '<button type="button" class="rtsort" data-rtsort="1" disabled>⚡ 가까운 순 자동 정렬</button>'
+           + '<div class="rtsorthint">경유지가 2곳 이상이면 가까운 순으로 자동 정렬할 수 있어요.</div>';
+    }
+    return '<button type="button" class="rtsort" data-rtsort="1">⚡ 가까운 순 자동 정렬</button>'
+         + (rt.sortMsg ? '<div class="rtsortmsg">' + esc(rt.sortMsg) + '</div>' : '');
+  }
+  function rtAutoSort(){
+    if (rt.sorting) return;
+    if (rt.items.length < 2){ toast("경유지가 2곳 이상일 때 자동 정렬할 수 있어요"); return; }
+    rt.sorting = true;
+    rt.sortMsg = "";
+    if (rt.open) rtRenderDrawer();
+    rtPrewarm(rt.items);
+    var posP = rtGetPos();
+    rtEnsureGeo(rt.items).then(function(){ return posP; }).then(function(pos){
+      rt.sorting = false;
+      rtApplySort(pos || null);
+    }, function(){
+      rt.sorting = false;
+      rtApplySort(null);
+    });
+  }
+  function rtApplySort(pos){
+    var n = rt.items.length, withC = [], noC = [], i, st, gs, miss, msg = "", total = 0, ordered = [], anchor, rest, res, kmTxt;
+    for (i = 0; i < n; i++){
+      st = rt.items[i]; gs = rtGeoState(st);
+      if (gs.status === "ok" && isFinite(gs.lat) && isFinite(gs.lng))
+        withC.push({st: st, lat: Number(gs.lat), lng: Number(gs.lng), idx: i});
+      else noC.push(st);
+    }
+    miss = noC.length;
+    if (!withC.length){
+      rt.sortMsg = "⚡ 좌표를 찾은 곳이 없어 순서를 그대로 뒀어요";
+      rtSyncUi();
+      toast(rt.sortMsg);
+      return;
+    }
+    if (pos){
+      res = rtBestOrder(withC, pos);
+      for (i = 0; i < res.order.length; i++) ordered.push(withC[res.order[i]].st);
+      total = res.total;
+      msg = "⚡ 내 위치 기준 가까운 순 완료";
+    } else {
+      anchor = withC[0]; rest = withC.slice(1);
+      ordered = [anchor.st];
+      if (rest.length){
+        res = rtBestOrder(rest, {lat: anchor.lat, lng: anchor.lng});
+        for (i = 0; i < res.order.length; i++) ordered.push(rest[res.order[i]].st);
+        total = res.total;
+      }
+      msg = "⚡ " + (anchor.idx + 1) + "번 출발 기준 가까운 순 완료";
+    }
+    kmTxt = (!pos && withC.length < 2) ? "" : (" · 약 " + total.toFixed(1) + "km");
+    msg += kmTxt;
+    if (miss) msg += " · 좌표 없음 " + miss + "곳 → 뒤로 정렬";
+    rt.items = ordered.concat(noC);
+    rtSave();
+    rt.sortMsg = msg;
+    rtSyncUi();
+    toast(msg);
+  }
+
   /* ── 카드에 붙는 버튼 · 담기 ───────────────────────── */
   function rtAddBtnHtml(st, lb){
     if (!st) return "";
@@ -3249,6 +3388,7 @@ function phoneFixDigits(v){
       return;
     }
     html += '<div class="rtnote info">📍 지금 내 위치에서 출발해요. 맨 아래 칸이 <b>도착지</b>, 나머지는 <b>경유지</b>예요. ▲▼로 차례를 바꿀 수 있어요.</div>';
+    html += rtSortBtnHtml(n);
     for (i = 0; i < n; i++){
       st = rt.items[i]; gs = rtGeoState(st);
       if (gs.status === "ok"){ okN++; okList.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec}); }
@@ -3508,6 +3648,8 @@ function phoneFixDigits(v){
     if (el){ rtArmClear(); return; }
     el = t.closest("[data-rtcopylist]");
     if (el){ if (!rt.items.length){ toast("담은 곳이 없어요"); return; } copyText(rtListText(), "경로 목록"); return; }
+    el = t.closest("[data-rtsort]");
+    if (el){ if (!el.disabled) rtAutoSort(); return; }
     el = t.closest("[data-rtgo]");
     if (el){ rtAfterTap(el.getAttribute("data-rtgo") || "nv"); return; }
     el = t.closest("[data-rtgosub]");
