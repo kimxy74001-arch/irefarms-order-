@@ -1645,6 +1645,10 @@
   .rtb:active:not(:disabled){filter:brightness(.95)}
   .rtb:disabled{opacity:.38}
   .rtb.rtx{border-color:#f0b4b4;background:#fff5f5;color:#c62828;flex:0 0 30%}
+  /* #1 경유지 — 도착하면 1탭으로 경로에서 빼는 큼직한 초록 버튼 (52px) */
+  .rtb.rtdone{flex:0 0 40%;height:52px;border:0;border-radius:12px;background:#0f9d58;color:#fff;
+    font-size:15.5px;font-weight:900;letter-spacing:-.5px;box-shadow:0 2px 0 #0a6a3c}
+  .rtb.rtdone:active{background:#0b7d45;transform:translateY(1px);box-shadow:none}
   .rtnote{margin:2px 2px 9px;padding:10px 11px;border-radius:12px;font-size:14.5px;font-weight:800;line-height:1.45;word-break:keep-all}
   .rtnote.warn{background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412}
   .rtnote.info{background:#eef2ff;border:1.5px solid #c7d2fe;color:#3730a3}
@@ -7285,7 +7289,10 @@ function phoneFixDigits(v){
       if (j && j.ok){
         o.status = status;
         o.open = !!OPEN[status];
-        toast(status === "완료" ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료 탭으로 옮겼어요") : "↩️ 다시 진행 중으로 옮겼어요");
+        var rd = rtDropDoneStop(o, status);
+        toast(status === "완료"
+          ? (rd ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 경로에서도 자동으로 뺐어요") : ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료 탭으로 옮겼어요"))
+          : "↩️ 다시 진행 중으로 옮겼어요");
         render();
       } else {
         if (btn) btn.disabled = false;
@@ -7315,7 +7322,10 @@ function phoneFixDigits(v){
         o.raw = raw;
         o.status = status;
         o.open = !!OPEN[status];
-        toast(status === "완료" ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료 탭으로 옮겼어요") : "↩️ 다시 진행 중으로 옮겼어요");
+        var rd = rtDropDoneStop(o, status);
+        toast(status === "완료"
+          ? (rd ? ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 경로에서도 자동으로 뺐어요") : ("✅ " + (DONE_SHORT[o.method] || "완료") + " · 완료 탭으로 옮겼어요"))
+          : "↩️ 다시 진행 중으로 옮겼어요");
         render();
       } else {
         if (btn) btn.disabled = false;
@@ -13092,6 +13102,29 @@ function phoneFixDigits(v){
     toast(msg);
   }
 
+  /* ── ✅ 완료된 주문은 경로에서도 자동으로 빼기 ─────────────────
+     · 주문 카드의 ＋ 경로 버튼과 똑같은 키(order|주소)로 찾아 rt.items 에서 뺍니다.
+     · 다음 경유지가 바로 #1로 올라오고 카드 배지도 즉시 다시 번호가 매겨집니다. */
+  function rtOrderKeyOf(o){
+    if (!o || o.method === "pickup") return "";
+    var av = orderAddrView(o);
+    if (!av || !av.base) return "";
+    var nav = navQuery(av.base);
+    return nav ? ("order|" + rtNorm(nav)) : "";
+  }
+  function rtDropDoneStop(o, status){
+    if (String(status) !== "완료") return "";
+    var key = rtOrderKeyOf(o);
+    if (!key) return "";
+    var i = rtIndexOf(key);
+    if (i < 0) return "";
+    var nm = rtShortName(rt.items[i]);
+    rt.items.splice(i, 1);
+    rtSave();
+    rtSyncUi();
+    return nm;
+  }
+
   /* ── 카드에 붙는 버튼 · 담기 ───────────────────────── */
   function rtAddBtnHtml(st, lb){
     if (!st) return "";
@@ -13223,7 +13256,9 @@ function phoneFixDigits(v){
     h += '<div class="rtctl">'
       + '<button type="button" class="rtb" data-rtup="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="한 칸 위로">▲ 위로</button>'
       + '<button type="button" class="rtb" data-rtdn="' + i + '"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="한 칸 아래로">▼ 아래로</button>'
-      + '<button type="button" class="rtb rtx" data-rtx="' + i + '" aria-label="이곳 빼기">✕ 빼기</button>'
+      + (i === 0
+          ? '<button type="button" class="rtb rtdone" data-rtx="0" aria-label="도착 · 경로에서 빼기">✓ 도착·빼기</button>'
+          : '<button type="button" class="rtb rtx" data-rtx="' + i + '" aria-label="이곳 빼기">✕ 빼기</button>')
       + '</div></div>';
     return h;
   }
@@ -13284,7 +13319,8 @@ function phoneFixDigits(v){
     rt.items.splice(i, 1);
     rtSave();
     rtSyncUi();
-    toast("경로에서 뺐어요 (" + rt.items.length + "/" + RT_MAX + ")");
+    if (i === 0 && rt.items.length) toast("✓ 도착 · 경로에서 뺐어요 — 다음 목적지가 #1이 됐어요");
+    else toast("경로에서 뺐어요 (" + rt.items.length + "/" + RT_MAX + ")");
   }
   function rtRetryAt(i){
     var st = rt.items[i];
