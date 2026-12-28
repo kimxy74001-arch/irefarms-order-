@@ -463,6 +463,26 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .dt-out button:active{transform:translateY(1px);}
 .dt-out button:disabled{opacity:.55;}
 
+/* ══ 📷 배달 사진 (사진 찍기 · 갤러리 → 미리보기 시트) ══ */
+.acts-photo{display:flex; gap:8px;}
+.phbtn{flex:1; min-width:0; height:54px; padding:0 6px; border-radius:16px; border:2px solid #f0b400; background:#fffbeb;
+  color:#7a4d00; font-size:18px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;}
+.phbtn:active{background:#fef3c7;}
+.phbtn.gal{background:#fff;}
+#dpSheet .dp-img{display:block; width:100%; max-height:46vh; object-fit:contain; border-radius:16px; background:#eef1f5; border:1px solid #e6ecf2;}
+#dpSheet .dp-by{margin-top:8px; font-size:15px; font-weight:800; color:#34495e;}
+#dpSheet .dp-btns{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+#dpSheet .dp-btns button,#dpSheet .dp-btns a{display:flex; align-items:center; justify-content:center; min-height:54px;
+  border-radius:16px; font-size:19px; font-weight:900; font-family:inherit; text-decoration:none; border:0; padding:0 10px; white-space:nowrap;}
+#dpSheet .dp-share{background:#1d4ed8; color:#fff;}
+#dpSheet .dp-share:active{background:#1e40af;}
+#dpSheet .dp-sms{background:var(--green); color:#fff;}
+#dpSheet .dp-sms:active{background:var(--green-d);}
+#dpSheet .dp-note{font-size:13px; font-weight:700; color:#5b6b7c; line-height:1.35; text-align:center; margin-top:-2px; word-break:keep-all;}
+#dpSheet .dp-repick{display:flex; gap:8px; margin-top:2px;}
+#dpSheet .dp-repick button{flex:1; min-height:48px; border-radius:14px; border:2px solid #cfd9e3; background:#fff; color:#34495e; font-size:16px; font-weight:900;}
+.dp-hide{position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0; pointer-events:none;}
+
 @media (max-width:360px){
   .v2btn{font-size:17px;}
   .ad-tab{font-size:15px;}
@@ -672,6 +692,30 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     </div>
   </div>
 </section>
+
+<!-- 📷 배달 사진 미리보기·공유 시트 -->
+<div id="dpDim" class="dim"></div>
+<section id="dpSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="dpTitle">
+  <div class="sheet-hd">
+    <h2 id="dpTitle">📷 배달 사진</h2>
+    <button id="dpX" class="xbtn" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheet-bd">
+    <img id="dpImg" class="dp-img" alt="배달 사진 미리보기">
+    <div id="dpWho" class="dp-by"></div>
+    <div class="dp-btns">
+      <button id="dpShare" class="dp-share" type="button">📤 사진+문자 공유</button>
+      <a id="dpSms" class="dp-sms" href="#">💬 문자로 바로 보내기</a>
+      <div class="dp-note">사진까지 같이 보내려면 위 [사진+문자 공유]에서 문자 앱 선택</div>
+      <div class="dp-repick">
+        <button id="dpCam" type="button">📸 다시 찍기</button>
+        <button id="dpGal" type="button">🖼️ 갤러리</button>
+      </div>
+    </div>
+  </div>
+</section>
+<input id="dpIn" class="dp-hide" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+<input id="dpGalIn" class="dp-hide" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
 
 <script>
 /* ══ 🧭 주문 유입경로 자동 추적 (2026-12-27) ═══════════════════════════════════
@@ -1233,6 +1277,12 @@ function phoneFixDigits(v){
       var stc = rtOrderStop(o, nav, dval);
       h += '<div class="acts-nav">' + rtNavBtnHtml(stc) + rtAddBtnHtml(stc, "경로") + '</div>';
     }
+    if (o.open && o.method === "delivery"){
+      h += '<div class="acts-photo">'
+        + '<button class="phbtn" type="button" data-act="photo" data-uid="' + esc(o.uid) + '">📸 사진 찍기</button>'
+        + '<button class="phbtn gal" type="button" data-act="gallery" data-uid="' + esc(o.uid) + '">🖼️ 갤러리</button>'
+        + '</div>';
+    }
     h += '<div class="acts-main">';
     if (o.open && o.method === "parcel" && o.src === "board"){
       h += '<button class="todel" type="button" data-todel="1" data-uid="' + esc(o.uid) + '">🛵 배달로</button>';
@@ -1497,6 +1547,107 @@ function phoneFixDigits(v){
     document.body.removeChild(ta);
   }
 
+  /* ── 📷 배달 사진 (📸 사진 찍기 · 🖼️ 갤러리 → 미리보기 시트 → 공유/문자) ── */
+  var dp = {open: false, uid: "", url: "", target: ""};
+  function dpMsg(o){
+    return "[이레팜스 배달 완료]\n고객님, 주문하신 유정란이 문 앞에 배달되었습니다. 신선하게 보관해 주세요. 감사합니다!";
+  }
+  function dpSmsHref(o){
+    var p = digits(o && o.phone);
+    if (p.length === 10 && p.indexOf("10") === 0) p = "0" + p;
+    return "sms:" + p + "?body=" + encodeURIComponent(dpMsg(o));
+  }
+  function dpPick(uid, gal){
+    var o = findOrder(uid);
+    if (!o) return;
+    dp.target = uid;
+    var inp = $(gal ? "dpGalIn" : "dpIn");
+    try { inp.value = ""; } catch (e){}
+    inp.click();
+  }
+  /* 고른 사진을 가로 최대 900px · 화질 0.72로 줄여 미리보기에 쓸 dataURL 만들기 */
+  function dpShrink(file, cb){
+    var url = "";
+    try { url = URL.createObjectURL(file); } catch (e){ return cb(null); }
+    var img = new Image(), done = false;
+    function finish(out){
+      if (done) return;
+      done = true;
+      try { URL.revokeObjectURL(url); } catch (e){}
+      cb(out);
+    }
+    img.onload = function(){
+      var out = null;
+      try {
+        var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+        if (w && h){
+          var sc = Math.min(1, 900 / w);
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+          var cv = document.createElement("canvas");
+          cv.width = cw; cv.height = ch;
+          cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+          out = cv.toDataURL("image/jpeg", 0.72);
+        }
+      } catch (e){ out = null; }
+      finish(out);
+    };
+    img.onerror = function(){ finish(null); };
+    img.src = url;
+  }
+  function dpDataUrlFile(url, name){
+    var p = String(url || "").split(",");
+    var mime = (p[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+    var bin = atob(p[1] || "");
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], name, {type: mime});
+  }
+  function dpOnPicked(){
+    var f = this.files && this.files[0];
+    var o = findOrder(dp.target);
+    if (!f || !o) return;
+    toast("📸 사진 준비 중…");
+    dpShrink(f, function(url){
+      if (!url){ toast("사진을 읽지 못했어요. 다시 선택해 주세요"); return; }
+      dpOpen(o, url);
+    });
+  }
+  function dpOpen(o, url){
+    var wasOpen = dp.open;
+    dp.open = true; dp.uid = o.uid; dp.url = url;
+    $("dpImg").src = url;
+    var ph = digits(o.phone);
+    $("dpWho").textContent = (o.name ? o.name : "고객") + (ph ? " · " + fmtPhone(ph) : " · 연락처 없음");
+    $("dpSms").setAttribute("href", ph ? dpSmsHref(o) : "#");
+    $("dpDim").className = "dim on";
+    $("dpSheet").className = "sheet on";
+    try { hideToast(); } catch (e){}   /* 시트 버튼을 가리지 않게 */
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    if (!wasOpen) navPushOverlay();
+  }
+  function dpClose(){
+    if (!dp.open) return;
+    dp.open = false;
+    $("dpDim").className = "dim";
+    $("dpSheet").className = "sheet";
+    try { document.body.style.overflow = ""; } catch (e){}
+  }
+  function dpCloseUI(){ var was = dp.open; dpClose(); if (was) navUnwind(); }
+  function dpShare(){
+    var o = findOrder(dp.uid);
+    if (!o || !dp.url) return;
+    var text = dpMsg(o), file = null;
+    try { file = dpDataUrlFile(dp.url, "irefarms_delivery.jpg"); } catch (e){ file = null; }
+    var canFiles = !!(navigator.share && file && navigator.canShare && navigator.canShare({files: [file]}));
+    if (!canFiles){ copyText(text, "배달 문구"); return; }
+    navigator.share({files: [file], title: "이레팜스 배달 완료", text: text}).then(function(){
+      toast("📤 사진과 문구를 보냈어요");
+    }).catch(function(err){
+      if (err && err.name === "AbortError") return;
+      copyText(text, "배달 문구");
+    });
+  }
+
   /* ── 📋 주문 복붙 넣기 ────────────────────────────────────────── */
   var ps = {open: false, busy: false, method: "delivery", amt: "", channel: "", payv: ""};
 
@@ -1729,6 +1880,7 @@ function phoneFixDigits(v){
     if (ed.open){ edClose(); return; }
     if (ad.open){ adClose(); return; }
     if (dt.open){ dtClose(); return; }
+    if (dp.open){ dpClose(); return; }
   });
 
   function bind(){
@@ -1745,6 +1897,18 @@ function phoneFixDigits(v){
     $("psText").addEventListener("input", function(){ applyPasteText(this.value); });
     $("psMinus").addEventListener("click", function(){ setPsQty((Number($("psQty").value) || 1) - 1); });
     $("psPlus").addEventListener("click", function(){ setPsQty((Number($("psQty").value) || 1) + 1); });
+    /* 📷 배달 사진 시트 */
+    $("dpX").addEventListener("click", dpCloseUI);
+    $("dpDim").addEventListener("click", function(e){ if (e.target === $("dpDim")) dpCloseUI(); });
+    $("dpShare").addEventListener("click", dpShare);
+    $("dpCam").addEventListener("click", function(){ dpPick(dp.uid, false); });
+    $("dpGal").addEventListener("click", function(){ dpPick(dp.uid, true); });
+    $("dpIn").addEventListener("change", dpOnPicked);
+    $("dpGalIn").addEventListener("change", dpOnPicked);
+    $("dpSms").addEventListener("click", function(e){
+      var o = findOrder(dp.uid);
+      if (!o || !digits(o.phone)){ e.preventDefault(); toast("이 주문엔 전화번호가 없어요"); }
+    });
     /* 📜 이름·전화·주소를 고치면 이전 배달 기록을 찾아 빈칸·짧은 주소를 채움 */
     $("psName").addEventListener("change", psTryHist);
     $("psPhone").addEventListener("change", psTryHist);
@@ -1797,6 +1961,8 @@ function phoneFixDigits(v){
         var uid = ac.getAttribute("data-uid") || "", act = ac.getAttribute("data-act") || "";
         if (act === "done") setStatus(uid, "완료", ac);
         else if (act === "back") setStatus(uid, "접수", ac);
+        else if (act === "photo") dpPick(uid, false);
+        else if (act === "gallery") dpPick(uid, true);
       }
     });
     document.addEventListener("visibilitychange", function(){
