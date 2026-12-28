@@ -65,6 +65,23 @@ input,textarea{font-family:inherit;}
 .pill{flex:none; height:38px; padding:0 13px; border-radius:999px; border:1.5px solid #cfd9e3; background:#fff;
   font-size:13.5px; font-weight:800; color:#3d4b59; white-space:nowrap;}
 .pill.on{background:#34495e; border-color:#34495e; color:#fff;}
+/* 2026-12-28 — 진행 중 / ✅ 완료 내역 큰 세그먼트 버튼 (1탭 전환) */
+.subbar.segbar{padding:4px 10px 4px;}
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;}
+.segbtn{display:flex; align-items:center; justify-content:center; gap:5px; min-height:52px; padding:0 6px;
+  border-radius:16px; border:2px solid #cfd9e3; background:#fff; color:#34495e;
+  font-size:17.5px; font-weight:900; letter-spacing:-.4px; font-family:inherit; white-space:nowrap;}
+.segbtn b{font-weight:900;}
+.segbtn.on{background:#34495e; border-color:#34495e; color:#fff;}
+.segbtn#flip.on{background:#0b7d45; border-color:#0b7d45; box-shadow:0 2px 0 #075c32;}
+.segbtn:active{transform:scale(.985);}
+/* 완료 카드 — ✅ 완료 배지 + 금액 + 주문일/완료일 */
+.c-done{margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.doneb{display:inline-flex; align-items:center; min-height:42px; padding:0 13px; border-radius:999px;
+  background:#0b7d45; color:#fff; border:2px solid #075c32; font-size:18px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;}
+.doneamt{margin-left:auto; font-size:21px; font-weight:900; color:#0b3d24; white-space:nowrap; letter-spacing:-.3px;}
+.c-when{margin-top:7px; display:flex; flex-wrap:wrap; gap:5px 10px; font-size:15px; font-weight:800; color:#4a5a6b; line-height:1.4;}
+.c-when b{color:#14202b; font-weight:900;}
 
 /* 목록 */
 .list{padding:8px 10px 6px; display:flex; flex-direction:column; gap:14px;}
@@ -517,9 +534,11 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   <button id="btnDetail" class="v2btn dtl" type="button"><span class="v2ico" aria-hidden="true">🎨</span>상세페이지</button>
 </div>
 
-<div class="subbar">
-  <span id="listTitle" class="listTitle">진행 중</span>
-  <button id="flip" class="pill" type="button" aria-pressed="false">완료 보기</button>
+<div class="subbar segbar">
+  <div class="seg" role="group" aria-label="진행 중·완료 내역 전환">
+    <button id="flipOpen" class="segbtn on" type="button" aria-pressed="true">진행 중 <b id="segOpenN">0</b></button>
+    <button id="flip" class="segbtn" type="button" aria-pressed="false">✅ 완료 <b id="segDoneN">0</b></button>
+  </div>
 </div>
 
 <main id="list" class="list" aria-live="polite"></main>
@@ -1255,6 +1274,16 @@ function phoneFixDigits(v){
     else h += '<span class="nocall">연락처 없음</span>';
     h += '</div>';
     if (o.inflow) h += '<div class="c-inflow"><span class="inflowb">🧭 유입: ' + esc(o.inflow) + '</span></div>';
+    /* ✅ 완료 주문 — ✅ 배달완료 배지 + 금액 + 주문일/완료일 (2026-12-28) */
+    if (!o.open && String(o.status) !== "취소"){
+      var doneTxt = o.method === "delivery" ? "✅ 배달완료" : (o.method === "pickup" ? "✅ 픽업완료" : "✅ 발송완료");
+      var amtTxt = o.payAmt ? String(o.payAmt) : (o.total ? (won(o.total) + "원") : "");
+      h += '<div class="c-done"><span class="doneb">' + doneTxt + '</span>'
+        + (amtTxt ? '<span class="doneamt">' + esc(amtTxt) + '</span>' : '') + '</div>';
+      var ordAtT = atText(o.at), doneAtT = o.updatedAt ? atText(o.updatedAt) : "";
+      h += '<div class="c-when"><span>📅 주문 <b>' + esc(ordAtT || "기록 없음") + '</b></span>'
+        + (doneAtT ? '<span>✅ 완료 <b>' + esc(doneAtT) + '</b></span>' : '') + '</div>';
+    }
     /* 🥚 품목 배너(무엇을 몇 판) → 💳 결제 배지 순으로 카드 위쪽에 크게 */
     h += '<div class="c-prods">' + prods + '</div>';
     var pb = payBadgeOf(o);
@@ -1312,17 +1341,17 @@ function phoneFixDigits(v){
         ce.className = "cnt" + (c.open[m] ? "" : " zero");
       }
     }
-    var flip = $("flip");
-    if (state.filter === "open"){
-      $("listTitle").textContent = "진행 중";
-      flip.textContent = "완료 보기";
-      flip.className = "pill";
-      flip.setAttribute("aria-pressed", "false");
-    } else {
-      $("listTitle").textContent = "완료";
-      flip.textContent = "↩ 진행 중 보기";
-      flip.className = "pill on";
-      flip.setAttribute("aria-pressed", "true");
+    var flip = $("flip"), flipOpen = $("flipOpen");
+    var onDone = (state.filter !== "open");
+    if ($("segOpenN")) $("segOpenN").textContent = String(c.open[state.method] || 0);
+    if ($("segDoneN")) $("segDoneN").textContent = String(c.done[state.method] || 0);
+    if (flip){
+      flip.className = "segbtn" + (onDone ? " on" : "");
+      flip.setAttribute("aria-pressed", onDone ? "true" : "false");
+    }
+    if (flipOpen){
+      flipOpen.className = "segbtn" + (!onDone ? " on" : "");
+      flipOpen.setAttribute("aria-pressed", !onDone ? "true" : "false");
     }
     var list = [];
     for (i = 0; i < state.orders.length; i++){
@@ -1888,7 +1917,8 @@ function phoneFixDigits(v){
     for (i = 0; i < tabs.length; i++){
       tabs[i].addEventListener("click", function(){ setTab(this.getAttribute("data-m")); });
     }
-    $("flip").addEventListener("click", function(){ setTab(state.method, state.filter === "open" ? "done" : "open"); });
+    $("flip").addEventListener("click", function(){ setTab(state.method, "done"); });
+    $("flipOpen").addEventListener("click", function(){ setTab(state.method, "open"); });
     $("btnRefresh").addEventListener("click", function(){ load(true); });
     $("btnPaste").addEventListener("click", psOpen);
     $("psX").addEventListener("click", psCloseUI);
@@ -2045,6 +2075,7 @@ function phoneFixDigits(v){
       raw: null,
       no: no,
       at: String(o.created_at || ""),
+      updatedAt: String(o.updated_at || ""),
       status: status,
       open: !!OPEN[status],
       method: m,
@@ -2125,6 +2156,8 @@ function phoneFixDigits(v){
     if (!inflow && chRaw && chRaw.indexOf("거래처") !== 0) inflow = chRaw;   /* 판데이터 주문은 channel 이 곧 들어온 경로 */
     var at = "";
     try { at = new Date(Number(o.createdAt) || 0).toISOString(); } catch (e2){ at = ""; }
+    var upAt = "";
+    try { if (Number(o.updatedAt) > 0) upAt = new Date(Number(o.updatedAt)).toISOString(); } catch (e3){ upAt = ""; }
     /* 결제·메모줄에 발송기한·발송일이 적혀 있으면 같이 읽는다 */
     var shipText = shipFromText(payText + " · " + addr, at);
     return {
@@ -2135,6 +2168,7 @@ function phoneFixDigits(v){
       no: "",
       id: id,
       at: at,
+      updatedAt: upAt,
       status: status,
       open: !!OPEN[status],
       method: m,

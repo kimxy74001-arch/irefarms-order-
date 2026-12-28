@@ -89,6 +89,17 @@
   .filt.on[data-f="cancel"]{background:#6b7280;border-color:#6b7280}
   #stamp{font-size:12.5px;color:#8a93a3;text-align:right;margin:0 2px 8px;white-space:normal;word-break:keep-all}
 
+  /* 2026-12-28 — 진행 중 / ✅ 완료 내역 1탭 전환 (탭 줄 바로 아래 · ▾ 필터 밖) */
+  #doneSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+  #doneSeg[hidden]{display:none}
+  #doneSeg button{min-height:54px;border-radius:14px;border:2px solid #dfe3ea;background:#fff;color:#374151;
+    font-size:17.5px;font-weight:900;font-family:inherit;letter-spacing:-.5px;padding:0 6px;white-space:nowrap;
+    display:flex;align-items:center;justify-content:center;gap:5px}
+  #doneSeg button b{font-weight:900}
+  #doneSeg button.on{background:#111827;border-color:#111827;color:#fff}
+  #doneSeg button#segDone.on{background:#0f9d58;border-color:#0f9d58}
+  #doneSeg button:active{filter:brightness(.94)}
+
   /* ▾ 필터 · 요약 · 정렬 — 완료·취소 필터와 요약·정렬을 한데 모은 접기 토글 (기본 접힘) */
   #obMoreBox{margin:0 0 8px}
   #obMoreBox[hidden]{display:none}
@@ -1884,6 +1895,12 @@
     <button class="tab" type="button" data-m="supply">🏭 납품<span class="badge" id="b-supply">0</span></button>
   </div>
 
+  <!-- ✅ 진행 중 / 완료 내역 — 1탭 전환 (탭 바로 아래 · ▾ 필터 밖, 2026-12-28) -->
+  <div id="doneSeg" role="group" aria-label="진행 중·완료 내역 전환">
+    <button type="button" id="segOpen" data-seg="open" aria-pressed="true">진행 중 <b id="segOpenN">(0)</b></button>
+    <button type="button" id="segDone" data-seg="done" aria-pressed="false">✅ 완료 내역 <b id="segDoneN">(0)</b></button>
+  </div>
+
   <!-- ⚠️ 미수(미입금) — 진행 중·완료 상관없이 아직 돈을 못 받은 주문만 한곳에 -->
   <div id="unpaidBar">
     <button id="btnUnpaid" type="button" class="unpaid-pill" aria-pressed="false">⚠️ 미수 <b id="unpaidN">0</b>건<span class="up-sub">완료된 주문까지 모아보기</span></button>
@@ -3087,6 +3104,7 @@ function phoneFixDigits(v){
       raw: null,
       no: no,
       at: String(o.created_at || ""),
+      updatedAt: String(o.updated_at || ""),
       status: status,
       open: !!OPEN[status],
       method: m,
@@ -3156,6 +3174,8 @@ function phoneFixDigits(v){
     var id = String(o.id || key.replace(/^order_/, ""));
     var at = "";
     try { at = new Date(Number(o.createdAt) || 0).toISOString(); } catch (e2){ at = ""; }
+    var upAt = "";
+    try { if (Number(o.updatedAt) > 0) upAt = new Date(Number(o.updatedAt)).toISOString(); } catch (e3){ upAt = ""; }
     /* 결제·메모줄에 발송기한·발송일이 적혀 있으면 같이 읽는다 */
     var shipText = shipFromText(payText + " · " + addr, at);
     return {
@@ -3166,6 +3186,7 @@ function phoneFixDigits(v){
       no: "",
       id: id,
       at: at,
+      updatedAt: upAt,
       status: status,
       open: !!OPEN[status],
       method: m,
@@ -3699,6 +3720,7 @@ function phoneFixDigits(v){
     if ($("unpaidBar")) $("unpaidBar").hidden = !ord;
     if ($("stockStrip")) $("stockStrip").hidden = !ord;   /* 📦 매장 재고 요약 — 주문 탭 첫 화면에만 */
     if ($("obMoreBox")) $("obMoreBox").hidden = !ord || state.filter === "unpaid";
+    if ($("doneSeg")) $("doneSeg").hidden = !ord || state.filter === "unpaid";   /* 진행 중 / ✅ 완료 내역 1탭 전환 */
     if ($("folders")) $("folders").hidden = !ord || state.filter === "unpaid";   /* 미수 보기에서는 목록이 바로 보이게 */
     if ($("backBar")){
       $("backBar").hidden = ord;
@@ -3717,7 +3739,7 @@ function phoneFixDigits(v){
     if (filter) state.filter = filter;
     if (isOrderMethod(m)) lastOrderTab = m;
     else closeFolders();                           /* 단골·거래처·농장·재고·서류로 가면 폴더는 접어 화면을 넓게 */
-    if (state.filter !== "open") setObMore(true);   /* 완료·취소를 볼 때는 필터가 보이게 펼침 */
+    if (state.filter === "cancel") setObMore(true);   /* 취소를 볼 때만 필터·요약을 펼침 (완료는 바로 위 ✅ 완료 내역 탭으로) */
     var tb = document.querySelectorAll(".tab"), fl = document.querySelectorAll(".filt"), k;
     for (k = 0; k < tb.length; k++) tb[k].classList.toggle("on", tb[k].getAttribute("data-m") === m);
     for (k = 0; k < fl.length; k++) fl[k].classList.toggle("on", fl[k].getAttribute("data-f") === state.filter);
@@ -3739,10 +3761,13 @@ function phoneFixDigits(v){
       + (at ? esc(at) : "기록 없음") + '</b></span>';
     /* 취소된 주문은 발송할 일이 없으니 기록이 있을 때만 */
     if (String(o.status) === "취소" && !sent && !sh.due) return html + '</div>';
-    var val = sh.sent || sh.due || (open ? nextWeekdayYmd() : "");
+    /* 완료된 주문은 발송 날짜를 따로 안 넣었으면 마지막 변경(완료 처리) 날짜를 발송일로 보여 줍니다 */
+    var autoDone = (!open && !sh.sent && o.updatedAt && !isNaN(new Date(o.updatedAt).getTime()))
+      ? ymdOfParts(new Date(new Date(o.updatedAt).getTime() + 9 * 3600 * 1000)) : "";
+    var val = sh.sent || sh.due || (open ? nextWeekdayYmd() : autoDone);
     var kind = sent ? "sent" : "due";
     var label = (sent || !open) ? "🚚 발송" : "🚚 발송 예정";
-    var cls = sent ? " ok" : (sh.due ? "" : " auto");
+    var cls = (sent || autoDone) ? " ok" : (sh.due ? "" : " auto");
     /* 발송 완료 시각은 발송 날짜와 같은 날일 때만 같이 보여 줍니다 */
     var sub = "";
     if (sent && o.raw && o.raw.updatedAt){
@@ -3767,8 +3792,11 @@ function phoneFixDigits(v){
       + '<span class="dchip jt"><span class="k">📅 주문</span><b>'
       + (at ? esc(at) : "기록 없음") + '</b></span>';
     if (String(o.status) === "취소" && !sh.due) return html + '</div>';
-    var val = sh.due || (open ? kstToday() : "");
-    html += '<label class="dchip dl' + (sh.due ? " ok" : (val ? " auto" : "")) + '">'
+    /* 완료된 주문은 배달일을 따로 안 넣었으면 마지막 변경(완료 처리) 날짜를 배달일로 보여 줍니다 */
+    var autoDone = (!open && !sh.due && o.updatedAt && !isNaN(new Date(o.updatedAt).getTime()))
+      ? ymdOfParts(new Date(new Date(o.updatedAt).getTime() + 9 * 3600 * 1000)) : "";
+    var val = sh.due || (open ? kstToday() : autoDone);
+    html += '<label class="dchip dl' + (sh.due || autoDone ? " ok" : (val ? " auto" : "")) + '">'
       + '<span class="k">🛵 배달일</span>'
       + '<b>' + (val ? esc(ymdText(val)) : "날짜 넣기") + '</b>'
       + '<i class="pen">✏️</i>'
@@ -4186,6 +4214,16 @@ function phoneFixDigits(v){
     }).catch(function(){ rollback("결제 상태를 저장하지 못했어요. 인터넷을 확인해 주세요"); });
   }
 
+  /* 완료 주문 상태 칩 — 수령방식에 맞춘 큼직한 완료 배지 글씨 */
+  function statusChipTxt(o){
+    var s = String(o.status || "");
+    if (o.open || s === "취소") return s;
+    if (o.method === "delivery") return "✅ 배달완료";
+    if (o.method === "pickup") return "✅ 픽업완료";
+    if (o.method === "supply") return "✅ 납품완료";
+    return "✅ 발송완료";
+  }
+
   function cardHtml(o, seq){
     var i, it, lines = "", html;
     /* ★ 카드 맨 위 왼쪽 순서 번호(#1·#2·#3…) + 홀·짝 교차 색 구분 */
@@ -4207,7 +4245,7 @@ function phoneFixDigits(v){
       + (prec.payStatus === "paid" && pmName ? '<span class="payb">💳 ' + esc(pmName) + '</span>' : (o.cardPaid ? '<span class="payb">💳 결제완료</span>' : ''))
       + (o.method === "parcel" || o.method === "delivery" ? '' : '<span class="when">' + esc(stamp(o.at)) + '</span>')
       + '<span class="no">' + esc(o.src === "board" ? o.id : o.no) + '</span>'
-      + '<span class="st st-' + esc(o.status) + '">' + esc(o.status) + '</span></div>'
+      + '<span class="st st-' + esc(o.status) + '">' + esc(statusChipTxt(o)) + '</span></div>'
       + clsRowHtml(o)
       + (o.method === "parcel" ? parcelDates(o) : (o.method === "delivery" ? deliveryDates(o) : ''))
       + '<div class="who">' + esc(o.name || "이름 없음")
@@ -4358,6 +4396,13 @@ function phoneFixDigits(v){
     $("f-open").textContent = "진행 중 (" + cur.open + ")";
     $("f-done").textContent = "완료 (" + cur.done + ")";
     $("f-cancel").textContent = "취소 (" + cur.cancel + ")";
+    if ($("segOpenN")) $("segOpenN").textContent = "(" + cur.open + ")";
+    if ($("segDoneN")) $("segDoneN").textContent = "(" + cur.done + ")";
+    if ($("segOpen")){
+      var segO = (state.filter === "open"), segD = (state.filter === "done");
+      $("segOpen").classList.toggle("on", segO); $("segOpen").setAttribute("aria-pressed", segO ? "true" : "false");
+      $("segDone").classList.toggle("on", segD); $("segDone").setAttribute("aria-pressed", segD ? "true" : "false");
+    }
 
     var isReg = state.method === "regular";
     var isFarm = state.method === "farms";
@@ -11533,6 +11578,19 @@ function phoneFixDigits(v){
   for (var j = 0; j < filts.length; j++){
     filts[j].addEventListener("click", function(){
       setTab(state.method, this.getAttribute("data-f"));
+    });
+  }
+  /* ✅ 진행 중 / ✅ 완료 내역 — 큰 1탭 전환 (탭 바로 아래). 누르면 목록 첫 카드가 바로 보이게 내려 줍니다 */
+  var segs = document.querySelectorAll("#doneSeg button");
+  for (var sj = 0; sj < segs.length; sj++){
+    segs[sj].addEventListener("click", function(){
+      setTab(state.method, this.getAttribute("data-seg"));
+      setTimeout(function(){
+        var box = $("list"), emp = $("empty");
+        var first = (box && box.querySelector(".card")) || (emp && emp.style.display !== "none" ? emp : null);
+        if (!first) return;
+        try { window.scrollTo({top: Math.max(0, window.scrollY + first.getBoundingClientRect().top - 10), behavior: "smooth"}); } catch (err){}
+      }, 80);
     });
   }
   /* ▾ 필터 · 요약 · 정렬 접기 토글 */
