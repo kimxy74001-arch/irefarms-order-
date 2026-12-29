@@ -829,7 +829,7 @@ body.pw-open{overflow:hidden}
           data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
-          <figure class="thumb" role="button" tabindex="0" aria-label="1번 방사유정란 선물세트 40구 24,000원 바로 주문·결제">
+          <figure class="thumb" role="button" tabindex="0" aria-label="1번 방사유정란 선물세트 40구 22,000원 바로 주문·결제">
             <img src="./img-gift.jpg" alt="1번 방사유정란 선물세트 40구 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g1">1번</span>
           </figure>
@@ -838,7 +838,7 @@ body.pw-open{overflow:hidden}
             <div class="badges"><span class="badge only">천안 직배달 · 매장 픽업 전용</span></div>
             <p class="cdesc">올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)</p>
             <div class="mlist">
-              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">40구 · 24,000원</span></div>
+              <div class="mrow delivery" data-m="delivery"><span class="mtag">천안 직배달</span><span class="mval">40구 · 22,000원</span></div>
               <div class="mrow pickup" data-m="pickup"><span class="mtag">매장 픽업</span><span class="mval">40구 · 20,000원</span></div>
             </div>
             <a class="buy" href="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/" target="_blank" rel="noopener">바로 주문·결제 <i></i></a>
@@ -1339,7 +1339,7 @@ var BASE_PRODUCTS = [
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",              price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
   {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",                price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요.", soldOut:true},
   /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 천안 직배달 전용 (택배 불가) ── */
-  {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",      price:24000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"},
+  {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",      price:22000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"},
   /* ── 🏬 매장 픽업 30구 ── */
   {id:"p-wang30",    g:"pickup",   nm:"2번 동물복지유정란 왕란 30구",     price:10000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"매장에서 직접 받아 가세요."},
   {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",              price:12000, badge:"", spec:["30구 한 판","방사유정란"], desc:"매장에서 직접 받아 가세요."},
@@ -1352,7 +1352,7 @@ var LIVE_LOADED = false;   /* 관리자 정보를 실제로 받았는지 */
 /* 📦 전국 택배 탭은 이 2종만 보여 줍니다(1번 동물복지 방사유정란 40구·1번 방사유정란 40구).
    시트(이레팜스_택배주문_DB)는 그대로 두고 이 주문서 화면에서만 걸러 냅니다.
    직배달·매장 픽업 상품과 공동구매 상품은 손대지 않습니다. */
-/* 이 화면에서 바로 결제하는 상품 — 배달·픽업 30구 + 🎁 선물세트 40구(직배달 24,000원 · 매장 픽업 20,000원 · 택배 불가).
+/* 이 화면에서 바로 결제하는 상품 — 배달·픽업 30구 + 🎁 선물세트 40구(직배달 22,000원 · 매장 픽업 20,000원 · 택배 불가).
    라이브 시트에 아직 없는 '2번 구운계란 30구' · '1번 방사유정란 선물세트 40구' 줄은 아래 기본 상품으로 채워 넣습니다. */
 function lockKeep(list){
   var out = [];
@@ -3331,7 +3331,7 @@ var HUB_BASE = [
    price:0, payappUrl:'',
    url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['delivery','pickup'], bParcel:'', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'천안 직배달 · 매장 픽업 전용',
-   infoParcel:'', infoDelivery:'40구 · 24,000원', infoPickup:'40구 · 20,000원', soldOut:false, hidden:false}
+   infoParcel:'', infoDelivery:'40구 · 22,000원', infoPickup:'40구 · 20,000원', soldOut:false, hidden:false}
 ];
 
 /* 📦 택배 구수별 가격 — [{label:"20구", price:12900}, {label:"40구", price:19800}] (최대 4개) */
@@ -3407,7 +3407,7 @@ function matchInlineProduct(mode, it){
   var nm = String(it.name || '');
   var list = PRODUCTS.filter(function(p){ return !p.gg && modesOf(p).indexOf(mode) >= 0; });
   if (/선물|gift/i.test(nm)){
-    /* 🎁 1번 방사유정란 선물세트 40구 — 배달 탭 24,000원 / 픽업 탭 20,000원 상품과 연결 */
+    /* 🎁 1번 방사유정란 선물세트 40구 — 배달 탭 22,000원 / 픽업 탭 20,000원 상품과 연결 */
     for (var gi = 0; gi < list.length; gi++){
       if (/선물|gift/i.test(String(list[gi].nm || '') + ' ' + String(list[gi].id || ''))) return list[gi];
     }

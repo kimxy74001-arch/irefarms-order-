@@ -828,7 +828,7 @@ var BASE_PRODUCTS = [
   {id:"d-free30",    g:"delivery", nm:"1번 방사유정란 30구",           price:15000, badge:"2판부터 판당 14,000원", tier:{from:2, price:14000}, spec:["30구 한 판","방사유정란"], desc:"천안 시내로 직접 배달해 드려요."},
   {id:"d-roast30",   g:"delivery", nm:"2번 구운계란 30구",             price:15000, badge:"", spec:["30구 한 판","구운계란"], desc:"동물복지 유정란으로 만든 구운란이에요.", soldOut:true},
   /* ── 🎁 1번 방사유정란 선물세트 40구 — 올리브유 구성 · 천안 직배달 전용 (택배 불가) ── */
-  {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",     price:24000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"},
+  {id:"d-gift40",    g:"delivery", nm:"1번 방사유정란 선물세트 40구",     price:22000, badge:"", spec:["40구","올리브유 구성"], note:"올리브유 구성 · 택배 불가", desc:"올리브유 구성 · 천안 직배달·매장 픽업 전용 (택배 불가)"},
   /* ── 🏬 매장 픽업 ── */
   {id:"p-wang30",    g:"pickup",   nm:"2번 왕란 30구",                 price:10000, badge:"", spec:["30구 한 판","왕란 2XL"], desc:"매장에서 직접 받아 가세요."},
   {id:"p-free30",    g:"pickup",   nm:"1번 방사유정란 30구",           price:12000, badge:"", spec:["30구 한 판","방사유정란"], desc:"매장에서 직접 받아 가세요."},
@@ -869,7 +869,7 @@ function withBaked(list){
   });
   return out;
 }
-/* 🎁 1번 방사유정란 선물세트 40구 — 관리자 상품 시트에 없어도 항상 붙여 줍니다 (직배달 24,000원 · 매장 픽업 20,000원 · 택배 불가) */
+/* 🎁 1번 방사유정란 선물세트 40구 — 관리자 상품 시트에 없어도 항상 붙여 줍니다 (직배달 22,000원 · 매장 픽업 20,000원 · 택배 불가) */
 function withGift(list){
   var out = list.slice();
   ["delivery", "pickup"].forEach(function(mode){
