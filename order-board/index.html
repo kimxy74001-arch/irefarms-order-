@@ -2422,7 +2422,7 @@
 
       <div class="ss-note-card">
         <div class="os-lbl">🏙️ 천안 지역 전체 고객용 주문서 (네이비·블루 테마)</div>
-        <p style="margin:0;font-size:14.5px;font-weight:700;color:#334155;line-height:1.6;word-break:keep-all">천안 지역에 직접 배달하는 주문서예요. 품목·가격은 <b>🌿 성성호수연합 주문서</b>와 같은 메뉴를 함께 쓰니, 가격·품절은 <b>🌿 성성호수연합 주문서</b> 관리에서 고치면 두 화면에 같이 반영돼요.</p>
+        <p style="margin:0;font-size:14.5px;font-weight:700;color:#334155;line-height:1.6;word-break:keep-all">천안 지역에 직접 배달하는 주문서예요. <b>🌿 성성호수연합 주문서와 분리된 별도 메뉴</b>로 운영돼요(1번 방사유정란 30구 1판 15,000원 · 2판부터 14,000원 / 선물세트 40구 22,000원 · 픽업 20,000원). 🌿 성성호수연합 주문서 가격을 바꿔도 이 주문서 가격은 그대로예요.</p>
       </div>
 
       <div class="ss-note-card">
@@ -2987,7 +2987,7 @@ function phoneFixDigits(v){
   /* 🌿 성성호수연합 전용 주문서 (판데이터 seongseong_menu_v1) */
   var SS_KEY = "seongseong_menu_v1";
   var SS_ORDER_URL = "https://kimxy74001-arch.github.io/irefarms-order-/order-seongseong/";
-  /* 🏙️ 천안 직배달 주문서 (같은 KV seongseong_menu_v1 메뉴를 함께 사용) */
+  /* 🏙️ 천안 직배달 주문서 (성성호수연합과 분리된 별도 KV cheonan_menu_v1 메뉴 사용) */
   var CN_ORDER_URL = "https://kimxy74001-arch.github.io/irefarms-order-/order-cheonan/";
   /* 🛒 고객용 주문 허브 상품 (판데이터 order_hub_menu_v1) */
   var HB_KEY = "order_hub_menu_v1";
@@ -9693,8 +9693,8 @@ function phoneFixDigits(v){
   }
   function ssBase(){
     return ssClean({v: 1, updated: "", deliveryNote: SS_NOTE_DEF, items: [
-      {id: "ss-30", name: "1번 방사유정란 30구", desc: "", deliveryOn: true, deliveryPrice: 15000,
-       deliveryTier: 14000, pickupOn: true, pickupPrice: 12000, soldOut: false},
+      {id: "ss-30", name: "1번 방사유정란 30구", desc: "", deliveryOn: true, deliveryPrice: 14000,
+       deliveryTier: 13000, pickupOn: true, pickupPrice: 12000, soldOut: false},
       {id: "ss-gift40", name: "1번 방사유정란 40구", desc: "올리브유 구성 · 직배달·매장픽업 전용",
        deliveryOn: true, deliveryPrice: 0, deliveryTier: 0, pickupOn: true, pickupPrice: 20000, soldOut: false}
     ]});
@@ -9741,10 +9741,10 @@ function phoneFixDigits(v){
         + '<div class="os-lbl">설명·구성 (짧게)</div>'
         + '<input class="os-in" type="text" data-f="desc" data-i="' + i + '" value="' + esc(it.desc) + '" placeholder="예: 올리브유 구성 · 직배달·매장픽업 전용" autocomplete="off" maxlength="80">'
         + '<div class="os-lbl">💰 직배달 1판 가격 (0이면 손님 화면에 ‘가격 준비 중’)</div>'
-        + '<div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="deliveryPrice" data-i="' + i + '" value="' + esc(it.deliveryPrice) + '" placeholder="예: 15000" autocomplete="off"><span>원</span></div>'
+        + '<div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="deliveryPrice" data-i="' + i + '" value="' + esc(it.deliveryPrice) + '" placeholder="예: 14000" autocomplete="off"><span>원</span></div>'
         + '<div class="ss-2">'
         + '  <div><div class="os-lbl">직배달 2판+ 할인가 (0=미적용)</div>'
-        + '  <div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="deliveryTier" data-i="' + i + '" value="' + esc(it.deliveryTier) + '" placeholder="예: 14000" autocomplete="off"><span>원</span></div></div>'
+        + '  <div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="deliveryTier" data-i="' + i + '" value="' + esc(it.deliveryTier) + '" placeholder="예: 13000" autocomplete="off"><span>원</span></div></div>'
         + '  <div><div class="os-lbl">🏬 매장픽업 가격</div>'
         + '  <div class="ss-f"><input class="os-in" type="tel" inputmode="numeric" data-f="pickupPrice" data-i="' + i + '" value="' + esc(it.pickupPrice) + '" placeholder="예: 12000" autocomplete="off"><span>원</span></div></div>'
         + '</div>'
@@ -9914,7 +9914,7 @@ function phoneFixDigits(v){
   $("ssSave").addEventListener("click", ssSave);
 
   /* ══ 🏙️ 천안 직배달 주문서 (order-cheonan) — 링크 복사 · 열기 ═══════════════
-     품목·가격은 🌿 성성호수연합 주문서와 같은 KV(seongseong_menu_v1)를 함께 쓰고,
+     품목·가격은 🌿 성성호수연합(seongseong_menu_v1)과 분리된 별도 KV(cheonan_menu_v1)를 쓰고,
      이 주문서로 들어온 주문은 메모에 [천안직배달]이 붙어 카드에 🏙️ 천안직배달 배지로 구분됩니다. */
   var cn = {open: false};
   function cnOpen(){

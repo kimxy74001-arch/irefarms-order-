@@ -750,7 +750,7 @@ function phoneFixDigits(v){
    이레팜스 · 천안 직배달 주문서 (네이비/블루 테마)
    제출하면 구글 시트(이레팜스_고객주문_DB)와 4인 주문·배달판에 바로 등록되고,
    주문 메모에 [천안직배달] 표시가 붙습니다.
-   품목·가격은 판데이터 KV seongseong_menu_v1 한 줄에서 실시간으로 읽어 옵니다.
+   품목·가격은 판데이터 KV cheonan_menu_v1 한 줄에서 실시간으로 읽어 옵니다.
    ───────────────────────────────────────────────────────── */
 var STORE_ADDR = "충청남도 천안시 서북구 두정역서3길 69, 1층 101호(두정동, 명지빌)";
 var ACCOUNT = "카카오뱅크 3333-29-3199485";
@@ -758,11 +758,11 @@ var ACCOUNT_HOLDER = "이레팜스";
 var TEL = "041-522-7974";
 var STORE_KEY = "irefarms_cn_ship_v1";
 
-/* ── 품목·가격: 판데이터 KV seongseong_menu_v1 ─────────────
-   주문 확인판(order-board)의 🌿 성성호수연합 주문서 관리창에서 저장한 공용 메뉴입니다.
-   천안 직배달 주문서도 같은 품목·가격을 함께 씁니다(손님 화면은 이 한 줄만 읽고, 주문·단골 정보는 읽지 않습니다).
-   값을 못 읽거나 저장된 값이 없으면 아래 BASE_MENU를 그대로 보여 줍니다. */
-var MENU_KEY = "seongseong_menu_v1";
+/* ── 품목·가격: 판데이터 KV cheonan_menu_v1 (천안 직배달 전용) ─────────────
+   성성호수연합 주문서(seongseong_menu_v1)와 분리된 천안 직배달 전용 메뉴입니다.
+   손님 화면은 이 한 줄만 읽고, 주문·단골 정보는 읽지 않습니다.
+   값을 못 읽거나 저장된 값이 없으면 아래 BASE_MENU(1판 15,000원 · 2판부터 14,000원)를 그대로 보여 줍니다. */
+var MENU_KEY = "cheonan_menu_v1";
 var SS_SHEET = "1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw";
 var SS_GID = "289118173";      /* 판데이터 */
 var MENU_CACHE = "irefarms_cn_menu_v1";
@@ -1986,7 +1986,7 @@ $("#saveBox").classList.add("sel");
 applyLoadNote();
 setupMemoChips("#shipMsg", "#shipChips");
 loadCachedMenu();   /* 마지막으로 본 메뉴를 먼저 그리고 */
-loadMenu();         /* 판데이터 seongseong_menu_v1을 읽어 새 값으로 바꿉니다 */
+loadMenu();         /* 판데이터 cheonan_menu_v1을 읽어 새 값으로 바꿉니다 */
 setInterval(loadMenu, MENU_POLL_MS);
 document.addEventListener("visibilitychange", function(){
   if (!document.hidden) loadMenu();
