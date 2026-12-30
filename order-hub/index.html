@@ -346,6 +346,14 @@ body.pw-open{overflow:hidden}
 #co .pcard.sold .p-price{color:#9a9488;text-decoration:line-through}
 #co .p-soldtag{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;padding:3px 11px;border-radius:999px;background:#b42318;color:#fff;font-size:14px;font-weight:900;letter-spacing:.02em;vertical-align:middle}
 #co .p-soldend{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 18px;border-radius:14px;background:#9aa39c;color:#fff;font-size:16px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+/* 🛒 택배 바로결제 — 선택한 상품 아래 「＋ 다른 상품 더 담기」 접기/펼치기 버튼 */
+#co .co-morebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:56px;margin:0 0 10px;
+  border:1.5px dashed #b9d3a6;border-radius:14px;background:#fff;color:var(--green-d);
+  font-size:17px;font-weight:900;letter-spacing:-.01em;line-height:1.2;-webkit-tap-highlight-color:transparent}
+#co .co-morebtn:active{background:var(--green-soft)}
+#co .co-morebtn[aria-expanded="true"]{border-style:solid;border-color:#cfe0c2;background:var(--green-soft)}
+#co .co-morebtn .co-more-n{font-size:13.5px;font-weight:800;color:var(--green);background:#e6f1dc;border-radius:999px;padding:3px 9px}
+#co ul.prods.co-more{margin:0 0 2px}
 #co .copyrow{display:flex;justify-content:flex-end;margin:2px 0}
 #co .copybtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 13px;
   border:1.5px solid #e0d8c8;border-radius:999px;background:#fff;color:#6b5f4d;
@@ -2014,6 +2022,42 @@ function ntLoad(){
 }
 
 function renderTabs(){ /* order-hub 상단 5탭이 받는 방법을 고릅니다 — 여기서는 탭 바를 그리지 않습니다 */ }
+/* #co 상품 카드 한 장 — 선택한 상품·다른 상품 더 담기 목록 모두 이 함수로 그립니다 */
+function coCardHtml(p){
+  var n = qty[p.id] || 0;
+  var so = p.soldOut === true;
+  var h = '<li class="pcard' + (n > 0 ? ' has' : '') + (so ? ' sold' : '') + '" data-id="' + esc(p.id) + '">';
+  h += '<div class="p-nm">' + esc(p.nm) + (so ? ' <span class="p-soldtag">품절</span>' : '') + '</div>';
+  if (p.note) h += '<p class="p-note">' + esc(p.note) + '</p>';
+  if (p.tier) h += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
+  if (so){
+    /* 품절 상품 — 수량 버튼·입력칸 없이 안내만 (선택·담기 차단) */
+    h += '<div class="p-buy">' +
+           '<span class="p-price">' + won(p.price) + '</span>' +
+           '<span class="p-soldend">품절 · 주문 마감</span>' +
+         '</div>';
+  } else {
+    h += '<div class="p-buy">' +
+           '<span class="p-price">' + won(p.price) + '</span>' +
+           '<span class="qty">' +
+             '<button type="button" class="qbtn" data-act="minus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 줄이기"' + (n <= 0 ? ' disabled' : '') + '>−</button>' +
+             '<input class="qnum" type="text" inputmode="numeric" value="' + n + '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량">' +
+             '<button type="button" class="qbtn" data-act="plus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 늘리기">+</button>' +
+           '</span>' +
+         '</div>';
+  }
+  return h + '</li>';
+}
+/* 선택한 상품(pid) 말고 다른 택배 상품을 이미 담아 두었는지 — 담았으면 더 담기 목록을 펼친 상태로 둡니다 */
+function coOtherPicked(pid){
+  var hit = false;
+  PRODUCTS.forEach(function(p){
+    if (!p || p.id === pid || p.gg) return;
+    if (modesOf(p).indexOf("parcel") < 0) return;
+    if ((qty[p.id] || 0) > 0) hit = true;
+  });
+  return hit;
+}
 function renderGroups(){
   var m = method;
   var items = PRODUCTS.filter(function(p){ return !p.gg && modesOf(p).indexOf(m) >= 0; });
@@ -2030,37 +2074,32 @@ function renderGroups(){
       else if (/1번|방사|free30/i.test(ss) && !/구운|roast/i.test(ss) && !/선물|gift/i.test(ss)){ if (!p.tier) p.tier = {from:2, price:14000}; }
     });
   }
+  /* 🛒 택배 바로결제창: 카드에서 눌러 들어온 상품 1종만 기본 노출하고,
+     나머지 택배 상품은 「＋ 다른 상품 더 담기」를 눌렀을 때만 펼칩니다. */
+  var single = null, others = [];
+  if (m === "parcel" && HUB_INLINE_OPEN && HUB_INLINE_PID){
+    for (var si = 0; si < items.length; si++) if (items[si].id === HUB_INLINE_PID){ single = items[si]; break; }
+    if (single){
+      others = items.filter(function(p){ return p.id !== single.id; });
+      if (coOtherPicked(single.id)) HUB_MORE_OPEN = true;   /* 이미 다른 상품을 담았으면 펼친 상태 유지 */
+    }
+  }
   var html = "";
   if (!items.length){
     html = '<p class="co-empty">이 방법으로 주문할 수 있는 상품이 없어요.</p>';
+  } else if (single){
+    html += '<ul class="prods" id="coSelList">' + coCardHtml(single) + '</ul>';
+    var open = HUB_MORE_OPEN === true;
+    var otherN = 0;
+    others.forEach(function(p){ if ((qty[p.id] || 0) > 0) otherN += 1; });
+    if (others.length){
+      html += '<button type="button" class="co-morebtn" id="coMoreBtn" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="coMoreList">'
+        + (open ? '− 접기' : '＋ 다른 상품 더 담기' + (otherN > 0 ? ' <span class="co-more-n">' + otherN + '종 담김</span>' : ''))
+        + '</button>';
+      if (open) html += '<ul class="prods co-more" id="coMoreList">' + others.map(coCardHtml).join('') + '</ul>';
+    }
   } else {
-    html += '<ul class="prods">';
-    items.forEach(function(p){
-      var n = qty[p.id] || 0;
-      var so = p.soldOut === true;
-      html += '<li class="pcard' + (n > 0 ? ' has' : '') + (so ? ' sold' : '') + '" data-id="' + esc(p.id) + '">';
-      html += '<div class="p-nm">' + esc(p.nm) + (so ? ' <span class="p-soldtag">품절</span>' : '') + '</div>';
-      if (p.note) html += '<p class="p-note">' + esc(p.note) + '</p>';
-      if (p.tier) html += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
-      if (so){
-        /* 품절 상품 — 수량 버튼·입력칸 없이 안내만 (선택·담기 차단) */
-        html += '<div class="p-buy">' +
-                  '<span class="p-price">' + won(p.price) + '</span>' +
-                  '<span class="p-soldend">품절 · 주문 마감</span>' +
-                '</div>';
-      } else {
-        html += '<div class="p-buy">' +
-                  '<span class="p-price">' + won(p.price) + '</span>' +
-                  '<span class="qty">' +
-                    '<button type="button" class="qbtn" data-act="minus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 줄이기"' + (n <= 0 ? ' disabled' : '') + '>−</button>' +
-                    '<input class="qnum" type="text" inputmode="numeric" value="' + n + '" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량">' +
-                    '<button type="button" class="qbtn" data-act="plus" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nm) + ' 수량 늘리기">+</button>' +
-                  '</span>' +
-                '</div>';
-      }
-      html += '</li>';
-    });
-    html += '</ul>';
+    html += '<ul class="prods">' + items.map(coCardHtml).join('') + '</ul>';
   }
   var g = $("#groups");
   if (g) g.innerHTML = html;
@@ -2160,6 +2199,14 @@ document.addEventListener("click", function(e){
   }
   var cp = e.target.closest("#copyTabUrl");
   if (cp){ copyTabUrlNow(); return; }
+  /* 🛒 택배 바로결제 — 「＋ 다른 상품 더 담기 / 접기」 토글 */
+  var mb = e.target.closest("#coMoreBtn");
+  if (mb){
+    HUB_MORE_OPEN = !(HUB_MORE_OPEN === true);
+    renderGroups();
+    refresh();
+    return;
+  }
   var t = e.target.closest(".tab");
   if (t){
     var nm = t.getAttribute("data-m"), was = method;
@@ -2245,6 +2292,8 @@ function scrollToShipCard(){
 /* ── 배송방법 · 수령방법 탭 ────────────────────────── */
 var method = "delivery";
 var HUB_INLINE_OPEN = false;   /* 🛒 허브 택배 상품을 눌러 1탭 바로결제(#co)를 연 상태 */
+var HUB_INLINE_PID = '';       /* 🛒 카드에서 눌러 들어온 상품 id — 기본은 이 상품 1종만 보여 줍니다 */
+var HUB_MORE_OPEN = false;     /* 「＋ 다른 상품 더 담기」 펼침 상태 */
 var pendingUrlTab = "";   /* ?tab=gonggu 처럼 주소로 들어온 탭 — 공구 설정을 읽은 뒤에 적용 */
 
 /* ── 🛒 허브 택배 상품 — 1탭 바로 주문·결제(페이앱) ─────────────────────
@@ -2300,10 +2349,13 @@ function hubBuyInline(pid){
   if (!p || !p.hub){ hubSyncInline(); p = byId(pid); }
   if (!p || !p.hub) return false;
   HUB_INLINE_OPEN = true;
+  HUB_INLINE_PID = pid;
+  if ((qty[pid] || 0) <= 0) qty[pid] = 1;
+  HUB_MORE_OPEN = coOtherPicked(pid);
   if (typeof window.HUB_APPLY === 'function') window.HUB_APPLY('parcel');
   else hubTabShow('parcel');
   setMethod('parcel', true);
-  if ((qty[pid] || 0) <= 0){ qty[pid] = 1; refresh(); }
+  refresh();
   var co = document.getElementById('co'); if (co) co.hidden = false;
   var grid = document.getElementById('grid'); if (grid) grid.hidden = true;
   var bb = document.getElementById('hubBackBar'); if (bb) bb.hidden = false;
@@ -2313,13 +2365,18 @@ function hubBuyInline(pid){
 }
 function hubInlineReset(){
   HUB_INLINE_OPEN = false;
+  HUB_INLINE_PID = '';
+  HUB_MORE_OPEN = false;
   var bb = document.getElementById('hubBackBar'); if (bb) bb.hidden = true;
 }
 function hubInlineClose(){
   HUB_INLINE_OPEN = false;
+  HUB_INLINE_PID = '';
+  HUB_MORE_OPEN = false;
   var bb = document.getElementById('hubBackBar'); if (bb) bb.hidden = true;
   var co = document.getElementById('co'); if (co) co.hidden = true;
   if (typeof window.HUB_APPLY === 'function') window.HUB_APPLY('parcel');
+  renderGroups();
   var grid = document.getElementById('grid');
   if (grid){ try { grid.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e){} }
 }
