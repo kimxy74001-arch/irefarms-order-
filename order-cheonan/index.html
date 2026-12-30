@@ -54,16 +54,17 @@ img{display:block;max-width:100%}
 .paidbanner p{margin:5px 0 0;font-size:14px;color:#3E5878;line-height:1.5}
 .perr{margin:10px 0 0;padding:11px 12px;border-radius:12px;border:1px solid #e8b9ae;background:#fdf1ee;color:#9d3826;font-size:15px;font-weight:700;line-height:1.5}
 
-/* ── 받는 방법 탭 (천안 직배달 · 매장픽업) ────────────── */
-.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
+/* ── 받는 방법 탭 (천안 직배달 · 매장픽업 · 📦 전국 택배 바로가기) ────────────── */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
   position:sticky;top:0;z-index:20;background:var(--bg);
   margin:0 -16px;padding:8px 16px 10px}
-.tab{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
-  min-height:60px;padding:8px 4px;border:2px solid var(--line);border-radius:14px;background:#fff;
-  color:var(--sub);font-size:20px;font-weight:900;line-height:1.1;letter-spacing:-.02em;
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:60px;padding:6px 2px;border:2px solid var(--line);border-radius:14px;background:#fff;
+  color:var(--sub);font-size:17.5px;font-weight:900;line-height:1.1;letter-spacing:-.02em;text-decoration:none;
   -webkit-tap-highlight-color:transparent}
-.tab .tb-ic{font-size:22px;line-height:1}
+.tab .tb-ic{font-size:20px;line-height:1}
 .tab .tb-lb{text-align:center;white-space:nowrap}
+.tab.tab-go{border-color:#BFDBFE;color:var(--green-d);background:linear-gradient(180deg,#F5F9FF,#EFF6FF)}
 .tab .tb-n{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;border-radius:999px;
   background:var(--red);color:#fff;font-size:13.5px;font-weight:800;padding:0 7px;
   display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
@@ -87,6 +88,14 @@ ul.prods{margin:0;padding:0;list-style:none}
 .p-desc{margin:5px 0 0;font-size:14px;font-weight:700;color:var(--sub);line-height:1.4}
 .p-sold{display:inline-block;margin-left:4px;vertical-align:middle;font-size:13px;font-weight:900;
   color:#fff;background:var(--red);border-radius:8px;padding:2px 8px;letter-spacing:0}
+/* 가로형 작은 실물 사진(썸네일) — order-hub 기존 사진 재사용, 카드 높이 최소 증가 */
+.p-head{display:flex;align-items:flex-start;gap:10px}
+.p-info{flex:1;min-width:0}
+.p-thumb{flex:none;width:92px;height:68px;border-radius:10px;overflow:hidden;
+  background:#F1F5FB;border:1px solid var(--line)}
+.p-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard.has .p-thumb{border-color:var(--blue-line)}
+.pcard.sold .p-thumb img{opacity:.45;filter:grayscale(.5)}
 .p-chip{display:inline-block;margin:6px 0 0;font-size:14px;font-weight:800;line-height:1.3;
   color:var(--amber);background:var(--amber-soft);border:1px solid #efdfbc;border-radius:8px;padding:4px 9px}
 .p-chip.p-disc.on{color:var(--green-d);background:var(--green-soft);border-color:#BFDBFE}
@@ -313,8 +322,9 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 
 @media (prefers-reduced-motion:reduce){ .pay-spin,.btn-submit.busy::before{animation-duration:2.4s} }
 @media (max-width:375px){
-  .tab{font-size:18px;min-height:58px}
-  .tab .tb-ic{font-size:20px}
+  .tab{font-size:16px;min-height:58px}
+  .tab .tb-ic{font-size:19px}
+  .p-thumb{width:84px;height:64px}
   .qbtn,.qnum{width:52px;height:52px}
   .p-nm{font-size:19px}
   .p-price{font-size:22px}
@@ -971,6 +981,25 @@ function tabMeta(g){
   for (var i = 0; i < TABS.length; i++) if (TABS[i].g === g) return TABS[i];
   return TABS[0];
 }
+/* ── 상품 실물 사진 — order-hub/의 기존 사진을 상대경로로 재사용(중복 업로드 없음) ──
+   이름에 맞는 사진이 있을 때만 보여 주고, 없는 상품은 사진 없이 표시합니다. */
+var HUB_IMG_BASE = "../order-hub/";
+function prodImgOf(p){
+  var s = String((p && p.nm) || "") + " " + String((p && p.menuId) || "");
+  if (/구운|baked|roast/i.test(s)) return {f: "img-baked.jpg", pos: ""};
+  if (/왕란|wang/i.test(s)) return {f: "img-wang.jpg", pos: "50% 0%"};
+  if (/선물|gift/i.test(s)) return {f: "img-gift.jpg", pos: ""};
+  if (/동물복지|welfare/i.test(s)) return {f: "img-welfare-bangsa.jpg", pos: ""};
+  if (/방사|bangsa/i.test(s)) return {f: "img-bangsa.jpg", pos: ""};
+  return null;
+}
+/* 📦 전국 택배 바로가기 — 현재 ?src= 값이 있으면 그대로 넘기고, 없으면 src=cheonan */
+function parcelHref(){
+  var src = "";
+  try { src = String(new URLSearchParams(location.search).get("src") || "").trim(); } catch (e){ src = ""; }
+  if (!src) src = "cheonan";
+  return "../order-hub/?src=" + encodeURIComponent(src);
+}
 function renderTabs(){
   var html = "";
   TABS.forEach(function(t){
@@ -979,6 +1008,9 @@ function renderTabs(){
       '<span class="tb-lb">' + t.lb.join("") + '</span>' +
       '<span class="tb-n" hidden>0</span></button>';
   });
+  html += '<a class="tab tab-go" id="parcelTab" href="' + esc(parcelHref()) + '" aria-label="전국 택배 주문서로 이동">' +
+    '<span class="tb-ic" aria-hidden="true">📦</span>' +
+    '<span class="tb-lb">전국 택배</span></a>';
   $("#tabs").innerHTML = html;
 }
 function renderGroups(){
@@ -995,10 +1027,15 @@ function renderGroups(){
       var n = qty[p.id] || 0;
       var soon = !(p.price > 0);
       var lock = soon || p.soldOut;
+      var img = prodImgOf(p);
       html += '<li class="pcard' + (n > 0 ? ' has' : '') + (soon ? ' soon' : '') + (p.soldOut ? ' sold' : '') + '" data-id="' + esc(p.id) + '">';
+      html += '<div class="p-head"><div class="p-info">';
       html += '<div class="p-nm">' + esc(p.nm) + (p.soldOut ? ' <span class="p-sold">품절</span>' : '') + '</div>';
       if (p.desc) html += '<p class="p-desc">' + esc(p.desc) + '</p>';
       if (p.tier) html += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
+      html += '</div>';
+      if (img) html += '<div class="p-thumb"><img src="' + esc(HUB_IMG_BASE + img.f) + '" alt="' + esc(p.nm) + ' 실물 사진" loading="lazy" decoding="async"' + (img.pos ? ' style="object-position:' + img.pos + '"' : '') + '></div>';
+      html += '</div>';
       html += '<div class="p-buy">';
       if (soon) html += '<span class="p-price p-soon">가격 준비 중 (041-522-7974 문의)</span>';
       else html += '<span class="p-price">' + won(p.price) + '</span>';
@@ -1080,7 +1117,7 @@ function recalc(){
 }
 
 document.addEventListener("click", function(e){
-  var t = e.target.closest(".tab");
+  var t = e.target.closest(".tab[data-m]");
   if (t){
     var nm = t.getAttribute("data-m"), was = method;
     setMethod(nm);
@@ -1148,7 +1185,7 @@ function setMethod(m, silent){
   }
   method = m;
   $("#method").value = m;
-  document.querySelectorAll(".tab").forEach(function(b){
+  document.querySelectorAll(".tab[data-m]").forEach(function(b){
     var on = b.getAttribute("data-m") === m;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
