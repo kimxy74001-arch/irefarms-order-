@@ -1257,7 +1257,7 @@ body:has(#co:not([hidden])) .hub-tip{display:none}
 
       <!-- 🔴 라이브 탭 — order_live_v1 (ON: 체크된 라이브 상품만 바로결제 / OFF: 1번 방사유정란 40구 라이브 썸네일 + 다음 방송 안내만 · 일반 상품 없음) -->
       <section id="livePanel" hidden aria-label="라이브 특가 상품">
-        <a class="livethumb" id="liveThumb" href="https://kimxy74001-arch.github.io/irefarms-order-/order-live/" target="_blank" rel="noopener" aria-label="이레팜스 라이브 전용 주문 페이지 열기">
+        <a class="livethumb" id="liveThumb" href="https://m.smartstore.naver.com/albosyong74/products/12997118390" target="_self" rel="noopener" aria-label="알보숑 스마트스토어에서 라이브 상품 주문·결제하기">
           <img src="./img-bangsa.jpg" alt="1번 방사유정란 40구 라이브 방송 상품 사진" loading="lazy" decoding="async">
           <span class="lt-shade"></span>
           <span class="lt-top"><i class="lt-dot"></i><b id="liveThumbTag">LIVE · 화·목 저녁 8:30</b></span>
@@ -3745,7 +3745,7 @@ var HUB_IMG_BASE = './';
 var ORD_DELIVERY = 'https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/';
 var ORD_PICKUP = 'https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/';
 var ORD_QUICK = 'https://kimxy74001-arch.github.io/irefarms-order-/order-40-quick/';
-var LIVE_URL = 'https://kimxy74001-arch.github.io/irefarms-order-/order-live/';   /* 라이브 전용 주문 페이지 */
+var LIVE_URL = 'https://m.smartstore.naver.com/albosyong74/products/12997118390';   /* 🔴 라이브 → 알보숑 스마트스토어 직행 (중간 페이지 없음) */
 var NEXT_DEF = '다음 방송: 화·목 저녁 8:30';
 var SALE_OFF_TEXT = '현재 진행 중인 할인 행사가 없어 일반 주문 상품을 바로 보여드려요';
 var HUB_MK = [['parcel', 'Parcel', '📦 전국택배'], ['delivery', 'Delivery', '🛵 천안 직배달'], ['pickup', 'Pickup', '🏬 매장 픽업']];
@@ -4194,6 +4194,13 @@ function loadLiveCfg(){
     paintLive();
   });
 }
+/* 🔴 라이브 탭 버튼 → 중간 안내 페이지 없이 알보숑 스마트스토어로 직행
+   (order_live_v1에 url이 저장돼 있으면 그 주소, 없으면 알보숑 스마트스토어 상품) */
+function liveGoUrl(){
+  var cfg = LIVE_C.cfg;
+  return (cfg && /^https?:\/\//i.test(String(cfg.url || ''))) ? String(cfg.url) : LIVE_URL;
+}
+window.HUB_OPEN_LIVE = function(){ location.href = liveGoUrl(); };
 function hubRepaint(){ paintSale(); paintLive(); }
 
 /* 상단 5탭(택배·배달·픽업·할인·라이브)이 바뀔 때 order-hub 본체가 불러 줍니다 */
@@ -4305,6 +4312,11 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
     if(typeof window.HUB_TAB_SYNC==='function') window.HUB_TAB_SYNC(f);
   }
   btns.forEach(function(b){b.addEventListener('click',function(){
+    if(b.getAttribute('data-filter')==='live' && typeof window.HUB_OPEN_LIVE==='function'){
+      /* 🔴 라이브 탭 = 알보숑 스마트스토어로 바로 이동 (안내 카드 한 번 더 거치지 않음) */
+      window.HUB_OPEN_LIVE();
+      return;
+    }
     if(typeof window.HUB_INLINE_RESET==='function') window.HUB_INLINE_RESET();
     apply(b.getAttribute('data-filter'));
   });});
