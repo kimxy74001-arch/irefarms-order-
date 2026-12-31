@@ -1782,6 +1782,46 @@
     color:#374151;font-family:inherit;font-size:16px;font-weight:900;letter-spacing:-.4px}
   .mm-cancel:active{filter:brightness(.96)}
 
+  /* ✏️ 주문자 이름 수정 — 카드의 이름 1탭 + 수정 시트 (2026-12-31) */
+  .who .namebtn{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:48px;margin:-2px 0 -2px -8px;padding:4px 8px;
+    border:0;border-radius:12px;background:transparent;color:inherit;font-family:inherit;font-size:21px;font-weight:800;
+    letter-spacing:-.5px;line-height:1.25;text-align:left}
+  .who .namebtn:active{background:#eef4ff}
+  .who .namebtn .nmv{min-width:0;overflow-wrap:anywhere}
+  .who .namebtn .nme{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 9px;
+    border:1.5px solid #93b4f5;border-radius:10px;background:#eef4ff;color:#1d4ed8;font-size:15px;font-weight:900;
+    letter-spacing:-.3px;white-space:nowrap}
+  .who .namebtn:active .nme{background:#dbe7ff}
+  .who .namebtn.has .nme{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  /* ✏️ 주문자 이름 수정 시트 (📝 비고 시트와 따로 동작) */
+  #nmDim{position:fixed;inset:0;z-index:77;display:none;background:rgba(15,23,42,.55)}
+  #nmDim.on{display:flex;align-items:flex-end;justify-content:center}
+  #nmSheet{width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;
+    background:#f6f7fb;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.3);overflow:hidden}
+  .nm-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 10px 11px 14px;background:#1d4ed8;color:#fff}
+  .nm-hd .nmt{flex:1 1 auto;min-width:0}
+  .nm-hd .nmt b{display:block;font-size:20px;font-weight:900;letter-spacing:-.5px}
+  .nm-hd .nmt small{display:block;font-size:14px;font-weight:800;color:#dbe7ff;margin-top:2px;line-height:1.35;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #nmX{flex:0 0 auto;width:46px;height:46px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;
+    font-size:20px;font-weight:800;font-family:inherit}
+  .nm-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px calc(16px + env(safe-area-inset-bottom))}
+  .nm-in{display:block;width:100%;height:56px;padding:0 14px;border:2px solid #93b4f5;border-radius:14px;
+    background:#fff;color:#111827;font-family:inherit;font-size:20px;font-weight:900;letter-spacing:-.3px;-webkit-appearance:none}
+  .nm-in:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+  .nm-in::placeholder{color:#98a2b3;font-weight:700;font-size:17px}
+  .nm-hint{margin:9px 2px 0;font-size:14px;font-weight:800;color:#4b5563;line-height:1.45;word-break:keep-all}
+  .nm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .nm-save,.nm-reset{height:56px;border-radius:14px;font-family:inherit;font-weight:900;letter-spacing:-.5px;padding:0 4px;white-space:nowrap}
+  .nm-save{border:0;background:#1d4ed8;color:#fff;font-size:19px;box-shadow:0 2px 0 #1e3a8a}
+  .nm-save:active:not(:disabled){background:#1e40af;transform:translateY(1px);box-shadow:none}
+  .nm-reset{border:2px solid #c7d2e5;background:#fff;color:#374151;font-size:16px}
+  .nm-reset:active:not(:disabled){background:#eef2f7}
+  .nm-save[disabled],.nm-reset[disabled]{opacity:.45;box-shadow:none}
+  .nm-cancel{display:block;width:100%;height:50px;margin-top:8px;padding:0;border:0;border-radius:13px;background:#e9edf3;
+    color:#374151;font-family:inherit;font-size:16px;font-weight:900;letter-spacing:-.4px}
+  .nm-cancel:active{filter:brightness(.96)}
+
   /* ══ ✏️ 손님 화면 상품 빠른 수정 5버튼 (2026-12-27) ═══════════════ */
   #editBar{margin:0 0 10px}
   /* 🏪 거래처 — 상단 1탭 큰 버튼 (여러 사람이 함께 쓰는 납품·픽업·배달·못난이계란 명부) */
@@ -2208,6 +2248,25 @@
         <button id="mmClear" type="button" class="mm-clear">🗑️ 비고 지우기</button>
       </div>
       <button id="mmCancel" type="button" class="mm-cancel">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✏️ 주문자 이름 수정 시트 — 저장하면 4명 화면에 같은 이름으로 보입니다 (판데이터 name_<주문>) -->
+<div id="nmDim">
+  <div id="nmSheet" role="dialog" aria-modal="true" aria-label="주문자 이름 수정">
+    <div class="nm-hd">
+      <div class="nmt"><b>✏️ 주문자 이름 수정</b><small id="nmWho">주문</small></div>
+      <button id="nmX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="nm-body">
+      <input id="nmText" class="nm-in" type="text" maxlength="40" placeholder="예: 홍길동 (천지암)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      <div class="nm-hint">저장하면 4명 모두 화면에 같은 이름으로 보여요.</div>
+      <div class="nm-acts">
+        <button id="nmSave" type="button" class="nm-save">💾 저장</button>
+        <button id="nmReset" type="button" class="nm-reset">원래 이름으로</button>
+      </div>
+      <button id="nmCancel" type="button" class="nm-cancel">닫기</button>
     </div>
   </div>
 </div>
@@ -3080,6 +3139,13 @@ function phoneFixDigits(v){
   var MEMOMAP = {};                        /* 주문 uid → {t: 비고 글, at, by} */
   var memoBusy = false;
   var memoEdit = {open: false, uid: ""};
+  /* ✏️ 주문자 이름 수정 저장소 (판데이터 name_<주문>) — 주문 기록과 따로 둔다 */
+  var NAME_PREFIX = "name_";
+  var NAME_MAX = 40;                       /* 바꾼 이름 글자 수 상한 */
+  var CACHE_NAMES = "ob_cache_names_v1";
+  var NAMEMAP = {};                        /* 주문 uid → {t: 바꾼 이름, at, by} */
+  var nameBusy = false;
+  var nameEdit = {open: false, uid: ""};
   /* 전화번호 찾기 — 휴대폰(010…)을 먼저, 없으면 숫자 경계가 맞는 유선번호.
      이름에 숫자가 있어도(예: "두정포레나 102-603 010-4870-4669") 번호를 잘못 잘라내지 않게 */
   var PHONE_RE = /(01[016789])[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?!\d)|(?:^|\s|\()(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?!\d)/;
@@ -3414,6 +3480,8 @@ function phoneFixDigits(v){
       shipAdopt(kv);
       /* 📝 비고(memo_)도 같이 반영 — 저장 중에는 덮어쓰지 않음 */
       if (!memoBusy) memoAdopt(kv);
+      /* ✏️ 주문자 이름(name_)도 같이 반영 — 저장 중에는 덮어쓰지 않음 */
+      if (!nameBusy) nameAdopt(kv);
       /* 📦 재고(invlog_*)도 같이 반영 — 4인판과 같은 KV */
       stockAdopt(kv);
       return out;
@@ -3707,6 +3775,152 @@ function phoneFixDigits(v){
     $("mmSave").addEventListener("click", function(){ mmSave($("mmText").value); });
     $("mmClear").addEventListener("click", function(){ $("mmText").value = ""; mmSave(""); });
     $("mmText").addEventListener("input", mmPaintBtns);
+  }
+
+  /* ══ ✏️ 주문자 이름 수정 — 2026-12-31 ═══════════════════════════════════
+     · 주문 기록(order_<id>·구글시트)은 건드리지 않고, 판데이터에 name_<주문> 칸을 따로 둡니다.
+       (📝 memo_ · 🚚 ship_ 와 같은 방식 · 같은 4인판 KV라서 4명 폰에서 30초 안에 똑같이 보입니다)
+     · uid(b:<id> · w:<주문번호>) 기준이라 4인판 주문·웹주문서 주문 모두에 붙습니다.
+     · 원래 이름은 o.rawName 에 그대로 남겨 두고, 화면에 보이는 o.name 만 바꿔 끼웁니다.
+     · 빈칸으로 저장하거나 ‘원래 이름으로’를 누르면 name_ 칸을 지워 원래 이름으로 돌아갑니다. */
+  function nameKeyOf(uid){
+    return NAME_PREFIX + String(uid || "").replace(/[^0-9A-Za-z_-]/g, "_").slice(0, 80);
+  }
+  function nameTidy(s){
+    var t = String(s == null ? "" : s).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (t.length > NAME_MAX) t = t.slice(0, NAME_MAX);
+    return t;
+  }
+  function nameCacheWrite(){
+    try { localStorage.setItem(CACHE_NAMES, JSON.stringify(NAMEMAP)); } catch (e){}
+  }
+  function nameCacheRead(){
+    var raw = "";
+    try { raw = localStorage.getItem(CACHE_NAMES) || ""; } catch (e){ return; }
+    if (!raw) return;
+    var o;
+    try { o = JSON.parse(raw); } catch (e){ return; }
+    var out = {}, k, t;
+    if (o && typeof o === "object"){
+      for (k in o){
+        t = nameTidy(o[k] && o[k].t);
+        if (t) out[k] = {t: t, at: String((o[k] && o[k].at) || ""), by: String((o[k] && o[k].by) || "")};
+      }
+    }
+    NAMEMAP = out;
+  }
+  /* 판데이터에서 받은 name_ 값을 그대로 반영 */
+  function nameAdopt(kv){
+    var out = {}, k, v, uid, t;
+    for (k in kv){
+      if (k.indexOf(NAME_PREFIX) !== 0) continue;
+      try { v = JSON.parse(kv[k]); } catch (e){ continue; }
+      uid = v && v.uid ? String(v.uid) : "";
+      if (!uid) continue;
+      t = nameTidy(v.t);
+      if (!t) continue;
+      out[uid] = {t: t, at: String(v.at || ""), by: String(v.by || "")};
+    }
+    NAMEMAP = out;
+    nameCacheWrite();
+  }
+  function nameOverrideOf(o){ return (o && NAMEMAP[o.uid]) ? NAMEMAP[o.uid].t : ""; }
+  function rawNameOf(o){ return String((o && (o.rawName != null ? o.rawName : o.name)) || ""); }
+  /* 주문마다 원래 이름을 rawName 에 남겨 두고, 바꾼 이름이 있으면 o.name 에 덮어쓴다 */
+  function applyOrderNames(list){
+    if (!list) return;
+    for (var i = 0; i < list.length; i++){
+      var o = list[i];
+      if (!o) continue;
+      if (typeof o.rawName !== "string") o.rawName = String(o.name || "");
+      var ov = nameOverrideOf(o);
+      o.name = ov || o.rawName;
+    }
+  }
+  /* 이름 저장 — 빈칸이면 name_ 칸을 지운다 */
+  function nameSave(o, text){
+    if (!o) return Promise.resolve(false);
+    var t = nameTidy(text), key = nameKeyOf(o.uid), set = {}, del = [];
+    if (t) set[key] = JSON.stringify({uid: o.uid, t: t, at: new Date().toISOString(), by: "주문확인판"});
+    else del.push(key);
+    return boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
+      return !!(j && j.ok);
+    }).catch(function(){ return false; });
+  }
+
+  /* ── ✏️ 주문자 이름 수정 시트 ── */
+  function nmPaintBtns(){
+    var has = !!(nameEdit.uid && NAMEMAP[nameEdit.uid]);
+    $("nmSave").disabled = nameBusy;
+    $("nmReset").disabled = nameBusy || !has;
+  }
+  function nmOpen(uid){
+    var o = findOrder(uid);
+    if (!o) return;
+    nameEdit.open = true; nameEdit.uid = uid;
+    var raw = rawNameOf(o);
+    var amt = o.payAmt || (o.total ? won(o.total) + "원" : "");
+    $("nmWho").textContent = (o.method ? (METHOD_NAME[o.method] || "") + " · " : "")
+      + (amt ? amt + " · " : "") + "원래 이름: " + (raw || "이름 없음");
+    $("nmText").value = nameOverrideOf(o) || raw;
+    nmPaintBtns();
+    $("nmDim").className = "on";
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();
+    try { $("nmText").focus(); $("nmText").setSelectionRange(0, $("nmText").value.length); } catch (e){}
+  }
+  function nmClose(){
+    nameEdit.open = false; nameEdit.uid = "";
+    $("nmDim").className = "";
+    try { document.body.style.overflow = ""; } catch (e){}
+    try { $("nmText").blur(); } catch (e){}
+  }
+  function nmCloseUI(){
+    var was = nameEdit.open;
+    nmClose();
+    if (was) navUnwind();
+  }
+  function nmSave(text){
+    var uid = nameEdit.uid, o = findOrder(uid);
+    if (!o || nameBusy) return;
+    var raw = rawNameOf(o);
+    var t = nameTidy(text);
+    if (t === nameTidy(raw)) t = "";      /* 원래 이름과 같으면 바꾼 이름을 지운다 */
+    var cur = nameOverrideOf(o);
+    if (t === cur){ nmCloseUI(); toast(t ? "이름이 그대로예요" : "원래 이름 그대로예요"); return; }
+    var prev = NAMEMAP[uid] ? {t: NAMEMAP[uid].t, at: NAMEMAP[uid].at, by: NAMEMAP[uid].by} : null;
+    nameBusy = true;
+    if (t) NAMEMAP[uid] = {t: t, at: new Date().toISOString(), by: "주문확인판"};
+    else delete NAMEMAP[uid];
+    o.name = t || raw;
+    nmPaintBtns();
+    $("nmSave").textContent = "저장 중…";
+    nameSave(o, t).then(function(ok){
+      nameBusy = false;
+      $("nmSave").textContent = "💾 저장";
+      if (ok){
+        nameCacheWrite();
+        nmCloseUI();
+        render();
+        toast(t ? ("✏️ 주문자 이름을 ‘" + t + "’로 바꿨어요") : "↩️ 원래 이름으로 되돌렸어요");
+      } else {
+        if (prev) NAMEMAP[uid] = prev; else delete NAMEMAP[uid];
+        o.name = nameOverrideOf(o) || raw;
+        nameCacheWrite();
+        render();
+        nmPaintBtns();
+        toast("이름을 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요");
+      }
+    });
+  }
+  function nmInit(){
+    $("nmX").addEventListener("click", nmCloseUI);
+    $("nmCancel").addEventListener("click", nmCloseUI);
+    $("nmDim").addEventListener("click", function(e){ if (e.target === $("nmDim")) nmCloseUI(); });
+    $("nmSave").addEventListener("click", function(){ nmSave($("nmText").value); });
+    $("nmReset").addEventListener("click", function(){ nmSave(""); });
+    $("nmText").addEventListener("input", nmPaintBtns);
+    $("nmText").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); nmSave($("nmText").value); } });
   }
 
   function won(n){ return String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -4517,7 +4731,10 @@ function phoneFixDigits(v){
       + '<span class="st st-' + esc(o.status) + '">' + esc(statusChipTxt(o)) + '</span></div>'
       + clsRowHtml(o)
       + (o.method === "parcel" ? parcelDates(o) : (o.method === "delivery" ? deliveryDates(o) : ''))
-      + '<div class="who">' + esc(o.name || "이름 없음")
+      + '<div class="who">'
+      + '<button class="namebtn' + (nameOverrideOf(o) ? ' has' : '') + '" type="button" data-name="' + esc(o.uid) + '" aria-label="주문자 이름 수정: ' + esc(o.name || "이름 없음") + '">'
+      + '<span class="nmv">' + esc(o.name || "이름 없음") + '</span>'
+      + '<span class="nme" aria-hidden="true">✏️ 수정</span></button>'
       + (o.phone ? '<a class="tel" href="tel:' + esc(digits(o.phone)) + '">📞 ' + esc(o.phone) + '</a>' : '')
       + '</div>'
       + (o.inflow ? '<div class="inflowline"><span class="inflowb">🧭 유입: ' + esc(o.inflow) + '</span></div>' : '')
@@ -7524,6 +7741,7 @@ function phoneFixDigits(v){
   }
   function paintCache(){
     if (!cacheReadOrders()) return false;
+    applyOrderNames(state.orders);
     render();
     state.sig = orderSig(state.orders);
     var hm = kstHM(state.cacheTs);
@@ -7537,7 +7755,7 @@ function phoneFixDigits(v){
       s.push(list[i].uid + ":" + list[i].status + ":" + (list[i].open ? 1 : 0));
     }
     return s.join("|") + "|" + state.method + "|" + state.filter + "|" + JSON.stringify(PAYMAP) + "|" + payOpenUid
-      + "|m:" + JSON.stringify(MEMOMAP);
+      + "|m:" + JSON.stringify(MEMOMAP) + "|n:" + JSON.stringify(NAMEMAP);
   }
 
   /* 주문 목록이 뜬 뒤, 단골 명단이 오래됐으면 뒤에서 새로 받습니다. */
@@ -7585,6 +7803,8 @@ function phoneFixDigits(v){
         var ta = new Date(a.at).getTime() || 0, tb = new Date(b.at).getTime() || 0;
         return tb - ta;
       });
+      /* ✏️ 바꾼 주문자 이름(name_)이 있으면 o.name 에 덮어쓴다(원래 이름은 o.rawName) */
+      applyOrderNames(list);
 
       /* 처음 불러오기는 ‘이미 보던 주문’으로만 기록하고, 그 뒤 새로 들어온 진행 중 주문만 알림 */
       var first = !seen, fresh = [], nowSeen = {}, i2, k2;
@@ -11754,6 +11974,7 @@ function phoneFixDigits(v){
     if (pay.open){ payClose(); return; }        /* 뒤로가기로 결제 시트만 닫기 */
     if (rt.open){ rtCloseDrawer(); return; }    /* 뒤로가기로 경로 서랍만 닫기 */
     if (memoEdit.open){ mmClose(); return; }    /* 뒤로가기로 비고 입력 시트만 닫기 */
+    if (nameEdit.open){ nmClose(); return; }    /* 뒤로가기로 주문자 이름 수정 시트만 닫기 */
     if (os.open){ closeOrderSheet(); return; }  /* 뒤로가기로 주문 넣기 창만 닫기 */
     if (fm.open){ fmCloseSheet(); return; }     /* 뒤로가기로 농장 창만 닫기 */
     if (pt.open){ ptCloseSheet(); return; }     /* 뒤로가기로 거래처 창만 닫기 */
@@ -11812,6 +12033,8 @@ function phoneFixDigits(v){
     if (pfl){ ptFlip(pfl); return; }
     var pdl = t.getAttribute("data-pdel");
     if (pdl){ ptAskDelete(pdl); return; }
+    var nmb = t.closest ? t.closest("[data-name]") : null;
+    if (nmb){ nmOpen(nmb.getAttribute("data-name") || ""); return; }
     var mmb = t.closest ? t.closest("[data-memo]") : null;
     if (mmb){ mmOpen(mmb.getAttribute("data-memo") || ""); return; }
     var act = t.getAttribute("data-act");
@@ -13949,7 +14172,7 @@ function phoneFixDigits(v){
   }
 
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open && !sl.open && !lv2.open && !memoEdit.open) load();
+    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open && !sl.open && !lv2.open && !memoEdit.open && !nameEdit.open) load();
   });
 
   /* ── ✏️ 손님 화면 상품 빠른 수정 5버튼 + ?edit= 딥링크 ─────────────────
@@ -13977,6 +14200,8 @@ function phoneFixDigits(v){
   shipCacheRead();     /* 발송 날짜도 저장해 둔 게 있으면 바로 */
   memoCacheRead();     /* 📝 비고도 저장해 둔 게 있으면 바로 */
   mmInit();            /* 📝 비고 입력 시트 버튼 연결 */
+  nameCacheRead();     /* ✏️ 바꾼 주문자 이름도 저장해 둔 게 있으면 바로 */
+  nmInit();            /* ✏️ 주문자 이름 수정 시트 버튼 연결 */
   stockCacheRead();    /* 📦 재고 기록도 저장해 둔 게 있으면 바로 */
   stockInit();         /* 📦 재고 탭 버튼 연결 */
   stockStripRender();  /* 📦 첫 화면 2×2 매장 재고 요약 (읽기 전용) */
@@ -13995,7 +14220,7 @@ function phoneFixDigits(v){
   timer = setInterval(function(){
     /* 설정 창·주문 입력창·결제창을 열어 놓고 고치는 중에는 새로고침하지 않습니다
        (고친 값이 서버 값으로 조용히 되돌아가던 원인) */
-    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active || rv.open || sl.open || lv2.open || memoEdit.open) return;
+    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active || rv.open || sl.open || lv2.open || memoEdit.open || nameEdit.open) return;
     load();
   }, 30000);
 })();
