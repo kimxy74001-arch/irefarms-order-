@@ -1730,6 +1730,58 @@
   .rtmisc button:active{filter:brightness(.96)}
   .rtempty{padding:26px 12px;text-align:center;font-size:15.5px;font-weight:700;color:#64748b;line-height:1.55}
 
+  /* ══ 📝 비고(미수·특이사항 메모) — 2026-12-31 ═══════════════════════════
+     · 카드에는 비고가 있을 때만 보이고, 누르면 바로 비고 입력 시트가 열립니다.
+     · 글에 ‘미수’가 들어가면 주황·빨강 강조 박스(.memobox.unpaid)로 눈에 띄게. */
+  .memobox{display:flex;align-items:center;gap:7px;flex-wrap:wrap;width:100%;margin-top:10px;padding:11px 12px 11px 13px;
+    border:2px solid #93b4f5;border-radius:13px;background:#eef4ff;color:#12306e;text-align:left;font-family:inherit;
+    box-shadow:0 1px 3px rgba(29,78,216,.10)}
+  .memobox:active{filter:brightness(.97)}
+  .memobox .mm-k{flex:0 0 auto;font-size:16.5px;font-weight:900;color:#1d4ed8;letter-spacing:-.3px;line-height:1.3}
+  .memobox .mm-badge{flex:0 0 auto;display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:9px;
+    background:#dc2626;color:#fff;font-size:14.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap}
+  .memobox .mm-e{flex:0 0 auto;margin-left:auto;font-size:14.5px;font-weight:900;color:#3f6ee2;line-height:1.3;white-space:nowrap}
+  .memobox .mm-v{flex:1 1 100%;min-width:0;font-size:19px;font-weight:900;color:#0b1f4a;letter-spacing:-.3px;line-height:1.4;
+    word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
+  .memobox.unpaid{background:#fff3e6;border-color:#f97316;box-shadow:0 1px 4px rgba(234,88,12,.2)}
+  .memobox.unpaid .mm-k{color:#b45309}
+  .memobox.unpaid .mm-v{color:#9a2c07}
+  .memobox.unpaid .mm-e{color:#c2410c}
+  /* 카드 버튼 — 📝 비고 (다른 버튼과 같은 54px 높이) */
+  .acts .b-memo{background:#eef4ff;border:2px solid #93b4f5 !important;color:#1d4ed8}
+  .acts .b-memo:active{background:#dbe7ff}
+  .acts .b-memo.has{background:#1d4ed8;border-color:#1d4ed8 !important;color:#fff}
+  .acts .b-memo.has:active{background:#1e40af}
+  /* 📝 비고 입력 시트 (화면 아래에서 올라오는 창) */
+  #mmDim{position:fixed;inset:0;z-index:76;display:none;background:rgba(15,23,42,.55)}
+  #mmDim.on{display:flex;align-items:flex-end;justify-content:center}
+  #mmSheet{width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;
+    background:#f6f7fb;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.3);overflow:hidden}
+  .mm-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 10px 11px 14px;background:#1d4ed8;color:#fff}
+  .mm-hd .mmt{flex:1 1 auto;min-width:0}
+  .mm-hd .mmt b{display:block;font-size:20px;font-weight:900;letter-spacing:-.5px}
+  .mm-hd .mmt small{display:block;font-size:14px;font-weight:800;color:#dbe7ff;margin-top:2px;line-height:1.35;
+    word-break:keep-all;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mmX{flex:0 0 auto;width:46px;height:46px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;
+    font-size:20px;font-weight:800;font-family:inherit}
+  .mm-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px calc(16px + env(safe-area-inset-bottom))}
+  .mm-ta{display:block;width:100%;min-height:120px;padding:13px 13px;border:2px solid #93b4f5;border-radius:14px;
+    background:#fff;color:#111827;font-family:inherit;font-size:19px;font-weight:800;line-height:1.45;letter-spacing:-.2px;
+    resize:none;-webkit-appearance:none}
+  .mm-ta:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+  .mm-ta::placeholder{color:#98a2b3;font-weight:700;font-size:16.5px}
+  .mm-hint{margin:9px 2px 0;font-size:14px;font-weight:800;color:#4b5563;line-height:1.45;word-break:keep-all}
+  .mm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .mm-save,.mm-clear{height:56px;border-radius:14px;font-family:inherit;font-weight:900;letter-spacing:-.5px;padding:0 4px;white-space:nowrap}
+  .mm-save{border:0;background:#1d4ed8;color:#fff;font-size:19px;box-shadow:0 2px 0 #1e3a8a}
+  .mm-save:active:not(:disabled){background:#1e40af;transform:translateY(1px);box-shadow:none}
+  .mm-clear{border:2px solid #f0b4b4;background:#fff5f5;color:#c62828;font-size:16px}
+  .mm-clear:active:not(:disabled){background:#fdeaea}
+  .mm-save[disabled],.mm-clear[disabled]{opacity:.45;box-shadow:none}
+  .mm-cancel{display:block;width:100%;height:50px;margin-top:8px;padding:0;border:0;border-radius:13px;background:#e9edf3;
+    color:#374151;font-family:inherit;font-size:16px;font-weight:900;letter-spacing:-.4px}
+  .mm-cancel:active{filter:brightness(.96)}
+
   /* ══ ✏️ 손님 화면 상품 빠른 수정 5버튼 (2026-12-27) ═══════════════ */
   #editBar{margin:0 0 10px}
   /* 🏪 거래처 — 상단 1탭 큰 버튼 (여러 사람이 함께 쓰는 납품·픽업·배달·못난이계란 명부) */
@@ -2138,6 +2190,25 @@
       <button id="rtX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="rt-body" id="rtBody"></div>
+  </div>
+</div>
+
+<!-- 📝 비고 입력 시트 — 미수·특이사항을 적어 저장하면 4명 화면에 함께 보입니다 (판데이터 memo_<주문>) -->
+<div id="mmDim">
+  <div id="mmSheet" role="dialog" aria-modal="true" aria-label="비고 입력">
+    <div class="mm-hd">
+      <div class="mmt"><b>📝 비고</b><small id="mmWho">주문</small></div>
+      <button id="mmX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="mm-body">
+      <textarea id="mmText" class="mm-ta" rows="4" maxlength="200" placeholder="예: 미수 28,000원, 다음주 입금 예정, 파손 보상 등" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="mm-hint">✍️ <b>미수</b>라는 글자가 들어가면 카드에 주황빛 강조 박스로 보여요. 저장하면 4명 모두 화면에 함께 보입니다.</div>
+      <div class="mm-acts">
+        <button id="mmSave" type="button" class="mm-save">💾 저장</button>
+        <button id="mmClear" type="button" class="mm-clear">🗑️ 비고 지우기</button>
+      </div>
+      <button id="mmCancel" type="button" class="mm-cancel">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -3002,6 +3073,13 @@ function phoneFixDigits(v){
   /* 🚚 발송 날짜 저장소 (판데이터 ship_<주문>) — 주문 기록과 따로 둔다 */
   var SHIP_PREFIX = "ship_";
   var CACHE_SHIPS = "ob_cache_ships_v1";
+  /* 📝 비고(미수·특이사항) 저장소 (판데이터 memo_<주문>) — 주문 기록·결제 상태와 따로 둔다 */
+  var MEMO_PREFIX = "memo_";
+  var MEMO_MAX = 200;                      /* 비고 글자 수 상한 */
+  var CACHE_MEMOS = "ob_cache_memos_v1";
+  var MEMOMAP = {};                        /* 주문 uid → {t: 비고 글, at, by} */
+  var memoBusy = false;
+  var memoEdit = {open: false, uid: ""};
   /* 전화번호 찾기 — 휴대폰(010…)을 먼저, 없으면 숫자 경계가 맞는 유선번호.
      이름에 숫자가 있어도(예: "두정포레나 102-603 010-4870-4669") 번호를 잘못 잘라내지 않게 */
   var PHONE_RE = /(01[016789])[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?!\d)|(?:^|\s|\()(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?!\d)/;
@@ -3334,6 +3412,8 @@ function phoneFixDigits(v){
       if (!payBusy) payAdopt(kv[PAY_KEY]);
       /* 🚚 발송 날짜(ship_)도 같이 반영 */
       shipAdopt(kv);
+      /* 📝 비고(memo_)도 같이 반영 — 저장 중에는 덮어쓰지 않음 */
+      if (!memoBusy) memoAdopt(kv);
       /* 📦 재고(invlog_*)도 같이 반영 — 4인판과 같은 KV */
       stockAdopt(kv);
       return out;
@@ -3499,6 +3579,134 @@ function phoneFixDigits(v){
     return boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
       return !!(j && j.ok);
     }).catch(function(){ return false; });
+  }
+
+  /* ══ 📝 비고(미수·특이사항 메모) — 2026-12-31 ════════════════════════════
+     · 주문 기록(order_<id>)과 결제 상태(pay_status_v1)는 건드리지 않고, 판데이터에 memo_<주문> 칸을 따로 둡니다.
+       (🚚 ship_<주문> 발송 날짜와 같은 방식 · 같은 4인판 KV라서 4명 폰에서 30초 안에 똑같이 보입니다)
+     · uid(b:<id> · w:<주문번호>) 기준이라 4인판 주문·웹주문서 주문 모두에 붙습니다.
+     · 글에 ‘미수’가 들어가면 카드에서 주황·빨강 강조 박스로 보입니다.
+     · 비고를 비워 저장하면 memo_ 칸을 지워 카드에서 비고 줄이 사라집니다. */
+  function memoKeyOf(uid){
+    return MEMO_PREFIX + String(uid || "").replace(/[^0-9A-Za-z_-]/g, "_").slice(0, 80);
+  }
+  function memoTidy(s){
+    var t = String(s == null ? "" : s).replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").replace(/^\s+|\s+$/g, "");
+    if (t.length > MEMO_MAX) t = t.slice(0, MEMO_MAX);
+    return t;
+  }
+  function memoIsUnpaid(t){ return /미수|미입금|외상/.test(String(t || "")); }
+  function memoCacheWrite(){
+    try { localStorage.setItem(CACHE_MEMOS, JSON.stringify(MEMOMAP)); } catch (e){}
+  }
+  function memoCacheRead(){
+    var raw = "";
+    try { raw = localStorage.getItem(CACHE_MEMOS) || ""; } catch (e){ return; }
+    if (!raw) return;
+    var o;
+    try { o = JSON.parse(raw); } catch (e){ return; }
+    var out = {}, k, t;
+    if (o && typeof o === "object"){
+      for (k in o){
+        t = memoTidy(o[k] && o[k].t);
+        if (t) out[k] = {t: t, at: String((o[k] && o[k].at) || ""), by: String((o[k] && o[k].by) || "")};
+      }
+    }
+    MEMOMAP = out;
+  }
+  /* 판데이터에서 받은 memo_ 값을 그대로 반영 */
+  function memoAdopt(kv){
+    var out = {}, k, v, uid, t;
+    for (k in kv){
+      if (k.indexOf(MEMO_PREFIX) !== 0) continue;
+      try { v = JSON.parse(kv[k]); } catch (e){ continue; }
+      uid = v && v.uid ? String(v.uid) : "";
+      if (!uid) continue;
+      t = memoTidy(v.t);
+      if (!t) continue;
+      out[uid] = {t: t, at: String(v.at || ""), by: String(v.by || "")};
+    }
+    MEMOMAP = out;
+    memoCacheWrite();
+  }
+  function memoOf(o){ return (o && MEMOMAP[o.uid]) ? MEMOMAP[o.uid].t : ""; }
+
+  /* 비고 저장 — 빈칸이면 memo_ 칸을 지운다 */
+  function memoSave(o, text){
+    if (!o) return Promise.resolve(false);
+    var t = memoTidy(text), key = memoKeyOf(o.uid), set = {}, del = [];
+    if (t) set[key] = JSON.stringify({uid: o.uid, t: t, at: new Date().toISOString(), by: "주문확인판"});
+    else del.push(key);
+    return boardAuthed({op: "kvSet", set: set, del: del}).then(function(j){
+      return !!(j && j.ok);
+    }).catch(function(){ return false; });
+  }
+
+  /* ── 📝 비고 입력 시트 ── */
+  function mmPaintBtns(){
+    var has = !!(memoEdit.uid && MEMOMAP[memoEdit.uid]);
+    $("mmSave").disabled = memoBusy;
+    $("mmClear").disabled = memoBusy || !has;
+  }
+  function mmOpen(uid){
+    var o = findOrder(uid);
+    if (!o) return;
+    memoEdit.open = true; memoEdit.uid = uid;
+    var who = o.name || "이름 없음";
+    var amt = o.payAmt || (o.total ? won(o.total) + "원" : "");
+    $("mmWho").textContent = who + (amt ? " · " + amt : "") + (o.method ? " · " + (METHOD_NAME[o.method] || "") : "");
+    $("mmText").value = memoOf(o);
+    mmPaintBtns();
+    $("mmDim").className = "on";
+    try { document.body.style.overflow = "hidden"; } catch (e){}
+    navPushOverlay();
+    try { $("mmText").focus(); $("mmText").setSelectionRange($("mmText").value.length, $("mmText").value.length); } catch (e){}
+  }
+  function mmClose(){
+    memoEdit.open = false; memoEdit.uid = "";
+    $("mmDim").className = "";
+    try { document.body.style.overflow = ""; } catch (e){}
+    try { $("mmText").blur(); } catch (e){}
+  }
+  function mmCloseUI(){
+    var was = memoEdit.open;
+    mmClose();
+    if (was) navUnwind();
+  }
+  function mmSave(text){
+    var uid = memoEdit.uid, o = findOrder(uid);
+    if (!o || memoBusy) return;
+    var t = memoTidy(text), cur = memoOf(o);
+    if (t === cur){ mmCloseUI(); toast(t ? "비고가 그대로예요" : "비고가 없어요"); return; }
+    var prev = MEMOMAP[uid] ? {t: MEMOMAP[uid].t, at: MEMOMAP[uid].at, by: MEMOMAP[uid].by} : null;
+    memoBusy = true;
+    if (t) MEMOMAP[uid] = {t: t, at: new Date().toISOString(), by: "주문확인판"};
+    else delete MEMOMAP[uid];
+    mmPaintBtns();
+    $("mmSave").textContent = "저장 중…";
+    memoSave(o, t).then(function(ok){
+      memoBusy = false;
+      $("mmSave").textContent = "💾 저장";
+      if (ok){
+        memoCacheWrite();
+        mmCloseUI();
+        render();
+        toast(t ? (memoIsUnpaid(t) ? "⚠️ 비고 저장 — 카드에 미수 강조로 보여드려요" : "📝 비고를 저장했어요") : "🗑️ 비고를 지웠어요");
+      } else {
+        if (prev) MEMOMAP[uid] = prev; else delete MEMOMAP[uid];
+        memoCacheWrite();
+        mmPaintBtns();
+        toast("비고를 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요");
+      }
+    });
+  }
+  function mmInit(){
+    $("mmX").addEventListener("click", mmCloseUI);
+    $("mmCancel").addEventListener("click", mmCloseUI);
+    $("mmDim").addEventListener("click", function(e){ if (e.target === $("mmDim")) mmCloseUI(); });
+    $("mmSave").addEventListener("click", function(){ mmSave($("mmText").value); });
+    $("mmClear").addEventListener("click", function(){ $("mmText").value = ""; mmSave(""); });
+    $("mmText").addEventListener("input", mmPaintBtns);
   }
 
   function won(n){ return String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -4331,6 +4539,16 @@ function phoneFixDigits(v){
       html += '<div class="pnote" style="color:#b42318;font-weight:900">' + esc(o.cardX) + '</div>';
     }
 
+    /* 📝 비고(미수·특이사항) — 적어 둔 비고가 있을 때만 보임. ‘미수’가 들어가면 주황·빨강 강조, 누르면 바로 수정 */
+    var mtxt = memoOf(o), mbad = memoIsUnpaid(mtxt);
+    if (mtxt){
+      html += '<button class="memobox' + (mbad ? " unpaid" : "") + '" type="button" data-memo="' + esc(o.uid) + '" aria-label="비고 수정">'
+        + '<span class="mm-k">📝 비고</span>'
+        + (mbad ? '<span class="mm-badge">⚠️ 미수</span>' : '')
+        + '<span class="mm-e">✏️ 수정</span>'
+        + '<span class="mm-v">' + esc(mtxt) + '</span></button>';
+    }
+
     if (o.channel){
       html += '<div class="srcline"><span class="srck">🧾 주문 출처</span><b class="srcv">' + esc(o.channel) + '</b></div>';
     }
@@ -4392,6 +4610,9 @@ function phoneFixDigits(v){
     }
 
     html += '<div class="acts">';
+    /* 📝 비고 쓰기/수정 — 진행 중·완료 상관없이 모든 주문 카드에서 1탭(54px) */
+    html += '<button class="b-memo span2' + (mtxt ? ' has' : '') + '" type="button" data-memo="' + esc(o.uid) + '">'
+      + (mtxt ? '📝 비고 수정' : '📝 비고 쓰기') + '</button>';
     if (o.open && o.method === "delivery" && !purl){
       html += '<button class="b-photo" type="button" data-act="photo" data-no="' + esc(o.uid) + '">📸 사진 찍기</button>'
         + '<button class="b-gallery" type="button" data-act="gallery" data-no="' + esc(o.uid) + '">🖼️ 갤러리</button>';
@@ -7315,7 +7536,8 @@ function phoneFixDigits(v){
     for (i = 0; i < list.length; i++){
       s.push(list[i].uid + ":" + list[i].status + ":" + (list[i].open ? 1 : 0));
     }
-    return s.join("|") + "|" + state.method + "|" + state.filter + "|" + JSON.stringify(PAYMAP) + "|" + payOpenUid;
+    return s.join("|") + "|" + state.method + "|" + state.filter + "|" + JSON.stringify(PAYMAP) + "|" + payOpenUid
+      + "|m:" + JSON.stringify(MEMOMAP);
   }
 
   /* 주문 목록이 뜬 뒤, 단골 명단이 오래됐으면 뒤에서 새로 받습니다. */
@@ -7508,6 +7730,12 @@ function phoneFixDigits(v){
           delete state.ships[uid];
           shipCacheWrite();
           boardAuthed({op: "kvSet", set: {}, del: [shipKeyOf(uid)]});
+        }
+        /* 📝 비고도 같이 정리 */
+        if (MEMOMAP[uid]){
+          delete MEMOMAP[uid];
+          memoCacheWrite();
+          boardAuthed({op: "kvSet", set: {}, del: [memoKeyOf(uid)]});
         }
         removeOrder(uid);
         render();
@@ -11525,6 +11753,7 @@ function phoneFixDigits(v){
     if (navSkip > 0){ navSkip -= 1; return; }   /* ✕ 로 이미 닫은 창 */
     if (pay.open){ payClose(); return; }        /* 뒤로가기로 결제 시트만 닫기 */
     if (rt.open){ rtCloseDrawer(); return; }    /* 뒤로가기로 경로 서랍만 닫기 */
+    if (memoEdit.open){ mmClose(); return; }    /* 뒤로가기로 비고 입력 시트만 닫기 */
     if (os.open){ closeOrderSheet(); return; }  /* 뒤로가기로 주문 넣기 창만 닫기 */
     if (fm.open){ fmCloseSheet(); return; }     /* 뒤로가기로 농장 창만 닫기 */
     if (pt.open){ ptCloseSheet(); return; }     /* 뒤로가기로 거래처 창만 닫기 */
@@ -11583,6 +11812,8 @@ function phoneFixDigits(v){
     if (pfl){ ptFlip(pfl); return; }
     var pdl = t.getAttribute("data-pdel");
     if (pdl){ ptAskDelete(pdl); return; }
+    var mmb = t.closest ? t.closest("[data-memo]") : null;
+    if (mmb){ mmOpen(mmb.getAttribute("data-memo") || ""); return; }
     var act = t.getAttribute("data-act");
     if (!act) return;
     var uid = t.getAttribute("data-no") || "";
@@ -13718,7 +13949,7 @@ function phoneFixDigits(v){
   }
 
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open && !sl.open && !lv2.open) load();
+    if (!document.hidden && !state.modal && !os.open && !gg.open && !nt.open && !pay.open && !rv.open && !sl.open && !lv2.open && !memoEdit.open) load();
   });
 
   /* ── ✏️ 손님 화면 상품 빠른 수정 5버튼 + ?edit= 딥링크 ─────────────────
@@ -13744,6 +13975,8 @@ function phoneFixDigits(v){
 
   loadPhotos();
   shipCacheRead();     /* 발송 날짜도 저장해 둔 게 있으면 바로 */
+  memoCacheRead();     /* 📝 비고도 저장해 둔 게 있으면 바로 */
+  mmInit();            /* 📝 비고 입력 시트 버튼 연결 */
   stockCacheRead();    /* 📦 재고 기록도 저장해 둔 게 있으면 바로 */
   stockInit();         /* 📦 재고 탭 버튼 연결 */
   stockStripRender();  /* 📦 첫 화면 2×2 매장 재고 요약 (읽기 전용) */
@@ -13762,7 +13995,7 @@ function phoneFixDigits(v){
   timer = setInterval(function(){
     /* 설정 창·주문 입력창·결제창을 열어 놓고 고치는 중에는 새로고침하지 않습니다
        (고친 값이 서버 값으로 조용히 되돌아가던 원인) */
-    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active || rv.open || sl.open || lv2.open) return;
+    if (document.hidden || state.modal || os.open || state.busy || gg.open || nt.open || pay.open || fmDrag.active || rv.open || sl.open || lv2.open || memoEdit.open) return;
     load();
   }, 30000);
 })();
