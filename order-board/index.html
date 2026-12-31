@@ -1479,7 +1479,7 @@
   .ifb-ch {
     display: flex; flex-direction: column; gap: 4px;
     background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
-    padding: 8px 10px 9px;
+    padding: 8px 10px 9px; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .ifb-ch.ifb-ch-in { border-color: var(--blue); background: var(--blue-soft); }
   .ifb-ch.on { outline: 3px solid var(--accent); outline-offset: 1px; }
@@ -12784,6 +12784,17 @@ function phoneFixDigits(v){
     ifbUpdateSaveLabel();
   }
 
+  /* 기록 폼은 채널 카드 아래쪽에 열려서 폰 화면(약 844px) 밖에 생기기 쉽다 → 열리면 바로 보이게 스크롤 */
+  function ifbScrollForm(el){
+    if (!el || el.style.display === "none") return;
+    setTimeout(function(){
+      if (!el.getClientRects || !el.getClientRects().length) return;
+      try {
+        var y = window.scrollY + el.getBoundingClientRect().top - 10;
+        window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
+      } catch (e){ try { el.scrollIntoView(); } catch (e2){} }
+    }, 30);
+  }
   function ifbOpenForm(ch){
     if (ifbFormCh === ch){ ifbCloseForm(); stockRender(); return; }
     ifbFormCh = ch;
@@ -12792,6 +12803,7 @@ function phoneFixDigits(v){
     ifbMsg("", false);
     stockRender();
     ifbRenderForm();
+    ifbScrollForm($("ifbForm"));
   }
 
   /* 저장 — 기존 invlog_* 와 같은 칸(id·kind·item·qty·partner·memo·by·ts)에 channel·group·subtype(풀)·loc·grade 를 더한다. */
@@ -12888,6 +12900,11 @@ function phoneFixDigits(v){
       btn.textContent = isIn ? "＋ 입고 기록" : "－ 출고 기록";
       btn.addEventListener("click", function(){ ifbOpenForm(ch); });
       card.appendChild(btn);
+      /* 카드 어디를 눌러도(버튼 말고 ‘📥 입고 570판’ 부분도) 같은 기록 폼이 열리도록 */
+      card.addEventListener("click", function(e){
+        if (e.target && e.target.closest && e.target.closest("button")) return;
+        ifbOpenForm(ch);
+      });
       chWrap.appendChild(card);
     });
   }
