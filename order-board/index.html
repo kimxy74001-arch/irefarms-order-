@@ -282,10 +282,9 @@
   .dtin{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;
     font-size:16px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
   /* 길안내 버튼 */
-  .maps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .mapbtn{display:flex;align-items:center;justify-content:center;height:46px;border-radius:11px;
-    font-size:16px;font-weight:800;font-family:inherit;text-decoration:none;letter-spacing:-.5px;white-space:nowrap}
-  .mapbtn.nv{background:#e9f7ee;color:#03843b;border:1.5px solid #b9e4c9}
+  .maps{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+  .mapbtn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:11px;
+    font-size:17px;font-weight:800;font-family:inherit;text-decoration:none;letter-spacing:-.5px;white-space:nowrap}
   .mapbtn.kk{background:#fff6cc;color:#4a4100;border:1.5px solid #eeda86}
   .mapbtn:active{filter:brightness(.96)}
   .acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
@@ -1623,7 +1622,7 @@
   .fmroute{margin-top:10px;padding:9px 9px 10px;border-radius:13px;background:#f0fdfa;border:1.5px solid #99f6e4}
   .fmroute .fmr-h{font-size:14.5px;font-weight:900;color:#0f766e;letter-spacing:-.4px;margin:0 1px 1px}
   .fmroute .maps{margin-top:7px}
-  .fmroute .mapbtn.fmr-q{height:50px;font-size:15px;letter-spacing:-.7px}
+  .fmroute .mapbtn.fmr-q{height:52px;font-size:16px;letter-spacing:-.7px}
   .fmroute .fmr-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   .fmroute .fmr-add.one{grid-template-columns:1fr}
   .fmroute .fmr-add .rtadd{margin-top:0;height:48px;font-size:14.5px;letter-spacing:-.6px;background:#fff}
@@ -1673,7 +1672,11 @@
   .rtno.end{background:#fde68a;color:#78350f}
   .rtnm{flex:1 1 auto;min-width:0;font-size:17.5px;font-weight:900;letter-spacing:-.4px;word-break:break-all;line-height:1.25}
   .rtad{margin-top:4px;font-size:14.5px;font-weight:700;color:#475569;line-height:1.4;word-break:break-all}
+  .rtstwrap{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .rtstwrap .rtst{margin-top:0}
   .rtst{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13.5px;font-weight:800;padding:3px 8px;border-radius:8px}
+  .rtapprox{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:8px;background:#fee2e2;border:1px solid #fca5a5;
+    color:#991b1b;font-size:13px;font-weight:900;white-space:nowrap;letter-spacing:-.2px}
   .rtst.wait{background:#eef2ff;color:#4338ca}
   .rtst.exact{background:#dcfce7;color:#166534}
   .rtst.road{background:#e0f2fe;color:#075985}
@@ -1684,7 +1687,6 @@
   .rtlk{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 10px;border:1.5px solid #cbd5e1;
     border-radius:10px;background:#fff;color:#1f2937;font-size:14px;font-weight:800;font-family:inherit;text-decoration:none;
     white-space:nowrap;letter-spacing:-.4px}
-  .rtlk.nv{border-color:#b9e4c9;background:#e9f7ee;color:#03843b}
   .rtlk.kk{border-color:#eeda86;background:#fff6cc;color:#4a4100}
   .rtlk:active{filter:brightness(.96)}
   .rtctl{display:flex;gap:6px;margin-top:8px}
@@ -1710,13 +1712,12 @@
   .rtsortmsg{margin:4px 2px 9px;padding:9px 11px;border-radius:11px;background:#ecfdf5;border:1.5px solid #a7f3d0;color:#065f46;
     font-size:14.5px;font-weight:900;line-height:1.4;word-break:keep-all}
   .rtsec{margin:12px 2px 6px;font-size:13.5px;font-weight:900;color:#64748b;letter-spacing:-.2px}
-  .rtgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+  .rtgo{display:grid;grid-template-columns:1fr;gap:8px;margin-top:2px}
   .rtopen{display:flex;align-items:center;justify-content:center;height:62px;border-radius:15px;border:0;
     font-size:17.5px;font-weight:900;font-family:inherit;letter-spacing:-.6px;text-decoration:none;white-space:nowrap;padding:0 4px}
-  .rtopen.nv{background:#03c75a;color:#fff;box-shadow:0 3px 10px rgba(3,199,90,.3)}
   .rtopen.kk{background:#fee500;color:#3c1e1e;box-shadow:0 3px 10px rgba(230,207,0,.32)}
   .rtopen:active{filter:brightness(.95)}
-  .rtpart{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+  .rtpart{display:grid;grid-template-columns:1fr;gap:8px;margin-top:2px}
   .rtpart a{display:flex;align-items:center;justify-content:center;height:50px;border-radius:12px;border:1.5px solid #c7d2fe;
     background:#eef2ff;color:#3730a3;font-size:14.5px;font-weight:800;font-family:inherit;letter-spacing:-.4px;
     white-space:nowrap;text-decoration:none;padding:0 4px}
@@ -2732,7 +2733,7 @@
 
       <div class="os-lbl">📍 농장 주소</div>
       <input id="fmAddr" class="os-in" type="text" placeholder="예: 천안시 동남구 두정동 123-4" autocomplete="off">
-      <div class="os-hint">주소를 넣으면 카드에 🧭 네이버지도 · 🗺️ 카카오맵 버튼이 같이 떠요.</div>
+      <div class="os-hint">주소를 넣으면 카드에 🗺️ 카카오맵 버튼이 같이 떠요.</div>
 
       <div class="os-lbl">🧽 근처 거점소독시설 이름</div>
       <input id="fmDisName" class="os-in" type="text" placeholder="예: 천안 거점소독시설" autocomplete="off">
@@ -2792,7 +2793,7 @@
 
       <div class="os-lbl">📍 주소</div>
       <input id="ptAddr" class="os-in" type="text" placeholder="예: 인천 부평구 부평대로 158" autocomplete="off">
-      <div class="os-hint">주소를 넣으면 카드에 📋 복사 · 🧭 네이버지도 · 🗺️ 카카오맵 버튼이 같이 떠요.</div>
+      <div class="os-hint">주소를 넣으면 카드에 📋 복사 · 🗺️ 카카오맵 버튼이 같이 떠요.</div>
 
       <div class="os-lbl">📝 메모 (안 넣어도 돼요)</div>
       <input id="ptMemo" class="os-in" type="text" placeholder="예: 김원준 / 031-236-1997" autocomplete="off">
@@ -4781,7 +4782,6 @@ function phoneFixDigits(v){
       }
       if (nav){
         html += '<div class="maps">'
-          + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
           + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
           + '</div>'
           + rtAddBtnHtml(rtOrderStop(o, nav), "경로");
@@ -5320,7 +5320,6 @@ function phoneFixDigits(v){
             : '')
         + (nav
             ? '<div class="maps">'
-              + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
               + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(nav)) + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
               + '</div>'
             : '')
@@ -5536,7 +5535,6 @@ function phoneFixDigits(v){
     if (!q) return "";
     var e = esc(encodeURIComponent(q));
     return '<div class="maps">'
-      + '<a class="mapbtn nv" href="https://map.naver.com/p/search/' + e + '" target="_blank" rel="noopener">🧭 네이버지도</a>'
       + '<a class="mapbtn kk" href="https://map.kakao.com/link/search/' + e + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>'
       + '</div>';
   }
@@ -5636,7 +5634,6 @@ function phoneFixDigits(v){
         + '<div class="fmr-h">' + (fboth ? "🧭 거점소독 들렀다 농장까지" : "🧭 경로에 담기") + '</div>'
         + (fboth
             ? '<div class="maps">'
-              + '<button class="mapbtn nv fmr-q" type="button" data-rtq="' + esc(f.id) + '" data-rqd="nv">🧭 거점소독→농장</button>'
               + '<button class="mapbtn kk fmr-q" type="button" data-rtq="' + esc(f.id) + '" data-rqd="kk">🗺️ 거점소독→농장</button>'
               + '</div>'
             : '')
@@ -13369,7 +13366,7 @@ function phoneFixDigits(v){
 
   /* ══ 🧭 경유지 경로 — 여러 곳 경유해 길찾기 ══════════════════════════════════
      주문·농장·거래처 카드에서 최대 6곳(경유 5 + 도착 1)을 담으면
-     현재 위치에서 출발하는 경로를 네이버지도·카카오맵 앱으로 열어 줍니다.
+     현재 위치에서 출발하는 경로를 🗺️ 카카오맵 앱으로 열어 줍니다.
      · 좌표는 키 없이 쓸 수 있는 OpenStreetMap Nominatim으로 찾고(시·군·구 + 동·면 + 도로 이름 확인),
        번지가 정확히 맞는 곳은 Photon으로 한 번 더 확인합니다.
      · 찾은 좌표는 이 기기의 localStorage(ire_geo_cache_v1)에 저장해 다시 누를 때는 바로 엽니다.
@@ -13618,21 +13615,6 @@ function phoneFixDigits(v){
     return s ? s.slice(0, 40) : "이름 없음";
   }
   function rtFix(n){ return Number(n).toFixed(7); }
-  /* 네이버지도 앱 — 출발지(slat/slng)를 빼면 현재 위치에서 출발, 경유 v1~v5 + 도착 dlat/dlng */
-  function rtNaverUrl(stops){
-    var q = [], n = stops.length, d = stops[n - 1], i, w;
-    q.push("dlat=" + rtFix(d.lat));
-    q.push("dlng=" + rtFix(d.lng));
-    q.push("dname=" + encodeURIComponent(rtShortName(d)));
-    for (i = 0; i < n - 1; i++){
-      w = stops[i];
-      q.push("v" + (i + 1) + "lat=" + rtFix(w.lat));
-      q.push("v" + (i + 1) + "lng=" + rtFix(w.lng));
-      q.push("v" + (i + 1) + "name=" + encodeURIComponent(rtShortName(w)));
-    }
-    q.push("appname=" + encodeURIComponent(RT_APPNAME));
-    return "nmap://route/car?" + q.join("&");
-  }
   /* 카카오맵 앱 — sp를 빼면 현재 위치에서 출발, 경유 vp·vp2~vp5 + 도착 ep */
   function rtKakaoUrl(stops){
     var q = [], n = stops.length, d = stops[n - 1], i, w;
@@ -13644,13 +13626,7 @@ function phoneFixDigits(v){
     q.push("by=car");
     return "kakaomap://route?" + q.join("&");
   }
-  /* 네이버지도 웹 길찾기 — 앱이 안 열릴 때 대신 여는 주소 (출발 -=현재 위치, 칸=경도,위도,이름,,) */
-  function rtNaverWebUrl(stops){
-    var n = stops.length, d = stops[n - 1], i, wps = [];
-    function cell(s){ return rtFix(s.lng) + "," + rtFix(s.lat) + "," + encodeURIComponent(rtShortName(s)) + ",,"; }
-    for (i = 0; i < n - 1; i++) wps.push(cell(stops[i]));
-    return "https://map.naver.com/p/directions/-/" + cell(d) + "/" + (wps.length ? wps.join(":") : "-") + "/car";
-  }
+  /* 카카오맵 웹 길찾기 — 앱이 안 열릴 때 대신 여는 주소 */
   function rtKakaoWebUrl(stops){
     var n = stops.length, d = stops[n - 1], i, w, q = [];
     for (i = 0; i < n - 1; i++){
@@ -13673,7 +13649,7 @@ function phoneFixDigits(v){
 
   /* ── ⚡ 가까운 순 자동 정렬 (무료 · 기기 안 계산) ─────────────────
      · 좌표는 기존 좌표 캐시(ire_geo_cache_v1 = rt.geo)를 그대로 쓰고, 없으면 기존 지오코딩 줄(rtPrewarm·rtEnsureGeo)로 찾습니다.
-     · 현재 위치(GPS, 4초)를 짧게 시도해 성공하면 현재 위치에서 출발, 실패하면 맨 위(#1)를 출발 고정으로 삼습니다.
+     · 현재 위치(GPS, 8초)를 시도해 성공하면 현재 위치에서 출발, 실패하면 맨 위(#1)를 출발 고정으로 삼습니다.
      · 6곳 이하라 모든 순서(≤720가지)를 다 따져 직선거리(Haversine) 합이 가장 짧은 순서를 고릅니다.
      · 좌표를 못 찾은 항목은 맨 뒤로 보내고 안내에 그대로 적습니다. */
   function rtHaversine(a, b){
@@ -13716,19 +13692,19 @@ function phoneFixDigits(v){
     }
     return {order: ord, total: tot};
   }
-  /* 현재 위치(GPS) — 최대 4초만 기다리고 못 얻으면 null */
+  /* 현재 위치(GPS) — 최대 8초까지 기다리고 못 얻으면 null (너무 짧으면 출발점이 #1로 잘못 고정됨) */
   function rtGetPos(){
     return new Promise(function(resolve){
       var done = false, tm;
       function fin(p){ if (done) return; done = true; if (tm) clearTimeout(tm); resolve(p); }
       if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition) return fin(null);
-      tm = setTimeout(function(){ fin(null); }, 4300);
+      tm = setTimeout(function(){ fin(null); }, 8300);
       try {
         navigator.geolocation.getCurrentPosition(function(p){
           var c = p && p.coords;
           if (c && isFinite(c.latitude) && isFinite(c.longitude)) fin({lat: Number(c.latitude), lng: Number(c.longitude)});
           else fin(null);
-        }, function(){ fin(null); }, {enableHighAccuracy: false, timeout: 4000, maximumAge: 60000});
+        }, function(){ fin(null); }, {enableHighAccuracy: false, timeout: 8000, maximumAge: 60000});
       } catch (e){ fin(null); }
     });
   }
@@ -13938,10 +13914,11 @@ function phoneFixDigits(v){
       var ptt = gs.prec === "exact" ? "건물·번지까지 맞는 위치예요"
         : (gs.prec === "area" ? "동·면 소재지 기준이라 실제와 거리가 있어요 (참고용)"
         : "같은 도로 위 위치 — 정확한 번지까지는 확인되지 않았어요");
-      h += '<span class="rtst ' + esc(gs.prec) + '" title="' + esc(ptt) + '">' + pl + '</span>';
+      h += '<div class="rtstwrap"><span class="rtst ' + esc(gs.prec) + '" title="' + esc(ptt) + '">' + pl + '</span>'
+        + (gs.prec !== "exact" ? '<span class="rtapprox" title="정확한 번지 좌표가 아니라 도로·동·면 기준 추정 위치예요">⚠️ 대략 위치</span>' : '')
+        + '</div>';
     } else if (gs.status === "fail"){
       h += '<div class="rtfail"><div class="rtfw">⚠️ 주소를 찾지 못했어요 — 좌표 없음</div><div class="rtfl">'
-        + '<a class="rtlk nv" href="https://map.naver.com/p/search/' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener">🔎 네이버에서 찾기</a>'
         + '<a class="rtlk kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener">🔎 카카오에서 찾기</a>'
         + '<button type="button" class="rtlk" data-rtcp="' + i + '">📋 주소 복사</button>'
         + '<button type="button" class="rtlk" data-rtretry="' + i + '">🔄 다시 찾기</button>'
@@ -13963,7 +13940,7 @@ function phoneFixDigits(v){
     if (!rt.open) return;
     var body = $("rtBody");
     if (!body) return;
-    var n = rt.items.length, i, st, gs, html = "", okN = 0, badN = 0, pendN = 0, badNames = [], okList = [];
+    var n = rt.items.length, i, st, gs, html = "", okN = 0, badN = 0, pendN = 0, approxN = 0, badNames = [], okList = [];
     $("rtCnt").textContent = n + "/" + RT_MAX;
     if (!n){
       body.innerHTML = '<div class="rtempty">아직 담은 곳이 없어요.<br>주문·농장·거래처 카드의<br><b>＋ 경로 담기</b>를 누르면 여기에 차례대로 모여요.<br><br>농장 카드에서는 <b>🧭 거점소독→농장</b>으로<br>한 번에 열 수도 있어요.</div>';
@@ -13973,29 +13950,30 @@ function phoneFixDigits(v){
     html += rtSortBtnHtml(n);
     for (i = 0; i < n; i++){
       st = rt.items[i]; gs = rtGeoState(st);
-      if (gs.status === "ok"){ okN++; okList.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec}); }
+      if (gs.status === "ok"){ okN++; if (gs.prec !== "exact") approxN++; okList.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec}); }
       else if (gs.status === "fail"){ badN++; badNames.push(st.n); }
       else pendN++;
       html += rtRowHtml(st, i, n, gs);
+    }
+    if (approxN > 0){
+      html += '<div class="rtnote warn">⚠️ <b>대략 위치 ' + approxN + '곳</b>은 도로·동·면 기준으로 찾은 자리라 실제와 다를 수 있어요. 출발 전 🗺️ 카카오맵에서 위치를 한 번 확인해 주세요.</div>';
     }
     if (pendN > 0){
       html += '<div class="rtnote info">⏳ 주소 위치를 찾는 중이에요… (' + pendN + '곳 남음) 잠시만 기다려 주세요.</div>';
     } else if (badN === 0 && okN === n){
       html += '<div class="rtsec">길찾기 열기 — 지금 위치에서 출발</div>'
         + '<div class="rtgo">'
-        + '<a class="rtopen nv" href="' + esc(rtNaverUrl(okList)) + '" data-rtgo="nv">🧭 네이버지도</a>'
         + '<a class="rtopen kk" href="' + esc(rtKakaoUrl(okList)) + '" data-rtgo="kk">🗺️ 카카오맵</a>'
         + '</div>'
-        + '<div class="rtweb"><a href="' + esc(rtNaverWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 앱이 안 열리면 네이버지도 웹으로 열기</a></div>';
+        + '<div class="rtweb"><a href="' + esc(rtKakaoWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 앱이 안 열리면 카카오맵 웹으로 열기</a></div>';
     } else if (badN > 0){
       html += '<div class="rtnote warn">⚠️ 좌표를 못 찾은 곳: <b>' + esc(badNames.join(", ")) + '</b><br>위 ⚠️ 칸에서 🔎 검색으로 열거나 <b>≈ 동·면 위치로</b>를 눌러 주세요.</div>';
       if (okN > 0){
         html += '<div class="rtsec">좌표가 있는 ' + okN + '곳만으로 열기</div>'
           + '<div class="rtpart">'
-          + '<a href="' + esc(rtNaverUrl(okList)) + '" data-rtgosub="nv">🧭 네이버로 ' + okN + '곳만</a>'
           + '<a href="' + esc(rtKakaoUrl(okList)) + '" data-rtgosub="kk">🗺️ 카카오로 ' + okN + '곳만</a>'
           + '</div>'
-          + '<div class="rtweb"><a href="' + esc(rtNaverWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 네이버지도 웹으로 열기</a></div>';
+          + '<div class="rtweb"><a href="' + esc(rtKakaoWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 카카오맵 웹으로 열기</a></div>';
       }
     }
     html += '<div class="rtmisc">'
@@ -14054,12 +14032,12 @@ function phoneFixDigits(v){
     toast("경로를 비웠어요");
   }
 
-  /* ── 앱 열기 (+ 앱이 없으면 웹으로) ─────────────────── */
+  /* ── 앱 열기 (+ 앱이 없으면 웹으로) — 🗺️ 카카오맵 단독 ─────────── */
   function rtIsMobile(){ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""); }
-  function rtAfterTap(prov){
+  function rtAfterTap(){
     var stops = rtResolved();
     if (!stops.length) return;
-    var web = prov === "kk" ? rtKakaoWebUrl(stops) : rtNaverWebUrl(stops);
+    var web = rtKakaoWebUrl(stops);
     if (!rtIsMobile()){
       try { window.open(web, "_blank", "noopener"); } catch (e){}
       return;
@@ -14075,28 +14053,28 @@ function phoneFixDigits(v){
       try { location.href = web; } catch (e){}
     }, 1500);
   }
-  function rtQuick(fid, prov){
+  function rtQuick(fid){
     var f = fmById(fid);
     if (!f) return;
     var stops = [], ds = fmDisStop(f), fs = fmFarmStop(f);
     if (ds) stops.push(ds);
     if (fs) stops.push(fs);
     if (stops.length < 2){ toast("거점소독시설과 농장 주소가 모두 있어야 열 수 있어요"); return; }
-    toast("🧭 " + (prov === "kk" ? "카카오맵" : "네이버지도") + " 경로 준비 중…");
+    toast("🗺️ 카카오맵 경로 준비 중…");
     rtPrewarm(stops);
     rtEnsureGeo(stops).then(function(){
       var okStops = [], i, bad = 0;
       for (i = 0; i < stops.length; i++) (rtGeoState(stops[i]).status === "ok" ? okStops : bad++);
-      if (!bad){ rtLaunch(prov, okStops); return; }
+      if (!bad){ rtLaunch(okStops); return; }
       rtMergeStops(stops);
       rtOpenDrawer();
       toast("좌표를 못 찾은 곳이 있어요 — ⚠️ 표시된 곳을 봐 주세요");
     });
   }
-  function rtLaunch(prov, stops){
+  function rtLaunch(stops){
     if (!stops || !stops.length) return;
-    var app = prov === "kk" ? rtKakaoUrl(stops) : rtNaverUrl(stops);
-    var web = prov === "kk" ? rtKakaoWebUrl(stops) : rtNaverWebUrl(stops);
+    var app = rtKakaoUrl(stops);
+    var web = rtKakaoWebUrl(stops);
     if (!rtIsMobile()){ try { window.open(web, "_blank", "noopener"); } catch (e){} return; }
     var t0 = Date.now(), left = false;
     function mark(){ if (Date.now() - t0 < 2500) left = true; }
@@ -14123,7 +14101,7 @@ function phoneFixDigits(v){
       return;
     }
     el = t.closest("[data-rtq]");
-    if (el){ rtQuick(el.getAttribute("data-rtq") || "", el.getAttribute("data-rqd") || "nv"); return; }
+    if (el){ rtQuick(el.getAttribute("data-rtq") || ""); return; }
     el = t.closest("[data-rtup]");
     if (el){ rtMove(parseInt(el.getAttribute("data-rtup"), 10), -1); return; }
     el = t.closest("[data-rtdn]");
@@ -14143,9 +14121,9 @@ function phoneFixDigits(v){
     el = t.closest("[data-rtsort]");
     if (el){ if (!el.disabled) rtAutoSort(); return; }
     el = t.closest("[data-rtgo]");
-    if (el){ rtAfterTap(el.getAttribute("data-rtgo") || "nv"); return; }
+    if (el){ rtAfterTap(); return; }
     el = t.closest("[data-rtgosub]");
-    if (el){ rtAfterTap(el.getAttribute("data-rtgosub") || "nv"); return; }
+    if (el){ rtAfterTap(); return; }
   }
   function rtInit(){
     try {
