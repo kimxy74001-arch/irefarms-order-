@@ -1226,7 +1226,7 @@ body:has(#co:not([hidden])) .hub-tip{display:none}
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-pickup="https://kimxy74001-arch.github.io/irefarms-order-/order-pickup/">
           <figure class="thumb" role="button" tabindex="0" aria-label="2번 동물복지유정란 구운계란 품절">
-            <img src="./img-baked.jpg" alt="2번 동물복지유정란 구운계란 실제 상품 사진" loading="lazy" decoding="async">
+            <img src="./img-baked.jpg?v=20270101" alt="2번 동물복지유정란 구운계란 실제 상품 사진" loading="lazy" decoding="async">
             <span class="grade g2">2번</span>
             <span class="soldtag">품절</span>
           </figure>
@@ -3787,7 +3787,7 @@ var HUB_BASE = [
    url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['delivery','pickup'], bParcel:'', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'천안 직배달 · 매장 픽업 전용',
    infoParcel:'', infoDelivery:'30구 · 1판 13,000원 / 2판부터 12,000원', infoPickup:'30구 · 10,000원', soldOut:false, hidden:false},
-  {id:'hub-baked', name:'2번 동물복지유정란 구운계란', grade:'2번', gradeRight:false, img:'img-baked.jpg', imgPos:'',
+  {id:'hub-baked', name:'2번 동물복지유정란 구운계란', grade:'2번', gradeRight:false, img:'img-baked.jpg?v=20270101', imgPos:'',
    desc:'2번 동물복지유정란을 껍질째 쫀득하게 구워 낸 고소한 구운계란입니다.',
    price:12900, payappUrl:'', parcelOpts:[{label:'20구', price:12900}, {label:'40구', price:19800}],
    url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
@@ -3862,7 +3862,7 @@ function hubOptsOf(p){
   return out;
 }
 function hubNumTxt(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-function hubImgSrc(f){ f = String(f || '').trim(); if (!f) return ''; return /^(https?:\/\/|\/|\.\.?\/)/i.test(f) ? f : (HUB_IMG_BASE + f); }
+function hubImgSrc(f){ f = String(f || '').trim(); if (!f) return ''; if (/^(?:\.?\/)?img-baked\.jpg(?:\?.*)?$/i.test(f)) f = 'img-baked.jpg?v=20270101'; return /^(https?:\/\/|\/|\.\.?\/)/i.test(f) ? f : (HUB_IMG_BASE + f); }
 function hubLinkOf(it, m){
   if (m === 'parcel') return hubSafeUrl(it.urlParcel) || (it.methods.length === 1 ? hubSafeUrl(it.url) : '');
   if (m === 'delivery') return hubSafeUrl(it.urlDelivery) || (it.methods.length === 1 ? hubSafeUrl(it.url) : '');
@@ -4067,7 +4067,7 @@ function saleCardHtml(it){
 function livePidOf(it){ return 'lv-' + String(it && it.id != null ? it.id : '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 36); }
 function liveImgOf(it){
   var s = String((it && it.name) || '') + ' ' + String((it && it.id) || '');
-  if (/구운|baked|roast/i.test(s)) return 'img-baked.jpg';
+  if (/구운|baked|roast/i.test(s)) return 'img-baked.jpg?v=20270101';
   if (/왕란|wang/i.test(s)) return 'img-wang.jpg';
   if (/선물|gift/i.test(s)) return 'img-gift.jpg';
   if (/동물복지|welfare/i.test(s)) return 'img-welfare-bangsa.jpg';
@@ -4411,6 +4411,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
   function imgSrc(f){
     f=String(f||'').trim();
     if(!f)return '';
+    if(/^(?:\.?\/)?img-baked\.jpg(?:\?.*)?$/i.test(f))f='img-baked.jpg?v=20270101';
     if(/^(https?:\/\/|\/|\.\/)/i.test(f))return f;
     return './'+f;
   }

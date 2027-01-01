@@ -1000,7 +1000,7 @@ function tabMeta(g){
 var HUB_IMG_BASE = "../order-hub/";
 function prodImgOf(p){
   var s = String((p && p.nm) || "") + " " + String((p && p.menuId) || "");
-  if (/구운|baked|roast/i.test(s)) return {f: "img-baked.jpg", pos: ""};
+  if (/구운|baked|roast/i.test(s)) return {f: "img-baked.jpg?v=20270101", pos: ""};
   if (/왕란|wang/i.test(s)) return {f: "img-wang.jpg", pos: "50% 0%"};
   if (/선물|gift/i.test(s)) return {f: "img-gift.jpg", pos: ""};
   if (/동물복지|welfare/i.test(s)) return {f: "img-welfare-bangsa.jpg", pos: ""};
