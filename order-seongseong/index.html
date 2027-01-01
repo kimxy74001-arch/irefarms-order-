@@ -397,6 +397,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 .holiday-note.on .hn-ic{flex:none;font-size:16px;line-height:1.4}
 .holiday-note.on .hn-msg{flex:1 1 auto;min-width:0}
 .holiday-note.on .hn-hours{margin-top:4px;padding-left:23px;font-size:12.5px;font-weight:600;line-height:1.45;color:#8E6922}
+.holiday-note .hn-deliv{font-weight:700}
 
 </style>
 </head>
@@ -2206,6 +2207,7 @@ initPaidBanner();
   var SHEET = "1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw", GID = "289118173";
   var KEY = "holiday_notice_v1";
   var HOURS = "평일 배달 11~16시 · 토요일 11~14시 · 매주 일요일 휴무";
+  var HOL_DELIV = "주문 접수 후 일괄 또는 순차 배달";
   var CACHE = "irefarms_holiday_v1", POLL = 15000;
   var cur = null, busy = false;
   function holEsc(s){
@@ -2226,10 +2228,11 @@ initPaidBanner();
     var cfg = cur || {on: false, text: "", updated: ""};
     var on = !!(cfg.on && cfg.text);
     el.className = "holiday-note " + (on ? "on" : "off");
+    var holHours = '<div class="hn-hours">' + holEsc(HOURS) + '<br><span class="hn-deliv">' + holEsc(HOL_DELIV) + '</span></div>';
     el.innerHTML = on
       ? '<div class="hn-main"><span class="hn-ic" aria-hidden="true">📅</span><span class="hn-msg">' + holEsc(cfg.text) + '</span></div>'
-        + '<div class="hn-hours">' + holEsc(HOURS) + '</div>'
-      : '<div class="hn-hours">' + holEsc(HOURS) + '</div>';
+        + holHours
+      : holHours;
   }
   function holApply(cfg){
     cur = cfg;
