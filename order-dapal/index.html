@@ -553,6 +553,17 @@ body.pw-open{overflow:hidden;}
   .info-list .li{grid-template-columns:130px 1fr;}
   .info-list .k{font-size:12.5px;}
 }
+/* ---------- 📅 휴무·운영시간 안내 배너 (판데이터 holiday_notice_v1) ---------- */
+.holiday-note{margin:14px 20px 0;border-radius:2px;word-break:keep-all;letter-spacing:.02em}
+.holiday-note:empty{display:none}
+.holiday-note.off{padding:8px 12px;border:1px solid rgba(201,173,118,.22);background:rgba(201,173,118,.04);color:#A99E8C;font-size:12px;font-weight:400;line-height:1.5;text-align:center}
+.holiday-note.on{padding:13px 15px;border:1px solid var(--gold-lo);background:linear-gradient(180deg,rgba(201,173,118,.13),rgba(201,173,118,.04));box-shadow:0 0 24px rgba(226,207,160,.06)}
+.holiday-note.on .hn-main{display:flex;align-items:flex-start;gap:9px;font-family:'Gowun Batang',serif;font-size:15.5px;font-weight:400;line-height:1.6;color:var(--gold-hi);letter-spacing:.03em}
+.holiday-note.on .hn-ic{display:none}
+.holiday-note.on .hn-main::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;transform:rotate(45deg);background:linear-gradient(135deg,#F8EED4 0%,var(--gold-hi) 32%,var(--gold) 62%,var(--gold-lo) 100%);box-shadow:0 0 8px 1px rgba(226,207,160,.42)}
+.holiday-note.on .hn-msg{flex:1 1 auto;min-width:0}
+.holiday-note.on .hn-hours{margin-top:5px;padding-left:15px;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:400;line-height:1.5;color:#B9A87F;letter-spacing:.03em}
+
 </style>
 </head>
 <body>
@@ -566,6 +577,9 @@ body.pw-open{overflow:hidden;}
       <button type="button" id="myOrdBtn" aria-haspopup="dialog" aria-controls="myOrdSheet">내 주문 확인</button>
     </div>
   </div>
+
+  <!-- 📅 휴무·운영시간 안내 배너 (판데이터 holiday_notice_v1) — 주문·결제는 그대로 -->
+  <div id="holidayNotice" class="holiday-note" role="status" aria-live="polite"></div>
 
   <!-- 카드결제를 마치고 돌아오면(?paid=1&orderNo=…) 뜨는 안내 -->
   <div class="paidbanner" id="paidBanner" hidden>
@@ -1695,6 +1709,87 @@ window.addEventListener("pageshow", function(){ resetPayBusy(); });
     document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !mo_("myOrdSheet").hidden) moClose(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moBind); else moBind();
+})();
+</script>
+<script>
+/* ══ 📅 휴무·배달시간 안내 배너 (판데이터 KV holiday_notice_v1 · 공개 gviz 한 줄만 읽기) ══
+   · 관리자 order-board의 📅 휴무 안내 스위치가 ON이면 임시 휴무 문구 + 고정 운영 시간,
+     OFF이면 고정 운영 시간 한 줄만 보여 줍니다.
+   · 주문·결제 버튼은 절대 막지 않습니다. 비밀번호·토큰 없이 공개 시트의 한 칸만 읽습니다. */
+(function(){
+  var SHEET = "1l8rrE1LWYHRcVJ945-EycfAQoJ_lEdklPbyp7r1ZqMw", GID = "289118173";
+  var KEY = "holiday_notice_v1";
+  var HOURS = "평일 배달 11~16시 · 토요일 11~14시 · 매주 일요일 휴무";
+  var CACHE = "irefarms_holiday_v1", POLL = 15000;
+  var cur = null, busy = false;
+  function holEsc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+  function holClean(raw){
+    var o = raw;
+    if (typeof o === "string"){ try { o = JSON.parse(o); } catch (e){ o = null; } }
+    if (!o || typeof o !== "object") return null;
+    var txt = String(o.text == null ? "" : o.text).replace(/\s+/g, " ").trim().slice(0, 160);
+    return {on: (o.on === true || o.on === 1 || o.on === "true"), text: txt, updated: String(o.updated == null ? "" : o.updated)};
+  }
+  function holRender(){
+    var el = document.getElementById("holidayNotice");
+    if (!el) return;
+    var cfg = cur || {on: false, text: "", updated: ""};
+    var on = !!(cfg.on && cfg.text);
+    el.className = "holiday-note " + (on ? "on" : "off");
+    el.innerHTML = on
+      ? '<div class="hn-main"><span class="hn-ic" aria-hidden="true">📅</span><span class="hn-msg">' + holEsc(cfg.text) + '</span></div>'
+        + '<div class="hn-hours">' + holEsc(HOURS) + '</div>'
+      : '<div class="hn-hours">' + holEsc(HOURS) + '</div>';
+  }
+  function holApply(cfg){
+    cur = cfg;
+    try { localStorage.setItem(CACHE, JSON.stringify(cfg)); } catch (e){}
+    holRender();
+  }
+  function holLoad(){
+    if (busy) return;
+    busy = true;
+    var name = "hngviz" + String(Math.random()).slice(2, 9);
+    var sc = null, done = false;
+    function cleanup(){
+      try { delete window[name]; } catch (e){ window[name] = undefined; }
+      if (sc && sc.parentNode) sc.parentNode.removeChild(sc);
+      busy = false;
+    }
+    var timer = setTimeout(function(){ if (done) return; done = true; cleanup(); }, 8000);
+    window[name] = function(resp){
+      if (done) return;
+      done = true; clearTimeout(timer); cleanup();
+      var rows = (resp && resp.table && resp.table.rows) || [];
+      if (!rows.length) return;                 /* 저장된 값이 없으면 지금 상태 유지 */
+      var c = rows[0] && rows[0].c;
+      var cfg = holClean(c && c[0] ? c[0].v : null);
+      if (cfg) holApply(cfg);
+    };
+    var url = "https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq"
+      + "?tqx=" + encodeURIComponent("out:json;responseHandler:" + name)
+      + "&gid=" + encodeURIComponent(GID)
+      + "&tq=" + encodeURIComponent("select B where A = '" + KEY + "'")
+      + "&_=" + Date.now();
+    sc = document.createElement("script");
+    sc.src = url;
+    sc.async = true;
+    sc.onerror = function(){ if (done) return; done = true; clearTimeout(timer); cleanup(); };
+    document.head.appendChild(sc);
+  }
+  /* 처음엔 이 기기에 마지막으로 받은 값(없으면 고정 운영 시간만) → 바로 실시간 값으로 갱신 */
+  try {
+    var cached = localStorage.getItem(CACHE);
+    if (cached){ cur = holClean(cached); }
+  } catch (e){}
+  holRender();
+  holLoad();
+  setInterval(function(){ if (!document.hidden) holLoad(); }, POLL);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) holLoad(); });
 })();
 </script>
 </body>
