@@ -649,8 +649,15 @@ body.inapp .toast{bottom:calc(24px + min(env(safe-area-inset-bottom, 0px), 34px)
 <script id="payappLite" src="https://lite.payapp.kr/public/api/v2/payapp-lite.js" async></script>
 <script>
 
-/* 📱 Threads·Instagram 인앱 브라우저 감지 — 하단 고정 결제바가 상품 카드를 가리지 않게 body.inapp */
-try{ if (/Threads|Instagram|FBAN|FBAV/i.test(navigator.userAgent || '')) document.body.classList.add('inapp'); }catch(e){}
+/* 📱 Threads·Instagram 인앱 브라우저 감지 — 하단 고정 결제바가 상품 카드를 가리지 않게 body.inapp
+   · UA에 Barcelona(Threads 안드로이드 WebView)도 포함, 주소에 utm_source=threads / src=threads / fbclid= 가 있으면 감지 */
+try{
+  var _ua = navigator.userAgent || "";
+  var _qs = location.search || "";
+  if (/Threads|Instagram|FBAN|FBAV|Barcelona/i.test(_ua)
+      || /[?&](?:utm_source|src)=threads(?:&|$)/i.test(_qs)
+      || /[?&]fbclid=/i.test(_qs)) document.body.classList.add('inapp');
+}catch(e){}
 /* ══ 🧭 주문 유입경로 자동 추적 (2026-12-27) ═══════════════════════════════════
    · 주소의 ?src= (또는 ?utm_source=) 값을 먼저 보고, 없으면 document.referrer 호스트로 판별합니다.
    · 판별한 유입경로는 sessionStorage(ire_inflow_v1)에 저장해 탭 이동·페이앱 결제창 복귀(?paid=1)에도 유지합니다.
