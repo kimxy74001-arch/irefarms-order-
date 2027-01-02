@@ -36,7 +36,7 @@ body{
   margin:0;background:var(--bg);color:var(--ink);line-height:1.5;font-size:18px;
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
   word-break:keep-all;overflow-wrap:break-word;
-  padding-bottom:calc(128px + env(safe-area-inset-bottom));
+  padding-bottom:calc(128px + min(env(safe-area-inset-bottom, 0px), 34px));
 }
 button{font:inherit;color:inherit;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
@@ -105,6 +105,12 @@ ul.prods{margin:0;padding:0;list-style:none}
 .p-chip.p-disc.on{color:var(--green-d);background:var(--green-soft);border-color:#bfd8ad}
 .p-chip.p-disc.on::before{content:"✓ "}
 .p-buy{display:flex;align-items:center;gap:10px;margin-top:10px}
+/* 🖼️ 상품 사진 — 상품명 왼쪽 정사각형 썸네일 */
+.p-top{display:flex;align-items:flex-start;gap:12px}
+.p-thumb{flex:none;width:88px;height:88px;border-radius:14px;overflow:hidden;background:#EEF1F5;border:1px solid var(--line)}
+.p-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.p-info{flex:1 1 auto;min-width:0}
+.pcard.sold .p-thumb img{filter:grayscale(.55);opacity:.85}
 .p-price{flex:1;min-width:0;font-size:24px;font-weight:900;color:var(--ink);line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
 .qty{display:flex;align-items:center;flex:none;gap:6px}
 .qbtn{width:58px;height:58px;border:1.5px solid var(--line);background:#fff;border-radius:14px;
@@ -244,7 +250,7 @@ textarea.inp{min-height:74px;resize:vertical;line-height:1.5}
 /* ── 하단 고정: 합계 + 바로 결제 ─────────────────────── */
 .checkout{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1.5px solid var(--line);
   box-shadow:0 -6px 20px rgba(24,20,12,.12)}
-.co-in{max-width:720px;margin:0 auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
+.co-in{max-width:720px;margin:0 auto;padding:8px 14px calc(10px + min(env(safe-area-inset-bottom, 0px), 34px))}
 .co-top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:13.5px;font-weight:800;color:var(--sub);line-height:1.35}
 .co-top b{color:var(--ink);font-weight:800}
 .co-dis,.co-dis b{color:var(--amber)}
@@ -311,7 +317,7 @@ textarea.inp{min-height:74px;resize:vertical;line-height:1.5}
 #pwHost{position:absolute;inset:0;width:100%;height:100%}
 #pwHost > div{width:100% !important;height:100% !important;min-width:0 !important;min-height:0 !important}
 #pwHost iframe{display:block;width:100%;height:100%;border:0;min-width:0 !important}
-.pw-tip{flex:none;margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;
+.pw-tip{flex:none;margin:0;padding:10px 14px calc(10px + min(env(safe-area-inset-bottom, 0px), 34px));background:#fff;
   border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--sub);text-align:center;line-height:1.5}
 body.pw-open{overflow:hidden}
 .inp[readonly]{cursor:pointer}
@@ -356,7 +362,7 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 .bankbox .bb-tip{margin:8px 0 0;font-size:13.5px;color:var(--sub);line-height:1.5;text-align:center}
 
 /* ── toast ────────────────────────────────────────────── */
-.toast{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+.toast{position:fixed;left:50%;bottom:calc(132px + min(env(safe-area-inset-bottom, 0px), 34px));transform:translate(-50%,20px);opacity:0;pointer-events:none;
   max-width:calc(100% - 32px);background:#241f17;color:#fff;font-size:14.5px;font-weight:700;
   padding:12px 16px;border-radius:12px;transition:opacity .2s,transform .2s;z-index:70;text-align:center;line-height:1.5}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -372,6 +378,12 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
   .co-total b{font-size:24px}
   .btn-submit{font-size:17px}
 }
+
+/* 📱 Threads·Instagram 인앱 브라우저 — 하단 고정바 대신 주문 카드 아래에 붙여 모든 상품 카드가 가리지 않게 (2027-01-02) */
+body.inapp{padding-bottom:24px}
+body.inapp .checkout{position:static;margin-top:14px;border-radius:16px;border:1px solid var(--line);box-shadow:none}
+body.inapp .checkout .co-in{padding:12px 14px}
+body.inapp .toast{bottom:calc(24px + min(env(safe-area-inset-bottom, 0px), 34px))}
 </style>
 </head>
 <body>
@@ -636,6 +648,9 @@ pre.dtext{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit
 <script id="postcodeJs" src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
 <script id="payappLite" src="https://lite.payapp.kr/public/api/v2/payapp-lite.js" async></script>
 <script>
+
+/* 📱 Threads·Instagram 인앱 브라우저 감지 — 하단 고정 결제바가 상품 카드를 가리지 않게 body.inapp */
+try{ if (/Threads|Instagram|FBAN|FBAV/i.test(navigator.userAgent || '')) document.body.classList.add('inapp'); }catch(e){}
 /* ══ 🧭 주문 유입경로 자동 추적 (2026-12-27) ═══════════════════════════════════
    · 주소의 ?src= (또는 ?utm_source=) 값을 먼저 보고, 없으면 document.referrer 호스트로 판별합니다.
    · 판별한 유입경로는 sessionStorage(ire_inflow_v1)에 저장해 탭 이동·페이앱 결제창 복귀(?paid=1)에도 유지합니다.
@@ -1421,6 +1436,16 @@ function renderTabs(){
   tb.innerHTML = html;
   tb.classList.toggle("four", TABS.length > 3);
 }
+/* 🖼️ 상품별 실제 상품 사진 (2027-01-02) — order-hub 의 img-*.jpg 를 이 폴더에도 복사해 둠 */
+function prodPhoto(p){
+  var s = String((p && p.nm) || "") + " " + String((p && p.id) || "");
+  if (/구운|roast|baked/i.test(s)) return {src: "img-baked.jpg?v=20270101", pos: ""};
+  if (/선물|gift/i.test(s)) return {src: "img-gift.jpg", pos: ""};
+  if (/왕란|wang/i.test(s)) return {src: "img-wang.jpg", pos: "50% 0%"};
+  if (/동물복지|welfare/i.test(s)) return {src: "img-welfare-bangsa.jpg", pos: ""};
+  if (/방사|bangsa|1번|free30/i.test(s)) return {src: "img-bangsa.jpg", pos: ""};
+  return null;
+}
 function renderGroups(){
   var html = "";
   TABS.forEach(function(t){
@@ -1456,10 +1481,15 @@ function renderGroups(){
     items.forEach(function(p){
       var n = qty[p.id] || 0;
       var so = p.soldOut === true;
+      var ph = prodPhoto(p);
       html += '<li class="pcard' + (n > 0 ? ' has' : '') + (so ? ' sold' : '') + '" data-id="' + esc(p.id) + '">';
+      html += '<div class="p-top">'
+        + (ph ? '<div class="p-thumb"><img src="' + esc(ph.src) + '" alt="' + esc(p.nm) + ' 실제 상품 사진" loading="lazy" decoding="async"' + (ph.pos ? ' style="object-position:' + esc(ph.pos) + '"' : '') + '></div>' : '')
+        + '<div class="p-info">';
       html += '<div class="p-nm">' + esc(p.nm) + (so ? ' <span class="p-soldtag">품절</span>' : '') + '</div>';
       if (p.note) html += '<p class="p-note">' + esc(p.note) + '</p>';
       if (p.tier) html += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
+      html += '</div></div>';
       if (so){
         /* 품절 상품 — 수량 버튼·입력칸 없이 안내만 (선택·담기 차단) */
         html += '<div class="p-buy">' +
