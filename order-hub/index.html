@@ -1118,9 +1118,26 @@ body.inapp #co{padding-bottom:24px}
 body.inapp #co .checkout{position:static;margin:14px 0 0;border-radius:16px;border:1px solid var(--line);box-shadow:none}
 body.inapp #co .co-in{padding:12px 14px}
 body.inapp #co .toast{bottom:calc(24px + min(env(safe-area-inset-bottom, 0px), 34px))}
+
+/* 📦 ?tab=parcel 직행 — 5탭·받는 방법 안내 없이 전국 무료택배 상품만 (2027-01-02) */
+body.parcel-only .filterbar{display:none}
+body.parcel-only #hubTip{display:none}
+.parcel-title{display:none}
+body.parcel-only .parcel-title{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:20px;font-weight:900;letter-spacing:-.03em;line-height:1.3;color:#111827;word-break:keep-all}
+body.parcel-only:has(#co:not([hidden])) .parcel-title{display:none}
+.parcel-all-link{display:none}
+body.parcel-only .parcel-all-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 2px;min-height:32px;color:rgba(245,239,226,.7);font-size:12.5px;font-weight:700;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:2px}
+body.parcel-only .parcel-all-link:hover{color:#F5EFE2}
 </style>
 </head>
 <body>
+<script>
+/* 📦 ?tab=parcel 직행 — 첫 화면부터 5탭·받는 방법 안내 없이 전국 무료택배 상품만 */
+try{
+  var _pt = new URLSearchParams(location.search).get('tab');
+  if (String(_pt || '').toLowerCase() === 'parcel') document.body.classList.add('parcel-only');
+}catch(e){}
+</script>
 
 <header class="topbar">
   <div class="wrap tb-in">
@@ -1168,6 +1185,7 @@ body.inapp #co .toast{bottom:calc(24px + min(env(safe-area-inset-bottom, 0px), 3
 
     <div class="wrap">
       <div class="hub-tip" id="hubTip">📌 받는 방법을 고르고 상품을 누르면 주문·결제까지 이 화면에서 바로 이어져요.</div>
+      <h2 class="parcel-title" id="parcelTitle">📦 전국 무료택배</h2>
       <div class="grid" id="grid" data-filter="parcel">
 
         <article class="card" data-methods="parcel" data-hubbuy="hub-welfare-bangsa"
@@ -1687,6 +1705,7 @@ body.inapp #co .toast{bottom:calc(24px + min(env(safe-area-inset-bottom, 0px), 3
       <a class="telbig" href="tel:041-522-7974">☎ 041-522-7974</a>
     </div>
     <div class="foot-line"><span>© 이레팜스 IREFARMS</span><span>이레팜스 유정란 · 천안 두정동</span></div>
+    <a class="parcel-all-link" id="parcelAllLink" href="./">← 전체 보기</a>
   </div>
 </footer>
 
