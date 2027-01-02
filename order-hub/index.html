@@ -1128,6 +1128,21 @@ body.parcel-only:has(#co:not([hidden])) .parcel-title{display:none}
 .parcel-all-link{display:none}
 body.parcel-only .parcel-all-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 2px;min-height:32px;color:rgba(245,239,226,.7);font-size:12.5px;font-weight:700;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:2px}
 body.parcel-only .parcel-all-link:hover{color:#F5EFE2}
+
+/* 🎨 전국택배 상품별 컬러 구분 (2027-01-02) — 1번 동물복지=초록 · 1번 방사=파랑 · 2번 특대란 20구=주황 · 2번 특대란 40구=빨강 */
+.card.pc-welfare-bangsa{--pm:#166534;--pd:#14532D;--ps:#ECFDF3;--pb:#86EFAC}
+.card.pc-bangsa{--pm:#1D4ED8;--pd:#1E40AF;--ps:#EFF6FF;--pb:#93C5FD}
+.card.pc-special-20{--pm:#B45309;--pd:#92400E;--ps:#FFFBEB;--pb:#FCD34D}
+.card.pc-special-40{--pm:#B91C1C;--pd:#991B1B;--ps:#FEF2F2;--pb:#FCA5A5}
+.card[class*="pc-"]{border:2px solid var(--pb);border-top:6px solid var(--pm)}
+.card[class*="pc-"] .grade,.card[class*="pc-"] .grade.g2{background:var(--pm);color:#fff}
+.card[class*="pc-"] .cprice{background:var(--ps);border:1.5px solid var(--pb);border-radius:12px;padding:10px 14px}
+.card[class*="pc-"] .cprice b{color:var(--pm)}
+.card[class*="pc-"] .cprice small{color:var(--pm)}
+.card[class*="pc-"] .buy{background:var(--pm);color:#fff;box-shadow:0 6px 16px rgba(17,24,39,.16)}
+.card[class*="pc-"] .buy:hover,.card[class*="pc-"] .buy:active{background:var(--pd)}
+.pc-tag{display:inline-flex;align-items:center;align-self:flex-start;margin:0 0 8px;padding:5px 11px;border-radius:999px;background:var(--ps,#F2F4F7);border:1.5px solid var(--pb,#DCE1E8);color:var(--pm,#374151);font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
+.pc-tag[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1188,7 +1203,7 @@ try{
       <h2 class="parcel-title" id="parcelTitle">📦 전국 무료택배</h2>
       <div class="grid" id="grid" data-filter="parcel">
 
-        <article class="card" data-methods="parcel" data-hubbuy="hub-welfare-bangsa"
+        <article class="card pc-welfare-bangsa" data-methods="parcel" data-hubbuy="hub-welfare-bangsa"
           data-url=""
           data-url-parcel=""
           data-url-delivery=""
@@ -1198,6 +1213,7 @@ try{
             <span class="grade g1">1번</span>
           </figure>
           <div class="cbody">
+            <span class="pc-tag">1번 동물복지 · 40구</span>
             <h3>1번 동물복지 방사유정란 (40구)</h3>
             <p class="cdesc">넓은 방사 환경에서 자란 닭이 낳은 동물복지 인증 1번 방사유정란 40구입니다. 전국택배 전용입니다.</p>
             <div class="mlist">
@@ -1208,7 +1224,7 @@ try{
           </div>
         </article>
 
-        <article class="card" data-methods="parcel delivery pickup" data-hubbuy="hub-bangsa"
+        <article class="card pc-bangsa" data-methods="parcel delivery pickup" data-hubbuy="hub-bangsa"
           data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-parcel=""
           data-url-delivery="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
@@ -1221,6 +1237,7 @@ try{
             <span class="grade g1">1번</span>
           </figure>
           <div class="cbody">
+            <span class="pc-tag">1번 방사 · 40구</span>
             <h3>1번 방사유정란</h3>
             <p class="cdesc">매일의 식탁에 올리는 깔끔하고 고소한 1번 방사유정란입니다.</p>
             <div class="mlist">
@@ -1233,7 +1250,7 @@ try{
           </div>
         </article>
 
-        <article class="card" data-methods="parcel" data-hubbuy="hub-special-20"
+        <article class="card pc-special-20" data-methods="parcel" data-hubbuy="hub-special-20"
           data-url=""
           data-url-parcel=""
           data-url-delivery=""
@@ -1243,6 +1260,7 @@ try{
             <span class="grade g2" style="left:auto;right:14px">2번</span>
           </figure>
           <div class="cbody">
+            <span class="pc-tag">2번 특대란 · 20구</span>
             <h3>2번 동물복지유정란 (특대란) 20구</h3>
             <p class="cdesc">동물복지 인증 유정란 · 특대란 20구 한 판</p>
             <div class="mlist">
@@ -1253,7 +1271,7 @@ try{
           </div>
         </article>
 
-        <article class="card" data-methods="parcel" data-hubbuy="hub-special-40"
+        <article class="card pc-special-40" data-methods="parcel" data-hubbuy="hub-special-40"
           data-url=""
           data-url-parcel=""
           data-url-delivery=""
@@ -1263,6 +1281,7 @@ try{
             <span class="grade g2" style="left:auto;right:14px">2번</span>
           </figure>
           <div class="cbody">
+            <span class="pc-tag">2번 특대란 · 40구</span>
             <h3>2번 동물복지유정란 (특대란) 40구</h3>
             <p class="cdesc">동물복지 인증 유정란 · 특대란 40구 한 판</p>
             <div class="mlist">
@@ -4430,6 +4449,9 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
       var vis=isParcel && m.indexOf('parcel')>-1;
       c.hidden=!vis;
       if(vis)shown++;
+      /* 🎨 컬러 라벨은 택배 탭에서만 (1번 방사 '1번 방사 · 40구' 등) */
+      var pt=c.querySelector('.pc-tag');
+      if(pt)pt.hidden=!isParcel;
       /* 📦 택배 탭에서는 택배 줄·택배 링크만 보여 줍니다 (20구·40구가 배달·픽업에 섞이지 않게) */
       var rows=c.querySelectorAll('.mrow');
       for(var i=0;i<rows.length;i++) rows[i].hidden=(rows[i].getAttribute('data-m')!=='parcel');
@@ -4568,8 +4590,33 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
     return './'+f;
   }
 
+  /* 🎨 전국택배 상품별 컬러 구분 (2027-01-02) — KV로 다시 그려도 id·상품명으로 같은 색·라벨 유지 */
+  var PC_COLORS={
+    'hub-welfare-bangsa':['pc-welfare-bangsa','1번 동물복지 · 40구'],
+    'hub-bangsa':['pc-bangsa','1번 방사 · 40구'],
+    'hub-special-20':['pc-special-20','2번 특대란 · 20구'],
+    'hub-special-40':['pc-special-40','2번 특대란 · 40구']
+  };
+  function parcelColorOf(p){
+    if(!p||p.soldOut)return null;
+    if(Object.prototype.toString.call(p.methods)!=='[object Array]'||p.methods.indexOf('parcel')<0)return null;
+    var id=String(p.id||''), nm=String(p.name||'').replace(/\s+/g,'');
+    if(PC_COLORS[id])return PC_COLORS[id];
+    if(/구운|선물|왕란/.test(nm))return null;
+    if(/동물복지/.test(nm)&&/방사/.test(nm))return PC_COLORS['hub-welfare-bangsa'];
+    if(/특대란/.test(nm)){
+      if(/20구/.test(nm))return PC_COLORS['hub-special-20'];
+      if(/40구/.test(nm))return PC_COLORS['hub-special-40'];
+    }
+    if(/^1번방사/.test(nm))return PC_COLORS['hub-bangsa'];
+    return null;
+  }
+
   function cardHtml(p){
     var g=/2/.test(p.grade)?'g2':'g1';
+    var pc=parcelColorOf(p);
+    var pcCls=pc?' '+pc[0]:'';
+    var pcTag=pc?'<span class="pc-tag">'+esc(pc[1])+'</span>':'';
     var grades='';
     if(p.grade){
       grades='<span class="grade '+g+'"'+(p.gradeRight?' style="left:auto;right:14px"':'')+'>'+esc(p.grade)+'</span>';
@@ -4629,7 +4676,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
       buy='<span class="buy sold" aria-disabled="true">전화 주문 · 041-522-7974</span>';
     }
     if(inline&&!multiOpt) priceHtml='<div class="cprice"><b>'+esc(priceTxt)+'</b><small>원 · 전국 무료배송</small></div>';
-    return '<article class="card'+(p.soldOut?' sold':'')+'"'
+    return '<article class="card'+(p.soldOut?' sold':'')+pcCls+'"'
       +' data-methods="'+esc(p.methods.join(' '))+'"'
       +(payUrl?' data-hubpay="'+esc(payUrl)+'"':'')
       +(inline?' data-hubbuy="'+esc(primaryId)+'"':'')
@@ -4647,6 +4694,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
       +(p.soldOut?'<span class="soldtag">품절</span>':'')
       +'</figure>'
       +'<div class="cbody">'
+      +pcTag
       +'<h3>'+esc(p.name)+'</h3>'
       +(badges?'<div class="badges">'+badges+'</div>':'')
       +'<p class="cdesc">'+esc(p.desc)+'</p>'
