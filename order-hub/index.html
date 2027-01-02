@@ -1143,6 +1143,22 @@ body.parcel-only .parcel-all-link:hover{color:#F5EFE2}
 .card[class*="pc-"] .buy:hover,.card[class*="pc-"] .buy:active{background:var(--pd)}
 .pc-tag{display:inline-flex;align-items:center;align-self:flex-start;margin:0 0 8px;padding:5px 11px;border-radius:999px;background:var(--ps,#F2F4F7);border:1.5px solid var(--pb,#DCE1E8);color:var(--pm,#374151);font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
 .pc-tag[hidden]{display:none}
+/* 🎨 #co(배달·픽업 인라인 주문) 상품별 컬러 구분 (2027-01-02 · 33281ef와 같은 색) — 위 택배 #grid 색은 그대로 둡니다 */
+#co .pcard.pc-welfare-bangsa{--pm:#166534;--pd:#14532D;--ps:#ECFDF3;--pb:#86EFAC}
+#co .pcard.pc-bangsa{--pm:#1D4ED8;--pd:#1E40AF;--ps:#EFF6FF;--pb:#93C5FD}
+#co .pcard.pc-special-20{--pm:#B45309;--pd:#92400E;--ps:#FFFBEB;--pb:#FCD34D}
+#co .pcard.pc-special-40{--pm:#B91C1C;--pd:#991B1B;--ps:#FEF2F2;--pb:#FCA5A5}
+#co .pcard.pc-wang-30{--pm:#6D28D9;--pd:#5B21B6;--ps:#F5F3FF;--pb:#C4B5FD}
+#co .pcard.pc-gift-40{--pm:#0F766E;--pd:#115E59;--ps:#F0FDFA;--pb:#5EEAD4}
+#co .pcard[class*="pc-"]{border:2px solid var(--pb);border-top:5px solid var(--pm)}
+#co .pcard[class*="pc-"].has{background:var(--ps);border-color:var(--pb);box-shadow:0 2px 12px rgba(17,24,39,.10)}
+#co .pcard[class*="pc-"] .p-price:not(.p-soon){flex:0 1 auto;margin-right:auto;min-width:0;background:var(--ps);border:1.5px solid var(--pb);border-radius:12px;padding:6px 8px;color:var(--pm);font-size:22px}
+#co .pcard[class*="pc-"] .qbtn[data-act="plus"]{background:var(--pm);border-color:var(--pm);color:#fff}
+#co .pcard[class*="pc-"] .qbtn[data-act="plus"]:active{background:var(--pd)}
+#co .pcard[class*="pc-"] .qbtn[data-act="minus"]{border-color:var(--pb);color:var(--pm)}
+#co .pcard[class*="pc-"] .qbtn[data-act="minus"]:active{background:var(--ps)}
+#co .pcard[class*="pc-"] .qnum{border-color:var(--pb)}
+#co .pc-tag{display:inline-flex;align-items:center;align-self:flex-start;margin:0 0 6px;padding:4px 11px;border-radius:999px;background:var(--pm);border:1.5px solid var(--pm);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2536,6 +2552,43 @@ function ntLoad(){
 }
 
 function renderTabs(){ /* order-hub 상단 5탭이 받는 방법을 고릅니다 — 여기서는 탭 바를 그리지 않습니다 */ }
+/* 🎨 손님 주문서 상품별 컬러 구분 (2027-01-02 · order-hub 33281ef와 같은 색)
+   1번 동물복지=초록 · 1번 방사=파랑 · 2번 특대란 20구=주황 · 2번 특대란 40구=빨강 · 2번 왕란=보라 · 1번 선물세트=청록
+   상품 id를 먼저 보고, id가 없거나 모르는 값이면 상품명으로 찾습니다 — 시트·KV가 바뀌어도 색이 그대로 유지됩니다. */
+var PRODUCT_COLOR_IDS = {
+  "hub-welfare-bangsa": "welfare-bangsa", "hub-bangsa": "bangsa", "hub-special-20": "special-20", "hub-special-40": "special-40",
+  "p2-20": "special-20", "p2-40": "special-40", "p2xl-20": "special-20", "p2xl-40": "special-40",
+  "wang-30": "wang-30", "p2-30": "wang-30", "p2-30p": "wang-30", "d-wang30": "wang-30", "p-wang30": "wang-30",
+  "p1-40": "welfare-bangsa",
+  "p1-40b": "bangsa",
+  "ss-30": "bangsa", "p1-30": "bangsa", "p1-30p": "bangsa", "d-free30": "bangsa", "p-free30": "bangsa",
+  "ss-gift40": "gift-40", "d-gift40": "gift-40", "p-gift40": "gift-40"
+};
+var PRODUCT_COLOR_TAGS = {
+  "welfare-bangsa": "1번 동물복지 · 40구", "bangsa": "1번 방사", "special-20": "2번 특대란 · 20구",
+  "special-40": "2번 특대란 · 40구", "wang-30": "2번 왕란 · 30구", "gift-40": "1번 선물 · 40구"
+};
+function productColorInfo(id, nm){
+  var base = String(id == null ? "" : id).toLowerCase().split(":")[0];
+  var name = String(nm == null ? "" : nm).replace(/\s+/g, "");
+  var key = PRODUCT_COLOR_IDS[base] || "";
+  if (!key){
+    if (/구운|로스트|baked|roast/i.test(name)) return null;
+    if (/선물|gift/i.test(name)) key = "gift-40";
+    else if (/왕란|wang/i.test(name)) key = "wang-30";
+    else if (/특대란/.test(name)) key = /20구/.test(name) ? "special-20" : (/40구/.test(name) ? "special-40" : "");
+    else if (/동물복지/.test(name) && /방사|bangsa/i.test(name)) key = "welfare-bangsa";
+    else if (/방사|bangsa/i.test(name) || /^1번/.test(name)) key = "bangsa";
+  }
+  if (!key) return null;
+  var tag = PRODUCT_COLOR_TAGS[key] || "";
+  if (key === "bangsa") tag = /40구/.test(name) ? "1번 방사 · 40구" : "1번 방사 · 30구";
+  return {cls: "pc-" + key, tag: tag};
+}
+
+/* #co 인라인 주문 카드 색 — 품절 상품(구운계란 등)과 공구 상품은 기존 모습 그대로 */
+function coColorOf(p){ if (!p || p.soldOut || p.gg) return null; return productColorInfo(p.id, p.nm); }
+
 /* #co 상품 카드 한 장 — 선택한 상품·다른 상품 더 담기 목록 모두 이 함수로 그립니다 */
 function coCardHtml(p){
   var n = qty[p.id] || 0;
@@ -2545,8 +2598,10 @@ function coCardHtml(p){
   var th = (ph && ph.src)
     ? '<div class="p-thumb"><img src="./' + esc(ph.src) + '" alt="' + esc(p.nm) + ' 실제 상품 사진" loading="lazy" decoding="async"' + (ph.pos ? ' style="object-position:' + esc(ph.pos) + '"' : '') + '></div>'
     : '';
-  var h = '<li class="pcard' + (n > 0 ? ' has' : '') + (so ? ' sold' : '') + '" data-id="' + esc(p.id) + '">';
+  var pc = coColorOf(p);
+  var h = '<li class="pcard' + (n > 0 ? ' has' : '') + (so ? ' sold' : '') + (pc ? ' ' + pc.cls : '') + '" data-id="' + esc(p.id) + '">';
   h += '<div class="p-top">' + th + '<div class="p-info">';
+  if (pc) h += '<span class="pc-tag">' + esc(pc.tag) + '</span>';
   h += '<div class="p-nm">' + esc(p.nm) + (so ? ' <span class="p-soldtag">품절</span>' : '') + '</div>';
   if (p.note) h += '<p class="p-note">' + esc(p.note) + '</p>';
   if (p.tier) h += '<p class="p-chip p-disc">' + p.tier.from + '판부터 판당 ' + wonNum(p.tier.price) + '원</p>';
