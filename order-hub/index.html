@@ -1215,6 +1215,46 @@ body.inapp #co .toast{bottom:calc(24px + min(env(safe-area-inset-bottom, 0px), 3
           </div>
         </article>
 
+        <article class="card" data-methods="parcel" data-hubbuy="hub-special-20"
+          data-url=""
+          data-url-parcel=""
+          data-url-delivery=""
+          data-url-pickup="">
+          <figure class="thumb" role="button" tabindex="0" aria-label="2번 동물복지유정란 (특대란) 20구 바로 결제하기">
+            <img src="./img-bangsa-parcel.jpg?v=20270102" alt="2번 동물복지유정란 (특대란) 20구 실제 상품 사진" style="object-position:50% 45%" loading="lazy" decoding="async">
+            <span class="grade g2" style="left:auto;right:14px">2번</span>
+          </figure>
+          <div class="cbody">
+            <h3>2번 동물복지유정란 (특대란) 20구</h3>
+            <p class="cdesc">동물복지 인증 유정란 · 특대란 20구 한 판</p>
+            <div class="mlist">
+              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">20구 전용</span></div>
+            </div>
+            <div class="cprice"><b>10,900</b><small>원 · 전국 무료배송</small></div>
+            <button type="button" class="buy" data-hubbuy="hub-special-20">💳 10,900원 바로 결제하기 <i></i></button>
+          </div>
+        </article>
+
+        <article class="card" data-methods="parcel" data-hubbuy="hub-special-40"
+          data-url=""
+          data-url-parcel=""
+          data-url-delivery=""
+          data-url-pickup="">
+          <figure class="thumb" role="button" tabindex="0" aria-label="2번 동물복지유정란 (특대란) 40구 바로 결제하기">
+            <img src="./img-bangsa-parcel.jpg?v=20270102" alt="2번 동물복지유정란 (특대란) 40구 실제 상품 사진" style="object-position:50% 45%" loading="lazy" decoding="async">
+            <span class="grade g2" style="left:auto;right:14px">2번</span>
+          </figure>
+          <div class="cbody">
+            <h3>2번 동물복지유정란 (특대란) 40구</h3>
+            <p class="cdesc">동물복지 인증 유정란 · 특대란 40구 한 판</p>
+            <div class="mlist">
+              <div class="mrow parcel" data-m="parcel"><span class="mtag">전국택배</span><span class="mval">40구 전용</span></div>
+            </div>
+            <div class="cprice"><b>17,900</b><small>원 · 전국 무료배송</small></div>
+            <button type="button" class="buy" data-hubbuy="hub-special-40">💳 17,900원 바로 결제하기 <i></i></button>
+          </div>
+        </article>
+
         <article class="card" data-methods="delivery pickup"
           data-url="https://kimxy74001-arch.github.io/irefarms-order-/order-delivery/"
           data-url-parcel=""
@@ -3814,6 +3854,17 @@ var HUB_BASE = [
    url:ORD_DELIVERY, urlParcel:'', urlDelivery:ORD_DELIVERY, urlPickup:ORD_PICKUP,
    methods:['parcel','delivery','pickup'], bParcel:'전국택배', bDelivery:'천안 직배달', bPickup:'매장 픽업', bOnly:'',
    infoParcel:'40구 전용', infoDelivery:'30구 · 1판 15,000원 / 2판부터 14,000원', infoPickup:'30구 · 12,000원', soldOut:false, hidden:false},
+  /* 🥚 2번 동물복지유정란 (특대란) 20구·40구 — 전국택배 무료배송 전용 (2027-01-02) */
+  {id:'hub-special-20', name:'2번 동물복지유정란 (특대란) 20구', grade:'2번', gradeRight:true, img:'img-bangsa-parcel.jpg?v=20270102', imgPos:'50% 45%',
+   desc:'동물복지 인증 유정란 · 특대란 20구 한 판',
+   price:10900, payappUrl:'',
+   url:'', urlParcel:'', urlDelivery:'', urlPickup:'',
+   methods:['parcel'], bParcel:'전국택배', bDelivery:'', bPickup:'', bOnly:'', infoParcel:'20구 전용', infoDelivery:'', infoPickup:'', soldOut:false, hidden:false},
+  {id:'hub-special-40', name:'2번 동물복지유정란 (특대란) 40구', grade:'2번', gradeRight:true, img:'img-bangsa-parcel.jpg?v=20270102', imgPos:'50% 45%',
+   desc:'동물복지 인증 유정란 · 특대란 40구 한 판',
+   price:17900, payappUrl:'',
+   url:'', urlParcel:'', urlDelivery:'', urlPickup:'',
+   methods:['parcel'], bParcel:'전국택배', bDelivery:'', bPickup:'', bOnly:'', infoParcel:'40구 전용', infoDelivery:'', infoPickup:'', soldOut:false, hidden:false},
   {id:'hub-wang', name:'2번 동물복지유정란 (왕란)', grade:'2번', gradeRight:true, img:'img-wang.jpg', imgPos:'50% 0%',
    desc:'동물복지 환경에서 길러 낸 믿음직한 한 알, 알이 크고 묵직한 2번 동물복지유정란 왕란입니다.',
    price:0, payappUrl:'',
@@ -3903,6 +3954,7 @@ function hubPhotoOf(name, id, method){
   if (/구운|roast|baked/i.test(s)) return {src: 'img-baked.jpg?v=20270101', pos: ''};
   if (/선물|gift/i.test(s)) return {src: 'img-gift.jpg', pos: ''};
   if (/왕란|wang/i.test(s)) return {src: 'img-wang.jpg', pos: '50% 0%'};
+  if (/특대란|special-?[24]0|welfare-?2/i.test(s)) return {src: 'img-bangsa-parcel.jpg?v=20270102', pos: '50% 45%'};
   if (/동물복지|welfare/i.test(s)) return {src: 'img-welfare-bangsa.jpg', pos: ''};
   if (/방사|bangsa|1번|free30/i.test(s)){
     if (method === 'parcel') return {src: 'img-bangsa-parcel.jpg?v=20270102', pos: '50% 45%'};
@@ -4408,6 +4460,13 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
   var MENU_CACHE='irefarms_hub_menu_v1';
   var MENU_POLL_MS=15000;
 
+  /* 🥚 2번 동물복지유정란 (특대란) 20구·40구 — KV 허브 메뉴(order_hub_menu_v1)에 아직 없어도
+     항상 전국택배 상품으로 보이도록 기본으로 합칩니다(관리자 KV 항목은 그대로 유지, 같은 상품이 있으면 중복으로 넣지 않음). */
+  var MENU_EXTRA=[
+    {id:'hub-special-20', name:'2번 동물복지유정란 (특대란) 20구', grade:'2번', gradeRight:true, img:'img-bangsa-parcel.jpg?v=20270102', imgPos:'50% 45%', desc:'동물복지 인증 유정란 · 특대란 20구 한 판', price:10900, payappUrl:'', url:'', urlParcel:'', urlDelivery:'', urlPickup:'', methods:['parcel'], bParcel:'전국택배', bDelivery:'', bPickup:'', bOnly:'', infoParcel:'20구 전용', infoDelivery:'', infoPickup:'', parcelOpts:[], soldOut:false, hidden:false},
+    {id:'hub-special-40', name:'2번 동물복지유정란 (특대란) 40구', grade:'2번', gradeRight:true, img:'img-bangsa-parcel.jpg?v=20270102', imgPos:'50% 45%', desc:'동물복지 인증 유정란 · 특대란 40구 한 판', price:17900, payappUrl:'', url:'', urlParcel:'', urlDelivery:'', urlPickup:'', methods:['parcel'], bParcel:'전국택배', bDelivery:'', bPickup:'', bOnly:'', infoParcel:'40구 전용', infoDelivery:'', infoPickup:'', parcelOpts:[], soldOut:false, hidden:false}
+  ];
+
   /* 📦 택배 구수별 가격 옵션 — 비어 있으면 [] (이 스크립트 안에서도 씁니다) */
   function hubOptsOf(p){
     var src=(p&&Object.prototype.toString.call(p.parcelOpts)==='[object Array]')?p.parcelOpts:[];
@@ -4459,6 +4518,20 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
         hidden:it.hidden===true
       });
     });
+    /* 🥚 2번 동물복지유정란 (특대란) 20구·40구 — KV에 없으면 1번 방사유정란 뒤에 합쳐 넣습니다 */
+    var normName=function(s){ return String(s||'').replace(/\s+/g,''); };
+    var addExtra=[];
+    MENU_EXTRA.forEach(function(x){
+      var dup=false;
+      for(var ei=0;ei<out.items.length;ei++){ if(out.items[ei].id===x.id||normName(out.items[ei].name)===normName(x.name)){ dup=true; break; } }
+      if(!dup) addExtra.push(JSON.parse(JSON.stringify(x)));
+    });
+    if(addExtra.length){
+      var epos=-1;
+      for(var ej=0;ej<out.items.length;ej++){ if(out.items[ej].id==='hub-bangsa'||out.items[ej].name==='1번 방사유정란') epos=ej; }
+      if(epos<0){ for(var ek=out.items.length-1;ek>=0;ek--){ if(out.items[ek].methods.indexOf('parcel')>-1){ epos=ek; break; } } }
+      out.items=(epos<0)?out.items.concat(addExtra):out.items.slice(0,epos+1).concat(addExtra,out.items.slice(epos+1));
+    }
     return out;
   }
 

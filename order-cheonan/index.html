@@ -1012,7 +1012,7 @@ function parcelHref(){
   var src = "";
   try { src = String(new URLSearchParams(location.search).get("src") || "").trim(); } catch (e){ src = ""; }
   if (!src) src = "cheonan";
-  return "../order-hub/?src=" + encodeURIComponent(src);
+  return "../order-hub/?tab=parcel&src=" + encodeURIComponent(src);
 }
 function renderTabs(){
   var html = "";
