@@ -3990,6 +3990,8 @@ function phoneFixDigits(v){
     return String(s || "").replace(/\s+/g, " ")
       /* "701-1502호"처럼 동·호를 붙임표로 쓴 것 → "701동 1502호" */
       .replace(/^(\d{1,4})\s*-\s*(\d{1,4})\s*호(?:\s*(\d+)\s*층)?$/, function(_, a, b, c){ return a + "동 " + b + "호" + (c ? " " + c + "층" : ""); })
+      /* "305-2104"·"114-1205"처럼 호 없이 붙임표만 쓴 동·호수 → "305동 2104호" */
+      .replace(/^(\d{1,4})\s*-\s*(\d{1,4})$/, function(_, a, b){ return a + "동 " + b + "호"; })
       .replace(/(\d+동)\s*(\d+호)/, "$1 $2").trim();
   }
   /* 도로명 붙여쓰기 — "불당 21로 40" · "성성 2길 15" → "불당21로 40" · "성성2길 15"
@@ -4047,17 +4049,41 @@ function phoneFixDigits(v){
       return all;
     }
     s = s.replace(/\(([^()]*)\)/g, takeParen).replace(/（([^（）]*)）/g, takeParen);
+    /* 짝 없는 여는 괄호("… 202-11 (흰색 휀스 대문…")는 참고 메모로 보고 괄호 앞까지만 남김 */
+    s = s.replace(/\s*[\(（]\s*[^()（）]*$/, " ").trim();
     s = s.replace(/\s*,\s*/g, " ").replace(/\s+/g, " ").trim();
-    s = s.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
-    /* 끝에 붙은 "입니다"·"이에요" 같은 말은 주소가 아니므로 뺌 */
-    s = s.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+    s = s.replace(/^[·|\-–\/\s]+|[·|,\-–\/\s]+$/g, "");
+    /* 끝에 붙은 "입니다"·"이에요" 같은 말은 주소가 아니므로 뺌 — "…310호입니다"처럼 붙여 쓴 것도 */
+    s = s.replace(/(\d+\s*(?:호|동|층))\s*(?:입니다|이에요|이예요|이요|입니당)\s*[.!~^]*$/, "$1").trim();
+    s = s.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~^]*$/, "").trim();
     s = s.replace(/[.!~]+$/, "").trim();
-    /* 끝에 붙은 동·호수·층은 상세주소로 따로 */
+    /* "…아파트102동603호"처럼 '아파트'에 붙여 쓴 동·호수 */
+    var am = s.match(/(?:아파트|APT|apt)(\d{1,4}\s*동\s*\d{1,4}\s*호)\s*$/);
+    if (am && am.index > 0 && /[가-힣A-Za-z]/.test(s.slice(0, am.index))){
+      var kwAt = am.index, digAt = s.indexOf(am[1], kwAt);
+      /* "우성아파트107동406호"처럼 건물 이름에 붙은 '아파트'는 이름의 일부라 그대로 두고,
+         "…아너스빌 아파트102동603호"처럼 띄어 쓴 '아파트'는 뗌 */
+      var cutAt = /\s$/.test(s.slice(0, kwAt)) ? s.slice(0, kwAt).replace(/\s+$/, "").length : digAt;
+      det.unshift(addrTidyDetail(am[1]));
+      s = s.slice(0, cutAt).replace(/[\s,·\-–]+$/, "").trim();
+    }
+    /* "벽산블루밍114-1205"처럼 건물 이름에 붙여 쓴 동-호수 */
+    var hm = s.match(/([가-힣A-Za-z])(\d{1,4}-\d{1,4})\s*$/);
+    if (hm){
+      var hrest = s.slice(0, hm.index + 1).replace(/[\s,·\-–]+$/, "").trim();
+      if (hrest.length >= 2 && !/(?:로|길|동|리|가|읍|면)$/.test(hrest)){
+        det.unshift(addrTidyDetail(hm[2]));
+        s = hrest;
+      }
+    }
+    /* 끝에 붙은 동·호수·층·번지-호는 상세주소로 따로 */
     for (var k = 0; k < 4; k++){
-      var m = s.match(/(?:^|\s)((?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?|\d+\s*-\s*\d+\s*호(?:\s*\d+\s*층)?|\d+\s*동|\d+\s*층|\d+\s*호수)\s*$/);
+      var m = s.match(/(?:^|\s)((?:\d+\s*동\s*)?\d+\s*호(?:\s*\d+\s*층)?|\d+\s*-\s*\d+\s*호(?:\s*\d+\s*층)?|\d{1,4}\s*-\s*\d{1,4}|\d+\s*동|\d+\s*층|\d+\s*호수)\s*$/);
       if (!m) break;
       var rest = s.slice(0, m.index).replace(/[\s,·\-–]+$/, "").trim();
       if (rest.length < 2 || !/[가-힣A-Za-z]/.test(rest)) break;
+      /* "선문로254번길 202-11"·"통정6로6-45"처럼 도로명 뒤 번지, "성정동 674-14"처럼 동·리 뒤 지번은 상세주소가 아님 */
+      if (/^\d{1,4}\s*-\s*\d{1,4}$/.test(m[1]) && /(?:로|길|동|리|가|읍|면)\s*$/.test(rest)) break;
       det.unshift(addrTidyDetail(m[1]));
       s = rest;
     }
@@ -4079,7 +4105,20 @@ function phoneFixDigits(v){
   function navQuery(a){
     var s = mapAddr(a);
     if (!s) return "";
-    return NAV_METHOD.test(s) ? "" : s;
+    /* "산지 직송 택배"·"매장 픽업"처럼 배송 방법만 적힌 칸에만 버튼을 뺍니다.
+       도로명·번지(숫자)가 들어 있는 진짜 주소는 "한진택배 사무실"·"미정" 같은 낱말이 있어도 그대로 씁니다. */
+    if (NAV_METHOD.test(s) && !/\d/.test(s)) return "";
+    return s;
+  }
+  /* 카드 📋 복사용 주소 — 지도·길안내와 같은 정리 주소를 쓰되, 층·동 표시 같은 상세주소는 잃지 않게 뒤에 붙임 */
+  function addrCopyValue(raw){
+    var rawS = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    if (!rawS) return "";
+    var q = navQuery(rawS);
+    if (!q) return rawS;
+    var info = parseAddrInfo(rawS);
+    if (info.detail && q.indexOf(info.detail) < 0) return (q + " " + info.detail).trim();
+    return q;
   }
   /* 주문 카드에 보여 줄 주소·상세주소·공동현관 비밀번호·요청 메모를 한 번에 정리 */
   function orderAddrView(o){
@@ -5665,7 +5704,7 @@ function phoneFixDigits(v){
     }
     if (f.addr){
       html += '<div class="frow"><span class="k">📍 주소</span><span class="v">' + esc(f.addr) + '</span>'
-        + '<button class="copy" type="button" data-copy="' + esc(f.addr) + '" data-copy-label="농장 주소">📋 복사</button></div>'
+        + '<button class="copy" type="button" data-copy="' + esc(addrCopyValue(f.addr)) + '" data-copy-label="농장 주소">📋 복사</button></div>'
         + fmMapBtns(aq);
     }
     if (f.disinfectName || f.disinfectAddr){
@@ -6301,7 +6340,7 @@ function phoneFixDigits(v){
     }
     if (p.addr){
       html += '<div class="prow"><span class="k">📍 주소</span><span class="v">' + esc(p.addr) + '</span>'
-        + '<button class="copy" type="button" data-copy="' + esc(p.addr) + '" data-copy-label="거래처 주소">📋 복사</button></div>'
+        + '<button class="copy" type="button" data-copy="' + esc(addrCopyValue(p.addr)) + '" data-copy-label="거래처 주소">📋 복사</button></div>'
         + fmMapBtns(aq)
         + rtAddBtnHtml(rtPartnerStop(p, aq), "경로");
     }
@@ -8465,7 +8504,8 @@ function phoneFixDigits(v){
   var CACHE_ITEMS = "ob_os_items_v1";     /* 사장님이 추가한 품목은 이 브라우저에 기억 */
   var OS_ITEMS = OS_BASE.slice();
   var os = {open: false, qty: 1, item: OS_ITEMS[0], partner: "", all: false, busy: false,
-            method: "delivery", fromPaste: false, pay: "bank", payv: "", ptAdmin: false, delArm: ""};
+            method: "delivery", fromPaste: false, pay: "bank", payv: "", ptAdmin: false, delArm: "",
+            itemTouched: false, qtyTouched: false, methodTouched: false};
   var partnerBusy = false;
   var npBusy = false;
   var npEdit = "";        /* 수정 중인 업체 id (비어 있으면 새 업체) */
@@ -8579,6 +8619,7 @@ function phoneFixDigits(v){
       if ($("ordPtQ")) $("ordPtQ").value = "";
       if ($("ordNameHits")){ $("ordNameHits").hidden = true; $("ordNameHits").innerHTML = ""; }
       osPt.saveManual = false;
+      os.itemTouched = true;       /* 거래처를 골라 품목이 정해졌으면 붙여넣기가 덮어쓰지 않음 */
     }
     paintOrdPtSearch();
     paintOrdNewPt();
@@ -8981,13 +9022,19 @@ function phoneFixDigits(v){
     v = v.replace(/^\(\s*(?:우\s*)?\d{5}\s*\)\s*/, "");
     v = v.replace(/^[^가-힣A-Za-z0-9]+/, "");   /* "★★ 정여진" 같은 장식 기호가 주소 앞에 붙어 있으면 뗌 */
     var memoParts = [];
-    var parts = v.split(/\s*(?:\/|\|)\s*/);
+    /* "한성3차 103/305"처럼 숫자/숫자는 동·호수 표기라 주소 구분자(/)로 자르지 않게 잠시 가립니다 */
+    var vp = v.replace(/(\d)\s*\/\s*(\d)/g, "$1\u0002$2");
+    var parts = vp.split(/\s*(?:\/|\|)\s*/);
     if (parts.length > 1){
       v = trim(parts[0]);
       for (var p = 1; p < parts.length; p++){
         if (trim(parts[p])) memoParts.push(trim(parts[p]));
       }
     }
+    v = v.replace(/\u0002/g, "/");
+    for (var mp = 0; mp < memoParts.length; mp++) memoParts[mp] = memoParts[mp].replace(/\u0002/g, "/");
+    /* 짝 없는 여는 괄호("… (흰색 휀스 대문…")는 참고 메모로 보고 괄호 앞까지만 남김 */
+    v = v.replace(/\s*[\(（]\s*[^()（）]*$/, " ").trim();
     /* 띄어쓰기 없이 붙어도(…101호공동현관비번1234) 공동현관·메모 부분은 떼어 냅니다 */
     var m = v.search(PS_ADDR_STOP);
     if (m > 0){
@@ -9004,7 +9051,8 @@ function phoneFixDigits(v){
     }
     v = v.replace(/\s+/g, " ");
     v = addrJoinRoad(v);
-    v = v.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~]*$/, "").trim();
+    v = v.replace(/(\d+\s*(?:호|동|층))\s*(?:입니다|이에요|이예요|이요|입니당)\s*[.!~^]*$/, "$1").trim();
+    v = v.replace(/\s+(?:입니다|이에요|이예요|이요|입니당)\s*[.!~^]*$/, "").trim();
     v = addrDropAptNoise(v);
     v = v.replace(/^[·|\-–\s]+|[·|,\-–\s]+$/g, "");
     return {addr: v, memo: memoParts};
@@ -9412,7 +9460,9 @@ function phoneFixDigits(v){
       paintOrdMethod();
     }
   }
-  function applyOrderPaste(raw){
+  /* onlyEmpty=true(붙여넣기 자동 실행)이면 사용자가 이미 적어 둔 칸은 덮어쓰지 않고 빈 칸만 채웁니다.
+     "✨ 자동으로 채우기" 버튼은 onlyEmpty 없이 불러 모두 채웁니다. */
+  function applyOrderPaste(raw, onlyEmpty){
     var text = trim(String(raw == null ? "" : raw));
     if (!text){
       toast("붙여넣을 문자·카톡 내용을 먼저 넣어 주세요");
@@ -9424,17 +9474,49 @@ function phoneFixDigits(v){
     /* ★ 이름이 없는 문구(★★ … / 주소만)면 주소의 건물·동호수로 이름을 채워 등록이 막히지 않게 */
     var autoNm = (!r.name && r.addr) ? autoNameFromAddr(r.addr) : "";
     if (autoNm) r.name = autoNm;
-    if (r.name){ $("ordName").value = r.name; os.partner = ""; markChip(); got.push(autoNm ? ("이름(주소로) " + autoNm) : "성함"); }
-    if (r.phone){ $("ordPhone").value = r.phone; got.push("연락처"); }
-    if (r.addr){ $("ordAddr").value = r.addr; got.push("주소"); }
-    if (r.door){ $("ordDoor").value = r.door; got.push("🔐 공동현관 비번"); }
-    if (r.item){ ensureItemChip(r.item); got.push("품목 " + r.item); }
-    if (r.qty){ setQty(r.qty); got.push("수량 " + r.qty + "판"); }
-    if (r.amt){ $("ordAmt").value = r.amt; got.push("금액"); }
-    if (r.memo){ $("ordMemo").value = r.memo; got.push("메모"); }
+    var skipped = [];
+    function keep(id){
+      var el = $(id);
+      return !!(onlyEmpty && el && trim(el.value));
+    }
+    if (r.name){
+      if (keep("ordName")) skipped.push("성함");
+      else { $("ordName").value = r.name; os.partner = ""; markChip(); got.push(autoNm ? ("이름(주소로) " + autoNm) : "성함"); }
+    }
+    if (r.phone){
+      if (keep("ordPhone")) skipped.push("연락처");
+      else { $("ordPhone").value = r.phone; got.push("연락처"); }
+    }
+    if (r.addr){
+      if (keep("ordAddr")) skipped.push("주소");
+      else { $("ordAddr").value = r.addr; got.push("주소"); }
+    }
+    if (r.door){
+      if (keep("ordDoor")) skipped.push("공동현관 비번");
+      else { $("ordDoor").value = r.door; got.push("🔐 공동현관 비번"); }
+    }
+    if (r.item){
+      if (onlyEmpty && os.itemTouched) skipped.push("품목");
+      else { ensureItemChip(r.item); got.push("품목 " + r.item); }
+    }
+    if (r.qty){
+      if (onlyEmpty && os.qtyTouched) skipped.push("수량");
+      else { setQty(r.qty); got.push("수량 " + r.qty + "판"); }
+    }
+    if (r.amt){
+      if (keep("ordAmt")) skipped.push("금액");
+      else { $("ordAmt").value = r.amt; got.push("금액"); }
+    }
+    if (r.memo){
+      if (keep("ordMemo")) skipped.push("메모");
+      else { $("ordMemo").value = r.memo; got.push("메모"); }
+    }
     if (r.method){
-      setOrdMethod(r.method);
-      got.push("받는 방법 " + METHOD_BADGE[r.method]);
+      if (onlyEmpty && os.methodTouched) skipped.push("받는 방법");
+      else {
+        setOrdMethod(r.method);
+        got.push("받는 방법 " + METHOD_BADGE[r.method]);
+      }
     }
     var pv = parsePayText(text);
     os.payv = pv || "";
@@ -9442,9 +9524,15 @@ function phoneFixDigits(v){
     os.fromPaste = true;
     var hint = $("ordPasteHint");
     if (got.length){
-      hint.textContent = "✨ " + got.join(" · ") + " — 자동으로 채웠어요. 아래 칸에서 꼭 확인하고 틀린 곳은 고쳐 주세요.";
+      hint.textContent = "✨ " + got.join(" · ") + " — 자동으로 채웠어요"
+        + (skipped.length ? " (이미 적힌 " + skipped.join("·") + " 칸은 그대로 뒀어요)" : "")
+        + ". 아래 칸에서 꼭 확인하고 틀린 곳은 고쳐 주세요.";
       hint.className = "os-hint ok";
       toast("✨ 문자 내용으로 칸을 채웠어요 — 확인해 주세요");
+    } else if (skipped.length){
+      hint.textContent = "이미 적어 둔 칸(" + skipped.join("·") + ")은 그대로 뒀어요. 새 내용으로 바꾸려면 ✨ 자동으로 채우기를 눌러 주세요.";
+      hint.className = "os-hint";
+      toast("이미 적어 둔 칸은 그대로 뒀어요");
     } else {
       hint.textContent = "성함·연락처·주소·품목을 찾지 못했어요. 아래 칸에 직접 넣어 주세요.";
       hint.className = "os-hint";
@@ -9459,6 +9547,7 @@ function phoneFixDigits(v){
     os.all = false;
     os.busy = false;
     os.fromPaste = false;
+    os.itemTouched = false; os.qtyTouched = false; os.methodTouched = false;
     os.payv = "";
     /* 지금 보고 있던 탭(📦 택배 · 🚚 직배달 · 🏬 픽업 · 🏭 납품)을 받는 방법 기본값으로 */
     os.method = (state.method === "parcel" || state.method === "pickup" || state.method === "supply") ? state.method : "delivery";
@@ -10133,11 +10222,12 @@ function phoneFixDigits(v){
     var d = e.target && e.target.closest ? e.target.closest("[data-delit]") : null;
     if (d){ delOsItem(d.getAttribute("data-delit") || ""); return; }
     var b = e.target && e.target.closest ? e.target.closest("[data-it]") : null;
-    if (b) setItem(b.getAttribute("data-it") || "");
+    if (b){ os.itemTouched = true; setItem(b.getAttribute("data-it") || ""); }
   });
-  $("ordMinus").addEventListener("click", function(){ setQty(os.qty - 1); });
-  $("ordPlus").addEventListener("click", function(){ setQty(os.qty + 1); });
+  $("ordMinus").addEventListener("click", function(){ os.qtyTouched = true; setQty(os.qty - 1); });
+  $("ordPlus").addEventListener("click", function(){ os.qtyTouched = true; setQty(os.qty + 1); });
   $("ordQ").addEventListener("input", function(){
+    os.qtyTouched = true;
     var n = Math.floor(Number(digits(this.value)) || 0);   /* 직접 친 숫자 */
     if (n >= 1) os.qty = Math.min(999, n);
   });
@@ -10145,6 +10235,7 @@ function phoneFixDigits(v){
   var quickAdd = document.querySelectorAll(".os-quick [data-add]"), qi;
   for (qi = 0; qi < quickAdd.length; qi++){
     quickAdd[qi].addEventListener("click", function(){
+      os.qtyTouched = true;
       setQty(os.qty + (Number(this.getAttribute("data-add")) || 0));
     });
   }
@@ -10202,11 +10293,12 @@ function phoneFixDigits(v){
   $("ordPasteGo").addEventListener("click", function(){ applyOrderPaste($("ordPaste").value); });
   $("ordPaste").addEventListener("paste", function(){
     var ta = this;
-    setTimeout(function(){ applyOrderPaste(ta.value); }, 40);
+    /* 붙여넣기는 빈 칸만 채움 — 손으로 이미 적어 둔 칸은 덮어쓰지 않음 */
+    setTimeout(function(){ applyOrderPaste(ta.value, true); }, 40);
   });
   $("ordMethod").addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("[data-mm]") : null;
-    if (b) setOrdMethod(b.getAttribute("data-mm") || "delivery");
+    if (b){ os.methodTouched = true; setOrdMethod(b.getAttribute("data-mm") || "delivery"); }
   });
   $("ordPayMethod").addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("[data-pm]") : null;
@@ -13526,11 +13618,131 @@ function phoneFixDigits(v){
   /* ══ 🧭 경유지 경로 — 여러 곳 경유해 길찾기 ══════════════════════════════════
      주문·농장·거래처 카드에서 최대 6곳(경유 5 + 도착 1)을 담으면
      현재 위치에서 출발하는 경로를 🗺️ 카카오맵 앱으로 열어 줍니다.
-     · 좌표는 키 없이 쓸 수 있는 OpenStreetMap Nominatim으로 찾고(시·군·구 + 동·면 + 도로 이름 확인),
-       번지가 정확히 맞는 곳은 Photon으로 한 번 더 확인합니다.
-     · 찾은 좌표는 이 기기의 localStorage(ire_geo_cache_v1)에 저장해 다시 누를 때는 바로 엽니다.
+     · 확정 카카오 좌표 시드(EXACT_GEO_SEED)에 있는 주소는 조회 없이 바로 열고(위치 정확),
+       시드에 없는 새 주소만 키 없이 쓸 수 있는 OpenStreetMap Nominatim(시·군·구 + 동·면 + 도로 이름 확인)과
+       Photon(번지 정확 확인)으로 찾습니다.
+     · 정확히 확인된 좌표(prec:"exact")만 이 기기의 localStorage(ire_geo_cache_v2)에 저장합니다.
+       도로·동·면 기준(road/area) 결과는 저장하지 않고 '대략 위치' 후보로만 보여 줍니다.
      · 못 찾으면 좌표를 지어내지 않고, 어떤 곳인지 보여 준 뒤 검색 링크·복사·대략 위치를 권합니다. */
-  var RT_KEY = "ire_route_v1", RT_GEO_KEY = "ire_geo_cache_v1", RT_MAX = 6;
+  var RT_KEY = "ire_route_v1", RT_GEO_KEY = "ire_geo_cache_v2", RT_MAX = 6;
+  var EXACT_GEO_SEED_LIST = [
+    ["충청북도 괴산군 소수면 원소로 1133-8", 36.8330339326559, 127.744070464027],
+    ["충북 증평군 증평읍 삼보로 40-51", 36.784014373085, 127.568892739802],
+    ["충북 진천군 이월면 가산길 66-16", 36.8849770033829, 127.47300930927],
+    ["충북 진천군 진천읍 성석리 969 (문화로 390)", 36.860408635319, 127.451239780823],
+    ["충북 진천군 이월면 산삼로 163-99", 36.8920110457659, 127.468564734376],
+    ["충북 진천군 이월면 산삼로 163-56", 36.8939800382721, 127.472654810179],
+    ["충청북도 충주시 중앙탑면 윗걸피기길 13", 37.0403805208739, 127.818854354672],
+    ["충청북도 충주시 신니면 대화리 87", 37.0030686861527, 127.679645773385],
+    ["충청남도 천안시 동남구 서부대로 226-12", 36.7874627117889, 127.130043272454],
+    ["대구광역시 달성군 논공읍 비슬로 1373-31, 2동", 35.7457182099161, 128.404299403406],
+    ["경상북도 안동시 풍천면 봉호로 3333-33", 36.5221269796322, 128.477607332272],
+    ["경상북도 안동시 풍산읍 노리 215-1", 36.5907393360021, 128.631771392849],
+    ["충청남도 천안시 서북구 신당동 434-1", 36.8581469436888, 127.155680318769],
+    ["충청남도 천안시 동남구 목천읍 삼성4길 6", 36.7595568877872, 127.172416316978],
+    ["충청남도 아산시 신창면 서부남로 771", 36.7858198643749, 126.936325292417],
+    ["충청남도 아산시 염치읍 석정리 9-1", 36.803410813685, 127.008879059833],
+    ["충청북도 충주시 중앙탑면 윗걸피기길 13-1", 37.0413440316381, 127.81856458827],
+    ["경상남도 함안군 대산면 대법로 594", 35.3473327343408, 128.41414969787],
+    ["경상남도 함안군 가야읍 가야리 123-37", 35.2721716455901, 128.386875291339],
+    ["충청남도 아산시 인주면 모원리 190-1", 36.8859969292246, 126.932071441153],
+    ["충청남도 아산시 음봉면 산동로 95", 36.8381427877975, 127.093965023666],
+    ["충청북도 옥천군 청성면 삼남1길 152", 36.293933842513, 127.766392396687],
+    ["충청북도 옥천군 옥천읍 성왕로 1135", 36.3114253187525, 127.565954386707],
+    ["충청남도 천안시 서북구 성환읍 양령2길 33", 36.9642769473744, 127.148480926616],
+    ["충청남도 서산시 음암면 문양리 234-41", 36.8241518296927, 126.522877180754],
+    ["충청남도 당진시 고대면 당진포리 2049", 36.9550408822307, 126.536782198958],
+    ["충청남도 당진시 신평면 덕평로 1280-10", 36.8692825181523, 126.75592338748],
+    ["충청남도 천안시 동남구 병천면 용두리1길 141", 36.7471402313374, 127.31835588265],
+    ["경기도 화성시 만세구 향남읍 3.1만세로 909-7", 37.1216926498093, 126.890987170483],
+    ["경기도 화성시 향남읍 도이리 668", 37.1384652335653, 126.924485773868],
+    ["충청남도 천안시 서북구 신당새터2길 71, 2층", 36.8533918192029, 127.160892559349],
+    ["충청남도 천안시 동남구 성남면 대흥2길 89-57, 다동", 36.7305817334876, 127.249364292996],
+    ["충청남도 공주시 의당면 의당로 1349-9", 36.5849518154899, 127.161371645523],
+    ["충청남도 공주시 우성면 백제큰길 2495", 36.4924595507395, 127.132282088406],
+    ["충청남도 태안군 이원면 장작길 243-80", 36.8440429398941, 126.255842610662],
+    ["충청남도 태안군 남면 천수만로 467", 36.6251966835121, 126.359373449112],
+    ["경기도 용인시 처인구 남사읍 처인성로139번길 19", 37.1151847338105, 127.145366333723],
+    ["경기도 용인시 처인구 백암면 백암로 332", 37.1699484260402, 127.363189481404],
+    ["충청북도 음성군 삼성면 대정길 107", 37.0346538382295, 127.522359931778],
+    ["충청북도 음성군 삼성면 천평길 28", 36.9798111120456, 127.521302601855],
+    ["충청남도 천안시 동남구 풍세면 송정1길 75", 36.7280725317924, 127.146325431601],
+    ["충청남도 아산시 염치읍 곡교리길 37", 36.8085139427116, 126.985950594802],
+    ["인천 부평구 부평대로 158", 37.5054812367781, 126.721757537832],
+    ["전북특별자치도 익산시 번영로1길 20 (익산 원예농협 공판장)", 35.9191966154187, 126.918873276412],
+    ["충청남도 천안시 서북구 부대중앙길 27-1", 36.8414987739169, 127.148853898677],
+    ["아산시 배방읍 모산로51 배방한성필하우스3차", 36.7739385740348, 127.047669943453],
+    ["천안시 서북구 번영로 306 15 브라운스톤천안", 36.8296143442117, 127.115178126598],
+    ["천안시 동남구 봉명4길29 봉서산아이파크107동", 36.8065883437785, 127.137443877493],
+    ["천안시 서북구 부대중앙길 27-1 천안중앙교회 오병이어반찬", 36.8414987739169, 127.148853898677],
+    ["천안시 서북구 부대중앙길 27-1 천안중앙교회 중앙매점", 36.8414987739169, 127.148853898677],
+    ["대구광역시 북구 서변로 50", 35.9199079807723, 128.597026420524],
+    ["경기도 성남시 분당구 불곡남로25번길 9", 37.3578681591794, 127.1246427544],
+    ["축구센터로 167", 36.8232914733364, 127.145269763926],
+    ["충남 천안시 서북구 쌍용대로 303", 36.8253230172821, 127.136371396505],
+    ["불당21로 40 호반써밋플레이스", 36.8130061408921, 127.1045945918],
+    ["배방읍 연화로16 휴먼시아", 36.7839644771706, 127.092491084372],
+    ["서부4길 14 뚝배기삼촌", 36.8196043255973, 127.141071096684],
+    ["통정6로6-45", 36.772627299228, 127.136237234975],
+    ["충남천안시 서북구 성거읍 신월소우길 156-18", 36.8711684107591, 127.163856872327],
+    ["동남구 청당2길118 벽산블루밍114-1205", 36.7797751268092, 127.154247862962],
+    ["충남 아산시 온천대로 1794번길 68", 36.7680788108307, 127.035791599537],
+    ["동남구 버들6길 24번지 천지암", 36.8041309281527, 127.155028659703],
+    ["천안시동남구 충절로42 신부경남아너스빌 아파트102동603호", 36.8157062442316, 127.158031059585],
+    ["충남 천안시 서북구 불당26로 122 305-2104", 36.8191145, 127.107942],
+    ["충남 천안시 동남구 일봉로 71", 36.7924630184567, 127.13606104017],
+    ["충남 천안시 동남구 충절로 42", 36.8157062442316, 127.158031059585],
+    ["충남 천안시 서북구 직산읍 천안밸리로 22-22", 36.8809445903909, 127.148455047361]
+  ];
+  /* 주소(정규화 rtNorm) → [위도, 경도]. 2027-01-02 카카오 주소검색 실측값 중
+     '실제 도로명·지번 주소'가 정확히 확인된 67곳만 담았습니다.
+     · 시·군·구·읍·면 중심만 돌아온 주소·검색 실패 주소·번호가 다른 결과는 넣지 않았습니다.
+     · 주소가 그대로 같을 때만 쓰고, 사용자가 주소를 고치면 새 주소로 다시 찾습니다.
+     · KV 저장 데이터(farms_v1·partners_v1 등)는 건드리지 않습니다. */
+  var EXACT_GEO_SEED = {};
+  (function(){
+    function addSeed(a, lat, lng){
+      var k = rtNorm(a);
+      if (!k || EXACT_GEO_SEED[k]) return;
+      EXACT_GEO_SEED[k] = [lat, lng];
+    }
+    for (var i = 0; i < EXACT_GEO_SEED_LIST.length; i++){
+      var r = EXACT_GEO_SEED_LIST[i], a = String(r[0]);
+      addSeed(a, r[1], r[2]);
+      /* 괄호 참고주소("(문화로 390)")·쉼표·상세 동호수만 다른 같은 주소도 함께 */
+      var noParen = a.replace(/\s*[\(（][^)）]*[\)）]\s*/g, " ");
+      addSeed(noParen, r[1], r[2]);
+      try { addSeed(rtCleanQuery(a).q, r[1], r[2]); } catch (e){}
+      try { addSeed(parseAddrInfo(a).base, r[1], r[2]); } catch (e){}
+    }
+  })();
+  /* 주소 → 시드 좌표. 확정 시드에 '그대로' 있을 때만 돌려줍니다 (아니면 null → 기존 조회). */
+  function rtSeedFind(raw){
+    if (raw == null) return null;
+    var str = String(raw).trim();
+    if (!str) return null;
+    var v = EXACT_GEO_SEED[rtNorm(str)];
+    if (v) return v;
+    try {
+      var cq = rtCleanQuery(str);
+      if (cq && cq.q){ v = EXACT_GEO_SEED[rtNorm(cq.q)]; if (v) return v; }
+    } catch (e){}
+    return null;
+  }
+  /* 항목에 이미 들어 있는 좌표(lat/lng) — 있으면 조회 없이 그대로 씁니다. */
+  function rtStopLatLng(o){
+    if (!o) return null;
+    if (o.lat === "" || o.lat == null || o.lng === "" || o.lng == null) return null;
+    var la = Number(o.lat), ln = Number(o.lng);
+    if (!isFinite(la) || !isFinite(ln) || !la || !ln) return null;
+    if (la < -90 || la > 90 || ln < -180 || ln > 180) return null;
+    return {lat: la, lng: ln};
+  }
+  function rtAttachLL(st, o){
+    var ll = rtStopLatLng(o);
+    if (st && ll){ st.lat = ll.lat; st.lng = ll.lng; }
+    return st;
+  }
   var RT_APPNAME = "https://kimxy74001-arch.github.io/irefarms-order-/order-board/";
   var RT_ICON = {order: "🚚", farm: "🚜", dis: "🧽", partner: "🏪"};
   var RT_PROV = {"충북":"충청북도","충남":"충청남도","경북":"경상북도","경남":"경상남도",
@@ -13547,7 +13759,14 @@ function phoneFixDigits(v){
   }
   function rtGeoSave(){
     if (rt.saveT){ clearTimeout(rt.saveT); rt.saveT = 0; }
-    try { localStorage.setItem(RT_GEO_KEY, JSON.stringify(rt.geo)); } catch (e){}
+    /* 정확히 확인된 좌표(prec:"exact")만 저장 — 도로·동·면 기준·실패 결과는 캐시하지 않음 */
+    var out = {}, k, g;
+    for (k in rt.geo){
+      if (!Object.prototype.hasOwnProperty.call(rt.geo, k)) continue;
+      g = rt.geo[k];
+      if (g && !g.fail && g.prec === "exact") out[k] = g;
+    }
+    try { localStorage.setItem(RT_GEO_KEY, JSON.stringify(out)); } catch (e){}
   }
   function rtGeoSaveSoon(){
     if (rt.saveT) clearTimeout(rt.saveT);
@@ -13576,15 +13795,22 @@ function phoneFixDigits(v){
     return {q: s, hint: hint, tk: rtTokens(s)};
   }
   function rtTokens(q){
-    var t = String(q || "").split(" "), prov = "", si = "", eup = "", road = "", num = "", i, x;
+    var t = String(q || "").split(" "), prov = "", si = "", eup = "", road = "", num = "", i, x, siIdx = -1;
     if (t.length && /(?:도|특별시|광역시|특별자치시)$/.test(t[0])){ prov = t[0]; t = t.slice(1); }
     for (i = 0; i < t.length; i++){
       x = t[i];
-      if (!si && /(?:시|군|구)$/.test(x)){ si = x; continue; }
-      if (!eup && /(?:읍|면|동|가)$/.test(x)){ eup = x; continue; }
+      if (!si && /(?:시|군|구)$/.test(x)){ si = x; siIdx = i; }
     }
-    var mm = String(q || "").match(/([가-힣A-Za-z0-9.]+(?:로|길))\s*(\d+(?:-\d+)?)?\s*$/);
-    if (mm){ road = mm[1]; num = mm[2] || ""; }
+    /* 읍·면·동은 시·군·구 뒤에 오는 '동네 이름'만 인정 — "봉서산아이파크107동" 같은 건물 이름은 빼기 */
+    for (i = 0; i < t.length; i++){
+      if (si && i < siIdx) continue;
+      x = t[i];
+      if (i === siIdx) continue;
+      if (/^[가-힣]{1,6}(?:읍|면|동)$/.test(x)){ eup = x; break; }
+    }
+    /* 도로명+번지는 주소 중간에 있어도 찾음 — "…모산로51 배방한성필하우스3차", "…불당26로 122 305-2104" */
+    var mm = String(q || "").match(/([가-힣A-Za-z0-9.]+(?:로|길))(?:\s*(\d{1,4})번길)?\s*(\d+(?:-\d+)?)/);
+    if (mm){ road = mm[1] + (mm[2] ? mm[2] + "번길" : ""); num = mm[3] || ""; }
     return {prov: prov, si: si, eup: eup, road: road, num: num};
   }
   function rtGeoMatch(disp, tk, areaOnly){
@@ -13648,9 +13874,14 @@ function phoneFixDigits(v){
         }, function(){ clearTimeout(tm); resolve(null); });
     });
   }
-  /* 주소 → 좌표. 성공({ok:true,...}) 또는 실패({fail:1, approx?:{lat,lng,label}}) */
-  function rtGeoLookup(raw){
+  /* 주소 → 좌표. 성공({ok:true,...}) 또는 실패({fail:1, approx?:{lat,lng,label}})
+     · 항목에 이미 lat/lng가 있으면 그 좌표를 바로, 확정 카카오 시드에 있는 주소면 조회 없이 바로 돌려줍니다. */
+  function rtGeoLookup(raw, latHint, lngHint){
     return new Promise(function(resolve){
+      var hll = rtStopLatLng({lat: latHint, lng: lngHint});
+      if (hll) return resolve({ok: true, lat: hll.lat, lng: hll.lng, prec: "exact", source: "saved", label: "", ts: Date.now()});
+      var sd = rtSeedFind(raw);
+      if (sd) return resolve({ok: true, lat: sd[0], lng: sd[1], prec: "exact", source: "kakao_seed", label: "", ts: Date.now()});
       var cq = rtCleanQuery(raw), tk = cq.tk, cands = [], hq, areaQ, idx = 0, approx = null, done = false;
       if (cq.hint){
         hq = rtCleanQuery([tk.prov, tk.si, tk.eup, cq.hint].filter(Boolean).join(" "));
@@ -13706,21 +13937,33 @@ function phoneFixDigits(v){
   }
   function rtGeoState(st){
     var g = rt.geo[rtGeoKey(st)];
-    if (!g) return {status: "none"};
+    if (!g){
+      /* 항목에 저장된 좌표 → 확정 카카오 시드 → (없으면) 조회 대기 */
+      var ll0 = rtStopLatLng(st);
+      if (ll0) return {status: "ok", lat: ll0.lat, lng: ll0.lng, prec: "exact", manual: 0, source: "saved", label: ""};
+      var sd0 = rtSeedFind((st && (st.g || st.a)) || "");
+      if (sd0) return {status: "ok", lat: sd0[0], lng: sd0[1], prec: "exact", manual: 0, source: "kakao_seed", label: ""};
+      return {status: "none"};
+    }
     var age = Date.now() - (Number(g.ts) || 0);
     if (g.fail){
       if (g.err && age > 60 * 1000) return {status: "none"};
       if (!g.err && age > 12 * 3600 * 1000) return {status: "none"};
-      return {status: "fail", approx: g.approx || null};
+      return {status: "fail", approx: g.approx || null, approxPrec: g.approxPrec || ""};
     }
     if (age > 30 * 24 * 3600 * 1000) return {status: "none"};
-    return {status: "ok", lat: Number(g.lat), lng: Number(g.lng), prec: g.prec || "road", label: g.label || ""};
+    return {status: "ok", lat: Number(g.lat), lng: Number(g.lng), prec: g.prec || "exact",
+            manual: g.manual ? 1 : 0, source: g.source || "", label: g.label || ""};
+  }
+  /* 자동 경로 좌표로 쓸 수 있는 결과인지 — 정확(exact)하거나 사용자가 직접 '대략 위치로 넣기'를 누른 것만 */
+  function rtGsUsable(gs){
+    return !!(gs && gs.status === "ok" && (gs.prec === "exact" || gs.manual));
   }
   function rtEnqueue(st){
     var k = rtGeoKey(st), i;
     if (!k) return;
     for (i = 0; i < rt.q.length; i++) if (rt.q[i].k === k) return;
-    rt.q.push({k: k, q: st.g || st.a, n: st.n});
+    rt.q.push({k: k, q: st.g || st.a, n: st.n, lat: (st && st.lat), lng: (st && st.lng)});
     rtKickQ();
   }
   function rtPrewarm(stops){
@@ -13733,8 +13976,16 @@ function phoneFixDigits(v){
     var job = rt.q.shift();
     if (!job) return;
     rt.qBusy = true;
-    rtGeoLookup(job.q).then(function(res){
-      rt.geo[job.k] = res;
+    rtGeoLookup(job.q, job.lat, job.lng).then(function(res){
+      if (res && res.ok && res.prec === "exact"){
+        rt.geo[job.k] = res;                    /* 정확한 좌표만 캐시 */
+      } else if (res && res.ok){
+        /* 도로·동·면 기준(road/area) 결과 — 자동 경로 좌표로 쓰지 않고 '대략 위치' 후보로만 보관(캐시 안 함) */
+        rt.geo[job.k] = {fail: 1, err: 0, ts: res.ts || Date.now(),
+                         approx: {lat: res.lat, lng: res.lng, label: res.label || ""}, approxPrec: res.prec || "road"};
+      } else {
+        rt.geo[job.k] = res;
+      }
       rtGeoSaveSoon();
       rt.qBusy = false;
       rtSyncUi();
@@ -13765,7 +14016,7 @@ function phoneFixDigits(v){
     var out = [], i, st, gs;
     for (i = 0; i < rt.items.length; i++){
       st = rt.items[i]; gs = rtGeoState(st);
-      if (gs.status === "ok") out.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec});
+      if (rtGsUsable(gs)) out.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec, manual: gs.manual});
     }
     return out;
   }
@@ -13898,7 +14149,7 @@ function phoneFixDigits(v){
     var n = rt.items.length, withC = [], noC = [], i, st, gs, miss, msg = "", total = 0, ordered = [], anchor, rest, res, kmTxt;
     for (i = 0; i < n; i++){
       st = rt.items[i]; gs = rtGeoState(st);
-      if (gs.status === "ok" && isFinite(gs.lat) && isFinite(gs.lng))
+      if (rtGsUsable(gs) && isFinite(gs.lat) && isFinite(gs.lng))
         withC.push({st: st, lat: Number(gs.lat), lng: Number(gs.lng), idx: i});
       else noC.push(st);
     }
@@ -13965,20 +14216,21 @@ function phoneFixDigits(v){
     return '<button type="button" class="rtadd' + (on ? " on" : "") + '" data-rtadd="1"'
       + ' data-rtk="' + esc(st.k) + '" data-rtt="' + esc(st.t) + '" data-rtn="' + esc(st.n) + '"'
       + ' data-rta="' + esc(st.a) + '"' + (st.g && st.g !== st.a ? ' data-rtg="' + esc(st.g) + '"' : '')
+      + (st.lat != null && st.lng != null ? ' data-rtlat="' + esc(st.lat) + '" data-rtlng="' + esc(st.lng) + '"' : '')
       + ' data-rtlb="' + esc(lb) + '" aria-pressed="' + (on ? "true" : "false") + '">'
       + (on ? "✓ " + esc(lb) + " #" + (idx + 1) : "＋ " + esc(lb) + " 담기") + '</button>';
   }
   function rtOrderStop(o, nav){
-    return {t: "order", k: "order|" + rtNorm(nav), n: fmS(o && o.name) || "이름 없음", a: nav, g: nav};
+    return rtAttachLL({t: "order", k: "order|" + rtNorm(nav), n: fmS(o && o.name) || "이름 없음", a: nav, g: nav}, o);
   }
   function rtPartnerStop(p, aq){
     if (!aq) return null;
-    return {t: "partner", k: "partner|" + rtNorm(aq), n: fmS(p && p.name) || "거래처", a: aq, g: fmS(p && p.addr) || aq};
+    return rtAttachLL({t: "partner", k: "partner|" + rtNorm(aq), n: fmS(p && p.name) || "거래처", a: aq, g: fmS(p && p.addr) || aq}, p);
   }
   function fmFarmStop(f){
     var a = fmAddrQuery(f);
     if (!a) return null;
-    return {t: "farm", k: "farm|" + rtNorm(a), n: fmS(f.name) || "농장", a: a, g: fmS(f.addr) || a};
+    return rtAttachLL({t: "farm", k: "farm|" + rtNorm(a), n: fmS(f.name) || "농장", a: a, g: fmS(f.addr) || a}, f);
   }
   function fmDisStop(f){
     var a = fmDisQuery(f);
@@ -13989,7 +14241,8 @@ function phoneFixDigits(v){
       var reg = [ft.prov, ft.si].filter(Boolean).join(" ");
       if (reg && g.indexOf(ft.si) < 0) g = reg + " " + g;
     }
-    return {t: "dis", k: "dis|" + rtNorm(dn || a), n: n, a: a, g: g};
+    /* 키를 이름만으로 만들면 "천안 산림재해예방센터 거점소독시설"의 두 주소가 충돌 → 주소까지 키에 넣음 */
+    return {t: "dis", k: "dis|" + rtNorm(dn || "") + "|" + rtNorm(da || a), n: n, a: a, g: g};
   }
   function rtToggleStop(st){
     var i = rtIndexOf(st.k);
@@ -14077,11 +14330,13 @@ function phoneFixDigits(v){
         + (gs.prec !== "exact" ? '<span class="rtapprox" title="정확한 번지 좌표가 아니라 도로·동·면 기준 추정 위치예요">⚠️ 대략 위치</span>' : '')
         + '</div>';
     } else if (gs.status === "fail"){
-      h += '<div class="rtfail"><div class="rtfw">⚠️ 주소를 찾지 못했어요 — 좌표 없음</div><div class="rtfl">'
+      var flw = gs.approxPrec === "road" ? "⚠️ 번지까지는 못 찾았어요 — 도로 기준 참고 위치만 있음" : "⚠️ 주소를 찾지 못했어요 — 좌표 없음";
+      var flb = gs.approxPrec === "road" ? "≈ 도로 기준으로 넣기" : "≈ 동·면 위치로 넣기";
+      h += '<div class="rtfail"><div class="rtfw">' + flw + '</div><div class="rtfl">'
         + '<a class="rtlk kk" href="https://map.kakao.com/link/search/' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener">🔎 카카오에서 찾기</a>'
         + '<button type="button" class="rtlk" data-rtcp="' + i + '">📋 주소 복사</button>'
         + '<button type="button" class="rtlk" data-rtretry="' + i + '">🔄 다시 찾기</button>'
-        + (gs.approx ? '<button type="button" class="rtlk" data-rtarea="' + i + '">≈ 동·면 위치로 넣기</button>' : '')
+        + (gs.approx ? '<button type="button" class="rtlk" data-rtarea="' + i + '">' + flb + '</button>' : '')
         + '</div></div>';
     } else {
       h += '<span class="rtst wait">⏳ 위치 찾는 중…</span>';
@@ -14109,7 +14364,7 @@ function phoneFixDigits(v){
     html += rtSortBtnHtml(n);
     for (i = 0; i < n; i++){
       st = rt.items[i]; gs = rtGeoState(st);
-      if (gs.status === "ok"){ okN++; if (gs.prec !== "exact") approxN++; okList.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec}); }
+      if (rtGsUsable(gs)){ okN++; if (gs.prec !== "exact") approxN++; okList.push({t: st.t, n: st.n, a: st.a, lat: gs.lat, lng: gs.lng, prec: gs.prec, manual: gs.manual}); }
       else if (gs.status === "fail"){ badN++; badNames.push(st.n); }
       else pendN++;
       html += rtRowHtml(st, i, n, gs);
@@ -14126,7 +14381,7 @@ function phoneFixDigits(v){
         + '</div>'
         + '<div class="rtweb"><a href="' + esc(rtKakaoWebUrl(okList)) + '" target="_blank" rel="noopener">↗ 앱이 안 열리면 카카오맵 웹으로 열기</a></div>';
     } else if (badN > 0){
-      html += '<div class="rtnote warn">⚠️ 좌표를 못 찾은 곳: <b>' + esc(badNames.join(", ")) + '</b><br>위 ⚠️ 칸에서 🔎 검색으로 열거나 <b>≈ 동·면 위치로</b>를 눌러 주세요.</div>';
+      html += '<div class="rtnote warn">⚠️ 좌표를 못 찾은 곳: <b>' + esc(badNames.join(", ")) + '</b><br>위 ⚠️ 칸에서 🔎 검색으로 열거나 <b>≈ 대략 위치로 넣기</b>를 눌러 주세요.</div>';
       if (okN > 0){
         html += '<div class="rtsec">좌표가 있는 ' + okN + '곳만으로 열기</div>'
           + '<div class="rtpart">'
@@ -14170,7 +14425,8 @@ function phoneFixDigits(v){
     if (!st) return;
     var g = rt.geo[rtGeoKey(st)], ap = g && g.approx;
     if (!ap){ toast("동·면 위치도 못 찾았어요"); return; }
-    rt.geo[rtGeoKey(st)] = {lat: ap.lat, lng: ap.lng, prec: "area", label: ap.label || "", ts: Date.now(), manual: 1};
+    rt.geo[rtGeoKey(st)] = {lat: ap.lat, lng: ap.lng, prec: (g.approxPrec === "road" ? "road" : "area"),
+                            label: ap.label || "", ts: Date.now(), manual: 1};
     rtGeoSaveSoon();
     rtSyncUi();
     toast("≈ 대략 위치로 넣었어요 — 참고용으로만 써 주세요");
@@ -14222,16 +14478,29 @@ function phoneFixDigits(v){
     toast("🗺️ 카카오맵 경로 준비 중…");
     rtPrewarm(stops);
     rtEnsureGeo(stops).then(function(){
-      var okStops = [], i, bad = 0;
-      for (i = 0; i < stops.length; i++) (rtGeoState(stops[i]).status === "ok" ? okStops : bad++);
-      if (!bad){ rtLaunch(okStops); return; }
+      var okStops = [], i, gs, bad = 0;
+      for (i = 0; i < stops.length; i++){
+        gs = rtGeoState(stops[i]);
+        if (rtGsUsable(gs)) okStops.push({t: stops[i].t, n: stops[i].n, a: stops[i].a, lat: gs.lat, lng: gs.lng, prec: gs.prec, manual: gs.manual});
+        else bad++;
+      }
+      if (!bad && okStops.length === stops.length){ rtLaunch(okStops); return; }
       rtMergeStops(stops);
       rtOpenDrawer();
-      toast("좌표를 못 찾은 곳이 있어요 — ⚠️ 표시된 곳을 봐 주세요");
+      toast("정확한 위치를 찾지 못한 곳이 있어요 — ⚠️ 표시된 곳을 봐 주세요");
     });
   }
   function rtLaunch(stops){
     if (!stops || !stops.length) return;
+    /* 정확한 좌표(또는 사용자가 직접 넣은 대략 위치)만 카카오맵 경로로 넘김 */
+    var good = [], gi, gst;
+    for (gi = 0; gi < stops.length; gi++){
+      gst = stops[gi];
+      if (!gst || !isFinite(Number(gst.lat)) || !isFinite(Number(gst.lng))) return;
+      if (gst.prec && gst.prec !== "exact" && !gst.manual) return;
+      good.push(gst);
+    }
+    stops = good;
     var app = rtKakaoUrl(stops);
     var web = rtKakaoWebUrl(stops);
     if (!rtIsMobile()){ try { window.open(web, "_blank", "noopener"); } catch (e){} return; }
@@ -14254,9 +14523,13 @@ function phoneFixDigits(v){
     if (!t || !t.closest) return;
     var el = t.closest("[data-rtadd]");
     if (el){
-      rtToggleStop({t: el.getAttribute("data-rtt") || "order", k: el.getAttribute("data-rtk") || "",
-                    n: el.getAttribute("data-rtn") || "", a: el.getAttribute("data-rta") || "",
-                    g: el.getAttribute("data-rtg") || el.getAttribute("data-rta") || ""});
+      var nst = {t: el.getAttribute("data-rtt") || "order", k: el.getAttribute("data-rtk") || "",
+                 n: el.getAttribute("data-rtn") || "", a: el.getAttribute("data-rta") || "",
+                 g: el.getAttribute("data-rtg") || el.getAttribute("data-rta") || ""};
+      if (el.getAttribute("data-rtlat") != null && el.getAttribute("data-rtlng") != null){
+        nst.lat = el.getAttribute("data-rtlat"); nst.lng = el.getAttribute("data-rtlng");
+      }
+      rtToggleStop(nst);
       return;
     }
     el = t.closest("[data-rtq]");
@@ -14292,13 +14565,20 @@ function phoneFixDigits(v){
         for (var i = 0; i < a.items.length && rt.items.length < RT_MAX; i++){
           var it = a.items[i] || {};
           if (!it.k || !it.a) continue;
-          rt.items.push({t: it.t || "order", k: String(it.k), n: String(it.n || ""), a: String(it.a), g: String(it.g || it.a)});
+          var itm = {t: it.t || "order", k: String(it.k), n: String(it.n || ""), a: String(it.a), g: String(it.g || it.a)};
+          if (it.lat != null && it.lng != null){ itm.lat = it.lat; itm.lng = it.lng; }
+          rt.items.push(itm);
         }
       }
     } catch (e){ rt.items = []; }
     try {
       var g = JSON.parse(localStorage.getItem(RT_GEO_KEY) || "null");
-      if (g && typeof g === "object") rt.geo = g;
+      if (g && typeof g === "object"){
+        rt.geo = {};
+        for (var gk in g){
+          if (Object.prototype.hasOwnProperty.call(g, gk) && g[gk] && !g[gk].fail && g[gk].prec === "exact") rt.geo[gk] = g[gk];
+        }
+      }
     } catch (e){ rt.geo = {}; }
     $("rtBar").addEventListener("click", rtOpenDrawer);
     $("rtX").addEventListener("click", rtCloseDrawerUI);
