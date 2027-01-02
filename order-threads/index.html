@@ -1471,7 +1471,7 @@ function productColorInfo(id, nm){
   }
   if (!key) return null;
   var tag = PRODUCT_COLOR_TAGS[key] || "";
-  if (key === "bangsa") tag = /40구/.test(name) ? "1번 방사 · 40구" : "1번 방사 · 30구";
+  if (key === "bangsa") tag = (/40구/.test(name) || base === "hub-bangsa" || (!/30구/.test(name) && /40/.test(base))) ? "1번 방사 · 40구" : "1번 방사 · 30구";
   return {cls: "pc-" + key, tag: tag};
 }
 
